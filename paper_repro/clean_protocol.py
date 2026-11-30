@@ -75,6 +75,20 @@ def fit_views(labels, fit_pos, semantic):
             "disease_semantic": semantic}
 
 
+def fit_class_weights(masked, multilabel):
+    """Effective-number weights using observed fit labels only."""
+    channels = masked.shape[-1]
+    if multilabel:
+        counts = masked.sum(axis=(0, 1))
+    else:
+        scalar = (masked * np.arange(1, channels + 1)).max(2)
+        counts = np.bincount(scalar.ravel(), minlength=channels + 1)[1:]
+    # Give absent classes a finite weight without incorporating evaluation labels.
+    beta = .99999
+    weights = (1 - beta) / (1 - beta ** np.maximum(counts, 1))
+    return weights * channels / weights.sum()
+
+
 def freeze(output):
     output.mkdir(parents=True, exist_ok=False)
     result = {

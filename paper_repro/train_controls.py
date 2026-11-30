@@ -18,14 +18,15 @@ from torch.nn import functional as F
 from torch_geometric.data import HeteroData
 
 from clean_baselines import evaluate, take
-from clean_protocol import DATASETS, RUNS, SEEDS, fit_views, load_frozen_fold
+from clean_protocol import DATASETS, RUNS, SEEDS, fit_class_weights, fit_views, load_frozen_fold
 from prepare_v32 import DATA, DATASET, PORT, RELEASE, replace_once, sha
 from run_v20 import train_full_fold
 from score_predictions import type_metrics
 
 CONTROLS = ("legacy", "gip-only", "association-only", "validation-only", "multilabel-only")
 CANDIDATES = ("clean", "balanced", "bilinear", "simplified")
-MULTILABEL = ("multilabel-only", "clean-multilabel")
+FIT_ONLY = "fit-only-multilabel"
+MULTILABEL = ("multilabel-only", "clean-multilabel", FIT_ONLY)
 
 
 def configure_model(author, args, variant):
@@ -116,6 +117,12 @@ def adapt_trainer(author, model, masked_labels, variant, save_validation):
         targets = torch.as_tensor(masked_labels, dtype=torch.float32, device=author.device)
 
         class MultiLabelLoss(criterion):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                if variant == FIT_ONLY:
+                    weights = fit_class_weights(masked_labels, multilabel=True)
+                    self.class_weights.copy_(self.class_weights.new_tensor(weights))
+
             def _compute_type_loss(self, one_index, type_pred, scalar_targets):
                 pairs = self._process_indices(one_index, *type_pred.shape[:2])
                 labels = targets[pairs[:, 0], pairs[:, 1]]
@@ -152,7 +159,9 @@ def collect(model, inputs, pairs):
 
 
 def run_directory(options, variant):
-    return RUNS / "clean_models" / f"{options.dataset}-{options.seed}-fold{options.fold}-{variant}-{options.device}"
+    root = (Path(options.output_dir) if variant == FIT_ONLY and options.output_dir is not None
+            else RUNS / ("post-review" if variant == FIT_ONLY else "clean_models"))
+    return root / f"{options.dataset}-{options.seed}-fold{options.fold}-{variant}-{options.device}"
 
 
 def train_candidate(options, author, args, labels, semantic, split, split_hash):
@@ -239,11 +248,12 @@ def confirm_candidate(options, author, args, labels, split, split_hash):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("fit", "confirm"))
-    parser.add_argument("variant", choices=CONTROLS + CANDIDATES + ("clean-multilabel",))
+    parser.add_argument("variant", choices=CONTROLS + CANDIDATES + ("clean-multilabel", FIT_ONLY))
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--seed", choices=SEEDS, type=int, required=True)
     parser.add_argument("--fold", choices=range(1, 6), type=int, required=True)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    parser.add_argument("--output-dir")
     options = parser.parse_args()
     if (options.device == "cuda") != torch.cuda.is_available():
         raise RuntimeError("Requested device differs from PyTorch availability; hide CUDA to run on CPU")

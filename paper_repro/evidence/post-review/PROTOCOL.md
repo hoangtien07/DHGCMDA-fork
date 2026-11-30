@@ -1,0 +1,13 @@
+# Giao thức khóa ngày 30/11/2026
+
+Phép sàng lọc hồi cứu dùng HMDD v3.2 MDAv3.2-3. Đơn vị chia là cặp miRNA–bệnh. Ba seed 1234, 42, 2025 có năm outer fold, mỗi cặp có nhãn được test một lần mỗi seed. Tập validation lấy từ outer train theo split đã lưu. Mọi loại của một cặp validation hoặc test được che trong fit của giao thức nghiên cứu mới. Mỗi phương pháp xếp đủ năm loại cho cùng một cặp đã có liên kết. Bài toán tồn tại được chấm riêng.
+
+Đối chứng chính là logistic với đặc trưng đếm và tương đồng theo fit. Ứng viên là cùng điểm logistic cộng thêm điểm của DHGCMDA đa nhãn qua một hệ số α, theo công thức `(1−α) × logistic + α × graph`. Đổi xác suất sang logit sau khi chặn trong [10⁻⁶, 1−10⁻⁶], rồi chuẩn hóa điểm của mỗi phương pháp bằng trung bình và độ lệch chuẩn gộp các kênh trên validation. Lưới α là 0, 0,05, 0,10, 0,20, 0,35, 0,50, 0,75, 1. Chọn concordance validation cao nhất, ưu tiên α thấp hơn nếu chênh không quá 10⁻¹². Hai phương pháp đều dùng một hiệu chuẩn sigmoid trên cùng validation, có một độ dốc dương và một hệ số chặn chung cho các kênh, theo log loss. Phép hiệu chuẩn đơn điệu giữ thứ hạng. Lưu hệ số, tham số hiệu chuẩn và hash đầu vào trước khi chạy lệnh chấm test.
+
+Chỉ số chính cho mỗi cặp là trung bình của phép so từng loại đã ghi nhận với từng loại chưa ghi nhận. Thắng được 1 điểm và hòa đúng bằng nhau được ½. Cặp có đủ năm loại không có so sánh hợp lệ. Trung bình ba seed theo ID cặp, sau đó trung bình đều qua các cặp. Macro-AP là AP dạng tổng bước nhảy recall nhân precision, tính riêng từng loại trên toàn bộ cặp dương của fold, sau đó trung bình loại và fold. Với ngân sách cố định, chọn ceil(5% số cặp) cho mỗi loại trong mỗi fold, phá hòa theo ID miRNA rồi ID bệnh. Báo số bằng chứng thu hồi và chia cho tổng nhãn của loại qua mọi lượt test.
+
+Khoảng bất định phân vị 95% dùng 2.000 lần bootstrap ghép cặp. Mỗi lần lấy lại ID miRNA và ID bệnh độc lập với hoàn lại, rồi dùng tích số bội của hai ID làm trọng số cho chênh lệch theo cặp đã gộp seed. Phân tích độ nhạy lần lượt bỏ từng bệnh trong năm bệnh có nhiều nhãn thuộc hai loại hiếm nhất, giữ nguyên mọi tham số. Báo thêm prior toàn cục và prior theo thực thể.
+
+Mốc tiếp tục là tăng ít nhất 0,01 tuyệt đối. Checkpoint đồ thị cũ dùng trọng số lớp thống kê toàn tập và các outer test từng được xem. Nếu qua mốc thì kiểm lại với đồ thị, trọng số và đặc trưng từ fit. Nếu dưới mốc thì đóng phép thử kết hợp này.
+
+Trên v2.0, mã giao thức mới giữ nguyên split có loại và thay nhất quán từng ID đã biết liên kết trong ngân hàng mẫu chưa ghi nhận. Mẫu thay thế được lấy đều không hoàn lại từ phần bù của toàn bộ liên kết đã biết và ngân hàng cũ, theo seed. Cặp đã biết liên kết nhưng thiếu loại được ghi mã trạng thái riêng và để ngoài bài toán phân loại.
