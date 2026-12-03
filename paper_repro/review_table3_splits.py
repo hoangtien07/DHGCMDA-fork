@@ -1,5 +1,5 @@
 """Check the paired weight experiment and the precision-constrained recall bound."""
-from pathlib import Path
+from fractions import Fraction
 
 import numpy as np
 from scipy.optimize import linprog
@@ -47,7 +47,25 @@ def verify_pair():
                   lost=int(np.sum((a == truth) & (b != truth))), changed=int(np.sum(a != b)))
     archived = read_json(runs / "fit-weights/paired.json")
     assert all(archived[key] == val for key, val in counts.items())
-    return dict(prf=rows, paired=counts, fold2_conditional_recall_upper=(rows[1][1] + 4) / 5,
+    # A counterexample to ruling out this arm from one fold. Use labels only.
+    # Allocate just enough errors on fold 1 to bring the mean P below 0.8915.
+    fold1 = runs / "logits/fold1.npz"
+    assert digest(fold1) == read_json(runs / "logits/fold1.json")["sha256"]
+    with np.load(fold1) as data:
+        y = data["truth"]
+        assert len(y) == len(ids) and np.unique(y).tolist() == [1, 2, 3, 4]
+        calls = y.copy()
+        errors = int(np.ceil((rows[1][0] + 4 - 5*.8915) * len(y)))
+        majority = int(np.bincount(y.astype(int)).argmax())
+        indices = np.flatnonzero(y == majority)[:errors]
+        assert len(indices) == errors
+        calls[indices] = majority % 4 + 1
+        p = np.mean(calls == y)
+        r = np.mean([np.mean(calls[y == k] == k) for k in np.unique(y)])
+        witness = np.mean([[p, r, 2*p*r/(p+r)], rows[1], *[[1., 1., 1.]]*3], axis=0)
+        assert np.all(abs(witness - [.7915, .9421, .86]) <= .1)
+    return dict(prf=rows, paired=counts, hypothetical_mean_prf=witness.tolist(),
+                hypothetical_fold1_errors=errors, fold2_conditional_recall_upper=(rows[1][1] + 4) / 5,
                 required_mean_other_four=(5 * .8421 - rows[1][1]) / 4)
 
 
@@ -123,10 +141,67 @@ def main():
     result = dict(tensor_sha256=sha, seed=20261203, trials_per_scenario=TRIALS, p_cap=P_CAP,
                   recall_min=R_MIN, partitions=partitions, fold2_review=verify_pair())
     dest = OUT / "split-review/results.json"
-    if dest.exists():
-        assert read_json(dest) == result
-    else:
-        write_json(dest, result)
+    write_json(dest, result)
+    verify_v20_anchor()
+
+
+def verify_v20_anchor():
+    """Compare three scalar conventions on identical archived C1 calls."""
+    folder = HERE / "evidence/cpu-plan/c1-cpu"
+    manifest = read_json(BUNDLE / "manifest.json")["files"]
+    rows = []
+    all_ids = []
+    observed_hits = 0
+    for fold in range(1, 6):
+        path = folder / f"fold_{fold}.npz"
+        assert digest(path) == manifest[path.relative_to(HERE.parent).as_posix()]
+        with np.load(path) as data:
+            ids, truth, scores = data["test_pos"], data["truth_pos"], data["score_pos"]
+            assert scores.shape == (268, 5) and np.isfinite(scores).all()
+            all_ids.append(ids)
+            calls = scores[:, 1:].argmax(1) + 1
+            cm = confusion_matrix(truth, calls, labels=[1, 2, 3, 4])
+            assert cm.sum() == 268 and np.all(cm.sum(1) > 0)
+            correct = cm.diagonal()
+            observed_hits += int(correct.sum())
+            p = correct.sum() / cm.sum()
+            mp = (correct / np.maximum(1, cm.sum(0))).mean()
+            r = (correct / cm.sum(1)).mean()
+            f = (2 * correct / (cm.sum(0) + cm.sum(1))).mean()
+            rows.append([[p, r, 2*p*r/(p+r)], [mp, r, 2*mp*r/(mp+r)], [mp, r, f]])
+    assert len(np.unique(np.vstack(all_ids), axis=0)) == 1340
+    avg = np.mean(rows, axis=0)
+    archive = read_json(folder / "completion.json")["top1"]
+    np.testing.assert_allclose(avg[0], [archive["top1_" + key] for key in ("precision", "recall", "f1")],
+                               atol=1e-12, rtol=0)
+    target = np.array([.5842, .6341, .5970])
+    source = "v2.0_495m383D/multi_all_mirna_disease_pairs_without_negative.csv"
+    inputs = {r["path"]: r["sha256"] for r in read_json(HERE / "release_manifest.json")["files"]}
+    path = HERE / "release" / source
+    assert digest(path) == inputs[source]
+    all_pairs = set(map(tuple, np.loadtxt(path, delimiter=",", dtype=int)[:, :2] - 1))
+    tested = set(map(tuple, np.vstack(all_ids)))
+    assert tested <= all_pairs and len(all_pairs) == 1498
+    missing = len(all_pairs - tested)
+    sizes = sorted(map(len, np.array_split(np.arange(len(all_pairs)), 5)))
+    def best_precision(hits):
+        total = Fraction(0)
+        for size in sizes:
+            assigned = min(hits, size)
+            total += Fraction(assigned, 5 * size)
+            hits -= assigned
+        return total
+    required = next(h for h in range(len(all_pairs)+1) if best_precision(h) >= Fraction("0.58415"))
+    completion = dict(observed_hits=observed_hits, missing=missing, sizes=sizes,
+                      max_precision=float(best_precision(observed_hits+missing)),
+                      hits_needed_at_printed_precision=required,
+                      minimum_extra_correct_on_observed=required-observed_hits-missing)
+    result = dict(methods=["pair_P_harmonic", "macro_P_harmonic", "macro_P_per_class_F1"],
+                  target=target.tolist(), fold_prf=rows, mean_prf=avg.tolist(),
+                  within_point_one=np.all(np.abs(avg-target) <= .1, axis=1).tolist(),
+                  coverage_completion=completion)
+    path = OUT / "split-review/v20-scorers.json"
+    write_json(path, result)
 
 
 if __name__ == "__main__":

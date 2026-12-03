@@ -35,11 +35,13 @@ def bounds(rows):
                (sum(r["metrics"][k] for r in rows)+5-len(rows))/5] for k in TARGET}
 
 
-def use_fit_class_counts(batch):
+def use_fit_class_counts(batch, fold):
     ids = batch[2][0]
     labels = batch[4][tuple(ids.T)].long()
     counts = torch.bincount(labels, minlength=5)[1:].double()
-    assert counts.tolist() == [1065, 134, 2528, 837]
+    expected = {1: [1062, 136, 2547, 819], 2: [1065, 134, 2528, 837]}
+    assert counts.tolist() == expected[fold]
+    assert (counts > 0).all() and counts.sum().item() == len(ids) == 4564
     beta = .99999
     raw = (1 - beta) / -torch.expm1(counts * np.log(beta))
     weights = (4 * raw / raw.sum()).float()
@@ -70,7 +72,8 @@ def run(arm,args,dataset,verify):
     exec(compile(source.replace(key,"transform(self,type_logits / temperature)"),"<loss-cv>","exec"),scope)
     rows=[]
     paired_only = arm in ("matched", "fit-weights")
-    for fold in ([2] if paired_only else range(1,6)):
+    folds = [1] if arm == "fit-first" else ([2] if paired_only else range(1, 6))
+    for fold in folds:
         batch=data[fold-1]
         ids=batch[3][0].numpy()
         path=folder/f"fold{fold}.npz"
@@ -95,7 +98,7 @@ def run(arm,args,dataset,verify):
                          fit_inputs=digest_tensors([*batch[2],batch[4]]))
             opt=torch.optim.AdamW(model.parameters(),lr=.0001,weight_decay=1e-5)
             torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode="min",factor=.8,patience=50)
-            weight_context = use_fit_class_counts(batch) if arm == "fit-weights" else nullcontext()
+            weight_context = use_fit_class_counts(batch, fold) if arm in ("fit-weights", "fit-first") else nullcontext()
             with weight_context, patch.object(predictor,"forward",scope["forward"]):
                 pred,steps=runner.train_full_fold(runner.author.train_epoch_optimized,model,batch,opt,args)
             evaluated=runner.author.evaluate_optimized_with_comprehensive_metrics(*pred)[2]
@@ -120,8 +123,8 @@ def run(arm,args,dataset,verify):
             for k in TARGET:
                 np.testing.assert_allclose([item["native"][k],native[k]],m[k],atol=1e-12,rtol=0)
         row={**item,"metrics":m,"confusion":cm}
-        if arm == "fit-weights":
-            assert row["first"] == read_json(OUT / "logits/fold2.json")["first"]
+        if arm in ("fit-weights", "fit-first"):
+            assert row["first"] == read_json(OUT / f"logits/fold{fold}.json")["first"]
         if marker.exists():
             assert row==item
         else:
@@ -147,11 +150,32 @@ def run(arm,args,dataset,verify):
             assert read_json(path) == comparison
         else:
             write_json(path, comparison)
+    if arm == "fit-first":
+        second_dir = OUT / "fit-weights"
+        second = read_json(second_dir / "fold2.json")
+        assert runner.sha(second_dir / "fold2.npz") == second["sha256"]
+        assert second["first"] == read_json(OUT / "logits/fold2.json")["first"]
+        with np.load(folder / "fold1.npz") as one, np.load(second_dir / "fold2.npz") as two:
+            assert len(np.unique(np.vstack([one["ids"], two["ids"]]), axis=0)) == 2282
+        control = OUT / "logits/rng1.npz"
+        assert runner.sha(control) == read_json(OUT/"logits/fold1.json")["rng_sha256"]
+        with np.load(folder/"rng1.npz") as new, np.load(control) as old:
+            assert set(new.files) == set(old.files)
+            rng_match = all(np.array_equal(new[k], old[k]) for k in new.files)
+        pair_bounds = bounds([row, second])
+        reviewed = dict(folds=[row["metrics"], second["metrics"]], bounds=pair_bounds,
+                        rng_boundary_matches=rng_match, test_ids=2282,
+                        excluded=any(lo>TARGET[k]+.1 or hi<TARGET[k]-.1 for k,(lo,hi) in pair_bounds.items()))
+        path = folder / "paired-bound.json"
+        if verify:
+            assert reviewed == read_json(path)
+        else:
+            write_json(path, reviewed)
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("arm",choices=["release","logits","matched","fit-weights"])
+    parser.add_argument("arm",choices=["release","logits","matched","fit-weights","fit-first"])
     parser.add_argument("--verify",action="store_true")
     options=parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
