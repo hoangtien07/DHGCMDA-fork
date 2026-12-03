@@ -1,0 +1,7 @@
+# Bảng 3 v3.2 · Trọng số từng loại trên fold 2
+
+Ghi trước khi chạy nhánh mới. Câu hỏi là thay riêng số đếm trong phương trình 34 từ hằng v2.0 của release sang số nhãn scalar trong fit v3.2 ảnh hưởng thế nào đến phân bố dự đoán. Fold 2 đã dùng để kiểm cơ chế và đã biết kết quả đối chứng logits. Đây là phân tích hồi cứu trên một fold.
+
+Khôi phục RNG cuối fold 1 của nhánh logits, kiểm hash trạng thái khởi tạo, logits và dữ liệu so với đầu fold 2. Dùng 4.564 cặp fit, thứ tự circulation, epigenetics, target, genetics. Giữ beta 0,99999, chuẩn hóa bốn trọng số về tổng bốn theo release, smoothing 0,1, weighted mean, dữ liệu graph và 650 bước AdamW. Chỉ thay số đếm thành 1.065, 134, 2.528, 837. Chấm cố định bằng argmax trên đúng 1.141 ID đối chứng. Báo ma trận nhầm lẫn, P theo cặp, macro-R, F1 và số cặp chuyển đúng/sai. Dừng sau fold 2 bất kể chiều thay đổi. Việc tiến gần một ô công bố chỉ có ý nghĩa mô tả.
+
+Phương trình 33–34 trên trang 13 bản xuất bản cuối nêu tổng có trọng số, nhãn nhị phân theo loại và beta gần 1. Chọn số đếm trên fit và giá trị beta cụ thể là giả định của phép đối chiếu. Trong phép kiểm trước cập nhật, giữ smoothing và nhãn scalar nhưng đổi trọng số cho cosine gradient theo logits bằng 0,62940 so với đối chứng. Bỏ riêng smoothing cho 0,99932. Điều này đủ để kiểm tác động riêng của số đếm trong một fold đã biết. [Bản cuối](../../public-artifacts/PMC13169815.1.pdf) · [Gradient trên fit](fit-equations.json)

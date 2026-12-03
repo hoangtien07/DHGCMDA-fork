@@ -5,3 +5,5 @@
 CV logits tuần tự hoàn thành 2/5 fold. Cận trên macro-recall 0.780272. Trạng thái loại cấu hình theo khoảng P/R/F1: True. Ma trận graph vẫn chứa nhãn test theo release. Giao thức lần công bố chưa xác định.
 
 [Kết quả từng loại, khoảng P/R/F1 và kiểm công thức nếu dừng bởi cận](verified.json) · [Giao thức](protocol.md)
+
+Các dòng `eq33_34` trong verified.json dùng điểm test cuối fold và số đếm fit. Phép kiểm riêng trước cập nhật AdamW dùng logits và nhãn của 4.564 cặp fit. [Đối chiếu trên tập fit](fit-equations.json)

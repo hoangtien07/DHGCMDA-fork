@@ -26,6 +26,7 @@ def paired(arm):
 
 
 def equation_audit():
+    """Retrospective sensitivity on archived test probabilities with fit-derived counts."""
     path=runner.HERE.parent/"v3.2_spld_paper/Y_multilabel.npy"
     assert runner.sha(path)==read_json(runner.DATA/"manifest.json")["data"]["source_sha256"][path.name]
     full=np.load(path)[...,[2,1,3,0]].astype(bool)
@@ -99,6 +100,9 @@ def main():
         "Ma trận graph vẫn chứa nhãn test theo release. Giao thức lần công bố chưa xác định.",
         "[Kết quả từng loại, khoảng P/R/F1 và kiểm công thức nếu dừng bởi cận](verified.json) · [Giao thức](protocol.md)"
     ]
+    report.append("Các dòng `eq33_34` trong verified.json dùng điểm test cuối fold và số đếm fit. "
+                  "Phép kiểm riêng trước cập nhật AdamW dùng logits và nhãn của 4.564 cặp fit. "
+                  "[Đối chiếu trên tập fit](fit-equations.json)")
     (OUT/"README.md").write_text("\n\n".join(report)+"\n",encoding="utf-8")
 
 
