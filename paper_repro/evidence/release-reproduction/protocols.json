@@ -1,0 +1,1135 @@
+{
+  "fixtures": {
+    "pair": {
+      "p": 0.6666666666666666,
+      "micro": 0.5,
+      "macro": 0.5
+    },
+    "spld": {
+      "precision": 0.3333333333333333,
+      "micro_recall": 0.25,
+      "pair_recall": 0.16666666666666666,
+      "harmonic": 0.28571428571428575
+    },
+    "triplet": {
+      "auc": 0.875,
+      "aupr": 0.9166666666666666,
+      "f1": 0.7999999840000003,
+      "precision": 0.6666666444444452,
+      "recall": 0.9999999500000026,
+      "threshold": 0.8
+    },
+    "triplet_ap": 0.8333333333333333
+  },
+  "released_workbooks": {
+    "m_ss.xlsx": {
+      "git_blob": "ed710cecd49daf9bdd2a464032a7f28fa07e58d8",
+      "sha256": "1045cfcd68cc227313fedd2cb12d48c4f5bf923c5a4f0ed505d12d413c2df875",
+      "shape": [
+        853,
+        853
+      ],
+      "runtime_shape": [
+        495,
+        495
+      ],
+      "headers": "bare numeric IDs; crosswalk to benchmark names unavailable"
+    },
+    "d_gs.xlsx": {
+      "git_blob": "52859412cc677b11e1f79ba90c1a08ee213f3c89",
+      "sha256": "6ea843c97e8768251db088410066b13ec1a7a8241f38aefa30cc56519bb857f0",
+      "shape": [
+        591,
+        591
+      ],
+      "runtime_shape": [
+        383,
+        383
+      ],
+      "headers": "bare numeric IDs; crosswalk to benchmark names unavailable"
+    }
+  },
+  "c1_fold_counts": [
+    {
+      "n_pos": 268,
+      "n_neg_pool": 33854,
+      "n_neg_per_draw": 268
+    },
+    {
+      "n_pos": 268,
+      "n_neg_pool": 33854,
+      "n_neg_per_draw": 268
+    },
+    {
+      "n_pos": 268,
+      "n_neg_pool": 33854,
+      "n_neg_per_draw": 268
+    },
+    {
+      "n_pos": 268,
+      "n_neg_pool": 33854,
+      "n_neg_per_draw": 268
+    },
+    {
+      "n_pos": 268,
+      "n_neg_pool": 33854,
+      "n_neg_per_draw": 268
+    }
+  ],
+  "v20": {
+    "shape": [
+      495,
+      383,
+      4
+    ],
+    "pairs": 1498,
+    "triplets": 1679,
+    "multilabel_pairs": 161,
+    "classes": [
+      443,
+      199,
+      356,
+      681
+    ],
+    "mirna_under_two": 282,
+    "disease_under_two": 266,
+    "triplet_unknown_pool": 756661,
+    "folds": [
+      {
+        "pair_test": 300,
+        "pair_triplets": 329,
+        "triplet_fit": 1343,
+        "triplet_test": 336,
+        "triplet_unknown": 336,
+        "fit_labels_lost_on_scalar_collapse": 118,
+        "overlapping_positive_test_triplets": 61
+      },
+      {
+        "pair_test": 300,
+        "pair_triplets": 342,
+        "triplet_fit": 1343,
+        "triplet_test": 336,
+        "triplet_unknown": 336,
+        "fit_labels_lost_on_scalar_collapse": 121,
+        "overlapping_positive_test_triplets": 53
+      },
+      {
+        "pair_test": 300,
+        "pair_triplets": 333,
+        "triplet_fit": 1343,
+        "triplet_test": 336,
+        "triplet_unknown": 336,
+        "fit_labels_lost_on_scalar_collapse": 123,
+        "overlapping_positive_test_triplets": 52
+      },
+      {
+        "pair_test": 299,
+        "pair_triplets": 339,
+        "triplet_fit": 1343,
+        "triplet_test": 336,
+        "triplet_unknown": 336,
+        "fit_labels_lost_on_scalar_collapse": 120,
+        "overlapping_positive_test_triplets": 54
+      },
+      {
+        "pair_test": 299,
+        "pair_triplets": 336,
+        "triplet_fit": 1344,
+        "triplet_test": 335,
+        "triplet_unknown": 335,
+        "fit_labels_lost_on_scalar_collapse": 108,
+        "overlapping_positive_test_triplets": 68
+      }
+    ],
+    "sha256": "225a7ddb9fce7ec08cebc0b3314cb41606c26e5e1c3a67062a114d8325d782bd",
+    "fit_rule": "All other positive folds. Negative rows listed are test only."
+  },
+  "v32": {
+    "shape": [
+      411,
+      271,
+      5
+    ],
+    "pairs": 8735,
+    "triplets": 11748,
+    "multilabel_pairs": 2110,
+    "classes": [
+      2293,
+      403,
+      3997,
+      1155,
+      3900
+    ],
+    "mirna_under_two": 2,
+    "disease_under_two": 0,
+    "triplet_unknown_pool": 545157,
+    "folds": [
+      {
+        "pair_test": 1747,
+        "pair_triplets": 2365,
+        "triplet_fit": 9398,
+        "triplet_test": 2350,
+        "triplet_unknown": 2350,
+        "fit_labels_lost_on_scalar_collapse": 2031,
+        "overlapping_positive_test_triplets": 913
+      },
+      {
+        "pair_test": 1747,
+        "pair_triplets": 2309,
+        "triplet_fit": 9398,
+        "triplet_test": 2350,
+        "triplet_unknown": 2350,
+        "fit_labels_lost_on_scalar_collapse": 2045,
+        "overlapping_positive_test_triplets": 904
+      },
+      {
+        "pair_test": 1747,
+        "pair_triplets": 2394,
+        "triplet_fit": 9398,
+        "triplet_test": 2350,
+        "triplet_unknown": 2350,
+        "fit_labels_lost_on_scalar_collapse": 2103,
+        "overlapping_positive_test_triplets": 839
+      },
+      {
+        "pair_test": 1747,
+        "pair_triplets": 2324,
+        "triplet_fit": 9399,
+        "triplet_test": 2349,
+        "triplet_unknown": 2349,
+        "fit_labels_lost_on_scalar_collapse": 2045,
+        "overlapping_positive_test_triplets": 895
+      },
+      {
+        "pair_test": 1747,
+        "pair_triplets": 2356,
+        "triplet_fit": 9399,
+        "triplet_test": 2349,
+        "triplet_unknown": 2349,
+        "fit_labels_lost_on_scalar_collapse": 2033,
+        "overlapping_positive_test_triplets": 920
+      }
+    ],
+    "sha256": "d2527688aa2ec16eefadc269ceb39733c75eedd22f06609ecfdb0c5fa3cca2f0",
+    "fit_rule": "All other positive folds. Negative rows listed are test only.",
+    "tensor_sha256": "49b47f1bbe056b324f3bc261b2bac6cdd27064a5f96688eb1b62df9ca84a806b",
+    "order": [
+      "circulation",
+      "epigenetics",
+      "target",
+      "genetics",
+      "tissue"
+    ],
+    "views": {
+      "D_MESH.npy": "ff7e43995d7f7ab61c436315f0b9fbe967e48cd94dd622947fd45c043a8eb844",
+      "M_MISIM.npy": "3fdae4f5b77aee12e0a11d825c76880bc0e3722ef66d9a48fcd07442d326b02d",
+      "miRNA_names.txt": "4bc7ebf0b79b9c6f58064cd218a2258526cf81da3d1fdc55dc5ff52b8aaf01bb",
+      "disease_names.txt": "dc083a200d66f6d1e4bb7360c40602ac664ce46713b709b889f061e251f32e10",
+      "triplets.csv": "dcfac85287470d8bc008e28a4949bf014405514f039a7944a3143c8ff80c69ac"
+    }
+  },
+  "c1_top1": {
+    "release_scalar": {
+      "precision": 0.508955223880597,
+      "recall": 0.602449836705188,
+      "f1": 0.5514504775402611
+    },
+    "multi_hot_spld": {
+      "precision": 0.5485074626865671,
+      "micro_recall": 0.4871943222842748,
+      "pair_recall": 0.5068407960199005,
+      "harmonic": 0.5160219463507985
+    },
+    "multi_hot_spld_folds": [
+      {
+        "precision": 0.5149253731343284,
+        "micro_recall": 0.4524590163934426,
+        "pair_recall": 0.47077114427860695,
+        "harmonic": 0.4816753926701571
+      },
+      {
+        "precision": 0.5597014925373134,
+        "micro_recall": 0.5067567567567568,
+        "pair_recall": 0.5279850746268657,
+        "harmonic": 0.5319148936170213
+      },
+      {
+        "precision": 0.5708955223880597,
+        "micro_recall": 0.5066225165562914,
+        "pair_recall": 0.5298507462686567,
+        "harmonic": 0.5368421052631578
+      },
+      {
+        "precision": 0.5186567164179104,
+        "micro_recall": 0.4602649006622517,
+        "pair_recall": 0.47885572139303484,
+        "harmonic": 0.48771929824561405
+      },
+      {
+        "precision": 0.5783582089552238,
+        "micro_recall": 0.5098684210526315,
+        "pair_recall": 0.5267412935323382,
+        "harmonic": 0.541958041958042
+      }
+    ],
+    "harmonic_after_aggregation": 0.516036035525366
+  },
+  "case_studies": {
+    "source_sha256": "413a15992b99d75c0c09355665d6412ad5de0d288b2199fe220dadb22e30ce4f",
+    "duplicate_disease_names": {
+      "glioblastoma": [
+        145,
+        146
+      ],
+      "osteosarcoma": [
+        302,
+        303
+      ],
+      "stomach neoplasms": [
+        364,
+        365
+      ]
+    },
+    "rankings": {
+      "breast neoplasms": {
+        "all": {
+          "one_per_mirna": {
+            "mirna_overlap": 1,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                253,
+                3
+              ],
+              [
+                84,
+                3
+              ],
+              [
+                144,
+                3
+              ],
+              [
+                35,
+                3
+              ],
+              [
+                199,
+                3
+              ],
+              [
+                231,
+                3
+              ],
+              [
+                210,
+                3
+              ],
+              [
+                155,
+                3
+              ],
+              [
+                195,
+                3
+              ],
+              [
+                173,
+                3
+              ],
+              [
+                238,
+                3
+              ],
+              [
+                80,
+                3
+              ],
+              [
+                120,
+                3
+              ],
+              [
+                76,
+                3
+              ],
+              [
+                191,
+                3
+              ]
+            ]
+          },
+          "all_mirna_type": {
+            "mirna_overlap": 1,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                253,
+                3
+              ],
+              [
+                84,
+                3
+              ],
+              [
+                144,
+                3
+              ],
+              [
+                35,
+                3
+              ],
+              [
+                199,
+                3
+              ],
+              [
+                231,
+                3
+              ],
+              [
+                210,
+                3
+              ],
+              [
+                155,
+                3
+              ],
+              [
+                195,
+                3
+              ],
+              [
+                173,
+                3
+              ],
+              [
+                238,
+                3
+              ],
+              [
+                80,
+                3
+              ],
+              [
+                120,
+                3
+              ],
+              [
+                76,
+                3
+              ],
+              [
+                191,
+                3
+              ]
+            ]
+          }
+        },
+        "standard_unrecorded": {
+          "one_per_mirna": {
+            "mirna_overlap": 1,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                310,
+                1
+              ],
+              [
+                301,
+                1
+              ],
+              [
+                126,
+                4
+              ],
+              [
+                105,
+                1
+              ],
+              [
+                454,
+                1
+              ],
+              [
+                325,
+                1
+              ],
+              [
+                391,
+                1
+              ],
+              [
+                315,
+                1
+              ],
+              [
+                451,
+                1
+              ],
+              [
+                89,
+                1
+              ],
+              [
+                270,
+                1
+              ],
+              [
+                113,
+                1
+              ],
+              [
+                95,
+                1
+              ],
+              [
+                453,
+                1
+              ],
+              [
+                452,
+                1
+              ]
+            ]
+          },
+          "all_mirna_type": {
+            "mirna_overlap": 1,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                310,
+                1
+              ],
+              [
+                301,
+                1
+              ],
+              [
+                126,
+                4
+              ],
+              [
+                105,
+                1
+              ],
+              [
+                454,
+                1
+              ],
+              [
+                325,
+                1
+              ],
+              [
+                391,
+                1
+              ],
+              [
+                315,
+                1
+              ],
+              [
+                451,
+                1
+              ],
+              [
+                89,
+                1
+              ],
+              [
+                270,
+                1
+              ],
+              [
+                113,
+                1
+              ],
+              [
+                95,
+                1
+              ],
+              [
+                453,
+                1
+              ],
+              [
+                452,
+                1
+              ]
+            ]
+          }
+        },
+        "case_unrecorded": {
+          "one_per_mirna": {
+            "mirna_overlap": 1,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                253,
+                3
+              ],
+              [
+                84,
+                3
+              ],
+              [
+                144,
+                3
+              ],
+              [
+                35,
+                3
+              ],
+              [
+                199,
+                3
+              ],
+              [
+                231,
+                3
+              ],
+              [
+                210,
+                3
+              ],
+              [
+                155,
+                3
+              ],
+              [
+                195,
+                3
+              ],
+              [
+                173,
+                3
+              ],
+              [
+                238,
+                3
+              ],
+              [
+                80,
+                3
+              ],
+              [
+                120,
+                3
+              ],
+              [
+                76,
+                3
+              ],
+              [
+                191,
+                3
+              ]
+            ]
+          },
+          "all_mirna_type": {
+            "mirna_overlap": 1,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                253,
+                3
+              ],
+              [
+                84,
+                3
+              ],
+              [
+                144,
+                3
+              ],
+              [
+                35,
+                3
+              ],
+              [
+                199,
+                3
+              ],
+              [
+                231,
+                3
+              ],
+              [
+                210,
+                3
+              ],
+              [
+                155,
+                3
+              ],
+              [
+                195,
+                3
+              ],
+              [
+                173,
+                3
+              ],
+              [
+                238,
+                3
+              ],
+              [
+                80,
+                3
+              ],
+              [
+                120,
+                3
+              ],
+              [
+                76,
+                3
+              ],
+              [
+                191,
+                3
+              ]
+            ]
+          }
+        }
+      },
+      "carcinoma hepatocellular": {
+        "all": {
+          "one_per_mirna": {
+            "mirna_overlap": 0,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                146,
+                2
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                145,
+                2
+              ],
+              [
+                141,
+                2
+              ],
+              [
+                72,
+                2
+              ],
+              [
+                121,
+                2
+              ],
+              [
+                27,
+                2
+              ],
+              [
+                190,
+                2
+              ],
+              [
+                139,
+                2
+              ],
+              [
+                338,
+                2
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                123,
+                2
+              ],
+              [
+                69,
+                2
+              ],
+              [
+                148,
+                2
+              ],
+              [
+                429,
+                2
+              ]
+            ]
+          },
+          "all_mirna_type": {
+            "mirna_overlap": 0,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                146,
+                2
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                145,
+                2
+              ],
+              [
+                141,
+                2
+              ],
+              [
+                72,
+                2
+              ],
+              [
+                121,
+                2
+              ],
+              [
+                27,
+                2
+              ],
+              [
+                190,
+                2
+              ],
+              [
+                139,
+                2
+              ],
+              [
+                338,
+                2
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                123,
+                2
+              ],
+              [
+                69,
+                2
+              ],
+              [
+                148,
+                2
+              ],
+              [
+                429,
+                2
+              ]
+            ]
+          }
+        },
+        "standard_unrecorded": {
+          "one_per_mirna": {
+            "mirna_overlap": 0,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                146,
+                2
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                72,
+                2
+              ],
+              [
+                121,
+                2
+              ],
+              [
+                190,
+                2
+              ],
+              [
+                139,
+                2
+              ],
+              [
+                338,
+                2
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                69,
+                2
+              ],
+              [
+                148,
+                2
+              ],
+              [
+                429,
+                2
+              ],
+              [
+                418,
+                2
+              ],
+              [
+                419,
+                2
+              ],
+              [
+                208,
+                2
+              ],
+              [
+                298,
+                2
+              ]
+            ]
+          },
+          "all_mirna_type": {
+            "mirna_overlap": 0,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                146,
+                2
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                72,
+                2
+              ],
+              [
+                121,
+                2
+              ],
+              [
+                190,
+                2
+              ],
+              [
+                139,
+                2
+              ],
+              [
+                338,
+                2
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                69,
+                2
+              ],
+              [
+                148,
+                2
+              ],
+              [
+                429,
+                2
+              ],
+              [
+                418,
+                2
+              ],
+              [
+                419,
+                2
+              ],
+              [
+                208,
+                2
+              ],
+              [
+                298,
+                2
+              ]
+            ]
+          }
+        },
+        "case_unrecorded": {
+          "one_per_mirna": {
+            "mirna_overlap": 0,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                146,
+                2
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                72,
+                2
+              ],
+              [
+                121,
+                2
+              ],
+              [
+                190,
+                2
+              ],
+              [
+                139,
+                2
+              ],
+              [
+                338,
+                2
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                69,
+                2
+              ],
+              [
+                148,
+                2
+              ],
+              [
+                429,
+                2
+              ],
+              [
+                418,
+                2
+              ],
+              [
+                419,
+                2
+              ],
+              [
+                208,
+                2
+              ],
+              [
+                298,
+                2
+              ]
+            ]
+          },
+          "all_mirna_type": {
+            "mirna_overlap": 0,
+            "exact": 0,
+            "exact_position": 0,
+            "top15": [
+              [
+                146,
+                2
+              ],
+              [
+                51,
+                2
+              ],
+              [
+                72,
+                2
+              ],
+              [
+                121,
+                2
+              ],
+              [
+                190,
+                2
+              ],
+              [
+                139,
+                2
+              ],
+              [
+                338,
+                2
+              ],
+              [
+                57,
+                2
+              ],
+              [
+                69,
+                2
+              ],
+              [
+                148,
+                2
+              ],
+              [
+                429,
+                2
+              ],
+              [
+                418,
+                2
+              ],
+              [
+                419,
+                2
+              ],
+              [
+                208,
+                2
+              ],
+              [
+                298,
+                2
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "port": {
+    "decoder_shape": [
+      411,
+      271,
+      6
+    ],
+    "channel5_gradient_norm": 0.110105961561203,
+    "cross_entropy_targets": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "loss": 1.2434073686599731,
+    "original_top1": 0.0,
+    "extended_top1": 1.0,
+    "port_manifest_sha256": "f636e233cfb511d70a858d66fef84ba37120bd2389b70d42913dc3f1440a9d9f"
+  }
+}
