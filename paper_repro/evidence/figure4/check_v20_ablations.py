@@ -19,6 +19,7 @@ def independent():
     directory = ROOT / "faithful_repro"
     with np.load(directory / "data/v2.0.npz") as archive:
         y = archive["Y"]
+        types = archive["type_names"].tolist()
     pairs = np.argwhere(y.any(2))
     assert len(pairs) == 1498 and y.sum() == 1679
     np.random.default_rng(1234).shuffle(pairs)
@@ -33,18 +34,24 @@ def independent():
             reference = args
         assert args == reference
         metrics = []
+        class_hits = []
         for i, (ids, row) in enumerate(zip(parts, run["folds"], strict=True)):
             assert row["fold"] == i and row["n"] == len(ids)
             support = y[tuple(ids.T)].sum(0).astype(int)
             recalled = np.asarray(row["per_type_recall"]) * support
             tp = np.rint(recalled).astype(int)
             np.testing.assert_allclose(recalled, tp, atol=1e-10, rtol=0)
+            class_hits.append(tp)
             assert sum(row["pred_hist"]) == len(ids) and np.all(tp <= row["pred_hist"])
             p, r = tp.sum() / len(ids), (tp / support).mean()
             metrics.append([p, r, 2*p*r/(p+r)])
             np.testing.assert_allclose(metrics[-1], [row[k] for k in KEYS], atol=1e-12, rtol=0)
         avg = np.mean(metrics, axis=0)
         np.testing.assert_allclose(avg, [run["summary"][k][0] for k in KEYS], atol=1e-12, rtol=0)
+        if mode in ("none", "no_avf"):
+            predictions = np.sum([r["pred_hist"] for r in run["folds"]], axis=0)
+            for name, guessed, correct in zip(types, predictions, np.sum(class_hits, axis=0), strict=True):
+                print(mode, name, "predicted/correct", guessed, correct)
         output.append((avg, np.array(metrics)[:, 2]))
     return output
 
