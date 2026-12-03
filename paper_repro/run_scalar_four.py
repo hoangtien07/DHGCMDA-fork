@@ -42,7 +42,7 @@ def score(ids, truth, scores, labels):
     return dict(top1_precision=precision, top1_recall=recall, top1_f1=f1), matrix.tolist()
 
 
-def main():
+def main(*, fold_limit=5):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--verify", action="store_true")
@@ -72,6 +72,7 @@ def main():
     args = SimpleNamespace(**json.loads(PROFILE.read_text())["args"])
     args.mi_num, args.dis_num = labels.shape
     assert (args.validation, args.epoch, args.seed) == (5, 650, 1234)
+    assert 1 <= fold_limit <= args.validation
     results = []
     train = author.train_epoch_optimized
     evaluate = author.evaluate_optimized_with_comprehensive_metrics
@@ -114,8 +115,11 @@ def main():
             np.testing.assert_allclose(value, native[key], rtol=0, atol=1e-12)
         results.append(dict(fold=fold, metrics=metrics, confusion=confusion, sha256=sha(path)))
         bound = (sum(row["metrics"]["top1_recall"] for row in results) + args.validation-fold) / args.validation
-        return dict(release=manifest["commit"], profile_sha256=sha(PROFILE), folds=results,
-                    recall_upper=bound, recall_minimum=0.8421, stop=bound < 0.8421)
+        summary = dict(release=manifest["commit"], profile_sha256=sha(PROFILE), folds=results,
+                       recall_upper=bound, recall_minimum=0.8421, stop=bound < 0.8421)
+        if fold_limit < args.validation:
+            summary["pilot_fold_limit"] = fold_limit
+        return summary
 
     class RecallBoundReached(Exception):
         pass
@@ -130,7 +134,7 @@ def main():
         summary = record(fold, test_ids[fold-1], evaluation[2])
         if fold >= len(existing):
             save_summary(summary)
-        if summary["stop"]:
+        if summary["stop"] or fold == fold_limit:
             raise RecallBoundReached
         return evaluation
 
@@ -159,7 +163,7 @@ def main():
                     summary = record(fold, test_ids[fold-1], row["metrics"])
                     if summary["stop"]:
                         break
-                assert summary == expected and (summary["stop"] or len(results) == args.validation)
+                assert summary == expected and (summary["stop"] or len(results) == fold_limit)
                 print("Verified split IDs, score files, confusion counts and recall bound", flush=True)
                 return
             if existing and options.replay_saved:
@@ -169,7 +173,7 @@ def main():
                         assert native["total_predictions"] == len(saved["ids"])
                     summary = record(fold, test_ids[fold-1], native)
                 save_summary(summary)
-                if summary["stop"] or len(results) == args.validation:
+                if summary["stop"] or len(results) == fold_limit:
                     return
                 results.clear()
             with (patch.object(author, "prepare_data", return_value=dataset),
