@@ -34,11 +34,6 @@ if (-not (Test-Path -LiteralPath $result)) {
         $_ -match '^=== Cross Validation Fold|^Epoch [0-9]+,'
     } | Select-Object -Last 1
     Send-Progress "$folds/5 verified folds. Latest training log: $status"
-    Wait-Process -Id $live.ProcessId -Timeout 1720 -ErrorAction SilentlyContinue
-    if (Get-Process -Id $live.ProcessId -ErrorAction SilentlyContinue) { return }
-}
-if (-not (Test-Path -LiteralPath $result)) {
-    Send-Progress 'Coverage run exited without result.json. Inspect the error log before interpreting partial scores.'
     return
 }
 & $python -B paper_repro/run_v20_coverage.py verify *> (Join-Path $logs 'v20-coverage-verify.log')
