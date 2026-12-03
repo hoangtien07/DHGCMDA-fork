@@ -5,7 +5,6 @@ $env:PYTHONIOENCODING='utf-8'
 $python=(Resolve-Path '.venv/Scripts/python.exe').Path
 $folder='paper_repro/evidence/table3-v32/loss-cv'
 $task='DHGCMDA loss CV progress'
-$tab='term_0a017e29-9716-42dc-b8c1-27c4abb57106'
 $cli="$env:LOCALAPPDATA\Programs\orca\resources\bin\orca.exe"
 $done=$false
 try {
@@ -60,6 +59,10 @@ try {
     }
     $message=$lines -join '. '
 } catch {$message="Loss CV requires attention. $($_.Exception.Message)"}
+$inventory=& $cli terminal list --json | ConvertFrom-Json
+$targets=@($inventory.result.terminals | Where-Object {$_.tabId -eq 'f60583aa-2104-4d0b-bba8-0820ba5d9da3' -and $_.agentIdentity -eq 'codex'})
+if ($targets.Count -ne 1) {throw 'Coordinating tab has no unique live Codex terminal'}
+$tab=$targets[0].handle
 $receipt=& $cli orchestration send --from $tab --to $tab --subject 'DHGCMDA CV loss fold 2' --body $message --json | ConvertFrom-Json
 if (-not $receipt.ok) {throw 'No delivery receipt'}
 Add-Content (Join-Path $PSScriptRoot 'loss-cv-watch.log') "$(Get-Date -Format o) $($receipt.result.messageId) $message"
