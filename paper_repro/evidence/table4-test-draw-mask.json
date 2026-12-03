@@ -1,0 +1,152 @@
+{
+  "v20": {
+    "folds": [
+      {
+        "fold": 0,
+        "pool_1": 187290,
+        "pool_10": 184311,
+        "sample_size": 11080,
+        "sample_shared": 811,
+        "sampled_from_restored_pairs": 170,
+        "pool_fit_only": 188477,
+        "fit_only_sample_outside_ten_pool": 259
+      },
+      {
+        "fold": 1,
+        "pool_1": 187288,
+        "pool_10": 184315,
+        "sample_size": 11060,
+        "sample_shared": 742,
+        "sampled_from_restored_pairs": 195,
+        "pool_fit_only": 188479,
+        "fit_only_sample_outside_ten_pool": 231
+      },
+      {
+        "fold": 2,
+        "pool_1": 187283,
+        "pool_10": 184301,
+        "sample_size": 11150,
+        "sample_shared": 772,
+        "sampled_from_restored_pairs": 183,
+        "pool_fit_only": 188470,
+        "fit_only_sample_outside_ten_pool": 225
+      },
+      {
+        "fold": 3,
+        "pool_1": 187286,
+        "pool_10": 184321,
+        "sample_size": 11080,
+        "sample_shared": 861,
+        "sampled_from_restored_pairs": 209,
+        "pool_fit_only": 188477,
+        "fit_only_sample_outside_ten_pool": 247
+      },
+      {
+        "fold": 4,
+        "pool_1": 187292,
+        "pool_10": 184335,
+        "sample_size": 11130,
+        "sample_shared": 733,
+        "sampled_from_restored_pairs": 177,
+        "pool_fit_only": 188472,
+        "fit_only_sample_outside_ten_pool": 230
+      }
+    ]
+  },
+  "v32": {
+    "folds": [
+      {
+        "fold": 0,
+        "pool_1": 97419,
+        "pool_10": 80289,
+        "sample_size": 67310,
+        "sample_shared": 46438,
+        "sampled_from_restored_pairs": 11832,
+        "pool_fit_only": 104650,
+        "fit_only_sample_outside_ten_pool": 15720
+      },
+      {
+        "fold": 1,
+        "pool_1": 97455,
+        "pool_10": 80210,
+        "sample_size": 67500,
+        "sample_shared": 46665,
+        "sampled_from_restored_pairs": 11967,
+        "pool_fit_only": 104631,
+        "fit_only_sample_outside_ten_pool": 15797
+      },
+      {
+        "fold": 2,
+        "pool_1": 97475,
+        "pool_10": 80322,
+        "sample_size": 67600,
+        "sample_shared": 46836,
+        "sampled_from_restored_pairs": 11862,
+        "pool_fit_only": 104621,
+        "fit_only_sample_outside_ten_pool": 15651
+      },
+      {
+        "fold": 3,
+        "pool_1": 97441,
+        "pool_10": 80151,
+        "sample_size": 67570,
+        "sample_shared": 46747,
+        "sampled_from_restored_pairs": 12122,
+        "pool_fit_only": 104624,
+        "fit_only_sample_outside_ten_pool": 15870
+      },
+      {
+        "fold": 4,
+        "pool_1": 97471,
+        "pool_10": 80180,
+        "sample_size": 67450,
+        "sample_shared": 46697,
+        "sampled_from_restored_pairs": 11947,
+        "pool_fit_only": 104636,
+        "fit_only_sample_outside_ten_pool": 15696
+      }
+    ],
+    "pilot_fold0": {
+      "ten": {
+        "epoch": 30,
+        "threshold": 0.05090555548667908,
+        "metrics": {
+          "aupr": 0.8685318719975083,
+          "auc": 0.875815708465369,
+          "f1": 0.8031841246239948
+        }
+      },
+      "one": {
+        "epoch": 30,
+        "threshold": 0.05084703117609024,
+        "metrics": {
+          "aupr": 0.8685291333477926,
+          "auc": 0.8758267722951562,
+          "f1": 0.8035116776686886
+        }
+      },
+      "fit_only": {
+        "epoch": 30,
+        "threshold": 0.05058424919843674,
+        "metrics": {
+          "aupr": 0.8687014422194741,
+          "auc": 0.8759294522408331,
+          "f1": 0.8038554562106212
+        }
+      },
+      "control_max_archive_score_diff": 0.007190696895122528,
+      "control_archive_epoch_match": true,
+      "control_archive_threshold_diff": 0.002616874873638153,
+      "one_minus_ten": {
+        "aupr": -2.738649715672281e-06,
+        "auc": 1.1063829787105739e-05,
+        "f1": 0.00032755304469378466
+      },
+      "fit_only_minus_ten": {
+        "aupr": 0.00016957022196584237,
+        "auc": 0.00011374377546402581,
+        "f1": 0.0006713315866263558
+      }
+    }
+  }
+}

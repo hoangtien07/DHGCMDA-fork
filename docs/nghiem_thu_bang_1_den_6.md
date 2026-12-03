@@ -45,3 +45,27 @@ Lệnh sau chấm lại từ gốc checkout bằng môi trường Python của d
 ```powershell
 .venv/Scripts/python -B paper_repro/check_table4_pair_visibility.py
 ```
+
+## Bảng 4 khi thay số lượt test dùng để loại cặp khỏi tập huấn luyện R4
+
+Trong R4, bước lấy mẫu cho loss tồn tại loại trước các cặp xuất hiện trong validation, test và cả mười lượt lấy mẫu test bổ sung. Vì vậy lựa chọn mẫu để **đánh giá** có thể thay đổi tập cặp dùng để **huấn luyện**, ngay cả khi giữ nguyên toàn bộ bộ ba dương và seed. Phép đối chứng thứ nhất giảm mười lượt bổ sung xuống lượt đầu. Phép thứ hai lấy mẫu từ toàn bộ cặp chưa ghi nhận trong fit. Cả ba cấu hình cùng dùng một quy tắc chọn epoch và ngưỡng từ validation. [Hàm huấn luyện R4](../faithful_repro/code/faithful_r4.py)
+
+Đếm theo ID cặp trên năm fold seed 1234, chín lượt bổ sung loại thêm 2.957–2.982 cặp ứng viên mỗi fold v2.0 (1,58–1,59%) và 17.130–17.291 cặp mỗi fold v3.2 (17,58–17,74%). Mẫu số là số cặp còn đủ điều kiện khi chỉ dùng một lượt bổ sung. Riêng fold 0 v3.2, tập ứng viên giảm từ 97.419 xuống 80.289 cặp. Cả hai cấu hình lấy 67.310 cặp để tính loss tồn tại. Khi chỉ dùng một lượt bổ sung, 11.832 cặp thực sự được lấy từ phần vừa được đưa trở lại tập ứng viên.
+
+Chọn trước fold 0 v3.2 để đo tác động sau huấn luyện. Chấm các mô hình R4 seed 1234 trên **cùng ID của cả mười lượt test**. F1 dùng ngưỡng validation riêng của mỗi mô hình. Với cấu hình chỉ dùng fit, script thay đúng một tensor ID đầu vào loss tồn tại và kiểm vị trí thay bằng cách khớp toàn bộ ma trận ID gốc. Quy tắc này cho phép một cặp chưa có nhãn dương ở fit được lấy làm mẫu âm dù nó có liên kết ở test. Đếm theo cặp phân biệt trên fold 0, điều đó xảy ra với 948 trong 1.479 cặp dương test chưa có liên kết nào ở fit.
+
+| Quy tắc lấy mẫu huấn luyện | Ngưỡng validation | AUPR | AUC | F1 |
+|---|---:|---:|---:|---:|
+| R4 gốc, loại cặp theo cả 10 lượt bổ sung | 0,050906 | 0,868532 | 0,875816 | 0,803184 |
+| Loại cặp theo 1 lượt bổ sung | 0,050847 | 0,868529 | 0,875827 | 0,803512 |
+| Chỉ dùng ID dương của fit để xác định tập ứng viên | 0,050584 | 0,868701 | 0,875929 | 0,803855 |
+
+Cả ba cấu hình đều chọn epoch 30. So với R4 gốc chạy cùng môi trường, chỉ dùng fit cho AUPR cao hơn 0,000170, AUC cao hơn 0,000114 và F1 cao hơn 0,000671. Đối chứng mười lượt cho cùng epoch với kho cũ, nhưng điểm từng bộ ba lệch tối đa 0,007191 và F1 thấp hơn 0,002667. Nguyên nhân chênh giữa đối chứng mới và kho cũ chưa xác định. Hai lần chạy mới độc lập, trong đó một lần dùng các đầu vào trích từ Git, cho cùng SHA-256 của toàn bộ JSON.
+
+**Quyết định sau pilot.** R4 dùng thông tin phân hoạch test khi xác định cặp âm huấn luyện. Trên fold 0 v3.2, bỏ sự phụ thuộc này ở riêng loss tồn tại làm thay đổi nhiều cặp âm, còn cả ba chỉ số dịch dưới 0,001. Tác động trung bình trên năm fold và quy tắc thật của tác giả vẫn chưa xác định. [Mã chạy đối chứng](../paper_repro/check_table4_test_draw_mask.py) · [Số liệu từng fold và pilot](../paper_repro/evidence/table4-test-draw-mask.json)
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+.venv/Scripts/python -B paper_repro/check_table4_test_draw_mask.py
+```
