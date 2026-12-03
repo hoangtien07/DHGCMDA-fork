@@ -1,5 +1,6 @@
 """Sequential CPU replay with fold-boundary checkpoints and a matched control."""
 import argparse
+from contextlib import nullcontext
 import inspect
 import random
 import sys
@@ -34,6 +35,24 @@ def bounds(rows):
                (sum(r["metrics"][k] for r in rows)+5-len(rows))/5] for k in TARGET}
 
 
+def use_fit_class_counts(batch):
+    ids = batch[2][0]
+    labels = batch[4][tuple(ids.T)].long()
+    counts = torch.bincount(labels, minlength=5)[1:].double()
+    assert counts.tolist() == [1065, 134, 2528, 837]
+    beta = .99999
+    raw = (1 - beta) / -torch.expm1(counts * np.log(beta))
+    weights = (4 * raw / raw.sum()).float()
+    criterion = runner.author.SimplifiedMultiTypeAssociationLoss
+    original = criterion.__init__
+
+    def with_fit_weights(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        self.class_weights.copy_(weights)
+
+    return patch.object(criterion, "__init__", with_fit_weights)
+
+
 def run(arm,args,dataset,verify):
     folder = OUT/arm
     folder.mkdir(exist_ok=True)
@@ -50,7 +69,8 @@ def run(arm,args,dataset,verify):
     scope = dict(vars(hetero_model), transform=transform)
     exec(compile(source.replace(key,"transform(self,type_logits / temperature)"),"<loss-cv>","exec"),scope)
     rows=[]
-    for fold in (range(2,3) if arm=="matched" else range(1,6)):
+    paired_only = arm in ("matched", "fit-weights")
+    for fold in ([2] if paired_only else range(1,6)):
         batch=data[fold-1]
         ids=batch[3][0].numpy()
         path=folder/f"fold{fold}.npz"
@@ -62,8 +82,11 @@ def run(arm,args,dataset,verify):
             restore(rng)
         else:
             assert not verify, f"Missing fold {fold}"
-            if arm=="matched":
-                restore(OUT/"release/rng1.npz")
+            if paired_only:
+                control_dir = OUT / ("logits" if arm == "fit-weights" else "release")
+                state = control_dir / "rng1.npz"
+                assert runner.sha(state) == read_json(control_dir / "fold1.json")["rng_sha256"]
+                restore(state)
             first.clear()
             print(f"Starting {arm} fold {fold}",flush=True)
             model=runner.author.HeterogenousGraphCLAMIR(args.mi_num,args.dis_num,[256,256],64,args).float()
@@ -72,7 +95,8 @@ def run(arm,args,dataset,verify):
                          fit_inputs=digest_tensors([*batch[2],batch[4]]))
             opt=torch.optim.AdamW(model.parameters(),lr=.0001,weight_decay=1e-5)
             torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode="min",factor=.8,patience=50)
-            with patch.object(predictor,"forward",scope["forward"]):
+            weight_context = use_fit_class_counts(batch) if arm == "fit-weights" else nullcontext()
+            with weight_context, patch.object(predictor,"forward",scope["forward"]):
                 pred,steps=runner.train_full_fold(runner.author.train_epoch_optimized,model,batch,opt,args)
             evaluated=runner.author.evaluate_optimized_with_comprehensive_metrics(*pred)[2]
             arrays=dict(ids=ids,truth=pred[0].numpy(),scores=pred[2].numpy(),optimizer_steps=steps)
@@ -96,6 +120,8 @@ def run(arm,args,dataset,verify):
             for k in TARGET:
                 np.testing.assert_allclose([item["native"][k],native[k]],m[k],atol=1e-12,rtol=0)
         row={**item,"metrics":m,"confusion":cm}
+        if arm == "fit-weights":
+            assert row["first"] == read_json(OUT / "logits/fold2.json")["first"]
         if marker.exists():
             assert row==item
         else:
@@ -105,7 +131,7 @@ def run(arm,args,dataset,verify):
         rows.append(row)
         intervals=bounds(rows)
         excluded=any(lo>TARGET[k]+.1 or hi<TARGET[k]-.1 for k,(lo,hi) in intervals.items())
-        if (arm=="release" and fold==2) or arm=="matched" or (arm=="logits" and excluded):
+        if (arm=="release" and fold==2) or paired_only or (arm=="logits" and excluded):
             break
     result=dict(folds=len(rows),bounds=intervals,excluded=excluded) if arm=="logits" else dict(folds=len(rows))
     dest=folder/"completion.json"
@@ -113,11 +139,19 @@ def run(arm,args,dataset,verify):
         assert read_json(dest)==result
     else:
         write_json(dest,result)
+    if arm == "fit-weights":
+        from finish_loss_cv import paired
+        comparison = paired(arm, control="logits")
+        path = folder / "paired.json"
+        if verify:
+            assert read_json(path) == comparison
+        else:
+            write_json(path, comparison)
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("arm",choices=["release","logits","matched"])
+    parser.add_argument("arm",choices=["release","logits","matched","fit-weights"])
     parser.add_argument("--verify",action="store_true")
     options=parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:

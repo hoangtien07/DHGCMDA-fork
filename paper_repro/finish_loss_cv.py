@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import argparse
 
 
-def paired(arm):
+def paired(arm, control="release"):
     rows = []
     calls = []
-    for name in ("release",arm):
+    for name in (control,arm):
         record = read_json(OUT/name/"fold2.json")
         with np.load(OUT/name/"fold2.npz") as z:
             if calls:
