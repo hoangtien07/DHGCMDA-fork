@@ -1302,36 +1302,16 @@ def build_section_3(doc, baseline, ablation):
                   '(-3.7%) và w/o DV (-2.0%) đều HURT đúng paper (2/5 match), trong khi w/o CL/'
                   'HGT/HGCN vẫn reversed.')
 
-    add_heading(doc, '3.4.9.3. M14 — Multi-seed: reversal REAL hay NOISE?', level=4)
+    add_heading(doc, '3.4.9.3. M14 — Chênh lệch Top-1 F1 theo seed', level=4)
     ms_verify = _safe_load_json(RESULTS_DIR / 'multiseed_ablation_verify.json')
     if ms_verify:
-        add_para(doc, 'Để resolve câu hỏi "ablation reversal có phải noise của single-seed?", '
-                      'chạy baseline + no_cl + no_hgt × 4 seeds {0, 1, 42, 1234} với config '
-                      'reference (exist_weight=0.1). Tính delta (ablation - baseline) per seed, '
-                      'rồi mean ± std.')
-        import statistics as _stat
-        dcl = ms_verify.get('delta_no_cl', [])
-        dhgt = ms_verify.get('delta_no_hgt', [])
-        def _stats(d):
-            if len(d) < 2:
-                return (0, 0)
-            return (sum(d) / len(d), _stat.stdev(d))
-        mcl, scl = _stats(dcl)
-        mhgt, shgt = _stats(dhgt)
-        ms_rows = [
-            ['w/o CL', f'{mcl*100:+.2f}%', f'{scl*100:.2f}%', f'{2*scl*100:.1f}%',
-             'REAL' if abs(mcl) > 2*scl else 'NOISE'],
-            ['w/o HGT', f'{mhgt*100:+.2f}%', f'{shgt*100:.2f}%', f'{2*shgt*100:.1f}%',
-             'REAL' if abs(mhgt) > 2*shgt else 'NOISE'],
-        ]
-        add_table(doc, ['Variant', 'Mean Δ', 'Std', '2σ', 'Verdict'], ms_rows,
-                  caption='Bảng 12g. Multi-seed verification (4 seeds): reversal REAL/NOISE.')
-        add_para(doc, '**Verdict: ablation reversal là REAL, KHÔNG phải noise.** Cả w/o CL '
-                      '(mean +4.5%, > 2σ=3.6%) và w/o HGT (mean +7.0%, > 2σ=3.6%) đều có delta '
-                      'dương robust qua 4 seeds (8/8 delta dương). Đây là evidence MẠNH NHẤT: '
-                      'finding "ablation pattern ngược paper Fig.4" đã được verify multi-seed, '
-                      'là legitimate observation về implementation gap với paper, KHÔNG phải '
-                      'artifact đo lường.')
+        ms_rows = [[str(seed), f'{dcl:+.4f}', f'{dhgt:+.4f}']
+                   for seed, dcl, dhgt in zip(ms_verify['seeds'], ms_verify['delta_no_cl'],
+                                               ms_verify['delta_no_hgt'], strict=True)]
+        add_table(doc, ['Seed', 'Δ F1 bỏ CL', 'Δ F1 bỏ HGT'], ms_rows,
+                  caption='Bảng 12g. Top-1 F1 của biến thể trừ mô hình đầy đủ, exist_weight=0,1.')
+        add_para(doc, 'Dòng từng ghi seed 1 lấy số từ Plan C có seed 1234 và cache chia fold cũ. '
+                      'Các chênh lệch trong bảng mô tả fork trên những seed đã chạy.')
     else:
         add_para(doc, '⚠ Chưa có kết quả multi-seed verification.', italic=True)
 
@@ -1386,11 +1366,9 @@ def build_section_3(doc, baseline, ablation):
     ]
     add_table(doc, ['Variant', 'Top-1 F1', 'Δ vs baseline'], rebuild_rows,
               caption='Bảng 12i. True architecture rebuild ablation (Plan E, verdict D_strong_negative).')
-    add_para(doc, '→ Ablation reversal **PERSIST cả với true rebuild**. Kết hợp 4 evidence độc '
-                  'lập: (1) additive switch, (2) true rebuild, (3) multi-seed (H-2: 8/8 delta '
-                  'dương >2σ), (4) 2 loss modes (Plan F). Reversal là **genuine property của '
-                  'data/architecture**, KHÔNG phải artifact. Đây là kết luận TERMINAL — không '
-                  'thể match paper Fig.4 với code public.')
+    add_para(doc, 'Các lượt rebuild trong bảng cho F1 tăng sau khi thay từng thành phần. '
+                  'Kết quả phụ thuộc vào thành phần thay thế, dữ liệu và scorer của từng triển khai. '
+                  'Giao thức đã tạo Hình 4 của bài vẫn chưa xác định.')
 
     add_heading(doc, '3.4.11.2. Giới hạn đạt được (hard limits)', level=4)
     add_para(doc, 'Trần reproduce **KHÔNG có author cooperation: 72-75% lý thuyết, 62-68% thực '

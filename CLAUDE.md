@@ -235,11 +235,9 @@ Files mới: run_a16_loss_sweep.ps1, results/a16_v32_loss_reweight.json, tflp_se
 ### H-1 (M5) — exist_weight fix: ĐÓNG GAP v2.0
 `--exist_weight 0.1` → Top-1 F1 **0.5996 vs paper 0.5970 (+0.4%)** (từ -7.5%). Với w=0.1, no_avf -3.7% + no_dv -2.0% HURT đúng paper (2/5 ablation match).
 
-### H-2 (M14) — Multi-seed verify: reversal REAL
-2 ablation × 4 seeds {0,1,42,1234} @ exist_weight=0.1:
-- no_cl mean Δ **+4.52%** (>2σ=3.6%) → REAL
-- no_hgt mean Δ **+7.01%** (>2σ=3.6%) → REAL
-- 8/8 deltas dương → ablation reversal là **legitimate finding, multi-seed verified**, KHÔNG phải noise.
+### H-2 (M14) — Đối chiếu ba seed trong log
+
+Với exist_weight=0,1, bỏ CL làm Top-1 F1 tăng trung bình **0,05060**, bỏ HGT làm tăng **0,07823** qua ba seed 0, 42 và 1234. Cả sáu chênh lệch đều dương trong fork. Ba log Plan C có F1 0,5996 / 0,6286 / 0,6452 ghi seed 1234 và dùng cache chia fold phiên bản cũ. [Kiểm tra Hình 4](docs/nghiem_thu_hinh_2_den_4.md)
 
 ### H-3 (M1) — Multi-label BCE: KHÔNG unlock v3.2
 `v3.2_wang_multilabel/` (16,341 triplets, multi-label preserved) + `--loss_mode multilabel_bce` + multi-hot target [713,447,5]. Fold-1: AUC 0.9127, **Top-1 F1=0.0** → collapse PERSIST. M1 cần thiết nhưng KHÔNG đủ. Root cause v3.2 sâu hơn (architecture/paper trick chưa document). Killed sau fold 1 (consistent với mọi v3.2 run trước → conclusive).

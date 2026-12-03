@@ -1,7 +1,6 @@
 # Plan H-2: Multi-seed verification of ablation reversal (M14).
-# Question: is the "ablation IMPROVES Top-1 F1" reversal REAL or NOISE?
-# Run baseline + no_cl + no_hgt at exist_weight=0.1 (matched config) across 3 NEW seeds.
-# seed=1 already have: baseline 0.5996, no_cl 0.6286, no_hgt 0.6452.
+# Compare baseline, no_cl and no_hgt at exist_weight=0.1 across seeds 0, 42 and 1234.
+# The earlier Plan C logs used seed 1234 and the legacy split cache.
 # Parallel 2 jobs.
 
 $ErrorActionPreference = 'Stop'

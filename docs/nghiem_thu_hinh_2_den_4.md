@@ -75,3 +75,31 @@ So với hàng **DHGCMDA đầy đủ** (0,6005 / 0,5253 / 0,5678), chấm cùng
 Mã tái kiểm xác minh hash của tệp điểm và các gói dữ liệu, căn lại thứ tự năm kênh bằng tên, kiểm theo ID rằng mỗi cặp dương xuất hiện đúng một lần trên mỗi lượt năm fold. Đối với 30 tệp outer-refit, precision theo cặp và F1 điều hòa tính lại cũng khớp từng fold với any-hit và micro-F1 trong kết quả gốc. Mọi ứng viên mô hình đều có Top-1 duy nhất. Một cặp hòa điểm xuất hiện ở đối chứng tần suất kết hợp post-review seed 2025, được xử lý theo thứ tự sắp xếp của evaluator SPLD. Các cột trên hình vẫn chưa có scorer tác giả để đối chiếu. [Giao thức outer-refit](../faithful_repro/independent_v32_outer_refit_20261117/PROTOCOL.md) · [Gói post-review](../paper_repro/evidence/post-review/README.md)
 
 **Quyết định nghiệm thu.** Giữ mức tái hiện một phần. Khi báo độ gần, ghi cả ba sai lệch và dung sai đã chọn. Khi đánh giá ablation, báo chênh lệch so với mô hình đầy đủ trên cùng ID và cùng cách chấm, đồng thời xác minh thành phần bị tắt. Trong trường hợp chỉ có các số tổng hợp của hình, chiều và độ lớn hiệu ứng của tác giả đọc được từ thanh, còn độ biến thiên theo fold vẫn chưa xác định. Lệnh `.venv/Scripts/python -B paper_repro/evidence/figure4/rescore_archives.py` in toàn bộ kết quả theo seed, cả các đối chứng và số trường hợp hòa điểm. [Mã tái kiểm](../paper_repro/evidence/figure4/rescore_archives.py)
+
+## Hình 4a v2.0 · Chênh lệch khi bỏ từng thành phần
+
+Trong hai kho có đủ năm ablation, mỗi kho khớp chiều thay đổi F1 của **hai trong năm** biến thể, nhưng hai tập biến thể đó khác nhau. Δ bên dưới là F1 của biến thể trừ F1 của mô hình đầy đủ **trong chính giao thức đó**. Số trong ngoặc là số fold có Δ âm trên năm fold. Bài chỉ cho số tổng hợp. [Hình 4a bản xuất bản, trang 18](https://pmc-oa-opendata.s3.amazonaws.com/PMC13169815.1/PMC13169815.1.pdf#page=18)
+
+| Thành phần bỏ | Δ F1 trong hình | Fork K=7, seed 1 | Triển khai độc lập K=13, seed 1234 |
+|---|---:|---:|---:|
+| CL | −0,0238 | +0,0188 (1/5) | +0,0050 (2/5) |
+| HGCN | −0,0356 | +0,0046 (3/5) | −0,0123 (3/5) |
+| AVF | −0,0149 | −0,0067 (4/5) | +0,0668 (0/5) |
+| HGT | −0,0487 | +0,0557 (1/5) | −0,0363 (4/5) |
+| DV | −0,0609 | −0,0043 (3/5) | +0,0111 (2/5) |
+
+**Hai mốc đầy đủ khác nhau.** F1 trong bài là 0,5970, fork đạt 0,5909 và triển khai độc lập đạt 0,4091. Fork dùng nhãn scalar, loss tồn tại 0,3, 650 epoch và cùng thông báo cache seed 1. Mã trainer, model, scorer, loader và dữ liệu v2.0 trùng giữa hai commit lưu baseline và ablation. Chênh lệch từng fold của fork ghép theo số fold trên log, mỗi F1 làm tròn bốn chữ số. Log không chứa danh sách ID test để xác minh trực tiếp từng cặp. Bản độc lập dùng nhãn đa loại, early stopping và năm fold cỡ 300/300/300/299/299. Dựng lại 1.498 ID từ tensor và thuật toán chia seed 1234 cho phép khôi phục số trúng nguyên từng loại từ recall từng fold. Tổng số trúng và support tính lại đúng P, R và F1 ở cả 30 dòng fold. Tệp baseline độc lập cũ thiếu hai trường cấu hình xuất hiện ở năm ablation, là chế độ tổng của loss tái dựng và cờ chẩn đoán rò rỉ; phép đối chiếu dùng giá trị mặc định tương ứng của mã lưu và mô tả trong kết quả. [Log và kết quả fork](../results/fig4_verify_summary.json) · [Mã round 2](../faithful_repro/code/faithful_round2.py) · [Kết quả baseline độc lập](../faithful_repro/results/v2.0_type_none_s1234.json)
+
+| Can thiệp | Fork K=7 | Triển khai độc lập K=13 |
+|---|---|---|
+| CL | Đặt hai loss đối sánh trả về bằng 0, giữ hai nhánh tạo đặc trưng | Đặt λ₁ và λ₂ bằng 0, bỏ tính loss đối sánh chéo |
+| HGCN | Thay bốn ma trận lan truyền bằng ma trận đơn vị | Thay bằng lan truyền GCN trên đồ thị KNN cosine đối xứng |
+| AVF | Lấy trung bình hai view | Nối hai vector đặc trưng; kích thước đầu vào các tầng sau tăng gấp đôi |
+| HGT | Bỏ các lớp HGT, giữ phép biến đổi nút | Bỏ các block HGT, giữ phép chiếu tuyến tính trước predictor |
+| DV | Dùng lại ma trận đồ thị view 1 cho view 2 | Chọn riêng view 1 khi mã hóa và hợp nhất |
+
+Ví dụ, Hình 4 mô tả w/o AVF là **nối đặc trưng**. Ở nhánh độc lập có phép nối này, F1 tăng ở **cả năm fold**; ở fork dùng trung bình, F1 giảm ở bốn fold. Các nhánh cũng khác nhau về baseline, split và scorer, nên chưa thể quy chênh lệch giữa hai kho cho riêng phép nối. Với HGT, kết quả trái chiều giữa hai kho giới hạn kết luận “bỏ HGT làm tăng F1” vào đúng cấu hình fork đã đo. [Mã fork tại commit lưu kết quả](https://github.com/hoangtien07/DHGCMDA-fork/blob/2620c57/hetero_model.py) · [Giao thức độc lập](../faithful_repro/PROGRESS.md)
+
+**Đính chính lịch sử H-2 ở loss tồn tại 0,1.** Tổng hợp cũ ở commit `fcb2b2c` gán ba giá trị Plan C 0,5996 / 0,6286 / 0,6452 cho seed 1. Cả ba log ghi **seed 1234**; bản mã khi ấy khởi tạo seed huấn luyện 1234, dùng seed 0 khi tạo phân hoạch và có khóa cache không chứa seed. Tách Plan C khỏi H-2 cho **ba seed 0, 42, 1234** có log xác nhận riêng. Chênh lệch F1 khi bỏ CL là +0,0708 / +0,0397 / +0,0413, trung bình **+0,05060**. Khi bỏ HGT, các số là +0,0842 / +0,0829 / +0,0676, trung bình **+0,07823**. Đây là sáu chênh lệch trung bình dương trong fork; ở cấp fold, số dương là 13/15 cho CL và 14/15 cho HGT. Độ bất định của hiệu ứng ở phân hoạch công bố vẫn chưa biết. [Tổng hợp H-2 đã sửa](../results/multiseed_ablation_verify.json) · [Mã tổng hợp cũ](https://github.com/hoangtien07/DHGCMDA-fork/blob/fcb2b2c/summarize_multiseed_ablation.py)
+
+Tái kiểm bảng và các chênh lệch P/R/F1 bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/check_v20_ablations.py`. Tái tạo JSON H-2 từ gốc repo bằng `.venv/Scripts/python -B summarize_multiseed_ablation.py`. [Mã kiểm từng fold](../paper_repro/evidence/figure4/check_v20_ablations.py)
