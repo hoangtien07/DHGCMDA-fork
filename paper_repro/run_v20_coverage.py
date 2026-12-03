@@ -99,7 +99,26 @@ def write_report(rows, old_native):
     for i, row in enumerate(rows, 1):
         p, r, f = row["all"]["prf"]
         lines.append(f"| {i} | {row['all']['n']} | {p:.5f} | {r:.5f} | {f:.5f} | {row['old_after']['hits']} | {row['added']['hits']}/{row['added']['n']} |")
-    lines.extend(["", f"Khớp bốn chữ số theo thứ tự P/R/F1: {rounded}. Trong dung sai 0,1: {within}.",
+    shared = np.mean([row["old_after"]["prf"] for row in rows], axis=0)
+    added = np.mean([row["added"]["prf"] for row in rows], axis=0)
+    # Exact fold-wise decomposition of the mean accuracy change.
+    composition = np.mean([row["added"]["n"] / row["all"]["n"]
+                           * (row["added"]["prf"][0] - row["old_after"]["prf"][0]) for row in rows])
+    np.testing.assert_allclose(avg[0]-base[0], shared[0]-base[0]+composition, atol=1e-14, rtol=0)
+    closer = [k for k, change, old in zip(METRICS, diff, base-TARGET) if abs(change) < abs(old)]
+    def flags(values):
+        return " / ".join("có" if yes else "không" for yes in values)
+    lines.extend(["", "## Đối chiếu trước quyết định v3.2", "",
+                  f"Trên riêng các ID cũ, P/R/F1 trước và sau là {fmt(base)} và {fmt(shared)}. "
+                  f"Trên riêng các ID bổ sung đạt {fmt(added)}. Mỗi bộ số lấy trung bình đều năm fold, "
+                  "recall của nhóm chỉ xét những lớp có mặt trong nhóm ở fold đó.",
+                  f"Chênh P chung {fmt([avg[0]-base[0]])} bằng thay đổi trên các ID cũ "
+                  f"{fmt([shared[0]-base[0]])} cộng phần thay đổi do đưa nhóm mới vào trung bình {fmt([composition])}.",
+                  f"Chênh P/R/F1 so với Bảng 3 là {fmt(diff)}. Khớp bốn chữ số: {flags(rounded)}. "
+                  f"Trong dung sai 0,1: {flags(within)}. Số chỉ số tiến gần số công bố hơn C1 cũ: {len(closer)}/3 "
+                  f"({', '.join(closer) if closer else 'không có'}).",
+                  "Kết quả trên các ID cũ bao gồm cả thay đổi số mẫu fit, mẫu âm được lấy theo tỷ lệ và quỹ đạo tối ưu. "
+                  "Việc chấm thêm ID mới cũng thay đổi thành phần test. Một seed v2.0 chưa đủ để suy ra độ lớn hiệu ứng ở v3.2.",
                   "Đồ thị chứa nhãn test theo mã phát hành. Fold được xây từ C1 cũ và các cặp bổ sung. "
                   "Phép đối chiếu chưa xác định được scorer hoặc fold của lần công bố.",
                   "", "[Giao thức](protocol.md) · [Điểm từng nhóm, số đếm và ma trận nhầm lẫn](result.json)"])
