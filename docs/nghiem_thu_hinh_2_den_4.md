@@ -28,3 +28,24 @@ Ví dụ, bản đầy đủ v3.2 in P = 0,6005, R = 0,5253 và F1 = 0,5678. Nga
 **Quyết định.** Giữ mức tái hiện một phần. Một lần huấn luyện khác có thể cho điểm gần hơn nhưng không thể phân biệt cách gộp chỉ từ độ gần đó. Dữ liệu phân biệt trực tiếp nhất cho Hình 4a là P, R, F1 trước khi gộp và trọng số cho cùng một biến thể v3.2. Nếu chỉ có một fold, có thể kiểm công thức trong fold ấy. Để kiểm cách gộp thành ba thanh công bố cần đủ các đơn vị tham gia trung bình hoặc thống kê đủ tương đương.
 
 Từ gốc repo, chạy `.venv/Scripts/python -B paper_repro/evidence/figure4/check_harmonic.py` để tính lại 12 cận. Lệnh này dùng thư viện chuẩn Python 3.10 trở lên. Hai phép kiểm Hình 2 và Hình 3 ở các liên kết trên cần môi trường dự án và bản clone có lịch sử Git.
+
+## Kiểm tiếp Hình 4a v3.2 bằng mẫu số của SPLD
+
+Trong mã SPLD đã thu hồi, một fold có h lần đoán trúng trên n cặp mang tổng cộng t nhãn thật sẽ cho P = h/n và micro-R = h/t. Đầu ra thứ ba của mã là recall trung bình theo cặp. Hai phép kiểm dưới đây chỉ cần P và R để loại khả năng khớp chính xác. Khi tính dung sai cho cả ba ô, dùng giả thuyết bổ sung F1 = 2h/(n+t) trong từng fold rồi lấy trung bình đều. [Evaluator SPLD](../forensics/spld_recovered/SPLDHyperAWNTF/expriment.py)
+
+**Gộp mọi cặp trước khi chấm.** Nếu các biến thể dùng cùng cặp và cùng nhãn, P/R luôn bằng t/n khi có ít nhất một lần trúng. Với sai số làm tròn ±0,00005 cho cả P và R, mô hình đầy đủ đòi t/n trong [1,14295232; 1,14336030], còn w/o HGCN đòi [1,15033012; 1,15076704]. Hai khoảng rời nhau. Riêng hai hàng này đã loại được giả thuyết gộp trên một tập chung cho toàn bộ panel, kể cả khi chưa biết tập đó có những ID nào. Lập luận về tỷ số cố định chỉ áp dụng khi gộp cặp trước.
+
+**Chấm từng fold rồi lấy trung bình.** Với mỗi biến thể, cho phép chọn tùy ý một trong năm loại trên từng cặp. Tính sai lệch nhỏ nhất có thể đạt, đo bằng sai lệch tuyệt đối lớn nhất trong ba ô P/R/F1 so với số in. Năm fold SPLD seed 0 phủ đủ 8.735 cặp. Năm fold seed 1234 phủ 7.855 cặp chung của K*/T*. Hai phân hoạch này có cùng số cặp giữa các fold trong mỗi phân hoạch, nên tổng số trúng xác định P trung bình.
+
+| Biến thể | Sai lệch nhỏ nhất trên SPLD seed 0 | Sai lệch nhỏ nhất trên fold K*/T* |
+|---|---:|---:|
+| DHGCMDA | 0,04238 | 0,04368 |
+| w/o CL | 0,04046 | 0,04183 |
+| w/o HGCN | 0,03782 | 0,03917 |
+| w/o AVF | 0,04118 | 0,04252 |
+| w/o HGT | 0,03828 | 0,03953 |
+| w/o DV | 0,03751 | 0,03878 |
+
+Để kiểm cận, bắt đầu bằng các cặp có đủ năm nhãn, vì mọi dự đoán đều trúng ở đó. Với mỗi tổng số trúng nguyên, xếp các lần trúng còn lại vào fold có t nhỏ nhất trước. Phân bổ này cho micro-R trung bình lớn nhất vì mỗi lần trúng đóng góp 1/(5t). Duyệt hết các tổng có thể cho cận dưới của sai lệch P/R. Mã kiểm dùng phân số chính xác và kiểm lại rằng tồn tại một phân bổ nguyên đạt đúng cận ấy trên **cả ba** chỉ số. Chẳng hạn, với DHGCMDA và SPLD seed 0, số trúng lần lượt là 1.747 / 369 / 1.747 / 1.747 / 5, cho P/R/F1 = 0,642816 / 0,482924 / 0,551512. Đây là phép dựng được phép dùng nhãn thật để tìm giới hạn toán học. Một đối chiếu độc lập bằng quy hoạch tuyến tính nguyên hỗn hợp trên số trúng của năm fold đã khớp cả 12 cực tiểu trong 10⁻⁷. [Mã kiểm và các phân bổ đạt cận](../paper_repro/evidence/figure4/check_spld.py)
+
+**Điểm từ mô hình.** Chấm lại argmax theo ID từ mười tệp điểm lưu cho P/R/F1 của K* là 0,331381 / 0,246470 / 0,282683 và T* là 0,377594 / 0,280925 / 0,322160. Cả hai vượt sai lệch 0,1 ở cả ba ô so với hàng DHGCMDA của Hình 4a. Dung sai 0,1 vì vậy **khả thi về số học** trên hai phân hoạch, nhưng hai bộ dự đoán đã lưu chưa đạt. Đổi dự đoán trên cùng phân hoạch vẫn không thể làm P và micro-R cùng khớp bốn chữ số theo công thức này. Để phân biệt các cách giải thích còn lại, cần biết mẫu số recall và cách gộp thực tế của hình. Chạy lại từ gốc repo bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/check_spld.py`. [Số đếm theo fold và số nhãn của từng cặp](../paper_repro/evidence/table3-v20-coverage/scorers.json)
