@@ -42,7 +42,7 @@ def score(ids, truth, scores, labels):
     return dict(top1_precision=precision, top1_recall=recall, top1_f1=f1), matrix.tolist()
 
 
-def main(*, fold_limit=5):
+def main(*, fold_limit=5, dataset_action=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--verify", action="store_true")
@@ -157,6 +157,9 @@ def main(*, fold_limit=5):
                 fit = split["train"][0].numpy()
                 assert len(np.unique(np.concatenate([fit, ids]), axis=0)) == 5705
                 assert np.all(labels[tuple(ids.T)] > 0)
+            if dataset_action is not None:
+                dataset_action(args,dataset)
+                return
             if options.verify:
                 expected = json.loads((out / "results.json").read_text())
                 for fold, row in enumerate(expected["folds"], start=1):
