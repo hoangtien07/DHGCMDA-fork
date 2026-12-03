@@ -49,3 +49,29 @@ Trong mã SPLD đã thu hồi, một fold có h lần đoán trúng trên n cặ
 Để kiểm cận, bắt đầu bằng các cặp có đủ năm nhãn, vì mọi dự đoán đều trúng ở đó. Với mỗi tổng số trúng nguyên, xếp các lần trúng còn lại vào fold có t nhỏ nhất trước. Phân bổ này cho micro-R trung bình lớn nhất vì mỗi lần trúng đóng góp 1/(5t). Duyệt hết các tổng có thể cho cận dưới của sai lệch P/R. Mã kiểm dùng phân số chính xác và kiểm lại rằng tồn tại một phân bổ nguyên đạt đúng cận ấy trên **cả ba** chỉ số. Chẳng hạn, với DHGCMDA và SPLD seed 0, số trúng lần lượt là 1.747 / 369 / 1.747 / 1.747 / 5, cho P/R/F1 = 0,642816 / 0,482924 / 0,551512. Đây là phép dựng được phép dùng nhãn thật để tìm giới hạn toán học. Một đối chiếu độc lập bằng quy hoạch tuyến tính nguyên hỗn hợp trên số trúng của năm fold đã khớp cả 12 cực tiểu trong 10⁻⁷. [Mã kiểm và các phân bổ đạt cận](../paper_repro/evidence/figure4/check_spld.py)
 
 **Điểm từ mô hình.** Chấm lại argmax theo ID từ mười tệp điểm lưu cho P/R/F1 của K* là 0,331381 / 0,246470 / 0,282683 và T* là 0,377594 / 0,280925 / 0,322160. Cả hai vượt sai lệch 0,1 ở cả ba ô so với hàng DHGCMDA của Hình 4a. Dung sai 0,1 vì vậy **khả thi về số học** trên hai phân hoạch, nhưng hai bộ dự đoán đã lưu chưa đạt. Đổi dự đoán trên cùng phân hoạch vẫn không thể làm P và micro-R cùng khớp bốn chữ số theo công thức này. Để phân biệt các cách giải thích còn lại, cần biết mẫu số recall và cách gộp thực tế của hình. Chạy lại từ gốc repo bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/check_spld.py`. [Số đếm theo fold và số nhãn của từng cặp](../paper_repro/evidence/table3-v20-coverage/scorers.json)
+
+## Đối chiếu bằng dự đoán ngoài tập huấn luyện trên đủ 8.735 cặp
+
+**Một đối chứng dùng tần suất nhãn đạt dung sai 0,1 ở cả 18 ô của Hình 4a v3.2 khi giữ nguyên dự đoán cho cả sáu hàng.** Trong mỗi fold, đối chứng `product_laplace1` đếm loại liên kết theo miRNA, theo bệnh và trên toàn tập huấn luyện. Nó chọn loại có điểm cao nhất theo log(1 + số đếm miRNA) + log(1 + số đếm bệnh) − log(1 + số đếm toàn cục). Tính lại số đếm từ phần bù của các cặp test cho kết quả khớp cả năm tệp nguồn. Cùng một bộ dự đoán cho P = **0,631368**, micro-R = **0,469501**, F1 = **0,538514**. Sai lệch lớn nhất trong 18 ô là **0,092168**, ở precision của w/o DV. Do cả sáu hàng dùng cùng dự đoán, mọi chênh lệch giữa các biến thể của đối chứng đều bằng 0. Dung sai 0,1 đo được độ gần của từng ô nhưng tự nó không kiểm được tác động của việc bỏ một thành phần. [Công thức đối chứng](../faithful_repro/independent_v32_outer_refit_20261117/prior.py) · [Bản chép sáu hàng](../paper_repro/evidence/figure4/check_harmonic.py)
+
+So với hàng **DHGCMDA đầy đủ** (0,6005 / 0,5253 / 0,5678), chấm cùng một quy tắc như phần trên. Mỗi seed dùng đủ 5 fold, mỗi fold có 1.747 cặp. Bảng ghi khoảng từ nhỏ nhất đến lớn nhất qua ba seed 1234, 42, 2025 của **sai lệch lớn nhất trong ba chỉ số**. Các đối chứng tần suất của kho outer-refit được tính một lần trên năm fold dùng chung cho các seed.
+
+| Kho điểm | Phương pháp | Khoảng sai lệch | Số seed đạt cả ba ô |
+|---|---|---:|---:|
+| post-review | DHGCMDA `clean-multilabel` | 0,16209–0,17247 | 0/3 |
+| post-review | `clean` | 0,29486–0,31644 | 0/3 |
+| post-review | `simplified` | 0,12878–0,12997 | 0/3 |
+| outer-refit | U1 cập nhật đồ thị | 0,13996–0,15391 | 0/3 |
+| outer-refit | U1 cố định đồ thị | 0,11000–0,11854 | 0/3 |
+| post-review | Logistic | 0,05193–0,05457 | 3/3 |
+| post-review | Tần suất kết hợp miRNA và bệnh | 0,06452–0,07008 | 3/3 |
+| post-review | SPLD | 0,06483–0,07349 | 3/3 |
+| post-review | Tần suất toàn cục | 0,18506–0,18932 | 0/3 |
+| outer-refit | Tần suất theo bệnh / theo miRNA | 0,04896 / 0,16655 | Đạt / ngoài dung sai |
+| outer-refit | Tần suất kết hợp / toàn cục | 0,05580 / 0,18509 | Đạt / ngoài dung sai |
+
+Ở U1 cố định seed 42, các số là 0,558443 / 0,415296 / 0,476330. Precision và F1 đều trong dung sai. Recall còn thiếu **0,010004** mới tới biên dưới 0,4253. Đây là mô tả hồi cứu trên các cấu hình và seed đã lưu. Các fold và seed dùng chung dữ liệu. Phép kiểm này không cho 15 lần thử độc lập và không xác lập thế nào là ablation tương ứng giữa U1 và bài.
+
+Mã tái kiểm xác minh hash của tệp điểm và các gói dữ liệu, căn lại thứ tự năm kênh bằng tên, kiểm theo ID rằng mỗi cặp dương xuất hiện đúng một lần trên mỗi lượt năm fold. Đối với 30 tệp outer-refit, precision theo cặp và F1 điều hòa tính lại cũng khớp từng fold với any-hit và micro-F1 trong kết quả gốc. Mọi ứng viên mô hình đều có Top-1 duy nhất. Một cặp hòa điểm xuất hiện ở đối chứng tần suất kết hợp post-review seed 2025, được xử lý theo thứ tự sắp xếp của evaluator SPLD. Các cột trên hình vẫn chưa có scorer tác giả để đối chiếu. [Giao thức outer-refit](../faithful_repro/independent_v32_outer_refit_20261117/PROTOCOL.md) · [Gói post-review](../paper_repro/evidence/post-review/README.md)
+
+**Quyết định nghiệm thu.** Giữ mức tái hiện một phần. Khi báo độ gần, ghi cả ba sai lệch và dung sai đã chọn. Khi đánh giá ablation, báo chênh lệch so với mô hình đầy đủ trên cùng ID và cùng cách chấm, đồng thời xác minh thành phần bị tắt. Trong trường hợp chỉ có các số tổng hợp của hình, chiều và độ lớn hiệu ứng của tác giả đọc được từ thanh, còn độ biến thiên theo fold vẫn chưa xác định. Lệnh `.venv/Scripts/python -B paper_repro/evidence/figure4/rescore_archives.py` in toàn bộ kết quả theo seed, cả các đối chứng và số trường hợp hòa điểm. [Mã tái kiểm](../paper_repro/evidence/figure4/rescore_archives.py)
