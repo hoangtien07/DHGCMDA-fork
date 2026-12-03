@@ -1,0 +1,9 @@
+# Đối chứng C1 trên toàn bộ 1.498 cặp v2.0
+
+Mốc đối chứng là năm tệp điểm C1 CPU của release 06f9ba3, seed 1234. C1 chấm 268 cặp mỗi fold. Những lượt v2.0 masked, fold-GIP và trainweights dùng bộ chia cũ hoặc thay graph/loss. R4 seed 1234 chạy đủ 1.498 cặp nhưng thay kiến trúc, loss, graph và validation. Đối chứng SPLD đủ cặp dùng scorer đa nhãn. Kiểm kê các nguồn này chưa thấy lượt C1 có cùng ID cũ, graph, scorer và đủ 1.498 cặp.
+
+Giữ nguyên thứ tự 268 ID test trong từng fold, nhãn scalar của CSV, các pool âm và thứ tự train dương cũ. Sắp 158 cặp còn thiếu theo (miRNA, bệnh), dùng bộ sinh NumPy PCG64 riêng với seed 1234 để hoán vị, chia 32/32/32/31/31, nối vào cuối test từng fold. Nối các cặp bổ sung của bốn fold khác vào train. Seed chia không tiêu thụ RNG huấn luyện. Giữ luật lấy âm tối đa 10 lần số dương của release, nên số lượng mẫu âm fit thay đổi theo kích thước train. Ma trận graph đầy đủ chứa nhãn test. Đây là thí nghiệm tái lập tác động của việc mở rộng tập cặp trong C1.
+
+Khóa danh sách fold trước khi huấn luyện. Dùng nguyên entrypoint, scorer và 650 bước AdamW của C1 CPU, hai luồng Torch. Fold 1 là một phần của kết quả năm fold. Trước khi chuyển fold phải kiểm hash nguồn, ID/nhãn, tính hữu hạn, đủ bước và P/R/F1 của scorer so với tính lại từ ma trận nhầm lẫn. Lưu checkpoint RNG sau khi chấm để có thể tiếp tục ở ranh giới fold.
+
+Khi đủ năm fold, tính P là tỷ lệ cặp đúng, R là trung bình recall trên lớp có mặt, F1 là điều hòa P/R trong fold, rồi lấy trung bình đều năm fold. Báo số đúng, sai thành đúng, đúng thành sai theo ID cũ và số đúng trên nhóm bổ sung. Tách so khớp làm tròn bốn chữ số với dung sai tuyệt đối 0,1 quanh 0,5842 / 0,6341 / 0,5970. Dùng cùng quy tắc cho cả năm fold, không chọn seed theo kết quả. Dù cả ba số khớp, scorer và fold công bố vẫn cần bằng chứng nguồn để xác nhận tái hiện chính xác. Quyết định cho v3.2 phải xét mức thay đổi trên cả điểm precision, recall và F1.
