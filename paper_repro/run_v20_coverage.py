@@ -90,10 +90,10 @@ def write_report(rows, old_native):
         (OUT/"result.tmp").replace(dest)
     def fmt(seq):
         return " / ".join(f"{v:.5f}".replace(".", ",") for v in seq)
-    lines = ["# Bảng 3 HMDD v2.0 · C1 đủ 1.498 cặp",
+    lines = ["# Bảng 3 HMDD v2.0 · C1 đủ 1.498 cặp", "",
              f"P/R/F1 trung bình đều năm fold là **{fmt(avg)}**. C1 cũ đạt {fmt(base)}, bài công bố {fmt(TARGET)}.",
              f"Trên 1.340 ID cũ, số đúng đổi từ {old_hits} thành {shared_hits}. Có {groups['gained']} cặp sai thành đúng, "
-             f"{groups['lost']} cặp đúng thành sai. Trên 158 ID bổ sung mô hình đoán đúng {added_hits} cặp.",
+             f"{groups['lost']} cặp đúng thành sai. Trên 158 ID bổ sung mô hình đoán đúng {added_hits} cặp.", "",
              "| Fold | Cặp test | P | Macro-R | F1 | Đúng trên 268 ID cũ | Đúng trên ID bổ sung |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for i, row in enumerate(rows, 1):
@@ -121,7 +121,7 @@ def write_report(rows, old_native):
                   "Việc chấm thêm ID mới cũng thay đổi thành phần test. Một seed v2.0 chưa đủ để suy ra độ lớn hiệu ứng ở v3.2.",
                   "Đồ thị chứa nhãn test theo mã phát hành. Fold được xây từ C1 cũ và các cặp bổ sung. "
                   "Phép đối chiếu chưa xác định được scorer hoặc fold của lần công bố.",
-                  "", "[Giao thức](protocol.md) · [Điểm từng nhóm, số đếm và ma trận nhầm lẫn](result.json)"])
+                  "", "[Giao thức](protocol.md) · [Điểm từng nhóm, số đếm và ma trận nhầm lẫn](result.json) · [Quyết định sau review](decision.md)"])
     (OUT/"README.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
