@@ -52,3 +52,25 @@ $env:OPENBLAS_NUM_THREADS = '1'
 .venv/Scripts/python -B paper_repro/evidence/figure4/check_v20_ablations.py
 .venv/Scripts/python -B paper_repro/evidence/figure4/trace_v20_avf.py
 ```
+
+## Kiểm tra vai trò của các nút đồng hạng tại ngưỡng K
+
+Mã round 2 lấy 14 nút cho mỗi siêu cạnh khi K=13, gồm cả nút trung tâm. Ở fold 2, lần lượt **382/495**, **247/495**, **39/383** và **51/383** hàng của bốn view m1, m2, d1, d2 có giá trị bằng nhau chính xác ở vị trí 14 và 15. Vì vậy cùng một ma trận tương đồng có thể sinh ra nhiều tập láng giềng hợp lệ. Phép thử giữ nguyên toàn bộ dữ liệu, phép tính cosine, seed khởi tạo, split, hàm loss và trainer. Chỉ thay thứ tự xử lý trong hàm KNN trước lần tính loss đầu tiên. Với từng hàng, mã xác minh danh sách **giá trị** của 14 nút đã chọn vẫn khớp và mọi thay đổi tập **ID** đều nằm ở hàng có hòa điểm tại ngưỡng. [Mã kiểm](check_avf_ties.py)
+
+Sai lệch dưới đây là trị tuyệt đối giữa loss tái dựng cục bộ và số lưu trong log độc lập round 2 tại epoch 1. Có mười giá trị cho mỗi hàng, gồm năm fold của hai cấu hình. Loss được in đến hai chữ số thập phân. Đây là phép so với lịch sử chạy của repo.
+
+| Cách xử lý | Số khớp log | Sai lệch tuyệt đối trung bình | Sai lệch tuyệt đối lớn nhất |
+|---|---:|---:|---:|
+| NumPy mặc định trên máy hiện tại | 0/10 | 399,01 | 1.830,42 |
+| Đảo thứ tự trong tập 14 ID đã chọn | 0/10 | 399,01 | 1.830,42 |
+| Ưu tiên ID tăng dần khi hòa ở cả bốn view | 0/10 | 2.635,58 | 9.085,00 |
+| Ưu tiên ID giảm dần khi hòa ở cả bốn view | 0/10 | 2.446,12 | 8.799,29 |
+
+Đảo thứ tự trong cùng tập ID giữ nguyên hash của cả bốn ma trận lan truyền và cả sáu đại lượng loss ở độ chính xác log trên 10/10 lượt. Khi đổi nút được chọn, ảnh hưởng lớn nhất lên loss tái dựng đến từ phía miRNA. Ví dụ, ở fold 2 của nhánh nối, so với NumPy mặc định, ưu tiên ID tăng dần chỉ ở hai view miRNA làm loss giảm **6.532,59**; chỉ ở hai view bệnh làm giảm **19,70**. Qua năm fold của nhánh nối, thay riêng phía miRNA làm loss giảm 3.369,78–8.955,83; thay riêng phía bệnh làm loss đổi từ −19,70 đến +0,57. Tổng hai chênh lệch riêng khớp tác động khi đổi cả bốn view trong 0,01 theo số đã in. Hai phép đổi riêng cũng đều khớp log ở 0/10 lượt. Đây là tác động lên loss khởi tạo trong thí nghiệm cục bộ; số đo Jaccard ở epoch 5 phía trên là phép đo khác.
+
+**Quyết định sau đối chiếu.** Cách chọn nút đồng hạng có thể làm thay đổi đáng kể loss đầu tiên, đặc biệt ở nhánh nối. Cả hai quy tắc ưu tiên ID áp dụng cho toàn đồ thị đều làm sai lệch trung bình với log tăng lên. Giữ cách dựng KNN mặc định của bản lưu. Bằng chứng giúp phân biệt nguyên nhân còn thiếu là tập ID láng giềng hoặc ma trận lan truyền lịch sử của cùng fold, ưu tiên hai view miRNA. Khi có chúng, có thể đối chiếu từng hàng tại ngưỡng K trước khi xem xét phép tính phía sau. Chưa thể suy ra cách xử lý của máy lịch sử hoặc của tác giả từ một giá trị loss.
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = '1'
+.venv/Scripts/python -B paper_repro/evidence/figure4/check_avf_ties.py
+```

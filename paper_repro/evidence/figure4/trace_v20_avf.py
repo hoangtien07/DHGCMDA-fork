@@ -86,7 +86,7 @@ EPOCH = re.compile(r"ep 1 loss ([\d.]+) type ([\d.]+) ex ([\d.]+) intra ([\d.]+)
                    r"inter ([\d.]+) rec ([\d.]+)")
 
 
-def audit():
+def load_experiment():
     with np.load(HISTORY / "data/v2.0.npz") as archive:
         data = {k: archive[k] for k in ("Y", "sim_m1", "sim_m2", "sim_d1", "sim_d2")}
     records, args = {}, {}
@@ -102,6 +102,11 @@ def audit():
     torch.set_num_threads(base.threads)
     folds = trainer.make_splits(data["Y"], base, np.random.default_rng(base.seed))
     assert len(folds) == 5
+    return data, records, args, folds
+
+
+def audit():
+    data, records, args, folds = load_experiment()
     print("Python", sys.version.split()[0], "torch", torch.__version__,
           "PyG", torch_geometric.__version__, "numpy", np.__version__)
     for f, fold in enumerate(folds):
