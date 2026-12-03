@@ -74,3 +74,33 @@ Sai lệch dưới đây là trị tuyệt đối giữa loss tái dựng cục 
 $env:OPENBLAS_NUM_THREADS = '1'
 .venv/Scripts/python -B paper_repro/evidence/figure4/check_avf_ties.py
 ```
+
+## Những gì log lịch sử chứng minh được về đồ thị
+
+**Round 2 có lưu số cạnh, nhưng chưa tìm thấy danh sách ID cạnh hoặc ma trận của đúng lượt chạy.** Mã round 2 sao chép trọng số, ma trận lan truyền và danh sách cạnh vào `best_state` trong RAM để chấm test cuối fold. Writer ghi cấu hình, chỉ số từng fold và tổng hợp ra JSON. Launcher chuyển stdout sang log. Cây Git nhập tại `e8a37ae` có năm NPZ dữ liệu đầu vào và một ZIP dữ liệu TDRC trong thư mục `faithful_repro`. Nhật ký có ghi đã tạo `~/dhg_runs/dhgcmda_faithful.zip` trên VM cũ. Nội dung ZIP đó chưa được xác minh. [Mã lưu trạng thái](../../../faithful_repro/code/faithful_round2.py) · [Launcher](../../../faithful_repro/run_one.sh) · [Nhật ký đóng gói](../../../faithful_repro/PROGRESS.md)
+
+Ở thời điểm kiểm tra sau commit `f4e3153`, đã rà đường dẫn qua 174 commit truy cập được từ các ref Git cục bộ. Cả 23 đầu nhánh công khai trên remote đã có ở các ref đó. Không tìm được ZIP nêu trên theo tên trong lịch sử Git. Workspace có 181 tệp `.pt` ngoài môi trường Python và thư mục `.git`, tất cả ở các lượt CPU `clean_models` hoặc `parallel-controls`. Bảy ZIP liên quan DHGCMDA tìm thấy theo tên ở Downloads cũng không có mục mang tên round 2, no_avf hoặc checkpoint theo các định dạng đã kiểm. Đây là phạm vi tìm kiếm cục bộ; các bản lưu khác trên VM chưa biết. [Snapshot của VM đã nhập vào repo](../../../faithful_repro/STATUS_R5.md)
+
+**Cận từ số cạnh.** Với hai tập cạnh có hướng cùng loại có kích thước a và b, giao nhiều nhất bằng min(a,b), hợp ít nhất bằng max(a,b). Do đó Jaccard ≤ min(a,b)/max(a,b) khi có ít nhất một cạnh. Log in số cạnh HGT ban đầu ở epoch 1 và số cạnh sau cập nhật ở các bội của 50. Epoch 50 là lần đầu log cho số cạnh của một đồ thị đã cập nhật; lần cập nhật thực tế đầu tiên ở epoch 5. Các số đếm này không mô tả incidence KNN của HGCN. [Log đầy đủ](../../../faithful_repro/logs/data_v2.0_protocol_type_seed_1234.log) · [Log bỏ AVF](../../../faithful_repro/logs/data_v2.0_protocol_type_seed_1234_ablation_no_avf.log)
+
+| Fold ở epoch 50 | Cạnh miRNA đầy đủ / bỏ AVF | Jaccard miRNA tối đa | Cạnh bệnh đầy đủ / bỏ AVF | Jaccard bệnh tối đa |
+|---|---:|---:|---:|---:|
+| 0 | 15.740 / 2.010 | 0,127700 | 1.534 / 1.722 | 0,890825 |
+| 1 | 34.836 / 1.934 | 0,055517 | 1.978 / 182 | 0,092012 |
+| 2 | 24.566 / 522 | 0,021249 | 3.228 / 8.332 | 0,387422 |
+| 3 | 13.898 / 1.246 | 0,089653 | 2.366 / 2.156 | 0,911243 |
+| 4 | 14.596 / 1.424 | 0,097561 | 2.810 / 4.870 | 0,577002 |
+
+Qua tất cả các epoch sau cập nhật có log từ **cả hai** cấu hình ở cùng fold, hai đồ thị miRNA có số cạnh khác nhau ở **36/36** mốc, và Jaccard bắt buộc nhỏ hơn 0,5 ở **28/36** mốc. Với đồ thị bệnh, các số tương ứng là **36/36** và **13/36**. Hai lượt dừng sớm ở những epoch khác nhau nên chỉ ghép các mốc thực sự có ở cả hai log. Đây là các quan sát lặp trên năm fold. Cận xác nhận hai cấu hình đã tạo ra những đồ thị khác nhau trong chính lượt lịch sử, nhưng chưa cho biết khác cạnh nào hoặc mức khác biệt gây ra bao nhiêu thay đổi F1.
+
+**Đối chiếu cục bộ tại cùng epoch.** Giữ nguyên các bước huấn luyện và validation của mã round 2 cho đến khi hàm dựng cạnh tạo xong danh sách ở epoch 50. Trên năm fold 0–4, Jaccard đo trực tiếp giữa hai cấu hình lần lượt là **0,070125 / 0,075357 / 0,053403 / 0,049473 / 0,079862** cho cạnh miRNA và **0,113858 / 0,072941 / 0,091601 / 0,162371 / 0,214963** cho cạnh bệnh. Ở fold 1 và 2, Jaccard miRNA cục bộ vượt hẳn cận trên mà log lịch sử cho phép. Riêng fold 2, kết quả cục bộ là 1.356 cạnh chung trên 25.392 cạnh phân biệt, trong khi lịch sử cho Jaccard tối đa 522/24.566. Bởi vậy mức trùng cạnh của hai cấu hình cục bộ tại hai fold này chắc chắn khác mức trùng lịch sử. Ở những ô còn lại, số cục bộ nằm dưới cận trên, chưa đủ để xác nhận giống lịch sử.
+
+**Quyết định.** Có thể dùng log làm bằng chứng cho sự phân kỳ của đồ thị sau khi bỏ AVF trong lượt độc lập round 2. Khép bước truy hiện vật cục bộ cho lượt đó. Chỉ mở lại câu hỏi về nguyên nhân sai lệch đầu tiên khi có bằng chứng mới định danh được fold và bước chạy, ưu tiên tập ID láng giềng hoặc ma trận lan truyền đầu vào của hai view miRNA. Việc đồ thị phân kỳ chưa giải thích được dấu của ΔF1 trong bài.
+
+Từ gốc repo, lệnh đầu chỉ cần Python chuẩn để đọc log. Lệnh sau dùng môi trường dự án để đối chiếu cạnh ở epoch 50 của cả mười lượt. [Mã tái kiểm](check_avf_edge_counts.py)
+
+```powershell
+python -B paper_repro/evidence/figure4/check_avf_edge_counts.py
+$env:OPENBLAS_NUM_THREADS = '1'
+.venv/Scripts/python -B paper_repro/evidence/figure4/check_avf_edge_counts.py --replay
+```
