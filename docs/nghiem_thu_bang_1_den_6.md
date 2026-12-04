@@ -354,3 +354,27 @@ $gcaFolder = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("gcaemda-"
 }
 .venv/Scripts/python -B paper_repro/check_large_case_axes.py $gcaFolder.FullName --crosswalk (Join-Path $gcaFolder.FullName "axes.csv")
 ```
+
+### Bảy tên có hai locus trên trục 853
+
+Trong miRBase v22, mỗi cặp tên có hậu tố `-1` và `-2` ở bảy dòng này mang hai accession tiền chất (MI) phân biệt và có ít nhất một accession sản phẩm trưởng thành (MIMAT) chung. Riêng hai tiền chất miR-133a có cả hai accession trưởng thành chung. Bảng dưới đối chiếu trực tiếp hai hàng của các ma trận lớn, giữ đúng thứ tự locus 1 rồi locus 2. Mã 0 biểu thị chưa ghi nhận liên kết; −1, 1 và 2 là mã điều hòa. Hai cột cuối đếm số ô khác nhau trong 853 cột của từng ma trận tương đồng, dùng dung sai tuyệt đối 10⁻¹². [Nguồn miRBaseConverter đã khóa, bảng v22](https://github.com/taoshengxu/miRBaseConverter/tree/78153c95bd3547ac1e115e43a240371dc7b3adcd) · [Accession và đối chiếu từng dòng](../paper_repro/evidence/case-loci.json)
+
+| Bảng, dòng | miRNA | Hai ID lớn | Mã tại bệnh đang xét | Số bệnh khác trạng thái có/chưa ghi nhận trên 591 bệnh | Số ô khác ở view trình tự | Số ô khác ở view chức năng |
+|---|---|---|---|---:|---:|---:|
+| 5, 10 | miR-30c | 283 / 284 | 2 / 2 | 2 | 0 | 853 |
+| 5, 12 | miR-125b | 67 / 68 | 2 / 2 | 12 | 453 | 853 |
+| 5, 15 | miR-24 | 250 / 251 | 2 / −1 | 12 | 0 | 853 |
+| 6, 1 | miR-196a | 201 / 202 | 1 / 1 | 27 | 349 | 853 |
+| 6, 11 | miR-153 | 161 / 162 | 0 / 0 | 3 | 805 | 853 |
+| 6, 13 | miR-19b | 213 / 214 | 2 / 1 | 42 | 0 | 853 |
+| 6, 14 | miR-133a | 130 / 131 | 0 / 0 | 5 | 0 | 0 |
+
+Ở chính bệnh của từng dòng, cả bảy cặp đều đồng ý về **sự tồn tại**. Riêng miR-24 ở vú và miR-19b ở gan mang hai mã điều hòa khác nhau tùy locus. Ngay cả khi hai hàng tương đồng giống nhau như ở miR-133a, các liên kết với năm bệnh khác vẫn phân biệt hai ID.
+
+**Ảnh hưởng khi dựng đầu vào có tên.** Giữ cố định 406 miRNA và 287 bệnh ghép một-một, rồi thêm bảy hàng ứng viên, mỗi tên chọn một trong hai locus. Duyệt đủ 2⁷ = 128 lựa chọn cho 8 ma trận trình tự phân biệt, 64 ma trận tương đồng chức năng, 128 ma trận liên kết có dấu và 128 ma trận liên kết nhị phân. Phép kiểm độc lập đọc S4 từ GCAEMDA xác nhận đúng các hàng trình tự khác nhau. Chỉ cần xét từng hàng ứng viên so với các cột cố định đã phân biệt được cả 128 ma trận nhị phân. Đây là độ nhạy của đầu vào khi dựng lại từ bộ 853. Ảnh hưởng lên điểm và top 15 của lượt công bố vẫn chưa biết. [Phụ lục S4 của GCAEMDA](https://doi.org/10.1371/journal.pcbi.1009655.s004)
+
+**Dùng đồ thị của release 495 để thử phân biệt locus.** Trong 287 bệnh ghép một-một, dành riêng bệnh vú, gan và các cột từng lệch giữa S1 và DHGCMDA; còn 282 bệnh. So hàng nhị phân của mỗi tên trong release 495 với từng locus, hợp và giao của hai locus trên các bệnh này. Chỉ miR-30c có một hàng khớp đủ 282/282: trong cả 853 ứng viên, chỉ ID 284 (miR-30c-2) khớp, gồm 15 liên kết đã ghi nhận. Nhưng trên năm bệnh giữ riêng, ID 284 khớp 4/5. Riêng Vascular Diseases có cạnh ở cả hai locus của bộ lớn và chưa ghi nhận ở hàng miR-30c của bộ nhỏ. Đây cũng là một trong bốn cột mà S1 và DHGCMDA từng lệch. Với sáu tên còn lại, cả bốn quy tắc đều có sai khác ngay trên 282 bệnh. Vì vậy chưa đủ căn cứ chọn locus mặc định cho một lượt fit tái hiện.
+
+**Dòng miR-217 của Bảng 6.** Tra accession tiền chất MI0000293 và cả hai accession trưởng thành MIMAT0000274, MIMAT0037308 qua 22 phiên bản lưu từ v6 tới v22. Các tên thu được là `hsa-mir-217`, `hsa-miR-217-3p` và `hsa-miR-217-5p`; cả ba đều vắng trên trục 853 sau chuẩn hóa hoa/thường. PMID 23471579 nghiên cứu cụm miR-216a/217. Việc có miR-216a trên trục do đó chưa giải quyết được ID của miR-217. Tương tự, PMID 24377574 ghi rõ miR-196a2, cung cấp căn cứ về locus được nghiên cứu trong trích dẫn; điểm đứng đầu Bảng 6 vẫn chưa nối được với ID 202 trong ma trận lớn. [Nghiên cứu cụm miR-216a/217](https://pubmed.ncbi.nlm.nih.gov/23471579/) · [Nghiên cứu miR-196a2](https://pubmed.ncbi.nlm.nih.gov/24377574/)
+
+Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_case_loci.py <đường_dẫn_R/sysdata.rda>` trong môi trường có `rdata`. Chương trình kiểm SHA-256 của archive rồi đọc các ma trận đã khóa bằng Git. Hai tiến trình cho JSON giống từng byte; đối chiếu lại bằng CSV nhị phân ba cột của release cho cùng số ô lệch ở cả bảy hàng. [Mã kiểm](../paper_repro/check_case_loci.py) · [Kết quả và các bệnh giữ riêng](../paper_repro/evidence/case-loci.json)
