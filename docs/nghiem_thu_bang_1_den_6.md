@@ -39,6 +39,16 @@ Cận thấp hơn 0,94205, ngưỡng làm tròn lên 0,9421. Vì thế đổi ri
 
 Tái kiểm bằng `python -B paper_repro/check_table3_partition_bound.py`. Lệnh xác minh hash tensor, in cận dạng phân số cùng support, TP và recall của từng fold minh họa. [Mã kiểm](../paper_repro/check_table3_partition_bound.py)
 
+**Kiểm đồng thời ba ô trong dung sai 0,1.** Trên chính phân hoạch minh họa trên, bắt đầu từ dự đoán tối ưu theo nhãn rồi chuyển 1.091/8.735 cặp sang một loại sai (lấy phần nguyên của một phần tám số cặp). Chọn những cặp có chi phí mất macro-recall thấp nhất trong số các cặp có ít nhất một loại sai để gọi. Thứ tự kênh và thứ tự cặp xử lý các trường hợp hòa. Có 1.020 lỗi ở fold đầu, 71 ở fold thứ hai, ba fold sau đều trúng hết. Vì thế đây là ví dụ dùng nhãn thật để kiểm tính khả thi; nó không ước tính kết quả trên CV ngẫu nhiên.
+
+| Cách chấm cùng một bộ dự đoán, tính trong fold rồi lấy trung bình | P | R | F1 |
+|---|---:|---:|---:|
+| P theo cặp, R macro, F1 điều hòa P/R | 0,87510 | 0,85000 | 0,86195 |
+| P và R macro, F1 điều hòa P/R | 0,82174 | 0,85000 | 0,82964 |
+| P, R và F1 tính riêng từng loại rồi lấy trung bình | 0,82174 | 0,85000 | 0,82624 |
+
+So với 0,7915 / 0,9421 / 0,8600, cả ba ô của từng hàng đều đạt dung sai. Chương trình xuất TP, số nhãn thật và số lần dự đoán theo loại ở từng fold, đồng thời kiểm macro-P/R/F1 với scikit-learn. Kết quả khép câu hỏi về khả năng đạt **đồng thời dung sai**, còn cận 0,93101 vẫn loại việc khớp recall công bố đến bốn chữ số dưới cùng giả thiết.
+
 ### Kiểm các bảng từ điểm đã lưu
 
 Từ gốc checkout, dùng môi trường Python của dự án và bản clone có lịch sử chứa commit release `06f9ba3`.

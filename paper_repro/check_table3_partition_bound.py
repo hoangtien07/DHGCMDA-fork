@@ -3,8 +3,41 @@ from fractions import Fraction
 import json
 
 import numpy as np
+from sklearn.metrics import precision_recall_fscore_support
 
 from research_score import BUNDLE, HERE, digest, read_json
+
+
+def joint_witness(y):
+    """y follows the constructed order, with axes fold, pair, and class."""
+    support = y.sum(axis=1)
+    calls = np.where(y, support[:, None, :], y.shape[1] + 1).argmin(axis=2)
+    folds, pairs = np.where(~y.all(axis=2))
+    # Equal fold sizes: one miss costs least where its best true label is commonest.
+    n_errors = calls.size // 8
+    order = np.argsort(-support[folds, calls[folds, pairs]], kind="stable")
+    for j, k in enumerate(order[:n_errors]):
+        f, i = folds[k], pairs[k]
+        wrong = np.flatnonzero(~y[f, i])
+        calls[f, i] = wrong[j % len(wrong)]
+    rows = []
+    for truth, call in zip(y, calls):
+        predicted = np.eye(y.shape[2], dtype=bool)[call]
+        tp = (truth & predicted).sum(axis=0)
+        actual, guessed = truth.sum(axis=0), predicted.sum(axis=0)
+        hit = tp.sum() / len(call)
+        p, r, f1 = (tp / np.maximum(guessed, 1)).mean(), (tp / actual).mean(), (2 * tp / (actual + guessed)).mean()
+        np.testing.assert_allclose([p, r, f1], precision_recall_fscore_support(
+            truth, predicted, average="macro", zero_division=0)[:3], atol=1e-12, rtol=0)
+        rows.append(dict(tp=tp.tolist(), actual=actual.tolist(), guessed=guessed.tolist(),
+                         pair_p=hit, macro_p=p, recall=r, harmonic_pair=2*hit*r/(hit+r),
+                         harmonic_macro=2*p*r/(p+r), macro_f1=f1))
+    assert sum(sum(row["tp"]) for row in rows) == calls.size - n_errors
+    means = {k: np.mean([v[k] for v in rows]) for k in
+             ("pair_p", "macro_p", "recall", "harmonic_pair", "harmonic_macro", "macro_f1")}
+    for precision, f1 in (("pair_p", "harmonic_pair"), ("macro_p", "harmonic_macro"), ("macro_p", "macro_f1")):
+        assert np.all(np.abs(np.array([means[precision], means["recall"], means[f1]]) - [.7915, .9421, .8600]) <= .1)
+    return dict(errors=n_errors, means=means, folds=rows)
 
 
 def main():
@@ -37,7 +70,8 @@ def main():
     witness = sum(row["recall"] for row in rows) / 5
     assert .8421 < witness <= upper < Fraction("0.94205")
     print(json.dumps(dict(pairs=pairs, positives=int(truth.sum()), missed_at_least=missed,
-                          upper_fraction=str(upper), upper=float(upper), witness=witness, folds=rows), indent=2))
+                          upper_fraction=str(upper), upper=float(upper), witness=witness, folds=rows,
+                          joint=joint_witness(truth[order].reshape(5, fold_size, classes))), indent=2))
 
 
 if __name__ == "__main__":
