@@ -18,6 +18,8 @@ Từ gốc checkout sạch, chạy `python -B paper_repro/audit_table3_scalar.py
 
 ## Mốc đã lưu
 
+**Kiểm điều kiện mở lại, 04/12/2026.** `git ls-remote --heads --tags` của [kho tác giả](https://github.com/CDMBlab/DHGCMDA) trả về duy nhất `refs/heads/main` ở `06f9ba3eed92e334d9a2b8003fc06d83596e5614`. Các API công khai releases, issues và pulls đều trả về HTTP 200 với danh sách rỗng. Trên [trang bài báo](https://link.springer.com/article/10.1186/s12859-026-06436-w), chưa tìm thấy liên kết mới đến ID, nhãn, điểm hoặc bộ đếm theo lớp của fold Bảng 3. Trang PMC yêu cầu CAPTCHA trong lượt kiểm này. Giữ nguyên kết luận tái hiện một phần và điểm dừng đã chốt.
+
 Với đầy đủ nhãn thật ở mẫu số, 0/10.000 phân hoạch cặp ngẫu nhiên đạt cận macro-recall 0,8421. Cận lớn nhất quan sát là 0,82717774. Cận nhị thức một phía 95% cho xác suất đạt ngưỡng là 0,02995%, có điều kiện trên tensor và cơ chế chia cặp đã kiểm. Lệnh `python -B paper_repro/check_table3_partition_bound.py --random-splits` ở commit `3b5cd7f` tái tạo số liệu. SHA-256 của JSON chuẩn hóa xuống dòng LF là `ab2b813bb1d4200d2640ec3deada91e47f87054b4f29d5b70c0f6656f0cdd043`. [JSON của phép mô phỏng](../paper_repro/evidence/table3-v32/split-review/random-five-type-oracle.json)
 
 ## Câu hỏi kế tiếp
