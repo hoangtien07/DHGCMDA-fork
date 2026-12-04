@@ -31,6 +31,14 @@ python -B paper_repro/evidence/table3-v32/rank_errors.py --verify-ceiling
 
 [Bảng support, TP và cận của 15 fold](../paper_repro/evidence/table3-v32/ceiling.json)
 
+### Bảng 3 v3.2 khi chưa biết ID của năm fold
+
+Với cùng 8.735 cặp và đủ 11.748 nhãn dương, chia thành năm fold rời nhau, mỗi fold 1.747 cặp. Mỗi cặp chỉ được dự đoán một loại nên có ít nhất 11.748 − 8.735 = **3.013 nhãn dương bị bỏ sót**. Với loại có support s trong fold, mỗi nhãn bị bỏ sót làm mất 1/(5s) điểm macro-recall của fold khi chấm đều năm loại. Do s ≤ 1.747, sau khi trung bình đều năm fold, recall tối đa **không vượt 1 − 3.013/(5 × 5 × 1.747) = 0,93101317**. Đây là cận trên bảo thủ. Nó cũng áp dụng nếu bỏ các lớp vắng mặt khỏi trung bình fold, vì mỗi nhãn bị bỏ sót khi đó có trọng số ít nhất bằng trọng số dùng trong chứng minh.
+
+Cận thấp hơn 0,94205, ngưỡng làm tròn lên 0,9421. Vì thế đổi riêng phân hoạch giữa các fold bằng nhau vẫn không thể cho đúng recall công bố theo giao thức này. Tuy nhiên, ngưỡng dung sai 0,8421 có thể đạt về mặt toán học. Sắp cặp theo số nhãn giảm dần, giữ thứ tự ID tensor khi hòa, rồi chia năm phần bằng nhau. Chọn một nhãn thật có support thấp nhất của fold cho từng cặp cho macro-recall lần lượt 0,57385 / 0,89392 / 1 / 1 / 1, trung bình **0,89355**. Phân hoạch dựng bằng nhãn này chỉ chứng minh tồn tại; chưa xác định khả năng xảy ra khi chia ngẫu nhiên, đồng thời chưa kiểm P và F1. Cận 0,82649 và kết luận ngoài dung sai vẫn áp dụng cho 15 fold đã lưu.
+
+Tái kiểm bằng `python -B paper_repro/check_table3_partition_bound.py`. Lệnh xác minh hash tensor, in cận dạng phân số cùng support, TP và recall của từng fold minh họa. [Mã kiểm](../paper_repro/check_table3_partition_bound.py)
+
 ### Kiểm các bảng từ điểm đã lưu
 
 Từ gốc checkout, dùng môi trường Python của dự án và bản clone có lịch sử chứa commit release `06f9ba3`.
