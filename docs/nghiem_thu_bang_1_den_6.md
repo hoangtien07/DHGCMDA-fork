@@ -194,16 +194,16 @@ Nếu “mới” được hiểu là **cặp miRNA–bệnh chưa có bất k�
 
 DHGCMDA ghi 356 target và 681 genetics ở Bảng 2. RBMMMDA (2015) ghi 356 genetics và 682 target. Hai tập cùng có 443 circulation, 199 epigenetics. Phụ lục huấn luyện RBMMMDA có 1.680 bộ ba trên 1.498 cặp, trong khi CSV DHGCMDA có 1.679 bộ ba trên 1.498 cặp. Các tổng này gợi ý kiểm tra ngữ nghĩa và chưa xác định phép đổi ID giữa hai tập. [Bảng 2 DHGCMDA](https://doi.org/10.1186/s12859-026-06436-w) · [RBMMMDA và phụ lục dữ liệu](https://doi.org/10.1038/srep13877)
 
-Dùng hai từ điển ID của release để lấy đúng tên miRNA và bệnh cho từng bộ ba. So với bốn tệp HMDD `old_*.txt` đã khóa ở commit `13abefa`, dùng tên viết thường và bỏ dấu phẩy ở tên bệnh lịch sử. Giữ nguyên hậu tố miRNA. Bảng dưới chỉ đếm các cặp xuất hiện trong **đúng một** trong bốn tệp lịch sử, để tách các cặp có nhiều loại bằng chứng. Các cặp chưa ghép được nằm ngoài bảng.
+Dùng hai từ điển ID của release để lấy tên miRNA và bệnh cho từng bộ ba. So với bốn tệp HMDD `old_*.txt` đã khóa ở commit `13abefa`, dùng chung một quy tắc cho tên bệnh ở hai phía (viết thường, bỏ dấu phẩy, chuẩn hóa khoảng trắng). Giữ nguyên hậu tố miRNA. Bảng dưới đếm theo dòng release, chỉ giữ dòng có cặp tên xuất hiện trong **đúng một** trong bốn tệp lịch sử. Các cặp chưa ghép được nằm ngoài bảng.
 
 | Mã v2.0 | Tên release | Chỉ circulation | Chỉ epigenetics | Chỉ target | Chỉ genetics |
 |---:|---|---:|---:|---:|---:|
-| 1 | circulation | 213 | 0 | 0 | 0 |
-| 2 | epigenetics | 0 | 93 | 1 | 0 |
-| 3 | target | 0 | 0 | 0 | 172 |
-| 4 | genetics | 0 | 0 | 380 | 0 |
+| 1 | circulation | 312 | 0 | 0 | 0 |
+| 2 | epigenetics | 0 | 109 | 1 | 0 |
+| 3 | target | 0 | 0 | 0 | 194 |
+| 4 | genetics | 0 | 0 | 433 | 0 |
 
-Với cách đếm cho phép nhiều loại, mã 3 khớp 224 cặp genetics và 39 cặp target, mã 4 khớp 472 cặp target và 39 cặp genetics. Bằng chứng theo tên ủng hộ việc kiểm thêm cách đọc 3 = genetics, 4 = target. Mục tiêu tái hiện mã phát hành vẫn dùng cách gọi của release. Kết quả chỉ áp dụng cho CSV v2.0 được kiểm. [Mã kiểm và quy tắc ghép](../paper_repro/check_historical_case_labels.py)
+Với cách đếm cho phép nhiều loại, mã 3 khớp 249 dòng genetics và 42 dòng target, mã 4 khớp 534 dòng target và 42 dòng genetics. Phiên bản trước ở `479abfe` chỉ bỏ dấu phẩy ở một phía, nên đếm thiếu và báo 172 cùng 380 dòng độc quyền cho mã 3 và 4. Các phép chấm thứ hạng phía dưới dùng ID số và không dùng bước chuẩn hóa này. [Mã kiểm và quy tắc ghép](../paper_repro/check_historical_case_labels.py)
 
 Chấm lại đúng ba tensor và ba mặt nạ. Giữ nguyên toàn bộ điểm và mã số của bộ ba trong từng mặt nạ. Chỉ đổi cách dịch nhãn chữ của dòng công bố sang kênh 3–4. Bảng ghi mức cao nhất trên các tensor và mặt nạ, riêng cho từng bệnh.
 
@@ -221,3 +221,22 @@ Cận 4/15 ở ung thư vú trong phần trước phụ thuộc tên kênh relea
 Trong danh sách 100 ứng viên **riêng cho ung thư vú** của RBMMMDA, miR-125b ở vị trí 81 có mã 4 và PMID 19738052, tương ứng dòng 12, genetics của DHGCMDA. Ba tên trùng là miR-593 (24), miR-148a (43) và miR-125b (81), do đó top 15 của hai danh sách không trùng tên nào. [Danh sách RBMMMDA](https://pmc-oa-opendata.s3.amazonaws.com/PMC4561957.1/srep13877-s2.xls)
 
 Để tái kiểm bảng loại, chạy `.venv/Scripts/python -B paper_repro/check_historical_case_labels.py`. Để đối chiếu cả ba bảng WeightTDAIGN, đặt phụ lục DOCX và [XML của bài](https://pmc-oa-opendata.s3.amazonaws.com/PMC9335924.1/PMC9335924.1.xml) trong cùng một thư mục và truyền `--weight-files <thư_mục>`. Mã kiểm SHA-256 trước khi đọc cả hai tệp.
+
+### Tập huấn luyện lịch sử và giới hạn của phép đổi ID
+
+**TDRC có tên trên cả hai trục.** Đối chiếu bốn ma trận nhị phân trong `datav2.zip` với CSV chuẩn DHGCMDA. So tên sau chuẩn hóa như trên, giữ nguyên hậu tố miRNA, không thêm từ đồng nghĩa. Duyệt đủ 24 hoán vị kênh. Cách đọc Type1/2/3/4 của TDRC lần lượt là mã 4/1/2/3 của DHGCMDA cho 1.658 bộ ba khớp, so với 1.125 cho phương án đứng thứ hai. Mẫu số là 1.675 bộ ba định danh bằng tên ở TDRC và 1.678 ở DHGCMDA. CSV release có 1.679 dòng theo ID số. Riêng miR-21 với mã 4 xuất hiện ở cả hai ID bệnh 145 và 146, cùng mang tên glioblastoma.
+
+| Bệnh | Bộ ba theo tên ở TDRC | Bộ ba theo tên ở DHGCMDA | Trùng miRNA, bệnh và kênh sau đổi mã |
+|---|---:|---:|---:|
+| Ung thư vú | 176 | 176 | 176 |
+| Ung thư biểu mô tế bào gan | 93 | 93 | 93 |
+
+Điều này xác nhận đầy đủ các **liên kết đã biết** của hai bệnh trong CSV chuẩn khi đối chiếu với TDRC. Nó chưa xác định liên kết nào tác giả DHGCMDA thực sự đã giữ để huấn luyện trong lần tạo Bảng 5–6. [Tập ma trận và từ điển TDRC trong repo](../faithful_repro/lit/TDRC/datav2.zip) · [Bài TDRC](https://doi.org/10.1093/bib/bbaa140)
+
+**RBMMMDA chỉ cung cấp ID số trong phụ lục huấn luyện.** Đếm trực tiếp 1.680 bộ ba với 321 ID miRNA và 171 ID bệnh thực sự xuất hiện, còn CSV chuẩn DHGCMDA có 324 và 174 ID hoạt động. Bài RBMMMDA nêu kích thước 322 và 174; đó cũng là giá trị ID lớn nhất trên hai trục của bảng tính. Xét mọi ánh xạ một-một từ các ID hoạt động của RBMMMDA sang DHGCMDA trên từng trục, và cho phép cả 24 hoán vị kênh. [Phương pháp RBMMMDA](https://doi.org/10.1038/srep13877) · [Supplementary Table 4, XLS](https://pmc-oa-opendata.s3.amazonaws.com/PMC4561957.1/srep13877-s5.xls)
+
+Với một cặp ID muốn ghép, số bộ ba chung của mỗi loại bị chặn bởi số liên kết nhỏ hơn của hai ID ở loại đó. Giải bài toán gán một-một để tối đa hóa tổng các cận. Có thể tính riêng theo trục miRNA hoặc trục bệnh. Để siết cận, phân bốn loại giữa hai trục, chặn mỗi loại đúng một lần rồi lấy kết quả nhỏ nhất trong 16 cách phân. Với hoán vị 4/1/2/3, cận trên là **1.671**. Một ánh xạ cụ thể ghép được **1.669** bộ ba, đã kiểm lại bằng giao hai tập bộ ba theo ID. Trong 23 hoán vị còn lại, cận trên lớn nhất chỉ **1.456**. Do đó chỉ hoán vị 4/1/2/3 có thể đạt giao lớn nhất trong phép kiểm. Số bộ ba trùng tối ưu còn nằm trong khoảng 1.669–1.671. Bằng chứng hiện có chưa xác định danh tính của từng ID.
+
+Ngay cả theo cận thuận lợi nhất, ít nhất 9 bộ ba phía RBMMMDA và 8 bộ ba phía DHGCMDA nằm ngoài phần chung của một ánh xạ một-một. Vì thế chênh lệch tổng bằng một không thể được giải thích chỉ bằng đổi ID và xóa một dòng. Quy tắc gộp hoặc tách thực thể là giả thuyết khác, cần bảng đối chiếu ID hoặc tên gốc. Ánh xạ số xuất ra là một nghiệm trên cấu trúc đồ thị và chưa chứng minh tên sinh học cho từng ID.
+
+Chạy `.venv/Scripts/python -B paper_repro/check_v20_training_lineage.py` để đối chiếu TDRC. Thêm `--rb-xls <đường_dẫn_srep13877-s5.xls>` để kiểm hash phụ lục, tính cận và in hai bảng ánh xạ của nghiệm 1.669. [Mã tái kiểm](../paper_repro/check_v20_training_lineage.py)

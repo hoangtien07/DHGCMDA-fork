@@ -13,6 +13,10 @@ from audit_release import HERE, git
 from check_release_anchors import names_by_id, release_file
 
 
+def disease_key(name):
+    return " ".join(name.lower().replace(",", "").split())
+
+
 def check_codes():
     mi = names_by_id("miRNA name.xls")
     disease = names_by_id("disease name.xls")
@@ -24,20 +28,20 @@ def check_codes():
         for line in data.decode("utf-8", errors="replace").splitlines():
             fields = line.lower().split("\t")
             if len(fields) > dis_col:
-                pairs.add((fields[mi_col].strip(), fields[dis_col].strip().replace(",", "")))
+                pairs.add((fields[mi_col].strip(), disease_key(fields[dis_col])))
         groups.append(pairs)
     data = release_file("multi_all_mirna_disease_pairs_without_negative.csv")
     triples = np.loadtxt(io.BytesIO(data), delimiter=",", dtype=int)
     total = np.zeros((4, 4), dtype=int)
     exclusive = np.zeros_like(total)
     for m, d, code in triples:
-        matches = np.array([(mi[m], disease[d]) in group for group in groups])
+        matches = np.array([(mi[m], disease_key(disease[d])) in group for group in groups])
         total[code - 1] += matches
         if matches.sum() == 1:
             exclusive[code - 1] += matches
     print("Numeric ID (rows) x named file (circulation, epigenetics, target, genetics)")
     print("Any match", total, "Single-file match", exclusive, sep="\n")
-    assert exclusive.tolist() == [[213, 0, 0, 0], [0, 93, 1, 0], [0, 0, 0, 172], [0, 0, 380, 0]]
+    assert exclusive.tolist() == [[312, 0, 0, 0], [0, 109, 1, 0], [0, 0, 0, 194], [0, 0, 433, 0]]
 
 
 def check_weight_tables(folder):
