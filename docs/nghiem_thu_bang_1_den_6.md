@@ -224,6 +224,8 @@ Trong danh sách 100 ứng viên **riêng cho ung thư vú** của RBMMMDA, miR-
 
 ### Tập huấn luyện lịch sử và giới hạn của phép đổi ID
 
+**Kết quả cuối cho hai tệp huấn luyện.** Giao lớn nhất dưới phép đổi ID một-một là **1.669 bộ ba**. Mốc 1.671 bên dưới là cận trung gian đã ghi ở commit `5bbd525`. [Chứng minh tối ưu và kết quả cho hai bệnh](#toi-uu-rb-v20)
+
 **TDRC có tên trên cả hai trục.** Đối chiếu bốn ma trận nhị phân trong `datav2.zip` với CSV chuẩn DHGCMDA. So tên sau chuẩn hóa như trên, giữ nguyên hậu tố miRNA, không thêm từ đồng nghĩa. Duyệt đủ 24 hoán vị kênh. Cách đọc Type1/2/3/4 của TDRC lần lượt là mã 4/1/2/3 của DHGCMDA cho 1.658 bộ ba khớp, so với 1.125 cho phương án đứng thứ hai. Mẫu số là 1.675 bộ ba định danh bằng tên ở TDRC và 1.678 ở DHGCMDA. CSV release có 1.679 dòng theo ID số. Riêng miR-21 với mã 4 xuất hiện ở cả hai ID bệnh 145 và 146, cùng mang tên glioblastoma.
 
 | Bệnh | Bộ ba theo tên ở TDRC | Bộ ba theo tên ở DHGCMDA | Trùng miRNA, bệnh và kênh sau đổi mã |
@@ -240,3 +242,26 @@ Với một cặp ID muốn ghép, số bộ ba chung của mỗi loại bị ch
 Ngay cả theo cận thuận lợi nhất, ít nhất 9 bộ ba phía RBMMMDA và 8 bộ ba phía DHGCMDA nằm ngoài phần chung của một ánh xạ một-một. Vì thế chênh lệch tổng bằng một không thể được giải thích chỉ bằng đổi ID và xóa một dòng. Quy tắc gộp hoặc tách thực thể là giả thuyết khác, cần bảng đối chiếu ID hoặc tên gốc. Ánh xạ số xuất ra là một nghiệm trên cấu trúc đồ thị và chưa chứng minh tên sinh học cho từng ID.
 
 Chạy `.venv/Scripts/python -B paper_repro/check_v20_training_lineage.py` để đối chiếu TDRC. Thêm `--rb-xls <đường_dẫn_srep13877-s5.xls>` để kiểm hash phụ lục, tính cận và in hai bảng ánh xạ của nghiệm 1.669. [Mã tái kiểm](../paper_repro/check_v20_training_lineage.py)
+
+<a id="toi-uu-rb-v20"></a>
+
+### Chứng minh giao tối đa bằng 1.669 bộ ba
+
+Giữ nguyên hai tệp, quy tắc ghép ID một-một trên mỗi trục và hoán vị kênh tối ưu 4/1/2/3. Với mỗi dòng dưới đây, tạm cấm một cặp ID và tính lại cận bằng bài toán gán. Loại trong cột cuối là mã gốc RBMMMDA.
+
+| Cặp ID bị cấm (RBMMMDA → DHGCMDA) | Cận trên khi cấm | Cách tính |
+|---|---:|---|
+| miRNA 40 → 14 | 1.651 | Tính cả bốn loại theo miRNA |
+| bệnh 18 → 145 | 1.669 | Tính loại 1–2 theo bệnh, loại 3–4 theo miRNA |
+| bệnh 20 → 364 | 1.655 | Tính cả bốn loại theo bệnh |
+
+Mọi nghiệm đạt ít nhất 1.670 phải giữ cả ba cặp. Khi giữ chúng, chia các bộ ba thành ba nhóm rời nhau. Nhóm có cả hai đầu đã cố định khớp **4** bộ ba. Nhóm tính theo miRNA gồm các cạnh có bệnh đã cố định và miRNA còn tự do, cộng với loại 1–3 của các cạnh có hai đầu tự do. Cận nhóm này là **1.287**. Nhóm tính theo bệnh gồm các cạnh có miRNA đã cố định và bệnh còn tự do, cộng với loại 4 của các cạnh có hai đầu tự do. Cận nhóm này là **378**. Mỗi đầu tự do phải dùng một ánh xạ chung cho cả nhóm mình phụ trách. Tổng ba cận bằng **1.669**, loại khả năng đạt 1.670. Vì đã có bảng ánh xạ thực tế đạt đúng 1.669 và 23 hoán vị kênh khác chỉ đạt tối đa 1.456 theo cận, bài toán đã có giá trị tối ưu chính xác.
+
+Mã kiểm lại từng cận gán bằng các số nguyên cho mỗi hàng và mỗi cột. Tổng của hai số tại mỗi ô phải lớn hơn hoặc bằng điểm của ô đó, và tổng tất cả các số phải bằng điểm của phép gán tìm được. Kiểm chéo bằng một phép tính riêng từ các dòng dữ liệu, dùng bộ đếm và phép ghép thưa, cũng cho ba cận khi cấm và ba phần 4, 1.287, 378. Giao tối ưu để lại **11** bộ ba riêng phía RBMMMDA và **10** phía DHGCMDA. Những con số này tính trên ID số của hai tệp dưới ràng buộc một-một.
+
+| Bệnh trong từ điển DHGCMDA | ID RBMMMDA → ID DHGCMDA | Cận nếu cấm cặp ID bệnh | Bộ ba trùng trong nghiệm đã lưu bằng mã tái kiểm |
+|---|---|---:|---:|
+| Ung thư vú | 3 → 50 | 1.599 | 176/176 |
+| Ung thư biểu mô tế bào gan | 2 → 59 | 1.649 | 93/93 |
+
+Hai cận khi cấm đều dưới 1.669. Vì vậy hai cặp ID bệnh xuất hiện trong **mọi** ánh xạ tối ưu của bài toán. Tỷ lệ 176/176 và 93/93 được đếm trên **một** nghiệm cụ thể. Tên của từng miRNA vẫn có thể mơ hồ ngay cả khi biết giá trị tối ưu. Ví dụ, trong CSV release, miR-153 (ID 144) và miR-488 (ID 253) có đúng cùng bốn cặp bệnh–loại. Cả hai ID đều được dùng trong nghiệm đã kiểm. Đổi chỗ hai ID tạo thêm một nghiệm đạt 1.669. Điều này giới hạn việc dùng cấu trúc đồ thị để gán tên miRNA trong Bảng 5–6. Chứng minh trên chỉ xét dữ liệu liên kết đã biết. Việc tái hiện thứ hạng dự đoán vẫn cần điểm và tập ứng viên của lần công bố. [Mã chứng minh và ánh xạ số](../paper_repro/check_v20_training_lineage.py)
