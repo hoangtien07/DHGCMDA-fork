@@ -546,3 +546,23 @@ Ngay cả trong tình huống trên, cả hai vẫn dưới 0,8421, ngưỡng th
 **Đối chiếu hai môi trường của K*.** Lượt CPU và lượt CUDA lưu trong Git có cùng seed 1234, manifest đầu vào, mã release, trọng số loss và siêu tham số. Đối chiếu theo thứ tự, toàn bộ ID và nhãn test dương/âm đều khớp ở cả năm fold. Hai lượt chọn loại đứng đầu khác nhau ở 1.923/7.855 cặp dương. Macro-recall trung bình năm fold là 0,43216 trên CPU và 0,41834 trong lượt CUDA lưu sẵn. Hai lần chạy trên máy và bản dựng PyTorch khác nhau, nên chênh lệch quan sát được chưa cô lập riêng tác động của GPU.
 
 Nếu cho phép một bộ chọn biết nhãn thật chọn một trong ba **loại đứng đầu đã lưu** (K* CPU, K* CUDA, T* CPU) cho riêng từng cặp, macro-recall tối đa đạt 0,51976. Mỗi lần có ít nhất một lượt chọn đúng, bộ chọn lấy chính loại đó. Vì nhãn là scalar, quy tắc này đồng thời đạt tối đa số lần đúng của từng lớp trong từng fold. Đây là cận cho việc chọn trong ba đầu ra đã có, với cùng ID và scorer. Phối hợp các vector điểm hoặc huấn luyện lại có thể sinh ra loại đứng đầu khác. Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/check_v32_environment_recall.py`. [Số đếm và kết quả từng fold](../paper_repro/evidence/v32-environment-recall.json)
+
+### Tái chạy fold 1 của K* và T* ngày 04/12/2026
+
+Chọn trước fold 1, CPU và seed 1234 cho cả hai cấu hình để kiểm tra xem việc huấn luyện có sinh lại từng điểm đã lưu hay không. Trước khi khởi tạo mô hình, dựng lại ba tệp tương đồng từ hai CSV SPLD rồi so từng byte với đầu vào đã khóa. Trình huấn luyện kiểm hash mã nguồn, toàn bộ đầu vào và kết quả hiệu chuẩn v2.0. Mỗi cấu hình chạy đủ 650 bước cập nhật tham số trong thư mục tạm riêng. Lần chạy bị ngắt ở epoch 400 không có trạng thái optimizer để tiếp tục nên chỉ tính lượt chạy hoàn tất sau đó.
+
+| Cấu hình | Trọng số loss tồn tại | Số giá trị điểm khớp từng byte | Top-1 precision | Macro-recall | Top-1 F1 |
+|---|---:|---:|---:|---:|---:|
+| K* | 0,3 | 120.276/120.276 | 0,32845 | 0,47487 | 0,38832 |
+| T* | 0,1 | 120.276/120.276 | 0,35455 | 0,48956 | 0,41126 |
+
+Mỗi lượt có 1.571 cặp dương và 18.475 cặp lấy từ nhóm chưa ghi nhận, mỗi cặp có sáu điểm. Cả sáu mảng ID, nhãn và điểm của hai nhóm đều có cùng SHA-256 với từng mảng trong NPZ ở commit `1e5cb0a`. Top-1 được chấm trên cặp dương, bỏ kênh tồn tại rồi lấy loại có điểm cao nhất trong năm loại. Precision là tỉ lệ đúng trên tất cả cặp dương. Recall là trung bình đều của năm tỉ lệ đúng theo loại. Đã tính lại các chỉ số từ số đếm và kiểm tra 14/14 mốc loss ghi trong log của mỗi cấu hình đến bốn chữ số thập phân. [Đối chiếu K*](../paper_repro/evidence/v32-fold1-K_star.json) · [Đối chiếu T*](../paper_repro/evidence/v32-fold1-T_star.json)
+
+Trong môi trường Windows CPU đã khóa, với dữ liệu và mã v3.2 đã dựng bằng `paper_repro/prepare_v32.py`, chạy từ gốc repo:
+
+```powershell
+.venv/Scripts/python -B paper_repro/replay_v32_locked_fold.py K_star --output paper_repro/evidence/v32-fold1-K_star.json
+.venv/Scripts/python -B paper_repro/replay_v32_locked_fold.py T_star --output paper_repro/evidence/v32-fold1-T_star.json
+```
+
+**Quyết định sau đối chiếu.** Có thể tái tạo chính xác fold 1 của bản triển khai năm loại đã khóa. Bốn fold khác của mỗi cấu hình đã có dự đoán lưu để phân tích, nhưng lần này chỉ huấn luyện lại fold 1. Chạy lại bốn fold còn lại có thể kiểm tra tính lặp lại của bản triển khai trên nhiều fold hơn. Việc đó vẫn không xác định được tác giả đã chia fold và chấm Top-1 như thế nào. Giữ mức tái hiện một phần cho Bảng 3. Ưu tiên mở lại phép đối chiếu khi có hiện vật công khai gắn phiên bản cho một fold, gồm ID, nhãn và điểm hoặc số TP/FN/support kèm quy tắc gộp.
