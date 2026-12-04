@@ -168,3 +168,20 @@ Ba số trong mỗi ô lần lượt dùng toàn bộ ứng viên, loại liên 
 Kiểm thêm cách xếp của fork khi chỉ giữ loại có điểm cao nhất cho mỗi miRNA rồi mới lấy top 15. Mỗi miRNA có một tổ hợp bắt buộc đứng trước một dòng đã chọn vẫn chiếm một vị trí, kể cả khi loại thắng của nó thay đổi. Đếm theo ID miRNA phân biệt cho cận trên nhiều nhất 4/15 ở cả hai bệnh. Trong 18 trường hợp, chỉ một cận khác bảng trên (Bảng 6, tensor phaseBC, toàn bộ ứng viên, từ 3 lên 4). Phép nhân đạt cùng số dòng trùng như bảng trên trong cả 18 trường hợp. Cận theo ID phân biệt chỉ dùng điều kiện cần, nên chưa khẳng định mọi giá trị của cận này đều đạt được.
 
 **Kết luận.** Khi xếp các tổ hợp miRNA–loại, thêm kênh tồn tại nâng mức trùng tốt nhất từ 1 lên 4/15. Phép nhân cụ thể đạt nhiều nhất 1/15. Cận 4 dùng chính danh sách công bố để chọn cách xếp có lợi nhất, nên chỉ dùng để loại trừ khả năng tái hiện đủ bảng bằng họ hàm đã xét. Quy tắc dùng cả bốn điểm loại cùng lúc, tập ứng viên khác và checkpoint của tác giả nằm ngoài phép kiểm. Chạy lại bằng `.venv/Scripts/python -B paper_repro/check_case_rank_bounds.py --existence`. Tệp kết quả lưu hash ba tensor cùng 15 cặp ID của từng nghiệm xếp theo tổ hợp, đánh số từ 1. [Cận và danh sách đạt cận](../paper_repro/evidence/case-existence-rank-bounds.json) · [Đối chiếu riêng các PMID](../paper_repro/evidence/case-pmid-review.md)
+
+### Nguồn gốc ba tensor và số dòng top 15 đã có trong fit
+
+Ba tensor xuất hiện lần đầu trong fork tại các commit dưới đây. Bản phát hành `06f9ba3` có tệp nhãn riêng cho ca bệnh. Cả ba log của fork ghi đọc **tệp chuẩn**, lấy đủ 1.498 cặp dương từ 1.679 bộ ba, lấy 14.980 cặp âm và hoàn tất 650 epoch trước khi ghi tensor. Phiên bản CSV chuẩn ở cả ba commit khớp từng byte với CSV của bản phát hành. Mã gán một nhãn scalar cho từng cặp theo thứ tự CSV, giữ loại cuối nếu cặp có nhiều loại. Trong ma trận fit này có 136 cặp dương cho ung thư vú và 74 cho ung thư biểu mô tế bào gan. [Log Phase B–C](../logs/case_study.log) · [Log Plan C](../logs/case_study_w0.1.log) · [Log Phase D tại commit sinh tensor](https://github.com/hoangtien07/DHGCMDA-fork/blob/e7be314/logs/phase_d_casestudy.log)
+
+So byte tensor ở commit xuất hiện lần đầu với bản dùng để tính cận, sau đó dùng hai từ điển ID đã kiểm cùng phiên bản để xếp lại. Cả 90/90 dòng ở sáu tệp CSV của fork khớp thứ hạng, miRNA, loại và giá trị điểm. Mỗi ô dưới đây đếm trên 15 dòng theo thứ tự **cặp miRNA–bệnh đã có trong fit / bộ ba đúng loại đã có trong CSV chuẩn / đúng loại scalar thực sự đưa vào fit**. Dòng cuối dùng cùng dữ liệu chuẩn của fork để đối chiếu danh sách công bố. [Mã kiểm tra](../paper_repro/check_case_tensor_origin.py)
+
+| Danh sách top 15 | Bảng 5 · ung thư vú | Bảng 6 · ung thư biểu mô tế bào gan |
+|---|---:|---:|
+| Fork Phase B–C · `a4f5c11` | 13 / 12 / 11 | 7 / 6 / 4 |
+| Fork Plan C · `5eb4a66` | 14 / 11 / 11 | 3 / 3 / 1 |
+| Fork Phase D · `e7be314` | 15 / 15 / 15 | 5 / 4 / 3 |
+| Danh sách công bố đối chiếu với dữ liệu chuẩn | 9 / 6 / 5 | 3 / 2 / 2 |
+
+Nếu “mới” được hiểu là **cặp miRNA–bệnh chưa có bất kỳ loại nào trong CSV chuẩn**, chỉ 5/15 dòng Bảng 5 và 12/15 dòng Bảng 6 đủ điều kiện trong từ điển phát hành. Riêng Bảng 5, chín miRNA đã có liên kết với bệnh và miR-4521 nằm ngoài từ điển. Do đó chỉ riêng quy tắc lọc cặp này đã loại khả năng khôi phục đủ hai bảng từ đầu vào chuẩn, bất kể điểm dự đoán. Nếu “mới” được hiểu theo bộ ba, số dòng còn đủ điều kiện lần lượt là 8 và 13. Hai cách hiểu cần được ghi rõ khi báo cáo.
+
+**Quyết định.** Các mặt nạ ở phép tính cận phía trên tác động khi xếp hạng. Thay mặt nạ sau huấn luyện không mô phỏng thí nghiệm bỏ bệnh khỏi dữ liệu trước khi fit. Ba log và sáu CSV cho phép truy nguồn các tensor và lặp lại bước xếp hạng của fork. Danh sách đầy đủ của tác giả vẫn thiếu điểm gắn ID cùng dữ liệu huấn luyện cho từng bệnh. Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_case_tensor_origin.py`.
