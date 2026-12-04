@@ -511,3 +511,23 @@ Trên trục 271 tên của SPLD, ghép tên chỉ bỏ phân biệt hoa/thườ
 **Thử các mã thay thế có nguồn.** Dùng Disease Ontology 06/06/2022, trước ngày bài SPLD được gửi, để tra các DOID ghi trong HMDD. Với ID 177, dùng D018269 riêng hoặc cùng D016889 đều làm sai trạng thái dương/0 ở 7/205 bệnh ghép trực tiếp khác mã. Với ID 230, cả tra tên 2021 và DOID dẫn tới D018319 (Neurofibrosarcoma). Dùng D018319 giữ đúng trạng thái dương/0 ở 205/205 bệnh đối chiếu, nhưng bảng tra theo cấu trúc chưa dự đoán được ô dương nào để kiểm giá trị. Mã thay thế D014375 cho ID 113 cũng có cùng giới hạn. Các phép thử này chưa xác nhận mã nào sinh được điểm của tác giả. Hai cặp ưu tiên cho phép kiểm trọng số tiếp theo là 166/230, nơi tra theo tên và tra theo mã HMDD cho hai kết quả khác nhau, và 113/118, nơi hai thuật ngữ cùng khái niệm vẫn phải có điểm khác nhau. [Disease Ontology 06/06/2022](https://github.com/DiseaseOntology/HumanDiseaseOntology/blob/c378e0ac303c482a7957892a9e111fd1709b78fd/src/ontology/doid.obo)
 
 Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/check_v32_disease_ids.py <thư_mục_cache>`. [Mã kiểm](../paper_repro/check_v32_disease_ids.py) · [Bảng từng cặp và các mã thay thế](../paper_repro/evidence/v32-disease-ids.json)
+
+### Kiểm ánh xạ đúng phiên bản MeSH 2022
+
+Ghép tên tiếng Anh trên trục SPLD, chỉ bỏ phân biệt hoa/thường. Ba nguồn có phiên bản và SHA-256 gồm bảng đề mục và khái niệm trích từ `desc2022.xml`, bản Finto tháng 4/2022 và từ điển GWAS Miner cập nhật tháng 3/2022. Chỉ nhận đề mục khi tất cả kết quả tra được quy về một mã. Ở mức khái niệm, yêu cầu khớp tên khái niệm hoặc đề mục chỉ chứa duy nhất một khái niệm. Phép kiểm dùng bản trích của XML. Việc đọc trực tiếp toàn bộ XML gốc từ máy này vẫn bị lỗi chứng chỉ. [Mã trích XML](https://github.com/nicolemwhite/prediction_clinicaltrials/blob/da7e84e89f3f8ef0bcb4f8bbbf5996eaeb298335/99_mesh_tree.R) · [Phiên bản Finto](https://github.com/NatLibFi/Finto-data/blob/59e3b0102b945ca5c4e3563c517f795112229adc/vocabularies/mesh/mesh-metadata.ttl) · [Phiên bản GWAS Miner](https://github.com/Thomas-Rowlands/GWAS-Miner/commit/8aa8b33b35aacf5effad110648589bfa4172cb7f)
+
+**ID 113 và 118.** Finto liệt kê Tuberculosis và Mycobacterium tuberculosis Infection dưới D014376. Bảng trích XML ghi đúng một khái niệm cho D014376, M0022106. Trong 230 bệnh thứ ba xác định được khái niệm, hai hàng SPLD khác nhau quá 10⁻⁹ ở 18 bệnh. Với ID 82, hai điểm lần lượt là 0,6664094961 và 0,6464925721. Mọi cách chấm chỉ nhận cùng mã khái niệm cho hai bệnh này và cùng bệnh đối chiếu sẽ phải sai ở ít nhất một trong hai ô. Các nguồn đã đọc chưa xác nhận quy tắc tác giả dùng để tách hai hàng.
+
+**ID 166 và 230.** Tra Neurilemmoma cho D009442. Tên Malignant Peripheral Nerve Sheath Tumor khớp D018319 trong từ điển GWAS Miner. Chưa gán khái niệm cho ID 230 vì bản trích XML chứa hai khái niệm dưới D018319 và tên dạng số ít trên trục SPLD không khớp nguyên văn tên khái niệm. Trên cùng 205 bệnh ghép trực tiếp, D009442 làm sai 20 vị trí dương/0 của ID 230. D018319 khớp cả 205. Tính DSS1 trên cây 2022, lấy trọng số lớn nhất khi một đề mục xuất hiện nhiều lần. Với thành phần thứ hai thuộc [0,1], điểm trung bình phải nằm trong đoạn [DSS1/2, (1+DSS1)/2]. ID 230 với D018319 nằm trong đoạn ở cả 205 ô, còn ID 166 với D009442 vượt cận ở hai ô dù khớp toàn bộ vị trí dương/0. Hợp với cận là điều kiện cần. Công thức sinh từng giá trị vẫn chưa xác định.
+
+**So sánh cùng mẫu.** Ghép được đề mục cho 256/271 tên và khái niệm cho 232 tên. Trên phần giao có đủ cả mã HMDD thô, đề mục 2022 và khái niệm 2022, giữ nguyên 228 bệnh và 25.878 cặp ngoài đường chéo. Với từng cách biểu diễn, nhóm các ô theo hai mã đầu vào, rồi đếm số ô tối thiểu nằm ngoài dung sai 10⁻⁹ đối với mọi hàm đối xứng của hai mã đó.
+
+| Mã dùng để gộp trên cùng 228 bệnh | Số cặp ít nhất phải sai |
+|---|---:|
+| Mã MeSH ghi trong HMDD | 240 |
+| Đề mục tra theo tên trong MeSH 2022 | 240 |
+| Khái niệm MeSH 2022 xác định được | 17 |
+
+Khi lấy cả 232 tên xác định được khái niệm, cận là 18/26.796 cặp. Đây chỉ là sai số bắt buộc do gộp mã. Một hàm có thể ghi nhớ mọi cặp mã phân biệt, nên cận thấp không chứng minh một công thức trọng số đã tái tạo được phần còn lại. Sau phép kiểm này, giữ CSV phân phối làm đầu vào cho việc tái chạy DHGCMDA. Chỉ mở tiếp việc suy công thức tạo CSV khi có quy tắc xử lý ở mức thuật ngữ có thể dự đoán trước điểm của cả hai hàng 113/118. [Mã kiểm](../paper_repro/check_v32_mesh2022_terms.py) · [Kết quả và ID trong từng mẫu](../paper_repro/evidence/v32-mesh2022-terms.json)
+
+Lệnh tái kiểm là `uv run paper_repro/check_v32_mesh2022_terms.py <thư_mục_cache>`.
