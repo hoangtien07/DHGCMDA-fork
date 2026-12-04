@@ -566,3 +566,23 @@ Trong môi trường Windows CPU đã khóa, với dữ liệu và mã v3.2 đã
 ```
 
 **Quyết định sau đối chiếu.** Có thể tái tạo chính xác fold 1 của bản triển khai năm loại đã khóa. Bốn fold khác của mỗi cấu hình đã có dự đoán lưu để phân tích, nhưng lần này chỉ huấn luyện lại fold 1. Chạy lại bốn fold còn lại có thể kiểm tra tính lặp lại của bản triển khai trên nhiều fold hơn. Việc đó vẫn không xác định được tác giả đã chia fold và chấm Top-1 như thế nào. Giữ mức tái hiện một phần cho Bảng 3. Ưu tiên mở lại phép đối chiếu khi có hiện vật công khai gắn phiên bản cho một fold, gồm ID, nhãn và điểm hoặc số TP/FN/support kèm quy tắc gộp.
+
+### Dùng đặc trưng riêng cho nhánh HGCN thứ hai trên v2.0
+
+Trên fold 1 C1, khi đưa đặc trưng riêng của view 2 vào nhánh HGCN thứ hai cho cả miRNA và bệnh, **61/268 cặp dương đổi loại dự đoán**. Có 18 cặp chuyển từ sai sang đúng, 23 từ đúng sang sai và 20 chuyển từ một loại sai sang loại sai khác. Hai lượt dùng cùng dữ liệu fold, trọng số ban đầu, trạng thái sinh số ngẫu nhiên Torch và bốn ma trận đồ thị đầu vào đã kiểm bằng SHA-256. Mỗi lượt chạy 650 bước AdamW và một lần dự đoán cuối. Cả sáu mảng ID, nhãn và điểm của đối chứng khớp từng byte với kho C1. Đã đối chiếu các chỉ số bằng scorer của release và tính lại theo ID từ điểm lưu. [Giao thức khóa trước ở commit 54136f3](../paper_repro/evidence/v20-view-routing/protocol.md) · [Ma trận nhầm lẫn và chênh lệch ghép cặp](../paper_repro/evidence/v20-view-routing/paired.json)
+
+| Cách đưa đặc trưng vào hai nhánh | Số đúng / 268 | Top-1 precision | Macro-recall | Top-1 F1 |
+|---|---:|---:|---:|---:|
+| Release, cả hai dùng đặc trưng view 1 | 126 | 0,47015 | 0,60590 | 0,52946 |
+| Mỗi nhánh dùng đặc trưng của view tương ứng | 121 | 0,45149 | 0,60844 | 0,51834 |
+| Chênh lệch | −5 | −0,01866 | +0,00253 | −0,01112 |
+
+Số đúng của bốn lớp theo ID release lần lượt thay đổi từ 29 lên 33 (60 cặp), 21 giữ nguyên (24 cặp), 42 lên 43 (52 cặp) và 34 xuống 24 (132 cặp). Macro-recall cho mỗi loại trọng số bằng nhau nên tăng nhẹ dù tổng số cặp đúng giảm. Hiệu ứng trên fold này bao gồm cả ảnh hưởng qua huấn luyện và dự đoán. Việc đổi đồng thời hai nhánh miRNA và bệnh chưa cho biết mỗi nhánh đóng góp bao nhiêu. C1 giữ cách dựng đồ thị có chứa nhãn test của release. Phạm vi kết luận là hành vi của mô hình trên fold đã khóa. Trung bình năm fold và cách tác giả sinh Bảng 3 vẫn cần bằng chứng riêng.
+
+Từ gốc repo, dùng môi trường CPU đã khóa. Lệnh cuối có thể chạy riêng với các tệp đã lưu trong Git.
+
+```powershell
+.venv/Scripts/python -B paper_repro/check_v20_view_routing.py release
+.venv/Scripts/python -B paper_repro/check_v20_view_routing.py own-view
+.venv/Scripts/python -B paper_repro/check_v20_view_routing.py compare
+```
