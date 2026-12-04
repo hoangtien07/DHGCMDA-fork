@@ -279,3 +279,19 @@ Dùng thêm tệp `D_GSM.txt` của release để kiểm khoảng cách giữa c
 **Đối chứng có tác động lên mô hình ở bước dựng đầu vào.** Giữ nguyên nhãn scalar của tệp ca bệnh, chỉ tính lại `M_GSM` sau khi che hai cột **nhị phân**. Lúc đó khoảng cách dư bằng 0 trên toàn bộ cặp miRNA. Dùng cùng mã KNN của release với 13 đỉnh mỗi siêu cạnh và một luồng BLAS, **355/495** siêu cạnh của view miRNA thứ nhất đổi thành phần. Có **920/6.435** vị trí thành viên được thay. Đây là số đo trên đồ thị trước huấn luyện. Phép kiểm chưa đo chênh lệch điểm dự đoán hoặc top 15.
 
 **Quyết định.** Thay riêng CSV đủ để tái lập thao tác bỏ hai cột nhãn scalar. Nếu dùng nó làm bằng chứng tác giả che toàn bộ thông tin về bệnh trước khi dự đoán Bảng 5–6 thì vướng hai điểm: tệp vẫn giữ nhãn gan, và view miRNA vẫn chứa thông tin từ liên kết vú. Chưa có căn cứ chọn một trong hai cách dựng kernel làm giao thức thật của tác giả để khởi chạy lại 650 epoch. Có thể tái kiểm toàn bộ phép đối chứng bằng `.venv/Scripts/python -B paper_repro/check_case_mask_inputs.py`. [Mã đối chứng](../paper_repro/check_case_mask_inputs.py)
+
+### Đổi M_GSM ở bước dự đoán có làm thay đổi top 15?
+
+Ba tensor case study của fork chỉ lưu điểm. Để đo tác động ở cùng trọng số, phép thử độc lập dùng mô hình và loss tại `06f9ba3`, vòng fit toàn dữ liệu của fork tại `e7be314` và CSV ca bệnh v2.0. Mỗi seed chạy đúng 5 bước AdamW trên 1.314 cặp dương scalar cùng 13.140 cặp chưa ghi nhận được lấy mẫu, giữ kernel phát hành trong lúc fit. Sau đó chuyển sang eval và so bốn điều kiện gồm đầu vào gốc, chỉ đổi đặc trưng, chỉ đổi KNN và đổi cả hai. Kernel thay thế được tính sau khi xóa hai cột nhị phân vú và phổi. Mỗi điều kiện giữ cùng đồ thị HGT, các view còn lại và toàn bộ trọng số. Chấm đủ 495 miRNA cho từng bệnh theo điểm lớn nhất trong bốn kênh loại, mỗi miRNA xuất hiện một lần. Khi bằng điểm, ưu tiên ID nhỏ.
+
+| Seed | Vú · tên còn trong top 15 | Phổi · tên còn trong top 15 | Gan · tên còn trong top 15 | Δ AUC tồn tại vú | Δ AUC tồn tại phổi |
+|---|---:|---:|---:|---:|---:|
+| 1234 | 15 | 13 | 13 | −0,00978 | −0,01749 |
+| 42 | 14 | 14 | 14 | −0,00713 | −0,02738 |
+| 2025 | 13 | 15 | 13 | +0,03072 | −0,00532 |
+
+Các cột so điều kiện đổi cả hai với điều kiện gốc của cùng seed. Mọi miRNA còn trong top 15 đều giữ kênh loại cao nhất. Ở cả chín tổ hợp bệnh–seed, chỉ đổi KNN gây độ lệch cực đại của điểm loại lớn hơn chỉ đổi đặc trưng. Danh sách gan cũng thay đổi dù cột gan vẫn nguyên, phù hợp với phép can thiệp lên đồ thị miRNA dùng chung.
+
+Phép chấm AUC thăm dò dùng kênh tồn tại trên toàn bộ 495 miRNA, so các ô dương trong ma trận nhị phân release (202 ở vú, 132 ở phổi) với các ô chưa ghi nhận của cùng cột. Khi tính lại kernel, AUC phổi giảm ở cả ba seed, còn AUC vú đổi dấu theo seed. Năm bước huấn luyện, một chiều thay đầu vào sau fit và ba seed chỉ đủ chứng minh ảnh hưởng lên dự đoán trong phép thử này. Dữ liệu chưa xác định mức sai lệch của điểm công bố hoặc cách tác giả chọn 15 ứng viên.
+
+Hai tiến trình độc lập cho cùng 12 hash SHA-256 tensor điểm và cùng toàn bộ báo cáo. Trong mỗi seed, đưa lại đầu vào gốc sau cả ba phép thay cho tensor khớp từng bit với lượt eval cuối của vòng fit. Toàn bộ tham số và buffer trong `state_dict` giữ nguyên. Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_case_mask_scores.py`. [Mã đối chứng](../paper_repro/check_case_mask_scores.py) · [Hash, AUC và danh sách theo ID từng điều kiện](../paper_repro/evidence/case-mask-scores.json)
