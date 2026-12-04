@@ -2,6 +2,8 @@
 
 **Tái hiện một phần trên HMDD v2.0 và v3.2.** Các tệp điểm cho phép tính lại kết quả của những lượt chạy độc lập. Thiếu liên kết từ các lượt chạy này đến đầu vào, phân hoạch và scorer thực tế của tác giả. Số đo bên dưới dùng thứ tự cột của bản xuất bản cuối. [Bài báo](https://doi.org/10.1186/s12859-026-06436-w)
 
+**Lưu ý về tên loại v2.0.** Bảng tổng hợp và các phép tính ban đầu bên dưới dùng tên kênh của release. Đối chiếu với HMDD cũ cho bằng chứng rằng mã 3 thiên về genetics và mã 4 thiên về target, ngược với tên trong release và phân bố công bố. Khi diễn giải sinh học hoặc trích cận Bảng 5–6 cần ghi rõ cách đọc. [Đối chiếu theo tên và kết quả chấm lại](#doi-chieu-kenh-v20)
+
 | Bảng | HMDD v2.0 | HMDD v3.2 | Phạm vi kết luận |
 |---|---|---|---|
 | 1–2 · dữ liệu | 495 miRNA, 383 bệnh, 1.679 bộ ba trên 1.498 cặp. Số bộ ba genetics / epigenetics / circulation / target là 681 / 199 / 443 / 356. | 411 miRNA, 271 bệnh, 11.748 bộ ba trên 8.735 cặp. Cùng thứ tự và thêm tissue cuối cho 1.155 / 403 / 2.293 / 3.997 / 3.900. | Khớp thống kê công bố trên dữ liệu release v2.0 và tensor SPLD v3.2 đã căn thứ tự kênh. Nguồn và thứ tự ID của lượt công bố v3.2 vẫn chưa được xác minh. |
@@ -185,3 +187,37 @@ So byte tensor ở commit xuất hiện lần đầu với bản dùng để tí
 Nếu “mới” được hiểu là **cặp miRNA–bệnh chưa có bất kỳ loại nào trong CSV chuẩn**, chỉ 5/15 dòng Bảng 5 và 12/15 dòng Bảng 6 đủ điều kiện trong từ điển phát hành. Riêng Bảng 5, chín miRNA đã có liên kết với bệnh và miR-4521 nằm ngoài từ điển. Do đó chỉ riêng quy tắc lọc cặp này đã loại khả năng khôi phục đủ hai bảng từ đầu vào chuẩn, bất kể điểm dự đoán. Nếu “mới” được hiểu theo bộ ba, số dòng còn đủ điều kiện lần lượt là 8 và 13. Hai cách hiểu cần được ghi rõ khi báo cáo.
 
 **Quyết định.** Các mặt nạ ở phép tính cận phía trên tác động khi xếp hạng. Thay mặt nạ sau huấn luyện không mô phỏng thí nghiệm bỏ bệnh khỏi dữ liệu trước khi fit. Ba log và sáu CSV cho phép truy nguồn các tensor và lặp lại bước xếp hạng của fork. Danh sách đầy đủ của tác giả vẫn thiếu điểm gắn ID cùng dữ liệu huấn luyện cho từng bệnh. Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_case_tensor_origin.py`.
+
+<a id="doi-chieu-kenh-v20"></a>
+
+### Đối chiếu kênh 3–4 của v2.0 với loại bằng chứng trong HMDD cũ
+
+DHGCMDA ghi 356 target và 681 genetics ở Bảng 2. RBMMMDA (2015) ghi 356 genetics và 682 target. Hai tập cùng có 443 circulation, 199 epigenetics. Phụ lục huấn luyện RBMMMDA có 1.680 bộ ba trên 1.498 cặp, trong khi CSV DHGCMDA có 1.679 bộ ba trên 1.498 cặp. Các tổng này gợi ý kiểm tra ngữ nghĩa và chưa xác định phép đổi ID giữa hai tập. [Bảng 2 DHGCMDA](https://doi.org/10.1186/s12859-026-06436-w) · [RBMMMDA và phụ lục dữ liệu](https://doi.org/10.1038/srep13877)
+
+Dùng hai từ điển ID của release để lấy đúng tên miRNA và bệnh cho từng bộ ba. So với bốn tệp HMDD `old_*.txt` đã khóa ở commit `13abefa`, dùng tên viết thường và bỏ dấu phẩy ở tên bệnh lịch sử. Giữ nguyên hậu tố miRNA. Bảng dưới chỉ đếm các cặp xuất hiện trong **đúng một** trong bốn tệp lịch sử, để tách các cặp có nhiều loại bằng chứng. Các cặp chưa ghép được nằm ngoài bảng.
+
+| Mã v2.0 | Tên release | Chỉ circulation | Chỉ epigenetics | Chỉ target | Chỉ genetics |
+|---:|---|---:|---:|---:|---:|
+| 1 | circulation | 213 | 0 | 0 | 0 |
+| 2 | epigenetics | 0 | 93 | 1 | 0 |
+| 3 | target | 0 | 0 | 0 | 172 |
+| 4 | genetics | 0 | 0 | 380 | 0 |
+
+Với cách đếm cho phép nhiều loại, mã 3 khớp 224 cặp genetics và 39 cặp target, mã 4 khớp 472 cặp target và 39 cặp genetics. Bằng chứng theo tên ủng hộ việc kiểm thêm cách đọc 3 = genetics, 4 = target. Mục tiêu tái hiện mã phát hành vẫn dùng cách gọi của release. Kết quả chỉ áp dụng cho CSV v2.0 được kiểm. [Mã kiểm và quy tắc ghép](../paper_repro/check_historical_case_labels.py)
+
+Chấm lại đúng ba tensor và ba mặt nạ. Giữ nguyên toàn bộ điểm và mã số của bộ ba trong từng mặt nạ. Chỉ đổi cách dịch nhãn chữ của dòng công bố sang kênh 3–4. Bảng ghi mức cao nhất trên các tensor và mặt nạ, riêng cho từng bệnh.
+
+| Cách đọc kênh 3 / 4 | Xếp trực tiếp Bảng 5 / 6 | Nhân điểm tồn tại Bảng 5 / 6 | Cận đạt được với hai điểm đơn điệu Bảng 5 / 6 | Số dòng đủ điều kiện khi loại bộ ba đã biết trong CSV chuẩn, Bảng 5 / 6 |
+|---|---:|---:|---:|---:|
+| target / genetics (release) | 0 / 0 | 0 / 1 | 4 / 4 | 8 / 13 |
+| genetics / target (đối chiếu HMDD cũ) | 1 / 0 | 1 / 1 | 5 / 4 | 7 / 12 |
+
+Cận 4/15 ở ung thư vú trong phần trước phụ thuộc tên kênh release. Cận đạt được theo cách đọc lịch sử là 5/15. Phép lọc cặp chưa từng có bất kỳ loại nào giữ kết quả 5/15 và 12/15 vì không dùng tên loại. Có thể lặp lại bằng `python -B paper_repro/check_case_rank_bounds.py --historical-types`, rồi thêm `--existence` để kiểm trường hợp có điểm tồn tại.
+
+### Danh sách ứng viên đã công bố trước DHGCMDA
+
+Đối chiếu nguyên tên miRNA trong ba bảng toàn cục của WeightTDAIGN năm 2022 (S2 và S3, mỗi bảng 100 dòng, Bảng 4 có 50 dòng). Giữ riêng bệnh, loại và PMID. Chỉ một dòng khớp cả bốn trường với DHGCMDA: miR-488, ung thư vú, genetics, PMID 16754881. Nó đứng thứ 47 toàn cục trong S2, thứ 21 khi chỉ giữ ung thư vú, và thứ 13 trong Bảng 5 DHGCMDA. S2 còn có let-7d cùng bệnh và loại của Bảng 6 nhưng dẫn PMID 21903590. Cả S2 lẫn S3 có miR-195 ở ung thư vú với loại target, còn DHGCMDA ghi circulation. Phép kiểm này xác nhận một tiền lệ công khai cho dòng miR-488. Nó chưa nhận diện nguồn điểm hay cách tạo thứ hạng của DHGCMDA. [WeightTDAIGN, Bảng 4](https://doi.org/10.3389/fbioe.2022.911769) · [Phụ lục S2–S3](https://pmc-oa-opendata.s3.amazonaws.com/PMC9335924.1/DataSheet1.docx)
+
+Trong danh sách 100 ứng viên **riêng cho ung thư vú** của RBMMMDA, miR-125b ở vị trí 81 có mã 4 và PMID 19738052, tương ứng dòng 12, genetics của DHGCMDA. Ba tên trùng là miR-593 (24), miR-148a (43) và miR-125b (81), do đó top 15 của hai danh sách không trùng tên nào. [Danh sách RBMMMDA](https://pmc-oa-opendata.s3.amazonaws.com/PMC4561957.1/srep13877-s2.xls)
+
+Để tái kiểm bảng loại, chạy `.venv/Scripts/python -B paper_repro/check_historical_case_labels.py`. Để đối chiếu cả ba bảng WeightTDAIGN, đặt phụ lục DOCX và [XML của bài](https://pmc-oa-opendata.s3.amazonaws.com/PMC9335924.1/PMC9335924.1.xml) trong cùng một thư mục và truyền `--weight-files <thư_mục>`. Mã kiểm SHA-256 trước khi đọc cả hai tệp.

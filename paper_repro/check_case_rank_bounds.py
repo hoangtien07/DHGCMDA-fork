@@ -140,7 +140,10 @@ def existence_bounds(scores, existence, allowed, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--existence", action="store_true", help="use existence and type scores together")
+    parser.add_argument("--historical-types", action="store_true",
+                        help="read channels 3 and 4 as genetics and target, respectively")
     args = parser.parse_args()
+    types = ("circulation", "epigenetics", "genetics", "target") if args.historical_types else TYPES
     with (HERE / "evidence/release-reproduction/case-ledger.csv").open(encoding="utf-8") as f:
         ledger = list(csv.DictReader(f))
     paper = (ROOT / "_pdf_text/p34.txt").read_text(encoding="utf-8")
@@ -171,7 +174,7 @@ def main():
                 m = reverse.get(r["mirna"])
                 assert diseases[disease_id] == r["disease"] and str(m or "") == r["mirna_id"]
                 if m is not None:
-                    target[m-1, TYPES.index(r["kind"])] = True
+                    target[m-1, types.index(r["kind"])] = True
             tables[table] = {}
             for name, known in masks.items():
                 allowed = np.ones(scores.shape, dtype=bool)
@@ -184,7 +187,7 @@ def main():
                 else:
                     tables[table][name] = bounds(scores, allowed, target)
         result[path] = dict(sha256=hashlib.sha256(content).hexdigest(), tables=tables)
-    print(json.dumps(dict(source=SOURCE, types=TYPES, tensors=result), indent=2))
+    print(json.dumps(dict(source=SOURCE, types=types, tensors=result), indent=2))
 
 
 if __name__ == "__main__":
