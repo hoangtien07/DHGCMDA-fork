@@ -69,3 +69,19 @@ $env:OPENBLAS_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
 .venv/Scripts/python -B paper_repro/check_table4_test_draw_mask.py
 ```
+
+### Kiểm tiếp trên đủ năm fold v3.2, ngày 04/12/2026
+
+Giữ kết quả pilot fold 0, chạy mỗi fold 1–4 hai lần với cùng khởi tạo `1234 + fold`. So sánh R4 gốc với cách chỉ dùng dữ liệu fit để chọn cặp âm cho loss tồn tại. Cả hai dùng cùng bộ ba dương, cùng mười lượt test và chọn epoch, ngưỡng riêng bằng validation. Việc dựng lại phân hoạch từ seed 1234 cho đúng thứ tự ID trong kho, với 11.748 bộ ba dương test phủ đúng một lần.
+
+| Quy tắc chọn cặp âm | AUPR | AUC | F1 |
+|---|---:|---:|---:|
+| R4 gốc | 0,874820 | 0,881678 | 0,805994 |
+| Chỉ dùng fit | 0,873783 | 0,881661 | 0,803981 |
+| Chỉ dùng fit trừ R4 gốc | −0,001037 | −0,000017 | −0,002013 |
+
+Trung bình lấy đều mười lượt trong mỗi fold rồi lấy đều năm fold. Hiệu F1 theo thứ tự fold 0–4 là +0,000671, −0,006683, −0,004092, +0,000400 và −0,000360. Hai fold có F1 giảm nhiều nhất cũng chọn epoch muộn hơn (60 → 70 và 50 → 60). Phép kiểm đo tác động khi chạy cả quy trình chọn checkpoint và ngưỡng, nên chưa tách riêng phần do chọn epoch. Điểm bộ ba của đối chứng mới lệch kho cũ nhiều nhất ở fold 2 (tối đa 0,03880, epoch mới 50 và epoch kho 60).
+
+**Quyết định.** Với phân hoạch này, bỏ ID validation/test khỏi bước lấy mẫu âm làm F1 trung bình giảm khoảng 0,0020. Mức tăng nhỏ ở pilot fold 0 không đại diện cho cả năm fold. Khoảng cách F1 đến số công bố 0,8674 vẫn khoảng 0,0614 (R4 gốc) hoặc 0,0634 (chỉ dùng fit). Có thể khép câu hỏi này trên v3.2, seed 1234. Dấu và độ lớn quan sát chưa xác định được quy tắc của tác giả hoặc độ biến thiên qua seed. [Kết quả từng fold](../paper_repro/evidence/table4-test-draw-mask-v32-all.json)
+
+Để tái lập bốn fold bổ sung và gộp với pilot đã lưu, dùng môi trường và hai biến luồng như ở trên, rồi chạy `.venv/Scripts/python -B paper_repro/check_table4_test_draw_mask.py --v32-all`. Tham số `--jobs` cho phép chạy tối đa bốn fold đồng thời.
