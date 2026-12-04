@@ -1,0 +1,138 @@
+{
+  "revision": "1e5cb0aca5940877e713fce039c483c2cae7f15f",
+  "runs": {
+    "K_cpu": "evidence/cpu-plan/v32-K_star-1234-cpu",
+    "K_cuda": "runs/v32-K_star-1234-cuda",
+    "T_cpu": "evidence/cpu-plan/v32-T_star-1234-cpu"
+  },
+  "distinct_positive_pairs": 7855,
+  "folds": [
+    {
+      "fold": 1,
+      "cpu_cuda_changed_top1": 227,
+      "support": [
+        266,
+        29,
+        452,
+        139,
+        685
+      ],
+      "oracle_hits": [
+        173,
+        27,
+        37,
+        90,
+        310
+      ],
+      "recalls": {
+        "K_cpu": 0.4748742192008287,
+        "K_cuda": 0.46097595221295656,
+        "T_cpu": 0.4895623990437423
+      },
+      "oracle_recall": 0.5526611177203855
+    },
+    {
+      "fold": 2,
+      "cpu_cuda_changed_top1": 419,
+      "support": [
+        240,
+        31,
+        450,
+        138,
+        712
+      ],
+      "oracle_hits": [
+        153,
+        27,
+        38,
+        78,
+        251
+      ],
+      "recalls": {
+        "K_cpu": 0.3941305696070655,
+        "K_cuda": 0.38726185623510584,
+        "T_cpu": 0.45026206985307643
+      },
+      "oracle_recall": 0.5021315335143833
+    },
+    {
+      "fold": 3,
+      "cpu_cuda_changed_top1": 461,
+      "support": [
+        232,
+        30,
+        469,
+        139,
+        701
+      ],
+      "oracle_hits": [
+        165,
+        27,
+        32,
+        85,
+        295
+      ],
+      "recalls": {
+        "K_cpu": 0.4399248835276384,
+        "K_cuda": 0.41324382238077284,
+        "T_cpu": 0.47068268693067816
+      },
+      "oracle_recall": 0.5423550709095567
+    },
+    {
+      "fold": 4,
+      "cpu_cuda_changed_top1": 428,
+      "support": [
+        212,
+        29,
+        498,
+        130,
+        702
+      ],
+      "oracle_hits": [
+        141,
+        22,
+        36,
+        69,
+        296
+      ],
+      "recalls": {
+        "K_cpu": 0.4236063943923881,
+        "K_cuda": 0.39271637975755685,
+        "T_cpu": 0.4351470335908806
+      },
+      "oracle_recall": 0.4896851676651945
+    },
+    {
+      "fold": 5,
+      "cpu_cuda_changed_top1": 388,
+      "support": [
+        246,
+        24,
+        470,
+        130,
+        701
+      ],
+      "oracle_hits": [
+        162,
+        19,
+        54,
+        67,
+        336
+      ],
+      "recalls": {
+        "K_cpu": 0.4282791200103002,
+        "K_cuda": 0.43750354013902937,
+        "T_cpu": 0.4308317075011959
+      },
+      "oracle_recall": 0.5119593496694228
+    }
+  ],
+  "changed_top1_total": 1923,
+  "mean_recall": {
+    "K_cpu": 0.43216303734764416,
+    "K_cuda": 0.41834031014508427,
+    "T_cpu": 0.4552971793839147
+  },
+  "mean_oracle_recall": 0.5197584478957885
+}

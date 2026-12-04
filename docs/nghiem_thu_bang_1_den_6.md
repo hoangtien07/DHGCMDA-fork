@@ -531,3 +531,18 @@ Ghép tên tiếng Anh trên trục SPLD, chỉ bỏ phân biệt hoa/thường.
 Khi lấy cả 232 tên xác định được khái niệm, cận là 18/26.796 cặp. Đây chỉ là sai số bắt buộc do gộp mã. Một hàm có thể ghi nhớ mọi cặp mã phân biệt, nên cận thấp không chứng minh một công thức trọng số đã tái tạo được phần còn lại. Sau phép kiểm này, giữ CSV phân phối làm đầu vào cho việc tái chạy DHGCMDA. Chỉ mở tiếp việc suy công thức tạo CSV khi có quy tắc xử lý ở mức thuật ngữ có thể dự đoán trước điểm của cả hai hàng 113/118. [Mã kiểm](../paper_repro/check_v32_mesh2022_terms.py) · [Kết quả và ID trong từng mẫu](../paper_repro/evidence/v32-mesh2022-terms.json)
 
 Lệnh tái kiểm là `uv run paper_repro/check_v32_mesh2022_terms.py <thư_mục_cache>`.
+
+### Tái chạy cấu hình v3.2 từ CSV SPLD
+
+**Kiểm riêng 826 cặp chưa xác nhận trùng nguồn MISIM.** Trên năm fold K* và T* seed 1234, giữ nguyên dự đoán loại ở 7.029 cặp đã xác nhận trùng nguồn. Với mỗi cặp còn lại, cho phép một bộ chấm giả định luôn trả đúng nhãn scalar đã dùng trong lần chạy. Tính TP/support riêng từng loại, trung bình năm loại trong fold rồi trung bình đều năm fold. Đây là cận đạt được nếu chỉ thay dự đoán của 826 cặp này. Tính lại bằng cách thay trực tiếp các hàng điểm để nhãn thật đứng đầu cho cùng kết quả.
+
+| Cấu hình | Macro-recall từ dự đoán lưu | Cận khi toàn bộ 826 cặp được trả đúng |
+|---|---:|---:|
+| K* | 0,43216 | 0,49114 |
+| T* | 0,45530 | 0,51299 |
+
+Ngay cả trong tình huống trên, cả hai vẫn dưới 0,8421, ngưỡng thấp của dung sai 0,1 quanh recall 0,9421 ở Bảng 3. Điều kiện quan trọng là giữ nguyên dự đoán của 7.029 cặp kia, tập test, nhãn scalar và cách gộp. Phép kiểm này không ước lượng ảnh hưởng của việc tính lại MISIM trong từng fold, vì cách tính lại có thể thay đổi dự đoán cho cả hai nhóm. Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/check_v32_misim_recall.py`. [Số đếm theo fold và loại](../paper_repro/evidence/v32-misim-recall.json)
+
+**Đối chiếu hai môi trường của K*.** Lượt CPU và lượt CUDA lưu trong Git có cùng seed 1234, manifest đầu vào, mã release, trọng số loss và siêu tham số. Đối chiếu theo thứ tự, toàn bộ ID và nhãn test dương/âm đều khớp ở cả năm fold. Hai lượt chọn loại đứng đầu khác nhau ở 1.923/7.855 cặp dương. Macro-recall trung bình năm fold là 0,43216 trên CPU và 0,41834 trong lượt CUDA lưu sẵn. Hai lần chạy trên máy và bản dựng PyTorch khác nhau, nên chênh lệch quan sát được chưa cô lập riêng tác động của GPU.
+
+Nếu cho phép một bộ chọn biết nhãn thật chọn một trong ba **loại đứng đầu đã lưu** (K* CPU, K* CUDA, T* CPU) cho riêng từng cặp, macro-recall tối đa đạt 0,51976. Mỗi lần có ít nhất một lượt chọn đúng, bộ chọn lấy chính loại đó. Vì nhãn là scalar, quy tắc này đồng thời đạt tối đa số lần đúng của từng lớp trong từng fold. Đây là cận cho việc chọn trong ba đầu ra đã có, với cùng ID và scorer. Phối hợp các vector điểm hoặc huấn luyện lại có thể sinh ra loại đứng đầu khác. Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/check_v32_environment_recall.py`. [Số đếm và kết quả từng fold](../paper_repro/evidence/v32-environment-recall.json)

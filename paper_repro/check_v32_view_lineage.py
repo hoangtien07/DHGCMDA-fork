@@ -38,7 +38,7 @@ def similarity_csv(name, size):
     return a[:, 1:]
 
 
-def misim(mirnas, diseases, binary, distributed, cache):
+def misim_source_pairs():
     inputs = PACKAGE / "inputs"
     workbook = inputs / "HMDDv3.xlsx"
     source = load_mesh_source(workbook, inputs / "meshToID.csv", inputs / "mtrees2019.bin")
@@ -54,6 +54,19 @@ def misim(mirnas, diseases, binary, distributed, cache):
     # Retain the workbook's case, including the separate capitalized miRNA entry.
     pairs = {(mir, source["ui2name"][ui]) for mir, name in raw
              for ui in source["term2uis"].get(name, ()) if ui in source["ui2name"]}
+    return source, raw, pairs
+
+
+def confirmed_misim_pairs(mirnas, diseases, binary, source, pairs):
+    mapped = [{source["ui2name"][ui] for ui in source["term2uis"].get(n, ()) if ui in source["ui2name"]}
+              for n in diseases]
+    confirmed = {(i, j) for i, j in np.argwhere(binary)
+                 if len(mapped[j]) == 1 and (mirnas[i], next(iter(mapped[j]))) in pairs}
+    return mapped, confirmed
+
+
+def misim(mirnas, diseases, binary, distributed, cache):
+    source, raw, pairs = misim_source_pairs()
     all_mir = sorted({m for m, _ in pairs})
     headings = sorted({d for _, d in pairs})
     assert (len(all_mir), len(headings), len(pairs)) == (1044, 613, 14250)
@@ -80,10 +93,7 @@ def misim(mirnas, diseases, binary, distributed, cache):
     from_supplement = np.vectorize(export_score)(reference[np.ix_(idx, idx)])
     np.testing.assert_array_equal(from_supplement, distributed)
     exact_raw = sum((mirnas[i], diseases[j]) in raw for i, j in np.argwhere(binary))
-    mapped = [{source["ui2name"][ui] for ui in source["term2uis"].get(n, ()) if ui in source["ui2name"]}
-              for n in diseases]
-    prior = {(i, j) for i, j in np.argwhere(binary)
-             if len(mapped[j]) == 1 and (mirnas[i], next(iter(mapped[j]))) in pairs}
+    mapped, prior = confirmed_misim_pairs(mirnas, diseases, binary, source, pairs)
     by_fold = []
     tested = set()
     for fold in range(1, 6):
