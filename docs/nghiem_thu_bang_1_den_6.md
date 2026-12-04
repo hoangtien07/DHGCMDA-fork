@@ -295,3 +295,24 @@ Các cột so điều kiện đổi cả hai với điều kiện gốc của c�
 Phép chấm AUC thăm dò dùng kênh tồn tại trên toàn bộ 495 miRNA, so các ô dương trong ma trận nhị phân release (202 ở vú, 132 ở phổi) với các ô chưa ghi nhận của cùng cột. Khi tính lại kernel, AUC phổi giảm ở cả ba seed, còn AUC vú đổi dấu theo seed. Năm bước huấn luyện, một chiều thay đầu vào sau fit và ba seed chỉ đủ chứng minh ảnh hưởng lên dự đoán trong phép thử này. Dữ liệu chưa xác định mức sai lệch của điểm công bố hoặc cách tác giả chọn 15 ứng viên.
 
 Hai tiến trình độc lập cho cùng 12 hash SHA-256 tensor điểm và cùng toàn bộ báo cáo. Trong mỗi seed, đưa lại đầu vào gốc sau cả ba phép thay cho tensor khớp từng bit với lượt eval cuối của vòng fit. Toàn bộ tham số và buffer trong `state_dict` giữ nguyên. Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_case_mask_scores.py`. [Mã đối chứng](../paper_repro/check_case_mask_scores.py) · [Hash, AUC và danh sách theo ID từng điều kiện](../paper_repro/evidence/case-mask-scores.json)
+
+### Những dòng nào có thể là dự đoán cặp mới theo ma trận nhị phân v2.0?
+
+Mục 3.6 nói mô hình dự đoán loại liên kết mới và xếp các tổ hợp miRNA–loại cho từng bệnh. Để kiểm khả năng tái hiện, phân các bộ ba chưa ghi nhận loại trong CSV chuẩn thành hai tập rời nhau theo trạng thái của cặp trong bản phát hành `06f9ba3`. Cả danh sách cạnh `mirna-disease.txt`, các ô bằng 1 trong `all_mirna_disease_pairs.csv` và các ô dương trong `multi2_all_mirna_disease_pairs.csv` đều cho đúng cùng 5.430 cặp. Toàn bộ 1.498 cặp có nhãn loại nằm trong tập này. Hai cách lọc dưới đây là giả thuyết để kiểm, vì bài chưa cung cấp danh sách ứng viên trước khi xếp. [Mô tả ca bệnh](../_pdf_text/p31.txt) · [Các dòng công bố và ID](../paper_repro/evidence/release-reproduction/case-ledger.csv)
+
+| Tập ứng viên đem xếp | Số bộ ba ứng viên vú / gan | Dòng công bố đủ điều kiện vú / gan | Số dòng trùng cao nhất trong top 15, với hiệu chỉnh đơn điệu hai điểm, vú / gan |
+|---|---:|---:|---:|
+| Cặp chưa ghi nhận liên kết trong 5.430 cặp | 1.172 / 1.124 | 3 / 9 | 0 / 5 |
+| Cặp đã ghi nhận liên kết, loại cụ thể chưa có trong CSV chuẩn | 632 / 763 | 5 / 4 theo tên kênh release, 4 / 3 khi đổi tên kênh 3–4 | 2 / 1 |
+
+Cột cuối lấy mức cao nhất riêng theo bệnh trên ba tensor case study của fork và hai cách dịch kênh loại. Đơn vị trùng là đúng cả ID miRNA và loại ở bất cứ vị trí nào trong top 15. Hàm dùng điểm tồn tại và điểm loại, tăng nghiêm ngặt theo từng điểm, có thể chọn riêng cho từng loại. Cận cho phép xử lý hòa thuận lợi và được kiểm bằng danh sách đạt cận. Riêng gan trên tập cặp chưa ghi nhận, cách đọc kênh release đạt cao nhất 4/15, cách đọc lịch sử đạt 5/15. Dùng trực tiếp điểm loại hoặc tích hai điểm chỉ đạt nhiều nhất 1/15 trong toàn bộ các trường hợp.
+
+**Bảng 5 có thể kiểm tới từng tên.** Trong 15 dòng, 11 cặp đã có liên kết nhị phân, miR-4521 thiếu ID và chỉ còn ba cặp chưa ghi nhận. Với mỗi dòng trong ba cặp đó, đếm các ứng viên cùng loại có cả hai điểm ít nhất bằng nó và ít nhất một điểm cao hơn. Chúng bắt buộc đứng trước dòng đang xét. Cộng một rồi lấy giá trị nhỏ nhất qua ba tensor và hai cách đọc tên kênh cho hạng tốt nhất có thể như sau.
+
+| Dòng Bảng 5 | miRNA | Hạng không thể tốt hơn |
+|---:|---|---:|
+| 3 | hsa-mir-449b | 88 |
+| 5 | hsa-mir-130a | 35 |
+| 11 | hsa-mir-593 | 26 |
+
+Vì cả ba hạng đều vượt 15, trên các tensor này, việc bổ sung ứng viên vào một danh sách đã chứa toàn bộ cặp chưa ghi nhận cũng không thể đưa ba dòng ấy vào top 15 nếu giữ quan hệ thứ tự nêu trên. Loại bớt đối thủ, dùng quy tắc điểm khác hoặc dùng checkpoint khác có thể thay đổi kết quả. Phép kiểm không cho biết tác giả đã dùng tập nào. Tái chạy bằng `.venv/Scripts/python -B paper_repro/check_case_rank_bounds.py --binary-candidates`, thêm `--existence` cho hai điểm và `--historical-types` cho cách đọc lịch sử. Hai báo cáo cũ cũng đã được chạy lại và khớp toàn bộ nội dung JSON. [48 kết quả và cận hạng theo ID](../paper_repro/evidence/case-binary-candidates.csv) · [Mã tính](../paper_repro/check_case_rank_bounds.py)

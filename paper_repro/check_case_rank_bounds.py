@@ -9,12 +9,28 @@ from itertools import combinations, product
 
 import numpy as np
 
-from check_release_anchors import HERE, ROOT, git, names_by_id, triplets
+from check_release_anchors import HERE, ROOT, git, names_by_id, release_file, triplets
 from prepare_v32 import RELEASE_TYPES
 
 SOURCE = "fcf3dbd"
 TYPES = RELEASE_TYPES[:4]
 K = 15
+
+
+def binary_pairs():
+    raw = np.loadtxt(io.BytesIO(release_file("all_mirna_disease_pairs.csv")), dtype=int, delimiter=",")
+    grid = np.zeros((495, 383), dtype=bool)
+    m, d, values = raw.T
+    assert np.array_equal(np.sort(np.ravel_multi_index((m-1, d-1), grid.shape)), np.arange(grid.size))
+    assert np.isin(values, [0, 1]).all()
+    grid[m-1, d-1] = values
+    edges = np.loadtxt(io.BytesIO(release_file("mirna-disease.txt")), dtype=int)
+    assert set(map(tuple, edges)) == set(map(tuple, np.argwhere(grid) + 1))
+    other = np.loadtxt(io.BytesIO(release_file("multi2_all_mirna_disease_pairs.csv")), dtype=int, delimiter=",")
+    np.testing.assert_array_equal(other[:, :2], raw[:, :2])
+    np.testing.assert_array_equal(other[:, 2] > 0, grid[m-1, d-1])
+    assert grid.sum() == 5430 and all(grid[i-1, j-1] for i, j, _ in triplets(""))
+    return grid
 
 
 def bounds(scores, allowed, target):
@@ -58,15 +74,18 @@ def bounds(scores, allowed, target):
                 upper_exact=best, witness_counts=list(witness), minimum_slots_for_two=slots_two)
 
 
-def existence_bounds(scores, existence, allowed, target):
+def existence_bounds(scores, existence, allowed, target, *, include_positions=False):
     """Enumerate published subsets whose mandatory predecessors fit in the top K."""
     required = {}
+    positions = []
     for m, t in np.argwhere(allowed & target):
         v = scores[:, t]
         dominates = ((v >= v[m]) & (existence >= existence[m])
                      & ((v > v[m]) | (existence > existence[m])))
         group = {(int(i), int(t)) for i in np.flatnonzero(allowed[:, t] & dominates)}
         group.add((int(m), int(t)))
+        if include_positions:
+            positions.append(dict(mirna_id=int(m + 1), type_id=int(t + 1), earliest_rank=len(group)))
         if len(group) <= K:
             required[int(m), int(t)] = group
 
@@ -132,9 +151,12 @@ def existence_bounds(scores, existence, allowed, target):
     unique_order = eligible_rows[np.lexsort((eligible_rows, ~matching[eligible_rows], -row_best[eligible_rows]))]
     distinct_product = int(matching[unique_order[:K]].sum())
     assert distinct_product <= distinct_upper
-    return dict(eligible=int((allowed & target).sum()), upper_exact=count, product_exact=product_hits,
+    result = dict(eligible=int((allowed & target).sum()), upper_exact=count, product_exact=product_hits,
                 distinct_mirna_upper_bound=distinct_upper, distinct_mirna_product_exact=distinct_product,
                 witness_top15_ids=sorted([m + 1, t + 1] for m, t in chosen))
+    if include_positions:
+        result["individual_rank_lower_bounds"] = positions
+    return result
 
 
 def main():
@@ -142,6 +164,8 @@ def main():
     parser.add_argument("--existence", action="store_true", help="use existence and type scores together")
     parser.add_argument("--historical-types", action="store_true",
                         help="read channels 3 and 4 as genetics and target, respectively")
+    parser.add_argument("--binary-candidates", action="store_true",
+                        help="partition previously unrecorded triplets by known binary pair status")
     args = parser.parse_args()
     types = ("circulation", "epigenetics", "genetics", "target") if args.historical_types else TYPES
     with (HERE / "evidence/release-reproduction/case-ledger.csv").open(encoding="utf-8") as f:
@@ -152,6 +176,9 @@ def main():
     reverse = {name: i for i, name in names_by_id("miRNA name.xls").items()}
     diseases = names_by_id("disease name.xls")
     masks = {"all": (), "standard_unknown": triplets(""), "case_unknown": triplets("_forcasestudy")}
+    if args.binary_candidates:
+        grid = binary_pairs()
+        masks = {"binary_unknown": (), "binary_known_type_unknown": masks["standard_unknown"]}
     paths = git("ls-tree", "-r", "--name-only", SOURCE, "results").decode().splitlines()
     tensors = [p for p in paths if p.endswith("/case_study_score.npy")]
     history = git("rev-list", "--objects", SOURCE, "--", "results/case_study_score.npy",
@@ -181,11 +208,21 @@ def main():
                 for m, disease, t in known:
                     if disease == disease_id:
                         allowed[m-1, t-1] = False
+                if args.binary_candidates:
+                    present = grid[:, disease_id-1, None]
+                    allowed &= ~present if name == "binary_unknown" else present
                 if args.existence:
                     existence = tensor[:, disease_id-1, 0].astype(np.float64)
-                    tables[table][name] = existence_bounds(scores, existence, allowed, target)
+                    tables[table][name] = existence_bounds(scores, existence, allowed, target,
+                                                           include_positions=args.binary_candidates)
                 else:
                     tables[table][name] = bounds(scores, allowed, target)
+                if args.binary_candidates:
+                    cell = tables[table][name]
+                    cell["candidate_triplets"] = int(allowed.sum())
+                    cell["eligible_paper_ranks"] = [int(r["listed_rank"]) for r in rows if r["mirna_id"]
+                                                    and allowed[int(r["mirna_id"])-1, types.index(r["kind"])]]
+                    assert len(cell["eligible_paper_ranks"]) == cell["eligible"]
         result[path] = dict(sha256=hashlib.sha256(content).hexdigest(), tables=tables)
     print(json.dumps(dict(source=SOURCE, types=types, tensors=result), indent=2))
 
