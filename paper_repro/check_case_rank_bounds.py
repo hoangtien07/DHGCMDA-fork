@@ -1,4 +1,5 @@
-"""Upper bounds for top-15 typed case hits when within-type rankings stay fixed."""
+"""Bounds for top-15 typed case hits on the archived scores."""
+import argparse
 import csv
 import hashlib
 import io
@@ -57,7 +58,89 @@ def bounds(scores, allowed, target):
                 upper_exact=best, witness_counts=list(witness), minimum_slots_for_two=slots_two)
 
 
+def existence_bounds(scores, existence, allowed, target):
+    """Enumerate published subsets whose mandatory predecessors fit in the top K."""
+    required = {}
+    for m, t in np.argwhere(allowed & target):
+        v = scores[:, t]
+        dominates = ((v >= v[m]) & (existence >= existence[m])
+                     & ((v > v[m]) | (existence > existence[m])))
+        group = {(int(i), int(t)) for i in np.flatnonzero(allowed[:, t] & dominates)}
+        group.add((int(m), int(t)))
+        if len(group) <= K:
+            required[int(m), int(t)] = group
+
+    mandatory = set()
+    count = 0
+    for size in range(1, len(required) + 1):
+        for subset in combinations(required, size):
+            closure = set().union(*(required[key] for key in subset))
+            if len(closure) <= K:
+                mandatory, count = closure, size
+                break
+        else:
+            break
+
+    # Complete the predecessor-closed subset using a strictly increasing score.
+    ids = np.flatnonzero(allowed)
+    product_score = (scores * existence[:, None]).ravel()
+    assert np.all(scores[allowed] > 0) and np.all(existence > 0)
+    order = ids[np.lexsort((ids, ~target.ravel()[ids], -product_score[ids]))]
+    product_hits = int(target.ravel()[order[:K]].sum())
+    chosen = set(mandatory)
+    for i in order:
+        if len(chosen) == K:
+            break
+        chosen.add(tuple(map(int, np.unravel_index(i, scores.shape))))
+    assert len(chosen) == K and sum(target[key] for key in chosen) == count >= product_hits
+    # Verify a numerical witness. Equal coordinate pairs may tie at the cutoff.
+    witness = np.full_like(scores, -np.inf)
+    for m, t in zip(*np.where(allowed)):
+        same = np.flatnonzero(allowed[:, t] & (existence == existence[m]) & (scores[:, t] == scores[m, t]))
+        selected = sum((i, t) in chosen for i in same)
+        base = product_score[m * scores.shape[1] + t]
+        if selected == len(same):
+            witness[m, t] = base
+        elif selected == 0:
+            witness[m, t] = -1 / base
+        else:
+            witness[m, t] = 0
+    for m, t in zip(*np.where(allowed)):
+        higher = (allowed[:, t] & (existence >= existence[m]) & (scores[:, t] >= scores[m, t])
+                  & ((existence > existence[m]) | (scores[:, t] > scores[m, t])))
+        assert np.all(witness[higher, t] > witness[m, t])
+    chosen_mask = np.zeros_like(allowed)
+    for key in chosen:
+        chosen_mask[key] = True
+    assert witness[chosen_mask].min() >= witness[allowed & ~chosen_mask].max()
+    # If each miRNA keeps only its best type, every dominating miRNA still
+    # consumes a slot, possibly under a different type. This is a necessary bound.
+    distinct_upper = 0
+    for size in range(1, len(required) + 1):
+        for subset in combinations(required, size):
+            if len({m for m, _ in subset}) != size:
+                continue
+            if len({m for key in subset for m, _ in required[key]}) <= K:
+                distinct_upper = size
+                break
+        else:
+            break
+    product_matrix = np.where(allowed, scores * existence[:, None], -np.inf)
+    row_best = product_matrix.max(axis=1)
+    matching = (target & allowed & (product_matrix == row_best[:, None])).any(axis=1)
+    eligible_rows = np.flatnonzero(allowed.any(axis=1))
+    unique_order = eligible_rows[np.lexsort((eligible_rows, ~matching[eligible_rows], -row_best[eligible_rows]))]
+    distinct_product = int(matching[unique_order[:K]].sum())
+    assert distinct_product <= distinct_upper
+    return dict(eligible=int((allowed & target).sum()), upper_exact=count, product_exact=product_hits,
+                distinct_mirna_upper_bound=distinct_upper, distinct_mirna_product_exact=distinct_product,
+                witness_top15_ids=sorted([m + 1, t + 1] for m, t in chosen))
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--existence", action="store_true", help="use existence and type scores together")
+    args = parser.parse_args()
     with (HERE / "evidence/release-reproduction/case-ledger.csv").open(encoding="utf-8") as f:
         ledger = list(csv.DictReader(f))
     paper = (ROOT / "_pdf_text/p34.txt").read_text(encoding="utf-8")
@@ -95,7 +178,11 @@ def main():
                 for m, disease, t in known:
                     if disease == disease_id:
                         allowed[m-1, t-1] = False
-                tables[table][name] = bounds(scores, allowed, target)
+                if args.existence:
+                    existence = tensor[:, disease_id-1, 0].astype(np.float64)
+                    tables[table][name] = existence_bounds(scores, existence, allowed, target)
+                else:
+                    tables[table][name] = bounds(scores, allowed, target)
         result[path] = dict(sha256=hashlib.sha256(content).hexdigest(), tables=tables)
     print(json.dumps(dict(source=SOURCE, types=TYPES, tensors=result), indent=2))
 
