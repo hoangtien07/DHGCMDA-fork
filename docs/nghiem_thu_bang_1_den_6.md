@@ -316,3 +316,20 @@ Cột cuối lấy mức cao nhất riêng theo bệnh trên ba tensor case stud
 | 11 | hsa-mir-593 | 26 |
 
 Vì cả ba hạng đều vượt 15, trên các tensor này, việc bổ sung ứng viên vào một danh sách đã chứa toàn bộ cặp chưa ghi nhận cũng không thể đưa ba dòng ấy vào top 15 nếu giữ quan hệ thứ tự nêu trên. Loại bớt đối thủ, dùng quy tắc điểm khác hoặc dùng checkpoint khác có thể thay đổi kết quả. Phép kiểm không cho biết tác giả đã dùng tập nào. Tái chạy bằng `.venv/Scripts/python -B paper_repro/check_case_rank_bounds.py --binary-candidates`, thêm `--existence` cho hai điểm và `--historical-types` cho cách đọc lịch sử. Hai báo cáo cũ cũng đã được chạy lại và khớp toàn bộ nội dung JSON. [48 kết quả và cận hạng theo ID](../paper_repro/evidence/case-binary-candidates.csv) · [Mã tính](../paper_repro/check_case_rank_bounds.py)
+
+### Đổi từ điển v2.0 sang v3.2 có giải thích được hai danh sách?
+
+Mục 3.6 ghi mô hình được huấn luyện trên HMDD v2.0. Để kiểm riêng khả năng biểu diễn danh sách, ghép 30 dòng công bố bằng đúng tên miRNA, giữ nguyên hậu tố, chuẩn hóa chữ hoa và dấu phẩy trong tên bệnh. Mỗi ô dưới đây ghi số dòng ở Bảng 5 / Bảng 6, mỗi bảng có 15 dòng. Cột cuối đếm các bộ ba đúng loại đã ghi nhận ở bất kỳ PMID nào trong danh mục tương ứng, hoặc ô nhãn dương của tensor. [Mục 3.6](../_pdf_text/p31.txt) · [Đối chiếu từng dòng](../paper_repro/evidence/case-candidate-universes.csv)
+
+| Hiện vật | Có tên miRNA | Có liên kết với đúng bệnh | Có cả loại ghi trong bảng |
+|---|---:|---:|---:|
+| DHGCMDA v2.0, từ điển 495 | 14 / 15 | 11 / 6 | 6 / 2 theo tên kênh release, 7 / 3 khi đổi tên kênh 3–4 |
+| SPLD v3.2, tensor 411 × 271 × 5 | 12 / 13 | 10 / 12 | 10 / 9 |
+| HMDD thô, tệp `v3_*` | 15 / 15 | 13 / 12 | 13 / 9 |
+| Bản lưu CUILab, tệp không tiền tố | 15 / 15 | 13 / 13 | 13 / 10 |
+
+**Trần khớp theo tên của tensor SPLD là 12/15 ở vú và 13/15 ở gan**, dù chọn điểm và mặt nạ thế nào nếu giữ nguyên từ điển. Ba tên ngoài trục ở vú là miR-632, miR-4521 và miR-1323. Hai tên ngoài trục ở gan là miR-1469 và miR-153. Riêng miR-4521 thiếu ở cả hai từ điển mô hình đã kiểm. Hai danh mục thô chứa cả 30 tên, nhưng sự hiện diện trong tài liệu tra cứu không xác định điểm số hoặc tập ứng viên tại lúc dự đoán.
+
+**Một dòng phân biệt hai bản tra PMID.** Với Bảng 6 dòng 10, tensor SPLD có ô dương miR-766–ung thư biểu mô tế bào gan–target. Tệp CUILab không tiền tố `target.txt` ghi đúng PMID 30130435 của bảng cho bộ ba này. Tệp HMDD `v3_alldata.txt` đã đối chiếu trước đó thiếu cả cặp theo đúng tên bệnh. Trong 25 dòng có PMID của hai bảng, số khớp cả miRNA, bệnh, loại và PMID vì thế là 22/25 ở bản không tiền tố và 21/25 ở bản `v3_*`. Đây là kiểm tra khả năng tra lại trích dẫn. Trên 25 dòng có tên trong tensor SPLD, việc bộ ba có hoặc thiếu trong tensor cũng khớp 25/25 với việc có hoặc thiếu trong các tệp loại không tiền tố. [Danh mục CUILab theo loại target](../faithful_repro/lit/cuilab_old/target.txt) · [Nghiên cứu về miR-766 và NR3C2](https://doi.org/10.1096/fj.201801151R) · [Đối chiếu nguồn SPLD trên toàn bộ dữ liệu](../faithful_repro/report/COUNCIL.md)
+
+Lệnh `.venv/Scripts/python -B paper_repro/check_case_universes.py` xuất CSV từ các hiện vật có phiên bản Git. Đã kiểm hai trục theo ID và cả năm ma trận gốc với tensor SPLD, đối chiếu độc lập 30 dòng bằng danh sách bộ ba và chạy lại thu cùng nội dung CSV. Kết quả loại trừ việc chỉ thay từ điển 495 bằng từ điển 411 để lấy đủ hai bảng theo đúng tên. Nguồn điểm, từ điển và tập ứng viên thực tế của tác giả vẫn chưa xác định. [Mã đối chiếu](../paper_repro/check_case_universes.py)
