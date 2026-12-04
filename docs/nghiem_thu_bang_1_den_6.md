@@ -11,6 +11,28 @@
 
 ## Tái kiểm
 
+### Chốt đợt tái hiện, ngày 04/12/2026
+
+**Tái hiện một phần.** Kiến trúc release và bước huấn luyện đầu đã có trace. Bảng 1–2 khớp số đếm trên hai bộ dữ liệu đã kiểm. Bảng 4 đạt dung sai 0,1 ở cả sáu ô với R4 thích nghi. Các phép đối chứng Bảng 3, Bảng 5–6 và Hình 2–4 đã giới hạn những cách chấm hoặc xếp hạng khả dĩ. Chưa có bằng chứng nối toàn bộ đầu vào, fold, checkpoint và scorer với lượt chạy công bố. Dừng các lượt tự động của kế hoạch này. Mở lại khi có hiện vật phân biệt được các giao thức, ưu tiên ID, nhãn và điểm từng loại của một fold Bảng 3 hoặc bộ đếm theo loại và quy tắc gộp. [Nghiệm thu Hình 2–4](nghiem_thu_hinh_2_den_4.md)
+
+**Cận recall Bảng 3 v3.2.** Trên ba phân hoạch seed 1234, 42 và 2025, mỗi seed phủ đủ 8.735 cặp dương đúng một lần. Nếu mỗi cặp chỉ dự đoán một loại, mỗi nhãn thật thuộc mẫu số của loại đó và năm loại được tính trọng số bằng nhau, một lần trúng loại có support s đóng góp 1/(5s) vào macro-recall của fold. Chọn loại thật có support nhỏ nhất cho từng cặp đạt cận. Tính từ số TP và support bằng phân số cho cùng kết quả với phép duyệt cả năm loại theo điểm đã lưu trên từng fold, sai khác lớn nhất 2,25 × 10⁻¹⁴. Trung bình đều 15 fold đạt tối đa **0,82649414**, thấp hơn **0,9421** công bố **0,11560586**. Cách chấm scalar chỉ giữ một nhãn thật mỗi cặp, nên cần mẫu số riêng. Phân hoạch và cách chấm của tác giả vẫn chưa xác định.
+
+Lệnh nghiệm thu in support, TP tối ưu và hai cận cho từng fold. Lệnh đọc SHA-256 của tensor nhãn và 15 gói điểm/ID từ manifest đã lưu. Checkout ở `fe78d91` có đủ các gói này nhưng thiếu script và JSON đối chiếu lịch sử. Gói bổ sung chứa ba tệp với SHA-256 sau khi chuẩn hóa xuống dòng LF.
+
+| Tệp | SHA-256 |
+|---|---|
+| rank_errors.py | db75753989c00813dd7fbef9067d370397bbb97d1cc947820d76aae36b3f2e60 |
+| recall-decision.json | bdeac9bfaaf75ecd2e5591b6631502af1d2f331a23646c4a06c5bcdd98e2d7b1 |
+| ceiling.json | 16c36ef931349ab6ab7a2cf1b03b6cc292530de38d44bf2fdd74044e633b8e53 |
+
+```powershell
+python -B paper_repro/evidence/table3-v32/rank_errors.py --verify-ceiling
+```
+
+[Bảng support, TP và cận của 15 fold](../paper_repro/evidence/table3-v32/ceiling.json)
+
+### Kiểm các bảng từ điểm đã lưu
+
 Từ gốc checkout, dùng môi trường Python của dự án và bản clone có lịch sử chứa commit release `06f9ba3`.
 
 ```powershell
