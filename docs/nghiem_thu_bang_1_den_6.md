@@ -378,3 +378,27 @@ Trong miRBase v22, mỗi cặp tên có hậu tố `-1` và `-2` ở bảy dòng
 **Dòng miR-217 của Bảng 6.** Tra accession tiền chất MI0000293 và cả hai accession trưởng thành MIMAT0000274, MIMAT0037308 qua 22 phiên bản lưu từ v6 tới v22. Các tên thu được là `hsa-mir-217`, `hsa-miR-217-3p` và `hsa-miR-217-5p`; cả ba đều vắng trên trục 853 sau chuẩn hóa hoa/thường. PMID 23471579 nghiên cứu cụm miR-216a/217. Việc có miR-216a trên trục do đó chưa giải quyết được ID của miR-217. Tương tự, PMID 24377574 ghi rõ miR-196a2, cung cấp căn cứ về locus được nghiên cứu trong trích dẫn; điểm đứng đầu Bảng 6 vẫn chưa nối được với ID 202 trong ma trận lớn. [Nghiên cứu cụm miR-216a/217](https://pubmed.ncbi.nlm.nih.gov/23471579/) · [Nghiên cứu miR-196a2](https://pubmed.ncbi.nlm.nih.gov/24377574/)
 
 Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_case_loci.py <đường_dẫn_R/sysdata.rda>` trong môi trường có `rdata`. Chương trình kiểm SHA-256 của archive rồi đọc các ma trận đã khóa bằng Git. Hai tiến trình cho JSON giống từng byte; đối chiếu lại bằng CSV nhị phân ba cột của release cho cùng số ô lệch ở cả bảy hàng. [Mã kiểm](../paper_repro/check_case_loci.py) · [Kết quả và các bệnh giữ riêng](../paper_repro/evidence/case-loci.json)
+
+### Tái tính ma trận tương đồng trình tự S4 từ miRBase
+
+GCAEMDA mô tả dùng trình tự từ miRBase và thuật toán Needleman–Wunsch. Từ ma trận S4 đã công bố, chúng tôi suy ra một công thức đủ để tái tính **727.609/727.609 ô** từ trình tự, theo đúng thứ tự 853 tên ở S2. Khi nhân điểm với 42 và làm tròn, cả 727.609 tử số nguyên đều khớp. Đây là công thức xác nhận được trên hiện vật; mã nguồn đã sinh S4 và cấu hình mà tác giả DHGCMDA dùng để chấm các bảng vẫn chưa được định danh. [GCAEMDA, mục miRNA sequence similarity](https://doi.org/10.1371/journal.pcbi.1009655) · [S4 gốc](https://doi.org/10.1371/journal.pcbi.1009655.s004)
+
+1. Lấy bảy nucleotide từ vị trí 2 đến 8 (đánh số từ 1) của từng sản phẩm trưởng thành, theo thứ tự `Mature1`, `Mature2` trong miRBaseConverter v22. Trong 853 tiền chất có 342 tên có một sản phẩm và 511 tên có hai sản phẩm.
+2. Căn chỉnh toàn cục hai đoạn bảy nucleotide. Cho +2 khi khớp, −1 khi khác và −1 cho mỗi nucleotide khoảng trống. Gọi điểm tối ưu là A. Điểm tương đồng của hai đoạn bằng (A + 7)/21.
+3. Khi cả hai tiền chất có hai sản phẩm, lấy trung bình điểm của cặp thứ nhất với thứ nhất và cặp thứ hai với thứ hai. Khi ít nhất một bên chỉ có một sản phẩm, chỉ so cặp thứ nhất với thứ nhất. Giữ thứ tự sản phẩm lưu trong archive, kể cả khi một sản phẩm ở nhánh 3p và bên kia ở nhánh 5p.
+
+Một phép tính dùng Biopython so với `m_ss.xlsx` ở commit release cho sai số tuyệt đối lớn nhất 1,11 × 10⁻¹⁶. Phép kiểm độc lập dùng quy hoạch động tối thiểu hóa chi phí sửa chuỗi (thay thế 3, chèn hoặc xóa 2) và đọc lại S2, S4 trực tiếp từ XLSX của GCAEMDA. Sai số lớn nhất so với S4 là 9,44 × 10⁻¹⁶, không có tử số nào lệch. [Archive miRBaseConverter đã khóa](https://github.com/taoshengxu/miRBaseConverter/tree/78153c95bd3547ac1e115e43a240371dc7b3adcd) · [Mã tái tính](../paper_repro/check_s4_sequence.py)
+
+**Áp dụng công thức lên từ điển 495 ID v2.0.** Cho mỗi ID, ưu tiên tên tiền chất v22 trùng chính xác. Nếu chỉ có các tên mang hậu tố số, chỉ nhận khi mọi lựa chọn cho cùng bộ đoạn bảy nucleotide theo cùng thứ tự. Nếu v22 thiếu cả hai cách ghép, tra tên và locus qua các phiên bản cũ, rồi kiểm lại accession tiền chất trong v22. Điều kiện đồng nhất ở đây áp dụng riêng cho việc tính ma trận trình tự.
+
+| Kết quả ghép | Số ID |
+|---|---:|
+| Khớp tên trực tiếp trong v22 | 415 |
+| Tên locus có hậu tố số cho cùng đầu vào tính điểm | 39 |
+| Truy được qua accession lịch sử và cho cùng đầu vào | 7 |
+| Các lựa chọn cho đầu vào khác nhau | 24 |
+| Thiếu ánh xạ hoặc accession không còn trong v22 | 10 |
+
+Đã lưu ma trận **461 × 461**, kèm ID gốc đánh số từ 1, tử số nguyên và mẫu số 42. Phép tính độc lập khớp toàn bộ 212.521 tử số. Trên 106.030 cặp ID phân biệt, so ma trận này với `M_GSM.txt` mà trainer release đọc cho sai khác tuyệt đối trung bình **0,27113**; **106.006 cặp** lệch trên 10⁻⁶. Vì vậy có thể tái tạo S4 và phần xác định được của view trình tự v2.0. Việc xác nhận view thực sự dùng trong lần công bố còn cần hiện vật chạy có ID. [Ma trận NPZ](../paper_repro/evidence/s4-v20-partial.npz) · [Kết quả và quyết định ghép tên](../paper_repro/evidence/s4-sequence-check.json)
+
+Để tái kiểm, dùng Python có `rdata`, Biopython và archive `R/sysdata.rda` ở commit miRBaseConverter nêu trên. Chạy `.venv/Scripts/python -B paper_repro/check_s4_sequence.py <đường_dẫn_R/sysdata.rda> --matrix <đầu_ra.npz>`. Tệp JSON được in qua stdout. Phép tính không cần checkpoint.
