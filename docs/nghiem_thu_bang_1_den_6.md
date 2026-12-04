@@ -11,6 +11,15 @@
 
 ## Tái kiểm
 
+### Kết luận dùng khi trích Bảng 3 HMDD v3.2
+
+| Nhãn dùng để chấm | Bằng chứng kiểm được | Giới hạn khi diễn giải |
+|---|---|---|
+| Giữ mọi nhãn thật của cặp, mỗi cặp dự đoán một loại | Trên tensor SPLD gồm 8.735 cặp, macro-recall không vượt 0,93101 với bất kỳ cách chia năm fold bằng nhau nào. Với 15 fold đã lưu, trung bình cận đạt được là 0,82649. | Điều này loại số công bố 0,9421 dưới các giả thiết trên. Một phân hoạch dựng theo nhãn vẫn có thể đạt đồng thời dung sai 0,1 cho cả ba chỉ số. |
+| Giữ đúng một nhãn thật của cặp | Trên đúng 7.855 cặp của K*/T*, một bộ dự đoán dựng từ nhãn cho P/R/F1 bằng 0,791458 / 0,942141 / 0,859979 nếu lấy điều hòa macro-P và macro-R trong từng fold. Khi áp cùng quy tắc cho dự đoán thật, macro-R của K* và T* lần lượt là 0,43216 và 0,45530. | Có thể khớp số công bố sau làm tròn bằng một bộ đếm giả định. Chưa xác định được tác giả dùng bộ nhãn, dự đoán hoặc quy tắc gộp nào. |
+
+Vì vậy, kết luận cho luận văn là **tái hiện một phần**. Muốn kiểm tra cách chấm trên một fold công bố, cần ID, nhãn thực chấm và điểm theo loại, hoặc số đúng, support thật và số dự đoán theo từng loại kèm quy tắc tính F1. Muốn xác nhận trung bình toàn bảng còn cần thông tin tương ứng cho các fold còn lại và trọng số gộp. [Kiểm chứng cách chấm scalar](ke_hoach_nghiem_thu_scorer_scalar.md) · [Ma trận nhầm lẫn theo fold](../paper_repro/evidence/table3-v32/scalar-joint.json)
+
 ### Chốt đợt tái hiện, ngày 04/12/2026
 
 **Tái hiện một phần.** Kiến trúc release và bước huấn luyện đầu đã có trace. Bảng 1–2 khớp số đếm trên hai bộ dữ liệu đã kiểm. Bảng 4 đạt dung sai 0,1 ở cả sáu ô với R4 thích nghi. Các phép đối chứng Bảng 3, Bảng 5–6 và Hình 2–4 đã giới hạn những cách chấm hoặc xếp hạng khả dĩ. Chưa có bằng chứng nối toàn bộ đầu vào, fold, checkpoint và scorer với lượt chạy công bố. Dừng các lượt tự động của kế hoạch này. Mở lại khi có hiện vật phân biệt được các giao thức, ưu tiên ID, nhãn và điểm từng loại của một fold Bảng 3 hoặc bộ đếm theo loại và quy tắc gộp. [Nghiệm thu Hình 2–4](nghiem_thu_hinh_2_den_4.md)
