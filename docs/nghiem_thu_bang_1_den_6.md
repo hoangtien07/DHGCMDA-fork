@@ -49,6 +49,8 @@ Tái kiểm bằng `python -B paper_repro/check_table3_partition_bound.py`. Lệ
 
 So với 0,7915 / 0,9421 / 0,8600, cả ba ô của từng hàng đều đạt dung sai. Chương trình xuất TP, số nhãn thật và số lần dự đoán theo loại ở từng fold, đồng thời kiểm macro-P/R/F1 với scikit-learn. Kết quả khép câu hỏi về khả năng đạt **đồng thời dung sai**, còn cận 0,93101 vẫn loại việc khớp recall công bố đến bốn chữ số dưới cùng giả thiết.
 
+**Kiểm tra khi chia cặp ngẫu nhiên.** Lặp 10.000 lần việc chia đều ngẫu nhiên 8.735 cặp thành năm fold, cỡ 1.747 cặp/fold. Lấy mẫu siêu bội không hoàn lại theo tổ hợp nhãn cho cùng phân phối số đếm như xáo trộn ID cặp; cận chỉ phụ thuộc các số đếm đó. Dùng lại chuỗi phân hoạch năm loại của phép kiểm trước (seed 20261203), lần này cho phép chọn nhãn thật thuận lợi nhất mà không ràng buộc precision. Với mỗi phân hoạch, tính cận từng fold rồi lấy trung bình năm fold. Nhỏ nhất / trung vị / lớn nhất của 10.000 giá trị là **0,825774 / 0,826433 / 0,827178**. Cả 10.000 đều thấp hơn 0,8421. Cận tin cậy nhị thức chính xác một phía 95% cho xác suất phân hoạch ngẫu nhiên đạt ngưỡng là **0,02995%** (giả thiết các lần lấy mẫu độc lập). Vì recall là điều kiện cần để khớp cả ba ô, cận xác suất này cũng áp dụng cho việc đạt đồng thời dung sai. Phép tính chỉ mô tả cơ chế chia đều ngẫu nhiên trên tensor này. Nó không ước lượng xác suất tác giả đã dùng một giao thức cụ thể. Tái kiểm bằng `python -B paper_repro/check_table3_partition_bound.py --random-splits`. [Phép kiểm trước có ràng buộc precision](../paper_repro/evidence/table3-v32/split-review/results.json)
+
 ### Kiểm các bảng từ điểm đã lưu
 
 Từ gốc checkout, dùng môi trường Python của dự án và bản clone có lịch sử chứa commit release `06f9ba3`.

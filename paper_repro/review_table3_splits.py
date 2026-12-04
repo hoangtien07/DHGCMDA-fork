@@ -98,7 +98,7 @@ def ceiling(counts, patterns, crosscheck):
     return float(bound)
 
 
-def experiment(truth, rng):
+def sampled_partitions(truth, rng, trials):
     classes = truth.shape[1]
     bits = 1 << np.arange(classes)
     numbers = np.arange(1, 2**classes)
@@ -107,8 +107,7 @@ def experiment(truth, rng):
     n = int(population.sum())
     small, extra = divmod(n, 5)
     sizes = [small + int(f < extra) for f in range(5)]
-    bounds = []
-    for i in range(TRIALS):
+    for _ in range(trials):
         remaining = population.copy()
         groups = []
         for size in sizes[:-1]:
@@ -116,7 +115,14 @@ def experiment(truth, rng):
             groups.append(draw)
             remaining -= draw
         groups.append(remaining)
-        bounds.append(ceiling(np.array(groups), patterns, crosscheck=i in (0, TRIALS-1)))
+        yield np.array(groups), patterns
+
+
+def experiment(truth, rng):
+    n = len(truth)
+    sizes = [len(f) for f in np.array_split(np.arange(n), 5)]
+    bounds = [ceiling(groups, patterns, crosscheck=i in (0, TRIALS-1))
+              for i, (groups, patterns) in enumerate(sampled_partitions(truth, rng, TRIALS))]
     passes = int(np.count_nonzero(np.array(bounds) >= R_MIN))
     interval = binomtest(passes, TRIALS).proportion_ci(confidence_level=1-.05/3)
     return dict(pairs=n, fold_sizes=sizes, min_median_max=np.quantile(bounds, [0, .5, 1]).tolist(),

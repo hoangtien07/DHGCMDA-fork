@@ -1,11 +1,39 @@
 """Bound five-type macro-recall over equal pair folds and exhibit a tolerance witness."""
 from fractions import Fraction
+import argparse
 import json
 
 import numpy as np
 from sklearn.metrics import precision_recall_fscore_support
 
 from research_score import BUNDLE, HERE, digest, read_json
+from review_table3_splits import TRIALS, sampled_partitions
+
+
+def random_partition_check(truth):
+    seed = 20261203
+    rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(3)[0])
+    bounds = []
+    for counts, patterns in sampled_partitions(truth, rng, TRIALS):
+        support = counts @ patterns
+        assert np.all(support > 0) and np.all(counts.sum(1) == 1747)
+        smallest = np.where(patterns, support[:, None, :], np.inf).min(2)
+        optimum = float((counts / smallest).sum() / 25)
+        if len(bounds) in (0, TRIALS - 1):
+            fold_recalls = []
+            for count in counts:
+                labels = np.repeat(patterns, count, axis=0)
+                freq = labels.sum(0)
+                calls = np.where(labels, freq, len(labels) + 1).argmin(1)
+                tp = np.bincount(calls, minlength=len(freq))
+                fold_recalls.append(np.mean(tp / freq))
+            np.testing.assert_allclose(optimum, np.mean(fold_recalls), rtol=0, atol=1e-12)
+        bounds.append(optimum)
+    from scipy.stats import binomtest
+    hits = int(np.count_nonzero(np.asarray(bounds) >= .8421))
+    ci = binomtest(hits, TRIALS, alternative="less").proportion_ci(confidence_level=.95, method="exact")
+    return dict(seed=seed, trials=TRIALS, min_median_max=np.quantile(bounds, [0, .5, 1]).tolist(),
+                threshold=.8421, hits=hits, one_sided_95_upper=ci.high)
 
 
 def joint_witness(y):
@@ -41,6 +69,9 @@ def joint_witness(y):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--random-splits", action="store_true")
+    options = parser.parse_args()
     path = BUNDLE / "v32-labels.npz"
     assert digest(path) == read_json(BUNDLE / "manifest.json")["files"][path.relative_to(HERE.parent).as_posix()]
     with np.load(path) as archive:
@@ -49,6 +80,9 @@ def main():
         truth = labels[labels.any(axis=2)].astype(bool)
     pairs, classes = truth.shape
     assert (pairs, classes) == (8735, 5) and pairs % 5 == 0
+    if options.random_splits:
+        print(json.dumps(random_partition_check(truth), indent=2))
+        return
     fold_size = pairs // 5
     missed = int(truth.sum()) - pairs
     # A missed label costs at least 1/(classes * fold_size) in its fold.
