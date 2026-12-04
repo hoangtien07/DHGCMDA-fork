@@ -15,11 +15,15 @@ from check_v32_view_lineage import similarity_csv
 from semantic import load_mesh_source
 
 
-def run(cache):
+def mesh2022(cache):
     catalog = read_source(cache, RAW + "xieguigang/mzkit/80458b39cab8d99de5b10beae509991b9dc3cbdc/"
                           "Rscript/Library/mzkit_app/data/mtrees2022.bin",
                           "0aff04c3b4ebcd9a3be64a90103a4e824bd2251a247f1e70cf1e91776fdfdffc")
-    positions, labels = trees(catalog, ";")
+    return trees(catalog, ";")
+
+
+def run(cache):
+    positions, labels = mesh2022(cache)
     _, names, _ = spld()
     target = similarity_csv("DSSM3.2_3.csv", len(names))
     ids = [i for i, n in enumerate(names) if n.lower() in positions]
