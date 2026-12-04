@@ -586,3 +586,21 @@ Từ gốc repo, dùng môi trường CPU đã khóa. Lệnh cuối có thể ch
 .venv/Scripts/python -B paper_repro/check_v20_view_routing.py own-view
 .venv/Scripts/python -B paper_repro/check_v20_view_routing.py compare
 ```
+
+### Đối chứng định tuyến HGCN trên đủ năm fold C1 v2.0
+
+Trên 1.340 cặp dương phân biệt của C1, đổi sang đặc trưng riêng làm **271 cặp đổi loại dự đoán (20,22%)**, trong khi F1 trung bình năm fold giảm **0,00260**. Riêng bốn fold bổ sung sau khi khóa giao thức cho chênh lệch F1 trung bình **−0,00048**. Mỗi fold có 268 cặp dương. Cả sáu mảng ID, nhãn và điểm của đối chứng ở từng fold khớp từng byte với bản C1 ở `c4f0a3c`. Đã kiểm độc lập kết quả của cả mười bộ điểm bằng scorer release và phân số tính từ số đếm. [Giao thức khóa ở 58b6bfe](../paper_repro/evidence/v20-view-routing/five-fold-protocol.md) · [Bảng từng fold và số đếm theo lớp](../paper_repro/evidence/v20-view-routing/five-fold.json)
+
+| Fold | F1 release | F1 view riêng | Chênh lệch F1 | Cặp đổi loại | Sai → đúng | Đúng → sai |
+|---|---:|---:|---:|---:|---:|---:|
+| 1, đã biết trước khi mở rộng | 0,52946 | 0,51834 | −0,01112 | 61 | 18 | 23 |
+| 2 | 0,56867 | 0,57176 | +0,00308 | 53 | 19 | 21 |
+| 3 | 0,57548 | 0,60410 | +0,02862 | 45 | 21 | 11 |
+| 4 | 0,51868 | 0,49630 | −0,02237 | 45 | 11 | 16 |
+| 5 | 0,56496 | 0,55373 | −0,01124 | 67 | 20 | 26 |
+
+Trung bình đều theo fold, P/R/F1 của release là **0,50896 / 0,60245 / 0,55145**, khớp tệp completion lịch sử. Nhánh view riêng đạt **0,50299 / 0,60526 / 0,54885**. Trong 271 cặp đổi loại, 89 chuyển sai thành đúng, 97 chuyển đúng thành sai và 85 chuyển sang loại sai khác. Số đúng theo mã lớp release 1–4 lần lượt thay đổi **0 / +3 / +2 / −13** trên support **323 / 139 / 264 / 614**. Hai nhánh đều nằm trong dung sai tuyệt đối 0,1 ở ba ô Bảng 3 v2.0. Dung sai này không phân biệt cách định tuyến.
+
+**Quyết định.** Khép phép thử định tuyến trên C1 seed 1234. Can thiệp làm thay đổi dự đoán ở cấp cặp, còn chiều thay đổi F1 phụ thuộc fold. Mô hình dùng đồ thị release có chứa nhãn test. Tập chấm là 1.340/1.498 cặp có loại trên v2.0. Đây là giới hạn khi suy rộng kết quả sang giao thức che nhãn hoặc sang v3.2. Giao thức tác giả cho Bảng 3 vẫn chưa xác định.
+
+Lệnh `.venv/Scripts/python -B paper_repro/check_v20_view_routing.py compare-all` tái kiểm toàn bộ từ điểm đã lưu. Để huấn luyện lại fold 2–5, dùng lần lượt chế độ `release` và `own-view` với `--fold N`. Mỗi fold dùng trạng thái trước bước chấm của release ngay trước đó, lưu trong `before-eval.npz`. Bản chạy đầu fold 1 chưa lưu trạng thái này nên đã chạy lại riêng đối chứng bằng `release --fold 1`. Nhánh view riêng fold 1 dùng kết quả ở `8991906`.

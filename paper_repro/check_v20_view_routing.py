@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import random
 import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -28,18 +29,48 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def train_arm(arm, scratch, reference):
+def archive_fold(number):
+    blob = git("show", ARCHIVE + f"fold_{number}.npz")
+    if number == 1:
+        assert sha256(blob).hexdigest() == "7efb61a45f7d015ff648572a62416c5e8702ad3766ce09d3eab7007433e33edb"
+    return np.load(io.BytesIO(blob))
+
+
+def folder(number):
+    return OUT if number == 1 else OUT / f"fold-{number}"
+
+
+def train_arm(arm, scratch, reference, target, save_boundary):
     os.environ["DHGCMDA_RUN_ROOT"] = str(scratch)
     import run_v20
     import torch
 
     full_fold = run_v20.train_full_fold
     meta = {}
+    index = 0
+    output = folder(target)
+    output.mkdir(exist_ok=True)
 
     class FoldComplete(Exception):
         pass
 
     def observe(trainer, model, fold, optimizer, args):
+        nonlocal index
+        index += 1
+        if index < target:
+            with archive_fold(index) as saved:
+                for key, ids in zip(KEYS[:2], fold[3], strict=True):
+                    np.testing.assert_array_equal(saved[key], ids)
+                preds = tuple(torch.from_numpy(saved[key]) for key in KEYS[2:])
+            if index == target - 1:
+                # The native release evaluator and next model constructor still run.
+                with np.load(folder(index) / "before-eval.npz") as rng:
+                    torch.set_rng_state(torch.from_numpy(rng["torch"]))
+                    np.random.set_state(("MT19937", rng["words"], int(rng["offset"]),
+                                         int(rng["cached"]), float(rng["value"])))
+                    random.setstate((int(rng["version"]), tuple(map(int, rng["py"])), None))
+            print(f"Replaying archived release predictions for fold {index}; zero optimizer steps.", flush=True)
+            return preds, 0
         cfg = json.loads((scratch / "c1-cpu/config.json").read_bytes())
         expected = json.loads(git("show", ARCHIVE + "config.json"))
         assert Path(cfg["args"]["data_path"]).resolve() == run_v20.RELEASE
@@ -84,8 +115,19 @@ def train_arm(arm, scratch, reference):
             meta["output_sha256"][key] = digest(value)
         assert all(c == {"train": 650, "eval": 1} for c in meta["calls"].values())
         if arm == "own-view":
-            np.savez_compressed(OUT / "own-view.npz", **arrays)
-        write_json(OUT / (arm + ".json"), meta)
+            np.savez_compressed(output / "own-view.npz", **arrays)
+        if save_boundary and arm == "release" and index < 5:
+            alg, words, offset, cached, value = np.random.get_state()
+            version, py, gauss = random.getstate()
+            assert alg == "MT19937" and gauss is None
+            tmp = output / "before-eval.tmp.npz"
+            np.savez(tmp, torch=torch.get_rng_state().numpy(), words=words, offset=offset, cached=cached,
+                     value=value, version=version, py=py)
+            tmp.replace(output / "before-eval.npz")
+        if target == 1 and save_boundary:
+            assert meta == json.loads((output / (arm + ".json")).read_bytes())
+        else:
+            write_json(output / (arm + ".json"), meta)
         raise FoldComplete
 
     sys.argv = ["run_v20.py", "c1", "--device", "cpu"]
@@ -97,12 +139,12 @@ def train_arm(arm, scratch, reference):
     raise RuntimeError("C1 did not reach the fold comparison")
 
 
-def compare(reference):
-    control, variant = (json.loads((OUT / (name + ".json")).read_bytes()) for name in ("release", "own-view"))
+def compare(reference, output):
+    control, variant = (json.loads((output / (name + ".json")).read_bytes()) for name in ("release", "own-view"))
     for key in ("initial_state", "fold_inputs", "torch_rng", "first_graphs", "calls", "optimizer_steps"):
         assert control[key] == variant[key], key
     assert control["optimizer_steps"] == 650
-    with np.load(OUT / "own-view.npz") as candidate:
+    with np.load(output / "own-view.npz") as candidate:
         for k in KEYS:
             assert digest(reference[k]) == control["output_sha256"][k]
             assert digest(candidate[k]) == variant["output_sha256"][k]
@@ -128,17 +170,46 @@ def compare(reference):
     return result
 
 
+def compare_all():
+    rows, distinct = [], set()
+    for number in range(1, 6):
+        with archive_fold(number) as reference:
+            pairs = set(map(tuple, reference["test_pos"].tolist()))
+            assert len(pairs) == 268 and pairs.isdisjoint(distinct)
+            distinct.update(pairs)
+            rows.append(compare(reference, folder(number)))
+    metrics = ("precision", "recall", "f1")
+    arms = ("release", "own-view")
+    means = {arm: {k: np.mean([r[arm][k] for r in rows]) for k in metrics} for arm in arms}
+    completion = json.loads(git("show", ARCHIVE + "completion.json"))
+    for k in metrics:
+        assert abs(means["release"][k] - completion["top1"]["top1_" + k]) < 1e-12
+    return dict(folds=rows, tested_pairs=len(distinct), mean=means,
+                mean_delta={k: means["own-view"][k] - means["release"][k] for k in metrics},
+                mean_delta_folds_2_to_5={k: np.mean([r["delta"][k] for r in rows[1:]]) for k in metrics},
+                paired={k: sum(r["paired"][k] for r in rows) for k in rows[0]["paired"]},
+                correct_by_class={arm: np.sum([r[arm]["correct"] for r in rows], axis=0).tolist() for arm in arms},
+                support_by_class=np.sum([r["release"]["support"] for r in rows], axis=0).tolist(),
+                f1_increased_in=[i for i, r in enumerate(rows, 1) if r["delta"]["f1"] > 0],
+                f1_decreased_in=[i for i, r in enumerate(rows, 1) if r["delta"]["f1"] < 0])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("release", "own-view", "compare"))
-    mode = parser.parse_args().mode
-    blob = git("show", ARCHIVE + "fold_1.npz")
-    assert sha256(blob).hexdigest() == "7efb61a45f7d015ff648572a62416c5e8702ad3766ce09d3eab7007433e33edb"
-    with np.load(io.BytesIO(blob)) as archive:
-        if mode == "compare":
-            result = compare(archive)
-            write_json(OUT / "paired.json", result)
+    parser.add_argument("mode", choices=("release", "own-view", "compare", "compare-all"))
+    parser.add_argument("--fold", type=int, choices=range(1, 6), help="C1 fold in the paired five-fold protocol")
+    args = parser.parse_args()
+    if args.mode == "compare-all":
+        if args.fold is not None:
+            parser.error("compare-all uses all five folds")
+        write_json(OUT / "five-fold.json", compare_all())
+        sys.exit(0)
+    number = args.fold or 1
+    with archive_fold(number) as archive:
+        if args.mode == "compare":
+            result = compare(archive, folder(number))
+            write_json(folder(number) / "paired.json", result)
             print(json.dumps(result, indent=2))
         else:
             with TemporaryDirectory(prefix="dhg-c1-routing-") as workdir:
-                train_arm(mode, Path(workdir), archive)
+                train_arm(args.mode, Path(workdir), archive, number, args.fold is not None)
