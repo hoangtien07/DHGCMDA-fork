@@ -402,3 +402,22 @@ Một phép tính dùng Biopython so với `m_ss.xlsx` ở commit release cho sa
 Đã lưu ma trận **461 × 461**, kèm ID gốc đánh số từ 1, tử số nguyên và mẫu số 42. Phép tính độc lập khớp toàn bộ 212.521 tử số. Trên 106.030 cặp ID phân biệt, so ma trận này với `M_GSM.txt` mà trainer release đọc cho sai khác tuyệt đối trung bình **0,27113**; **106.006 cặp** lệch trên 10⁻⁶. Vì vậy có thể tái tạo S4 và phần xác định được của view trình tự v2.0. Việc xác nhận view thực sự dùng trong lần công bố còn cần hiện vật chạy có ID. [Ma trận NPZ](../paper_repro/evidence/s4-v20-partial.npz) · [Kết quả và quyết định ghép tên](../paper_repro/evidence/s4-sequence-check.json)
 
 Để tái kiểm, dùng Python có `rdata`, Biopython và archive `R/sysdata.rda` ở commit miRBaseConverter nêu trên. Chạy `.venv/Scripts/python -B paper_repro/check_s4_sequence.py <đường_dẫn_R/sysdata.rda> --matrix <đầu_ra.npz>`. Tệp JSON được in qua stdout. Phép tính không cần checkpoint.
+
+### Tái tính ma trận tương đồng bệnh S5 từ cây MeSH 2020
+
+Ngày 04/12/2026, chúng tôi tái tính **349.281/349.281 ô** theo thứ tự 591 tên bệnh công bố ở S3. Sai số tuyệt đối lớn nhất so với S5 gốc là **1,03 × 10⁻¹⁵**. Trong 174.345 cặp bệnh phân biệt, cả 32.249 cặp có điểm dương đều khớp trong ngưỡng 10⁻¹². So với `dis_sem_sim_2.0.csv` ở release DHGCMDA `06f9ba3`, sai số lớn nhất là 1,11 × 10⁻¹⁶. GCAEMDA mô tả dùng đồ thị MeSH. Việc xác định bản cây và quy tắc dưới đây dựa trên đối chiếu đầu ra. [Bài GCAEMDA](https://doi.org/10.1371/journal.pcbi.1009655) · [Tên bệnh S3](https://doi.org/10.1371/journal.pcbi.1009655.s003) · [Ma trận S5](https://doi.org/10.1371/journal.pcbi.1009655.s005)
+
+Dùng bản cây `mtrees2020.txt` theo thứ tự dòng của archive. Tra tên bệnh theo tên đề mục, bỏ qua hoa/thường. Với mỗi vị trí của bệnh trên cây, duyệt từ lá về gốc. Mỗi vị trí tổ tiên cách lá h bước nhận trọng số 2⁻ʰ. Khi nhiều đường dẫn đi qua cùng mã vị trí, giữ trọng số lớn nhất. Khi nhiều mã vị trí có cùng tên đề mục, giữ trọng số của mã gặp đầu tiên. Với hai bệnh, cộng trọng số của cả hai trên các tên tổ tiên chung (bao gồm chính bệnh khi thích hợp), rồi chia cho tổng trọng số của cả hai bệnh. Tên `Infection` ở hàng 285 thiếu trong bản cây này. Hàng và cột tương ứng của S5 có đường chéo bằng 1 và mọi ô khác bằng 0. [Bản cây đã khóa](https://github.com/FlyInsect/sdsp/blob/5b5b1f17dd1f595cbf867805dbb3bb64d7594672/models_and_validation/mesh_files/mtrees2020.txt)
+
+| Phép đối chứng trên cùng S5 | Số cặp phân biệt lệch trên 10⁻¹² |
+|---|---:|
+| MeSH 2020 và quy tắc trên | 0 |
+| Thay cây bằng MeSH 2019, cùng quy tắc | 5.781 |
+| Dùng MeSH 2020, lấy trọng số lớn nhất cho mọi mã cùng tên đề mục | 763 |
+| Dùng MeSH 2020, đổi riêng `Infection` thành `Infections` | 64 |
+
+Hai cách tính độc lập, một cách cộng trên giao của hai tập tổ tiên và một cách nhân ma trận trọng số với ma trận hiện diện, cho cùng giá trị tại mọi ô. Đây là kiểm chứng hồi cứu một công thức đủ để sinh S5. S5 tự nó chưa cho biết lần huấn luyện và chấm Bảng 3–4 của DHGCMDA đã đọc tệp nào.
+
+**Áp dụng lên 383 ID bệnh v2.0.** Có 353 ID khớp tên đề mục trực tiếp và một ID khớp duy nhất sau chuẩn hóa dấu phẩy. Ma trận con giữ nguyên **354 ID** tương ứng 351 tên đề mục. Danh sách 29 ID còn thiếu được lưu trong JSON để đối chiếu từ điển từ đồng nghĩa đúng phiên bản. Trên 62.481 cặp ID phân biệt đã xác định, công thức S5 lệch `D_SSM1.txt` ở 11.311 cặp (sai khác tuyệt đối trung bình 0,00695) và lệch `D_SSM2.txt` ở 15.199 cặp (trung bình 0,01301), với ngưỡng 10⁻⁶. Hai cách tính cũng khớp nhau trên toàn bộ 125.316 ô của ma trận con. [Ma trận kèm ID và tên đề mục](../paper_repro/evidence/s5-v20-partial.npz) · [Đối chứng và 29 ID còn thiếu](../paper_repro/evidence/s5-semantic-check.json)
+
+Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/check_s5_semantic.py <mtrees2020.txt> <thư_mục_XLSX_S3_S5> --matrix <đầu_ra.npz>`. Mã kiểm tra SHA-256 của ba đầu vào trước khi tính và đọc các ma trận đối chiếu từ commit release. Bước tiếp theo là tra 29 tên bằng từ điển MeSH 2020 có mã định danh, ghi nhận các trường hợp mơ hồ và truy nguồn hai ma trận runtime trên các ID đã chắc chắn. [Mã tái kiểm](../paper_repro/check_s5_semantic.py)
