@@ -85,3 +85,19 @@ Trung bình lấy đều mười lượt trong mỗi fold rồi lấy đều nă
 **Quyết định.** Với phân hoạch này, bỏ ID validation/test khỏi bước lấy mẫu âm làm F1 trung bình giảm khoảng 0,0020. Mức tăng nhỏ ở pilot fold 0 không đại diện cho cả năm fold. Khoảng cách F1 đến số công bố 0,8674 vẫn khoảng 0,0614 (R4 gốc) hoặc 0,0634 (chỉ dùng fit). Có thể khép câu hỏi này trên v3.2, seed 1234. Dấu và độ lớn quan sát chưa xác định được quy tắc của tác giả hoặc độ biến thiên qua seed. [Kết quả từng fold](../paper_repro/evidence/table4-test-draw-mask-v32-all.json)
 
 Để tái lập bốn fold bổ sung và gộp với pilot đã lưu, dùng môi trường và hai biến luồng như ở trên, rồi chạy `.venv/Scripts/python -B paper_repro/check_table4_test_draw_mask.py --v32-all`. Tham số `--jobs` cho phép chạy tối đa bốn fold đồng thời.
+
+## Bảng 5–6 khi thay đổi thang điểm giữa các loại liên kết
+
+Theo mục 3.6, với mỗi bệnh, bài xếp các tổ hợp miRNA–loại theo điểm rồi lấy 15 dòng đầu. Truy lịch sử Git đến `fcf3dbd` tìm được ba tensor khác nhau tại các đường dẫn `results/**/case_study_score.npy` và `results/case_study_score.npy`. Đối chiếu lại 30 dòng với bản chép bảng, tên miRNA và ID bệnh trong bản phát hành. Cả ba tensor cho **0/15 tổ hợp trùng chính xác trên mỗi bệnh** khi xếp trực tiếp theo điểm của bốn kênh loại. Một miRNA có thể xuất hiện với nhiều loại. [Mô tả xếp hạng](../_pdf_text/p31.txt) · [Bảng 5–6](../_pdf_text/p34.txt)
+
+Cho phép đổi thang điểm riêng cho từng loại bằng bất kỳ hàm **tăng nghiêm ngặt** nào và xử lý hòa theo cách thuận lợi nhất cho bài. Bảng dưới ghi số tổ hợp công bố tối đa có thể xuất hiện trong top 15. Ba số trong mỗi ô lần lượt ứng với giữ tất cả ứng viên, loại bộ ba đã ghi nhận trong tệp chuẩn, và loại bộ ba đã ghi nhận trong tệp case study. Mỗi cận cho phép chọn thang điểm riêng theo bệnh và mặt nạ.
+
+| Tensor trong fork | Bảng 5 · ung thư vú | Bảng 6 · ung thư biểu mô tế bào gan |
+|---|---:|---:|
+| `results/case_study_score.npy` | 1 / 1 / 1 | 0 / 0 / 0 |
+| `snapshot_phaseBC_w0.3` | 0 / 0 / 0 | 1 / 1 / 1 |
+| `snapshot_planC_w0.1` | 1 / 0 / 1 | 0 / 0 / 0 |
+
+Nếu lấy đúng k dòng của một loại, chúng phải là k điểm cao nhất trong loại đó, có quyền chọn giữa các điểm hòa ở ranh giới. Duyệt mọi cách chia 15 vị trí cho bốn loại và cộng số dòng trùng trong từng danh sách. Với từng nghiệm tốt nhất, chương trình dựng bốn độ dịch điểm cụ thể và kiểm toàn bộ 15 dòng đã chọn đứng trước hoặc hòa với mọi dòng còn lại. Một phép kiểm độc lập đếm số vị trí bắt buộc để đưa hai tổ hợp công bố vào cùng danh sách, gồm hai tổ hợp đó cùng tất cả dòng có điểm cao hơn trong loại tương ứng. Mức thấp nhất trên 18 trường hợp là **31 vị trí**.
+
+**Quyết định.** Khép giả thuyết chỉ sai thang điểm giữa các loại đối với ba tensor, ba mặt nạ và giao thức xếp mọi tổ hợp đã kiểm. Điểm phụ thuộc từng cặp miRNA–bệnh, mặt nạ khác hoặc checkpoint khác có thể thay đổi thứ tự trong từng loại. Kết quả chưa xác định lựa chọn của tác giả, cũng chưa kiểm chứng các PMID. Chạy lại bằng `.venv/Scripts/python -B paper_repro/check_case_rank_bounds.py` từ gốc clone có lịch sử Git. [Mã tính cận](../paper_repro/check_case_rank_bounds.py) · [Hash tensor và nghiệm từng trường hợp](../paper_repro/evidence/case-rank-bounds.json)
