@@ -1010,3 +1010,19 @@ Trên cùng 1.072 ID fit, macro-recall gốc là 0,71150 và sau huấn luyện 
 Ở 50 và 100 bước AdamW, cùng một mô hình ở chế độ eval chọn epigenetics cho toàn bộ 6.284 ID fit và 1.571 ID test. Tất cả ID dương đi vào loss loại đều được kiểm ở mỗi bước. Macro-recall là 0,20 ở hai tập; số đúng là 114/6.284 và 29/1.571. Các điểm tạm thời này được tính bằng cách đọc checkpoint và đánh giá ngoài tiến trình huấn luyện.
 
 Một đối chứng giải tích giới hạn decoder phát đúng cùng một vector cho mọi cặp. Do cross-entropy của port nhận vector xác suất p, softmax bên trong cross-entropy tác động lên p lần nữa. Với n là số ID fit của từng loại, N là tổng số ID fit, w là trọng số thực tế và ε là hệ số làm trơn nhãn, phân bố đích hiệu dụng q tỉ lệ với w·[(1−ε)n + εN/5]. Nếu tất cả tọa độ dương, nghiệm chung tối ưu là p = log(q) − mean(log(q)) + 1/5. Với ε=0,1, thành phần epigenetics của p đạt 0,75521 và lớn nhất. Khi đặt ε=0 trong phép tính đối chứng, cả năm thành phần nằm trong [0,1817; 0,2139], tissue cao nhất sát epigenetics. Đã kiểm gradient tại hai nghiệm bằng chính hàm loss loại của port. Phép tính giải thích vì sao đầu ra ít phân biệt cặp có thể ưu tiên epigenetics. Nó chưa quy hiện tượng quan sát được cho riêng cơ chế làm trơn. [Bước 50](../paper_repro/evidence/type-graph/v32-intermediate-A-50.json) · [Bước 100](../paper_repro/evidence/type-graph/v32-intermediate-A-100.json) · [Nghiệm và gradient](../paper_repro/evidence/type-graph/v32-constant-loss-fold1.json)
+
+### Bảng 3 v3.2 · So ID học loại với ID giữ lại trong K* fold 1
+
+Sau 650 cập nhật, sáu mảng ID, nhãn và điểm dương/âm khớp từng byte với kho K*. Đọc hai tập ID từ cùng mô hình cuối, scorer giữ nguyên trên cả hai. Macro-recall fit 0,51372, test 0,47487, chênh 0,03885. P (tỷ lệ trúng loại) là 0,32813 và 0,32845. F1 lần lượt 0,40047 và 0,38832. Fit có 6.284 ID đi vào loss loại ở cả 650 bước. Test có 1.571 ID riêng. Nhãn đa loại đã gộp theo thứ tự mã của port.
+
+| Loại | Fit · TP / support | Test · TP / support |
+|---|---:|---:|
+| Circulation | 586 / 930 | 162 / 266 |
+| Epigenetics | 113 / 114 | 23 / 29 |
+| Target | 98 / 1.887 | 25 / 452 |
+| Genetics | 296 / 537 | 82 / 139 |
+| Tissue | 969 / 2.816 | 224 / 685 |
+
+Ở bước 300, TP khác 0 chỉ có ở circulation và epigenetics. Ở bước 500, cả năm loại có TP, trong đó target chỉ đúng 6 cặp fit và 2 cặp test. Đến bước 650, target vẫn chỉ được chọn 214 lần trên fit và 65 lần trên test. Khoảng cách đến 0,9421 đã hiện diện khi chấm ngay các cặp dùng để học. Các tỷ lệ này mô tả một checkpoint và một fold của bản port. Trên 1.185 cặp test đơn nhãn, macro-recall đạt 0,48305; trên 386 cặp đa nhãn, còn ba mã có support và macro-recall là 0,30614. Nếu giới hạn cùng ba lớp đó ở hai nhóm, kết quả là 0,33770 và 0,30614. [Số liệu fit và test theo ID](../paper_repro/evidence/type-graph/fold1-A.npz) · [Ma trận nhầm lẫn](../paper_repro/evidence/type-graph/v32-fit-test-1.json)
+
+Khi giữ nguyên trọng số A, seed hoán vị 1234 làm 408/1.571 cặp test đổi dự đoán và macro-recall còn 0,42181. Cả 20 seed cố định 1234–1253 đều cho recall thấp hơn A, khoảng 0,38776–0,43912, trung vị 0,41309. Che hẳn 1.571 ô test làm 622 dự đoán đổi, recall còn 0,38009 dù tổng số đúng tăng 5. Chuyển giá trị số trong đồ thị từ thứ tự port sang thứ tự của tensor SPLD sau khi đã cố định nhãn scalar làm 490 cặp đổi, recall còn 0,37638. Phép thử dùng cùng nhãn chấm, cùng trạng thái cuối và cố định các cạnh tương đồng HGT đã học. [Can thiệp ở suy luận](../paper_repro/evidence/type-graph/v32-inference-1.json)
