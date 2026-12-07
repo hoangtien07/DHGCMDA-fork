@@ -1,5 +1,7 @@
 """Intervene on graph inputs while preserving the IDs and labels actually used by type loss."""
 import argparse
+import inspect
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +17,46 @@ import torch
 
 OUT = HERE / "evidence/type-graph"
 CACHE = HERE / "runs/type-graph"
+
+def checkpoint_trainer(trainer, path, model, optimizer, matrix):
+    """Resume the pinned epoch loop after its scheduler and graph refresh have completed."""
+    source = inspect.getsource(trainer)
+    identity = (hashlib.sha256(source.encode()).hexdigest(), hashlib.sha256(matrix.numpy().tobytes()).hexdigest())
+    previous = torch.load(path, weights_only=False, map_location="cpu") if path.exists() else None
+    start = 0 if previous is None else previous["epoch"]
+    def restore(graph, mi, dis):
+        if previous is None:
+            return graph, mi, dis
+        assert previous["identity"] == identity
+        model.load_state_dict(previous["model"])
+        optimizer.load_state_dict(previous["optimizer"])
+        if previous["scheduler"] is not None:
+            optimizer.scheduler.load_state_dict(previous["scheduler"])
+        torch.set_rng_state(previous["torch"])
+        np.random.set_state(previous["numpy"])
+        random.setstate(previous["python"])
+        print(f"Restored completed epoch {start}", flush=True)
+        return previous["graph"], previous["mi"], previous["dis"]
+
+    def save(epoch, graph, mi, dis):
+        if epoch % 50:
+            return
+        state = dict(epoch=epoch, identity=identity, model=model.state_dict(), optimizer=optimizer.state_dict(),
+                     scheduler=optimizer.scheduler.state_dict() if getattr(optimizer,"scheduler",None) else None,
+                     torch=torch.get_rng_state(), numpy=np.random.get_state(), python=random.getstate(),
+                     graph=graph.clone().detach(), mi=mi.detach() if mi is not None else None,
+                     dis=dis.detach() if dis is not None else None)
+        temporary = path.with_suffix(".tmp.pt")
+        torch.save(state, temporary)
+        temporary.replace(path)
+    loop = "    for epoch in range(1, args.epoch + 1):"
+    end = "            optim.scheduler.step()"
+    assert source.count(loop) == source.count(end) == 1
+    source = source.replace(loop, "    hetero_data, last_mi_sim_recon, last_dis_sim_recon = restore(hetero_data, last_mi_sim_recon, last_dis_sim_recon)\n    for epoch in range(start + 1, args.epoch + 1):")
+    source = source.replace(end, end + "\n        save(epoch, hetero_data, last_mi_sim_recon, last_dis_sim_recon)")
+    namespace = dict(trainer.__globals__, restore=restore, start=start, save=save)
+    exec(compile(source, inspect.getfile(trainer), "exec"), namespace)
+    return namespace[trainer.__name__], start
 
 def recode(matrix):
     # Recode the graph only after selecting the original scalar training target.
@@ -107,7 +149,19 @@ def capture(arm, number, v20=False):
                 return outputs
 
             with patch.object(author.SimplifiedMultiTypeAssociationLoss, "_compute_type_loss", check_loss), patch.object(author, "test_optimized", score):
-                outputs, steps = full_fold(trainer, model, data, opt, args)
+                if v20:
+                    outputs, steps = full_fold(trainer, model, data, opt, args)
+                else:
+                    trainer, start = checkpoint_trainer(trainer, CACHE / f"resume-{number}-{arm}.pt", model, opt, matrix)
+                    updates = []
+                    handle = opt.register_step_post_hook(lambda *_: updates.append(None))
+                    try:
+                        outputs = trainer(model, data, opt, args)
+                    finally:
+                        handle.remove()
+                    assert len(updates) == calls
+                    steps = start + len(updates)
+                    calls += start
             assert calls == steps == 650
             return outputs, steps
 

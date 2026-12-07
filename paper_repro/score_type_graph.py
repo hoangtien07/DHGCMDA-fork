@@ -2,6 +2,9 @@
 import argparse
 import json
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 from probe_type_graph import CACHE, HERE, OUT, edit_matrix, recode
 from check_v20_view_routing import archive_fold, digest, write_json
@@ -80,10 +83,18 @@ def inference(version, number):
             assert torch.equal(matrix > 0, mat > 0)
         _, hs, alt_y, scores, _ = compute(mat)
         np.testing.assert_array_equal(alt_y, y)
-        result[f"{variant}-{seed}"] = dict(metrics=metrics(y, scores), changed=int(np.sum(orig[:,1:].argmax(1) != scores[:,1:].argmax(1))),
+        old, new = (s[:,1:].argmax(1) + 1 for s in (orig, scores))
+        row = dict(metrics=metrics(y, scores), changed=int(np.sum(old != new)),
+             gained=int(((old != y) & (new == y)).sum()), lost=int(((old == y) & (new != y)).sum()),
              changed_matrix_cells=int((mat != matrix).sum()),
              changed_hyperedges=[int(np.any(a != b, axis=0).sum()) for a,b in zip(h0, hs)],
              changed_memberships=[int(np.sum(a != b)) for a,b in zip(h0, hs)])
+        if variant == "B":
+            injected = mat[tuple(ids.T)].numpy()
+            affected = (y != injected) & (old != new)
+            row.update(changed_on_relabelled=int(affected.sum()), toward_injected=int((affected & (new == injected)).sum()),
+                       away_from_injected=int((affected & (old == injected)).sum()))
+        result[f"{variant}-{seed}"] = row
     # A display-only renaming keeps the archived source codes, graph and scores.
     np.testing.assert_array_equal(compute(matrix)[3], orig)
     write_json(OUT / f"{version}-inference-{number}.json", result)
@@ -133,15 +144,80 @@ def summarize(number):
                 result[arm] = row
     write_json(OUT / f"v32-fit-test-{number}.json", result)
 
+def score_intermediate():
+    """Score the last saved A epoch without advancing training or touching the live checkpoint."""
+    from probe_type_graph import checkpoint_trainer
+    from replay_v32_locked_fold import run
+    class Scored(Exception):
+        pass
+    def observe(train, model, fold, opt, args):
+        import main_experiments_hetero1 as author
+        replay, start = checkpoint_trainer(train, CACHE / "resume-1-A.pt", model, opt, fold[4])
+        assert 0 < start < 650
+        args.epoch = start
+        test = author.test_optimized
+        captured = {}
+        def evaluate(model, data, *inputs):
+            for name, ids in (("fit", data[2][0]), ("test", data[3][0])):
+                read = (*data[:3], (ids,data[3][1][:0]), *data[4:])
+                y, _, scores, _ = test(model, read, *inputs)
+                captured[name] = metrics(y, scores)
+            raise Scored
+        replay.__globals__["test_optimized"] = evaluate
+        try:
+            replay(model, fold, opt, args)
+        except Scored:
+            write_json(OUT / f"v32-intermediate-A-{start}.json", dict(epoch=start, **captured))
+            raise
+    with TemporaryDirectory(prefix="dhg-intermediate-") as tmp:
+        try:
+            run("K_star", Path(tmp), train_fold=observe)
+        except Scored:
+            return
+    raise AssertionError("No intermediate checkpoint evaluated")
+
+def constant_type_loss():
+    """Exact best common decoder output for the port's weighted, smoothed CE on fold 1."""
+    sys.path.insert(0, str(HERE / "v32_release"))
+    import main_experiments_hetero1 as author
+    crit = author.SimplifiedMultiTypeAssociationLoss(SimpleNamespace(alpha=.5))
+    observed = json.loads((OUT / "v32-intermediate-A-50.json").read_bytes())
+    counts = np.asarray(observed["fit"]["support"])
+    w = crit.class_weights.detach().numpy().astype(float)
+    result = {}
+    for smoothing in (crit.label_smoothing, 0.):
+        crit.label_smoothing = smoothing
+        mass = w * ((1-smoothing)*counts + smoothing*counts.sum()/len(w))
+        # The outer softmax minimizes CE at mass / sum(mass).
+        # Its input is itself a probability vector whose sum must equal one.
+        q = mass/mass.sum()
+        p = np.log(q) - np.log(q).mean() + 1/len(q)
+        assert p.min() > 0 and abs(p.sum()-1) < 1e-12
+        z = torch.tensor(np.log(p), dtype=torch.float32, requires_grad=True)
+        y = torch.from_numpy(np.repeat(np.arange(1,6), counts))
+        ids = torch.stack((torch.arange(len(y)),torch.zeros_like(y)), 1)
+        loss = crit._compute_type_loss(ids, z.softmax(0).expand(len(y),1,-1), y[:,None])
+        loss.backward()
+        assert z.grad.abs().max().item() < 2e-7
+        result[str(smoothing)] = dict(optimal_constant=p.tolist(),effective_target=q.tolist(),
+              constant_argmax=RELEASE_TYPES[p.argmax()], type_loss=loss.item(),
+              max_abs_gradient=z.grad.abs().max().item())
+    write_json(OUT / "v32-constant-loss-fold1.json",
+               dict(support=counts.tolist(), weights=w.tolist(), channels=RELEASE_TYPES, conditions=result))
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("v20", "v32", "summary"))
+    p.add_argument("action", choices=("v20", "v32", "summary", "intermediate", "constant"))
     p.add_argument("--fold", type=int, default=1)
     args = p.parse_args()
-    torch.set_num_threads(2)
-    torch.set_num_interop_threads(1)
-    if args.action == "summary":
+    if args.action == "intermediate":
+        score_intermediate()
+    elif args.action == "constant":
+        constant_type_loss()
+    elif args.action == "summary":
         summarize(args.fold)
     else:
+        torch.set_num_threads(2)
+        torch.set_num_interop_threads(1)
         inference(args.action, args.fold)
