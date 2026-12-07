@@ -26,7 +26,7 @@ class FoldChecked(Exception):
     """Exit after scoring fold 1 without advancing the runner's random stream."""
 
 
-def run(profile, scratch, *, data_root=None, fold_output=None, number=1, boundary=None):
+def run(profile, scratch, *, data_root=None, fold_output=None, number=1, boundary=None, train_fold=None, next_boundary=None):
     os.environ["DHGCMDA_RUN_ROOT"] = str(scratch)
     import run_v20
     import v32_runs
@@ -62,12 +62,12 @@ def run(profile, scratch, *, data_root=None, fold_output=None, number=1, boundar
             (runtime_root / "standard" / data.name / "M_FSM.txt").read_bytes()).hexdigest()
         assert json.loads(runtime_manifest) == manifest
         config["input_manifest"]["dataset_sha256"] = hashlib.sha256(runtime_manifest).hexdigest()
-    if number not in (1, 2) or (number == 2 and boundary is None):
-        raise ValueError("Fold 2 needs the archived control's pre-evaluation RNG state")
+    if number not in range(1, 6) or (number > 1 and boundary is None):
+        raise ValueError("A later fold needs the preceding control's pre-evaluation RNG state")
     archived = saved(f"{run_name}/fold_{number}.npz")
     result = dict(archive_revision=REV, profile=profile, fold=number, seed=1234,
                   reference_npz_sha256=hashlib.sha256(archived).hexdigest(), arrays={})
-    train = run_v20.train_full_fold
+    train = train_fold or run_v20.train_full_fold
     current = 0
 
     def compare(train_epoch, model, fold, opt, args):
@@ -75,15 +75,16 @@ def run(profile, scratch, *, data_root=None, fold_output=None, number=1, boundar
         current += 1
         if current < number:
             import torch
-            result["control_rng_checkpoint_sha256"] = hashlib.sha256(boundary.read_bytes()).hexdigest()
-            with np.load(io.BytesIO(saved(f"{run_name}/fold_1.npz"))) as prev:
+            with np.load(io.BytesIO(saved(f"{run_name}/fold_{current}.npz"))) as prev:
                 for name, ids in zip(("test_pos","test_neg"), fold[3], strict=True):
                     np.testing.assert_array_equal(ids, prev[name])
                 predictions = tuple(torch.from_numpy(prev[k]) for k in ("truth_pos","truth_neg","score_pos","score_neg"))
-            with np.load(boundary) as rng:
-                torch.set_rng_state(torch.from_numpy(rng["torch"]))
-                np.random.set_state(("MT19937", rng["words"], int(rng["offset"]), int(rng["cached"]), float(rng["value"])))
-                random.setstate((int(rng["version"]), tuple(map(int, rng["py"])), None))
+            if current == number - 1:
+                result["control_rng_checkpoint_sha256"] = hashlib.sha256(boundary.read_bytes()).hexdigest()
+                with np.load(boundary) as rng:
+                    torch.set_rng_state(torch.from_numpy(rng["torch"]))
+                    np.random.set_state(("MT19937", rng["words"], int(rng["offset"]), int(rng["cached"]), float(rng["value"])))
+                    random.setstate((int(rng["version"]), tuple(map(int, rng["py"])), None))
             return predictions, 0
         actual = json.loads((scratch / run_name / "config.json").read_bytes())
         # The archived absolute checkout path is machine-specific. The runner
@@ -119,13 +120,14 @@ def run(profile, scratch, *, data_root=None, fold_output=None, number=1, boundar
                 np.savez_compressed(fold_output, **output)
             result["replayed_top1"] = top1_five_types(np.asarray(predictions[0]), np.asarray(predictions[2]))
             result["historical_top1"] = top1_five_types(reference["truth_pos"], reference["score_pos"])
-            if number == 1 and boundary is not None:
+            destination = next_boundary or (boundary if number == 1 else None)
+            if destination is not None:
                 import torch
                 assert all(row["byte_equal"] for row in result["arrays"].values())
                 alg, words, offset, cached, value = np.random.get_state()
                 version, py, gauss = random.getstate()
                 assert alg == "MT19937" and gauss is None
-                np.savez(boundary, torch=torch.get_rng_state().numpy(), words=words, offset=offset,
+                np.savez(destination, torch=torch.get_rng_state().numpy(), words=words, offset=offset,
                          cached=cached, value=value, version=version, py=py)
         raise FoldChecked
 
