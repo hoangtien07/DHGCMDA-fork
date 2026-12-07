@@ -815,3 +815,30 @@ Trên hai fold đã đo, macro-P/macro-R/F1 điều hòa của hai giá trị n�
 **Dừng sau hai fold theo giao thức.** Dù ba fold còn lại đạt recall 1, trung bình năm fold của nhánh một nhãn chỉ có thể lên đến **(0,28790534 + 0,32362517 + 3)/5 = 0,72230610**. Giá trị này thấp hơn biên dưới đã nới do làm tròn 0,84205 và cách recall công bố 0,9421 ít nhất 0,21979. Ma trận nhầm lẫn dựng độc lập trên 3.494 ID test phân biệt và phép tính TP/support bằng phân số cho cùng cận. Ba fold cuối chưa được đo; không suy rộng hiệu số hai fold thành cải thiện trung bình năm fold. Kết luận chỉ áp dụng cho seed, quy tắc ưu tiên, split và cách chấm đã khóa.
 
 Lệnh chấm lại từ điểm đã lưu là `.venv/Scripts/python -B paper_repro/run_r4_scalar_fit.py --score-only`. Bốn lượt huấn luyện đã lưu điểm trước khi bước xuất báo cáo gặp lỗi chuyển kiểu boolean NumPy sang JSON. Đã sửa bước xuất và chấm lại từ bốn tệp đã lưu. [Giao thức](../paper_repro/evidence/r4-scalar-fit/protocol.md) · [TP, support, số dự đoán và kết quả từng fold](../paper_repro/evidence/r4-scalar-fit/results.json)
+
+### Bảng 3 v3.2 · bộ lọc ít nhất hai liên kết và nguồn nhãn HMDD
+
+Bài DHGCMDA mô tả loại các miRNA và bệnh có dưới hai liên kết thực nghiệm. Kiểm hai cách đếm (cặp miRNA–bệnh phân biệt hoặc bộ ba có loại phân biệt), lọc đồng thời hai trục một lượt hoặc lặp đến ổn định. Dùng năm tệp loại của từng bộ HMDD, ghép tên sau khi bỏ khoảng trắng hai đầu và chuẩn hóa hoa/thường, không gộp tên đồng nghĩa. So các bộ ba khi chiếu lên hai danh sách ID SPLD đã biết gồm 411 miRNA và 271 bệnh. “Chiếu” ở đây đã dùng từ điển đích; phép này chưa giải thích nguồn gốc hai danh sách ID. [Mô tả tập dữ liệu của bài báo](https://link.springer.com/article/10.1186/s12859-026-06436-w)
+
+| Nguồn trên hai trục SPLD, trước khi lọc bậc | Cặp có liên kết | Bộ ba có loại | Thiếu so với SPLD | Dư so với SPLD |
+|---|---:|---:|---:|---:|
+| Tensor SPLD | 8.735 | 11.748 | 0 | 0 |
+| Năm tệp CUILab không tiền tố | 8.736 | 11.749 | **0** | **1** |
+| Năm tệp HMDD tiền tố v3_ | 8.015 | 10.767 | 999 | 18 |
+
+**Bộ ba dư duy nhất của bộ không tiền tố** là hsa-mir-93 / Prolactinoma / tissue, tại chỉ số SPLD từ 0 là (201, 245, 4). Dòng 4139 trong `tissue.txt` mang category `tissue_expression_ns`, PMID 25064468, cũng có trong `alldata.txt` và bộ có tiền tố. Khi chỉ bỏ category này khỏi tệp tissue không tiền tố, **1.057** bộ ba tissue có trong SPLD cũng mất hết dòng nguồn hỗ trợ. Do đó quy tắc bỏ cả category chưa giải thích được sai khác một ô. Đối chiếu độc lập bằng dựng ma trận boolean từ ID tên cho đúng một ô dư và không thiếu ô. Đây là bằng chứng tương thích về nội dung trên cùng trục, chưa chứng minh bộ tệp tác giả DHGCMDA dùng.
+
+**Thứ tự lọc.** Lọc trên toàn bộ bảng CUILab không tiền tố rồi chiếu lên trục SPLD vẫn cho 11.749 bộ ba ở cả bốn cách lọc. Chỉ riêng bậc ≥ 2 trên bảng thô giữ 783–784 miRNA và 638–647 bệnh, còn xa kích thước công bố. Khi chiếu trước rồi lọc, hai miRNA hsa-mir-1179 và hsa-mir-1244 mất khỏi tập vì chỉ còn một bệnh trên các bộ ba đã chiếu. Trong bảng thô không tiền tố chúng lần lượt có 6 và 5 bệnh. Áp dụng cùng bốn cách lọc trực tiếp trên tensor SPLD đều giữ 8.733 cặp và 11.746 bộ ba; hai bộ ba bị bỏ đều thuộc tissue. Quan sát hai miRNA bậc một trong tensor cuối chưa đủ để suy ra tác giả bỏ qua điều kiện lọc trên nguồn trước đó.
+
+| Tập chấm trên điểm CPU đã lưu | Số cặp test dùng lại trong 5 fold | Recall K* | Recall T* |
+|---|---:|---:|---:|
+| SPLD gốc | 7.855 | 0,432163 | 0,455297 |
+| SPLD sau lọc bậc ≥ 2 | 7.853 | 0,432142 | 0,455279 |
+| Nhãn không tiền tố trên trục SPLD | 7.855 | 0,432163 | 0,455297 |
+| Nhãn có tiền tố trên trục SPLD | 7.204 | 0,423898 | 0,447158 |
+
+Mỗi fold dùng cùng điểm và giữ nguyên ID có nhãn trong nguồn so sánh. Khi có nhiều loại, dùng cách lấy mã lớn nhất như bản port; chấm macro-recall theo năm loại rồi trung bình đều năm fold. Bộ không tiền tố giữ nguyên mọi nhãn scalar của 7.855 ID test gốc. Bộ có tiền tố loại 651 ID và thay nhãn scalar trên 96 ID còn lại. Nếu chỉ loại 651 ID và giữ nhãn SPLD, recall đạt 0,428747 / 0,451330; đổi sang nhãn có tiền tố trên cùng ID mới cho hàng cuối của bảng. Các số đo có điều kiện trên những ID đã được chấm ở lượt gốc.
+
+**Quyết định.** Khép giả thuyết rằng chỉ lọc lại bậc hoặc đổi giữa hai nguồn nhãn khi chấm là đủ để đạt recall 0,9421 trên các dự đoán K*/T* này. Không huấn luyện lại chỉ vì một ô sai khác. Hướng dữ liệu còn khả năng giải thích giao thức là xác định điều kiện chọn 411 miRNA và 271 bệnh từ tập ban đầu mà không dùng sẵn danh sách SPLD. Quy tắc bậc ≥ 2 riêng lẻ chưa làm được việc đó.
+
+Chạy `.venv/Scripts/python -B paper_repro/check_v32_degree_cohort.py`. [Số liệu từng cách lọc và từng fold](../paper_repro/evidence/table3-v32/degree-cohort.json) · [Mã so khớp và chấm](../paper_repro/check_v32_degree_cohort.py)
