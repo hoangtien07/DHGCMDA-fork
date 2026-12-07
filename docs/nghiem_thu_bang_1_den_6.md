@@ -705,3 +705,22 @@ Trên năm fold R4 v2.0, khi rút đều từ toàn bộ bộ ba chưa ghi nhậ
 **Quyết định.** Khép phép thử đổi seed lấy âm ở bước chấm Bảng 4 trên cả v2.0 và v3.2. Nếu chủ động chọn các ứng viên âm dễ nhất, AUC có thể đạt 1 trên cả hai bộ. Cận xác suất chỉ cho biết việc rút đều trên năm mô hình cố định khó giải thích khoảng cách đã thấy. Cận không bao hàm thay fold dương, thay scorer hoặc thay các lượt âm trước khi huấn luyện. Trạng thái Bảng 4 tiếp tục là tái hiện một phần bằng R4 thích nghi trong dung sai tuyệt đối 0,1.
 
 Để dựng lại năm tensor v2.0 trên Windows, đặt `OPENBLAS_NUM_THREADS=1` và `MKL_NUM_THREADS=1` trước khi chạy `.venv/Scripts/python -B paper_repro/check_r4_negative_population.py replay --dataset v2.0 --fold N` cho N từ 0 đến 4. Có thể chấm trực tiếp tensor trong Git bằng cách thay `replay` bằng `score`, sau đó chạy `summary --dataset v2.0`. [Kết quả chi tiết năm fold](../paper_repro/evidence/table4-v20/r4-population-summary.json) · [Mã tái chạy](../paper_repro/check_r4_negative_population.py)
+
+### Bảng 4 · R4 có xếp đúng loại cho cùng một cặp miRNA–bệnh?
+
+Phép kiểm dùng mười tensor R4 ở commit `29d828d`. Với mỗi bộ ba dương test, giữ nguyên miRNA và bệnh rồi so điểm của loại đã ghi nhận với từng loại chưa ghi nhận trên chính cặp đó. Tất cả loại đã biết trong tensor toàn tập được loại khỏi nhóm đối chiếu. Một lần thắng tính một điểm, hòa tính nửa điểm. Lấy trung bình trong mỗi bộ ba dương đủ điều kiện rồi lấy trung bình đều năm fold. Do R4 nhân điểm các loại của cùng cặp với cùng một hệ số tồn tại, thứ hạng trong cặp đo khả năng phân biệt loại. Các loại chưa ghi nhận vẫn có thể có liên kết thực.
+
+Đối chứng xếp các loại bằng số bộ ba dương của từng loại trong tập fit riêng của fold. Phép kiểm độ nhạy còn cho từng loại dương có cùng trọng số trong fold, sau đó trung bình đều năm fold. Cả bốn loại v2.0 và cả năm loại v3.2 đều có mẫu đủ điều kiện trong từng fold xét trên toàn tập test.
+
+| HMDD | Bộ ba test đủ điều kiện | Số so sánh trong cặp | R4, đều theo bộ ba | Tần suất fit, đều theo bộ ba | R4, đều theo loại | Tần suất fit, đều theo loại |
+|---|---:|---:|---:|---:|---:|---:|
+| v2.0 | 1.679 / 1.679 | 4.635 | 0,59578 | 0,66786 | 0,59333 | 0,51715 |
+| v3.2 | 11.628 / 11.748 | 38.658 | 0,53838 | 0,76866 | 0,54786 | 0,56073 |
+
+Trên v3.2, 120 bộ ba test thuộc các cặp đã ghi nhận đủ năm loại nên không còn loại nào để so. Một quy tắc chỉ dùng điểm tồn tại của cặp sẽ hòa mọi so sánh và đạt đúng 0,5. Khi mỗi bộ ba có trọng số như nhau trong fold, tần suất fit vượt R4 trên cả mười fold. Khi cho các loại trọng số bằng nhau, R4 vượt tần suất ở cả năm fold v2.0, trung bình cao hơn 0,07618. Trên v3.2, R4 thấp hơn trung bình 0,01287 và cao hơn ở một trong năm fold.
+
+Ảnh hưởng của thành phần tập test cũng hiện rõ khi tách theo việc tập fit có bộ ba dương khác của cùng cặp hay chưa. Trên các cặp **chưa có loại nào trong fit**, điểm cân bằng theo loại của R4 và tần suất lần lượt là 0,59903 và 0,50392 ở v2.0, 0,54757 và 0,51051 ở v3.2. Với các cặp **đã có loại khác trong fit**, số tương ứng là 0,53684 và 0,59426 ở v2.0, 0,49651 và 0,63975 ở v3.2. Đây là đối chiếu mô tả các nhóm trong bộ chia theo bộ ba. Nó chưa đo hiệu ứng nhân quả của việc cặp xuất hiện trong fit.
+
+**Kết luận cho tái hiện.** ROC-AUC toàn tập ứng viên của R4 là 0,92635 và 0,88220. Hai số đó so sánh bộ ba qua nhiều cặp khác nhau. Khi cố định cặp, kết quả phụ thuộc rõ vào cách cân trọng số các loại. Vì vậy, không thể dùng ROC-AUC Bảng 4 để suy ra recall Top-1 ở Bảng 3. Phép kiểm này chưa xác định scorer hoặc split của tác giả. Trạng thái tái hiện giữ ở mức một phần.
+
+Lệnh chấm là `.venv/Scripts/python -B paper_repro/check_r4_within_pair.py`. Mã kiểm hash đầu vào, độ phủ ID, điểm từng lượt đã lưu và đối chiếu đếm thắng/hòa với thứ hạng trung bình khi có điểm bằng nhau. Phép duyệt độc lập từng bộ ba khớp mọi nhóm của mười fold, hai lần chạy sinh cùng SHA-256. [Mã chấm](../paper_repro/check_r4_within_pair.py) · [Số đếm, kết quả từng fold và từng loại](../paper_repro/evidence/table4-within-pair.json)

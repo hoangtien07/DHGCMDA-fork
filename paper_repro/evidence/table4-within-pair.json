@@ -1,0 +1,2085 @@
+{
+  "v3.2": {
+    "summary": {
+      "all": {
+        "r4": {
+          "test": 11748,
+          "eligible": 11628,
+          "comparisons": 38658,
+          "fold_mean": 0.5383758875965187,
+          "fold_mean_macro_type": 0.5478617458513944
+        },
+        "fit_type_frequency": {
+          "test": 11748,
+          "eligible": 11628,
+          "comparisons": 38658,
+          "fold_mean": 0.7686649592749896,
+          "fold_mean_macro_type": 0.5607339473709637
+        }
+      },
+      "seen_in_fit": {
+        "r4": {
+          "test": 4214,
+          "eligible": 4094,
+          "comparisons": 9546,
+          "fold_mean": 0.4453444570218288,
+          "fold_mean_macro_type": 0.49650626973064965
+        },
+        "fit_type_frequency": {
+          "test": 4214,
+          "eligible": 4094,
+          "comparisons": 9546,
+          "fold_mean": 0.8161906781230076,
+          "fold_mean_macro_type": 0.6397510375471934
+        }
+      },
+      "unseen_in_fit": {
+        "r4": {
+          "test": 7534,
+          "eligible": 7534,
+          "comparisons": 29112,
+          "fold_mean": 0.589000611267877,
+          "fold_mean_macro_type": 0.5475726440199261
+        },
+        "fit_type_frequency": {
+          "test": 7534,
+          "eligible": 7534,
+          "comparisons": 29112,
+          "fold_mean": 0.7429214754540174,
+          "fold_mean_macro_type": 0.5105077979515469
+        }
+      }
+    },
+    "folds": [
+      {
+        "fold": 0,
+        "type_counts_fit": [
+          842,
+          298,
+          1616,
+          2901,
+          2801
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 2350,
+              "eligible": 2328,
+              "comparisons": 7832,
+              "wins": 4513,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 226,
+                  "concordance": 0.47971976401179944
+                },
+                {
+                  "eligible": 66,
+                  "concordance": 0.3914141414141414
+                },
+                {
+                  "eligible": 480,
+                  "concordance": 0.6878472222222222
+                },
+                {
+                  "eligible": 771,
+                  "concordance": 0.519239083441418
+                },
+                {
+                  "eligible": 785,
+                  "concordance": 0.5479830148619957
+                }
+              ],
+              "macro_type": 0.5252406451903153,
+              "mean_per_positive": 0.5562356815578464,
+              "mean_per_comparison": 0.5762257405515833
+            },
+            "fit_type_frequency": {
+              "test": 2350,
+              "eligible": 2328,
+              "comparisons": 7832,
+              "wins": 5848,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 226,
+                  "concordance": 0.3646755162241888
+                },
+                {
+                  "eligible": 66,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 480,
+                  "concordance": 0.5934027777777777
+                },
+                {
+                  "eligible": 771,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 785,
+                  "concordance": 0.8026539278131634
+                }
+              ],
+              "macro_type": 0.552146444363026,
+              "mean_per_positive": 0.7595933562428409,
+              "mean_per_comparison": 0.7466802860061287
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 806,
+              "eligible": 784,
+              "comparisons": 1861,
+              "wins": 946,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 100,
+                  "concordance": 0.5216666666666666
+                },
+                {
+                  "eligible": 29,
+                  "concordance": 0.6379310344827587
+                },
+                {
+                  "eligible": 159,
+                  "concordance": 0.40041928721173997
+                },
+                {
+                  "eligible": 263,
+                  "concordance": 0.5811153358681875
+                },
+                {
+                  "eligible": 233,
+                  "concordance": 0.3805436337625178
+                }
+              ],
+              "macro_type": 0.5043351915983741,
+              "mean_per_positive": 0.4793792517006803,
+              "mean_per_comparison": 0.5083288554540569
+            },
+            "fit_type_frequency": {
+              "test": 806,
+              "eligible": 784,
+              "comparisons": 1861,
+              "wins": 1496,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 100,
+                  "concordance": 0.49
+                },
+                {
+                  "eligible": 29,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 159,
+                  "concordance": 0.7452830188679245
+                },
+                {
+                  "eligible": 263,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 233,
+                  "concordance": 0.8977110157367668
+                }
+              ],
+              "macro_type": 0.6265988069209383,
+              "mean_per_positive": 0.8159013605442177,
+              "mean_per_comparison": 0.8038688876947877
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 1544,
+              "eligible": 1544,
+              "comparisons": 5971,
+              "wins": 3567,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 126,
+                  "concordance": 0.4464285714285715
+                },
+                {
+                  "eligible": 37,
+                  "concordance": 0.1981981981981982
+                },
+                {
+                  "eligible": 321,
+                  "concordance": 0.8302180685358256
+                },
+                {
+                  "eligible": 508,
+                  "concordance": 0.48720472440944884
+                },
+                {
+                  "eligible": 552,
+                  "concordance": 0.6186594202898551
+                }
+              ],
+              "macro_type": 0.5161417965723799,
+              "mean_per_positive": 0.5952612262521588,
+              "mean_per_comparison": 0.5973873722994474
+            },
+            "fit_type_frequency": {
+              "test": 1544,
+              "eligible": 1544,
+              "comparisons": 5971,
+              "wins": 4352,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 126,
+                  "concordance": 0.2652116402116402
+                },
+                {
+                  "eligible": 37,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 321,
+                  "concordance": 0.518172377985462
+                },
+                {
+                  "eligible": 508,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 552,
+                  "concordance": 0.762530193236715
+                }
+              ],
+              "macro_type": 0.5091828422867634,
+              "mean_per_positive": 0.7310017271157166,
+              "mean_per_comparison": 0.728856138000335
+            }
+          }
+        }
+      },
+      {
+        "fold": 1,
+        "type_counts_fit": [
+          843,
+          299,
+          1643,
+          2865,
+          2808
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 2350,
+              "eligible": 2329,
+              "comparisons": 7748,
+              "wins": 4424,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 225,
+                  "concordance": 0.44666666666666666
+                },
+                {
+                  "eligible": 76,
+                  "concordance": 0.7916666666666666
+                },
+                {
+                  "eligible": 452,
+                  "concordance": 0.5731932153392332
+                },
+                {
+                  "eligible": 818,
+                  "concordance": 0.5383048084759576
+                },
+                {
+                  "eligible": 758,
+                  "concordance": 0.5410070360598065
+                }
+              ],
+              "macro_type": 0.5781676786416661,
+              "mean_per_positive": 0.5453699728066408,
+              "mean_per_comparison": 0.5709860609189468
+            },
+            "fit_type_frequency": {
+              "test": 2350,
+              "eligible": 2329,
+              "comparisons": 7748,
+              "wins": 5884,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 225,
+                  "concordance": 0.3785185185185185
+                },
+                {
+                  "eligible": 76,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 452,
+                  "concordance": 0.6087758112094395
+                },
+                {
+                  "eligible": 818,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 758,
+                  "concordance": 0.8186015831134564
+                }
+              ],
+              "macro_type": 0.5611791825682829,
+              "mean_per_positive": 0.7723629597824531,
+              "mean_per_comparison": 0.7594217862674238
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 835,
+              "eligible": 814,
+              "comparisons": 1926,
+              "wins": 894,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 109,
+                  "concordance": 0.5168195718654435
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.8373983739837397
+                },
+                {
+                  "eligible": 157,
+                  "concordance": 0.3046709129511677
+                },
+                {
+                  "eligible": 282,
+                  "concordance": 0.47635933806146574
+                },
+                {
+                  "eligible": 225,
+                  "concordance": 0.37925925925925924
+                }
+              ],
+              "macro_type": 0.5029014912242152,
+              "mean_per_positive": 0.44000819000818997,
+              "mean_per_comparison": 0.46417445482866043
+            },
+            "fit_type_frequency": {
+              "test": 835,
+              "eligible": 814,
+              "comparisons": 1926,
+              "wins": 1560,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 109,
+                  "concordance": 0.48929663608562696
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 157,
+                  "concordance": 0.7813163481953292
+                },
+                {
+                  "eligible": 282,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 225,
+                  "concordance": 0.937037037037037
+                }
+              ],
+              "macro_type": 0.6415300042635986,
+              "mean_per_positive": 0.8216625716625716,
+              "mean_per_comparison": 0.8099688473520249
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 1515,
+              "eligible": 1515,
+              "comparisons": 5822,
+              "wins": 3530,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 116,
+                  "concordance": 0.38074712643678166
+                },
+                {
+                  "eligible": 35,
+                  "concordance": 0.738095238095238
+                },
+                {
+                  "eligible": 295,
+                  "concordance": 0.7161016949152542
+                },
+                {
+                  "eligible": 536,
+                  "concordance": 0.5708955223880597
+                },
+                {
+                  "eligible": 533,
+                  "concordance": 0.6092870544090057
+                }
+              ],
+              "macro_type": 0.6030253272488679,
+              "mean_per_positive": 0.601980198019802,
+              "mean_per_comparison": 0.6063208519409138
+            },
+            "fit_type_frequency": {
+              "test": 1515,
+              "eligible": 1515,
+              "comparisons": 5822,
+              "wins": 4324,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 116,
+                  "concordance": 0.2744252873563219
+                },
+                {
+                  "eligible": 35,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 295,
+                  "concordance": 0.5169491525423728
+                },
+                {
+                  "eligible": 536,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 533,
+                  "concordance": 0.7686053783614758
+                }
+              ],
+              "macro_type": 0.5119959636520341,
+              "mean_per_positive": 0.7458745874587459,
+              "mean_per_comparison": 0.7427001030573686
+            }
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "type_counts_fit": [
+          848,
+          298,
+          1653,
+          2856,
+          2803
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 2350,
+              "eligible": 2335,
+              "comparisons": 7736,
+              "wins": 4382,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 217,
+                  "concordance": 0.46582181259600614
+                },
+                {
+                  "eligible": 79,
+                  "concordance": 0.6550632911392404
+                },
+                {
+                  "eligible": 445,
+                  "concordance": 0.6149812734082396
+                },
+                {
+                  "eligible": 830,
+                  "concordance": 0.533433734939759
+                },
+                {
+                  "eligible": 764,
+                  "concordance": 0.5212696335078534
+                }
+              ],
+              "macro_type": 0.5581139491182198,
+              "mean_per_positive": 0.5428265524625268,
+              "mean_per_comparison": 0.5664426059979317
+            },
+            "fit_type_frequency": {
+              "test": 2350,
+              "eligible": 2335,
+              "comparisons": 7736,
+              "wins": 5905,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 217,
+                  "concordance": 0.3955453149001536
+                },
+                {
+                  "eligible": 79,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 445,
+                  "concordance": 0.5943820224719101
+                },
+                {
+                  "eligible": 830,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 764,
+                  "concordance": 0.8210078534031413
+                }
+              ],
+              "macro_type": 0.562187038155041,
+              "mean_per_positive": 0.77412562455389,
+              "mean_per_comparison": 0.7633143743536711
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 863,
+              "eligible": 848,
+              "comparisons": 1983,
+              "wins": 950,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 109,
+                  "concordance": 0.46788990825688076
+                },
+                {
+                  "eligible": 48,
+                  "concordance": 0.7916666666666666
+                },
+                {
+                  "eligible": 149,
+                  "concordance": 0.3534675615212528
+                },
+                {
+                  "eligible": 295,
+                  "concordance": 0.5050847457627119
+                },
+                {
+                  "eligible": 247,
+                  "concordance": 0.3866396761133603
+                }
+              ],
+              "macro_type": 0.5009497116641743,
+              "mean_per_positive": 0.45538522012578614,
+              "mean_per_comparison": 0.4790721129601614
+            },
+            "fit_type_frequency": {
+              "test": 863,
+              "eligible": 848,
+              "comparisons": 1983,
+              "wins": 1606,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 109,
+                  "concordance": 0.5152905198776758
+                },
+                {
+                  "eligible": 48,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 149,
+                  "concordance": 0.7427293064876956
+                },
+                {
+                  "eligible": 295,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 247,
+                  "concordance": 0.9352226720647774
+                }
+              ],
+              "macro_type": 0.6386484996860299,
+              "mean_per_positive": 0.8170204402515724,
+              "mean_per_comparison": 0.8098840141200202
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 1487,
+              "eligible": 1487,
+              "comparisons": 5753,
+              "wins": 3432,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 108,
+                  "concordance": 0.4637345679012346
+                },
+                {
+                  "eligible": 31,
+                  "concordance": 0.4435483870967742
+                },
+                {
+                  "eligible": 296,
+                  "concordance": 0.7466216216216216
+                },
+                {
+                  "eligible": 535,
+                  "concordance": 0.5490654205607477
+                },
+                {
+                  "eligible": 517,
+                  "concordance": 0.5855899419729207
+                }
+              ],
+              "macro_type": 0.5577119878306598,
+              "mean_per_positive": 0.5926922214750056,
+              "mean_per_comparison": 0.5965583173996176
+            },
+            "fit_type_frequency": {
+              "test": 1487,
+              "eligible": 1487,
+              "comparisons": 5753,
+              "wins": 4299,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 108,
+                  "concordance": 0.27469135802469136
+                },
+                {
+                  "eligible": 31,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 296,
+                  "concordance": 0.5197072072072072
+                },
+                {
+                  "eligible": 535,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 517,
+                  "concordance": 0.7664410058027079
+                }
+              ],
+              "macro_type": 0.5121679142069213,
+              "mean_per_positive": 0.7496637525218561,
+              "mean_per_comparison": 0.747262297931514
+            }
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "type_counts_fit": [
+          814,
+          303,
+          1644,
+          2909,
+          2789
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 2349,
+              "eligible": 2320,
+              "comparisons": 7683,
+              "wins": 4236,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 244,
+                  "concordance": 0.4965846994535519
+                },
+                {
+                  "eligible": 73,
+                  "concordance": 0.5742009132420091
+                },
+                {
+                  "eligible": 452,
+                  "concordance": 0.6135693215339233
+                },
+                {
+                  "eligible": 779,
+                  "concordance": 0.45057766367137353
+                },
+                {
+                  "eligible": 772,
+                  "concordance": 0.5617443868739205
+                }
+              ],
+              "macro_type": 0.5393353969549557,
+              "mean_per_positive": 0.5280531609195402,
+              "mean_per_comparison": 0.551347130027333
+            },
+            "fit_type_frequency": {
+              "test": 2349,
+              "eligible": 2320,
+              "comparisons": 7683,
+              "wins": 5817,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 244,
+                  "concordance": 0.4084699453551912
+                },
+                {
+                  "eligible": 73,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 452,
+                  "concordance": 0.6128318584070797
+                },
+                {
+                  "eligible": 779,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 772,
+                  "concordance": 0.8161701208981
+                }
+              ],
+              "macro_type": 0.5674943849320742,
+              "mean_per_positive": 0.7697198275862069,
+              "mean_per_comparison": 0.7571261226083561
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 865,
+              "eligible": 836,
+              "comparisons": 1925,
+              "wins": 892,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 118,
+                  "concordance": 0.5056497175141244
+                },
+                {
+                  "eligible": 47,
+                  "concordance": 0.7695035460992907
+                },
+                {
+                  "eligible": 171,
+                  "concordance": 0.4171539961013645
+                },
+                {
+                  "eligible": 259,
+                  "concordance": 0.3918918918918919
+                },
+                {
+                  "eligible": 241,
+                  "concordance": 0.4100968188105117
+                }
+              ],
+              "macro_type": 0.49885919408343654,
+              "mean_per_positive": 0.4395933014354067,
+              "mean_per_comparison": 0.4633766233766234
+            },
+            "fit_type_frequency": {
+              "test": 865,
+              "eligible": 836,
+              "comparisons": 1925,
+              "wins": 1547,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 118,
+                  "concordance": 0.5564971751412429
+                },
+                {
+                  "eligible": 47,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 171,
+                  "concordance": 0.7748538011695907
+                },
+                {
+                  "eligible": 259,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 241,
+                  "concordance": 0.9294605809128631
+                }
+              ],
+              "macro_type": 0.6521623114447394,
+              "mean_per_positive": 0.814792663476874,
+              "mean_per_comparison": 0.8036363636363636
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 1484,
+              "eligible": 1484,
+              "comparisons": 5758,
+              "wins": 3344,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 126,
+                  "concordance": 0.4880952380952381
+                },
+                {
+                  "eligible": 26,
+                  "concordance": 0.22115384615384615
+                },
+                {
+                  "eligible": 281,
+                  "concordance": 0.7330960854092526
+                },
+                {
+                  "eligible": 520,
+                  "concordance": 0.4798076923076923
+                },
+                {
+                  "eligible": 531,
+                  "concordance": 0.630571249215317
+                }
+              ],
+              "macro_type": 0.5105448222362693,
+              "mean_per_positive": 0.5778863432165319,
+              "mean_per_comparison": 0.580757207363668
+            },
+            "fit_type_frequency": {
+              "test": 1484,
+              "eligible": 1484,
+              "comparisons": 5758,
+              "wins": 4270,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 126,
+                  "concordance": 0.2698412698412699
+                },
+                {
+                  "eligible": 26,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 281,
+                  "concordance": 0.5142348754448398
+                },
+                {
+                  "eligible": 520,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 531,
+                  "concordance": 0.764752040175769
+                }
+              ],
+              "macro_type": 0.5097656370923758,
+              "mean_per_positive": 0.7443283917340521,
+              "mean_per_comparison": 0.7415769364362625
+            }
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "type_counts_fit": [
+          843,
+          288,
+          1649,
+          2906,
+          2773
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 2349,
+              "eligible": 2316,
+              "comparisons": 7659,
+              "wins": 4184,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 219,
+                  "concordance": 0.38089802130898015
+                },
+                {
+                  "eligible": 85,
+                  "concordance": 0.7166666666666667
+                },
+                {
+                  "eligible": 440,
+                  "concordance": 0.5683712121212121
+                },
+                {
+                  "eligible": 775,
+                  "concordance": 0.43075268817204304
+                },
+                {
+                  "eligible": 797,
+                  "concordance": 0.5955667084901715
+                }
+              ],
+              "macro_type": 0.5384510593518147,
+              "mean_per_positive": 0.5193940702360392,
+              "mean_per_comparison": 0.5462854158506333
+            },
+            "fit_type_frequency": {
+              "test": 2349,
+              "eligible": 2316,
+              "comparisons": 7659,
+              "wins": 5808,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 219,
+                  "concordance": 0.3694824961948249
+                },
+                {
+                  "eligible": 85,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 440,
+                  "concordance": 0.6193181818181818
+                },
+                {
+                  "eligible": 775,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 797,
+                  "concordance": 0.8145127561689669
+                }
+              ],
+              "macro_type": 0.5606626868363948,
+              "mean_per_positive": 0.7675230282095566,
+              "mean_per_comparison": 0.7583235409322366
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 845,
+              "eligible": 812,
+              "comparisons": 1851,
+              "wins": 814,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 110,
+                  "concordance": 0.40303030303030307
+                },
+                {
+                  "eligible": 45,
+                  "concordance": 0.8703703703703705
+                },
+                {
+                  "eligible": 157,
+                  "concordance": 0.267515923566879
+                },
+                {
+                  "eligible": 248,
+                  "concordance": 0.36693548387096775
+                },
+                {
+                  "eligible": 252,
+                  "concordance": 0.4695767195767196
+                }
+              ],
+              "macro_type": 0.475485760083048,
+              "mean_per_positive": 0.41235632183908044,
+              "mean_per_comparison": 0.4397622906537007
+            },
+            "fit_type_frequency": {
+              "test": 845,
+              "eligible": 812,
+              "comparisons": 1851,
+              "wins": 1492,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 110,
+                  "concordance": 0.4727272727272727
+                },
+                {
+                  "eligible": 45,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 157,
+                  "concordance": 0.8004246284501062
+                },
+                {
+                  "eligible": 248,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 252,
+                  "concordance": 0.9259259259259258
+                }
+              ],
+              "macro_type": 0.639815565420661,
+              "mean_per_positive": 0.8115763546798029,
+              "mean_per_comparison": 0.8060507833603457
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 1504,
+              "eligible": 1504,
+              "comparisons": 5808,
+              "wins": 3370,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 109,
+                  "concordance": 0.35856269113149847
+                },
+                {
+                  "eligible": 40,
+                  "concordance": 0.54375
+                },
+                {
+                  "eligible": 283,
+                  "concordance": 0.7352767962308597
+                },
+                {
+                  "eligible": 527,
+                  "concordance": 0.46078431372549017
+                },
+                {
+                  "eligible": 545,
+                  "concordance": 0.653822629969419
+                }
+              ],
+              "macro_type": 0.5504392862114535,
+              "mean_per_positive": 0.5771830673758864,
+              "mean_per_comparison": 0.5802341597796143
+            },
+            "fit_type_frequency": {
+              "test": 1504,
+              "eligible": 1504,
+              "comparisons": 5808,
+              "wins": 4316,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 109,
+                  "concordance": 0.2652905198776758
+                },
+                {
+                  "eligible": 40,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 283,
+                  "concordance": 0.5188457008244994
+                },
+                {
+                  "eligible": 527,
+                  "concordance": 1.0
+                },
+                {
+                  "eligible": 545,
+                  "concordance": 0.7629969418960245
+                }
+              ],
+              "macro_type": 0.5094266325196399,
+              "mean_per_positive": 0.7437389184397164,
+              "mean_per_comparison": 0.7431129476584022
+            }
+          }
+        }
+      }
+    ]
+  },
+  "v2.0": {
+    "summary": {
+      "all": {
+        "r4": {
+          "test": 1679,
+          "eligible": 1679,
+          "comparisons": 4635,
+          "fold_mean": 0.5957767709073678,
+          "fold_mean_macro_type": 0.5933341385172133
+        },
+        "fit_type_frequency": {
+          "test": 1679,
+          "eligible": 1679,
+          "comparisons": 4635,
+          "fold_mean": 0.6678633617626154,
+          "fold_mean_macro_type": 0.51715471325344
+        }
+      },
+      "seen_in_fit": {
+        "r4": {
+          "test": 264,
+          "eligible": 264,
+          "comparisons": 473,
+          "fold_mean": 0.5146732676464534,
+          "fold_mean_macro_type": 0.5368444961900845
+        },
+        "fit_type_frequency": {
+          "test": 264,
+          "eligible": 264,
+          "comparisons": 473,
+          "fold_mean": 0.692458546537625,
+          "fold_mean_macro_type": 0.5942610167610167
+        }
+      },
+      "unseen_in_fit": {
+        "r4": {
+          "test": 1415,
+          "eligible": 1415,
+          "comparisons": 4162,
+          "fold_mean": 0.6098527061219944,
+          "fold_mean_macro_type": 0.5990302343479643
+        },
+        "fit_type_frequency": {
+          "test": 1415,
+          "eligible": 1415,
+          "comparisons": 4162,
+          "fold_mean": 0.6631689333740023,
+          "fold_mean_macro_type": 0.503915593318571
+        }
+      }
+    },
+    "folds": [
+      {
+        "fold": 0,
+        "type_counts_fit": [
+          317,
+          137,
+          266,
+          489
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 938,
+              "wins": 608,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 98,
+                  "concordance": 0.6530612244897959
+                },
+                {
+                  "eligible": 43,
+                  "concordance": 0.7093023255813953
+                },
+                {
+                  "eligible": 64,
+                  "concordance": 0.5442708333333333
+                },
+                {
+                  "eligible": 131,
+                  "concordance": 0.6399491094147584
+                }
+              ],
+              "macro_type": 0.6366458732048207,
+              "mean_per_positive": 0.6344246031746031,
+              "mean_per_comparison": 0.6481876332622601
+            },
+            "fit_type_frequency": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 938,
+              "wins": 623,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 98,
+                  "concordance": 0.6887755102040818
+                },
+                {
+                  "eligible": 43,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 64,
+                  "concordance": 0.3932291666666667
+                },
+                {
+                  "eligible": 131,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5205011692176871,
+              "mean_per_positive": 0.6656746031746031,
+              "mean_per_comparison": 0.664179104477612
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 45,
+              "eligible": 45,
+              "comparisons": 80,
+              "wins": 37,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 13,
+                  "concordance": 0.19230769230769232
+                },
+                {
+                  "eligible": 9,
+                  "concordance": 0.7222222222222222
+                },
+                {
+                  "eligible": 11,
+                  "concordance": 0.3181818181818182
+                },
+                {
+                  "eligible": 12,
+                  "concordance": 0.5833333333333334
+                }
+              ],
+              "macro_type": 0.45401126651126655,
+              "mean_per_positive": 0.43333333333333335,
+              "mean_per_comparison": 0.4625
+            },
+            "fit_type_frequency": {
+              "test": 45,
+              "eligible": 45,
+              "comparisons": 80,
+              "wins": 50,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 13,
+                  "concordance": 0.8461538461538461
+                },
+                {
+                  "eligible": 9,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 11,
+                  "concordance": 0.5909090909090909
+                },
+                {
+                  "eligible": 12,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.6092657342657343,
+              "mean_per_positive": 0.6555555555555556,
+              "mean_per_comparison": 0.625
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 291,
+              "eligible": 291,
+              "comparisons": 858,
+              "wins": 571,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 85,
+                  "concordance": 0.7235294117647058
+                },
+                {
+                  "eligible": 34,
+                  "concordance": 0.7058823529411764
+                },
+                {
+                  "eligible": 53,
+                  "concordance": 0.5911949685534591
+                },
+                {
+                  "eligible": 119,
+                  "concordance": 0.6456582633053222
+                }
+              ],
+              "macro_type": 0.6665662491411658,
+              "mean_per_positive": 0.6655211912943871,
+              "mean_per_comparison": 0.6655011655011654
+            },
+            "fit_type_frequency": {
+              "test": 291,
+              "eligible": 291,
+              "comparisons": 858,
+              "wins": 573,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 85,
+                  "concordance": 0.6647058823529411
+                },
+                {
+                  "eligible": 34,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 53,
+                  "concordance": 0.3522012578616351
+                },
+                {
+                  "eligible": 119,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.504226785053644,
+              "mean_per_positive": 0.6672394043528064,
+              "mean_per_comparison": 0.6678321678321678
+            }
+          }
+        }
+      },
+      {
+        "fold": 1,
+        "type_counts_fit": [
+          310,
+          141,
+          259,
+          499
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 935,
+              "wins": 587,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 87,
+                  "concordance": 0.7298850574712643
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.6382113821138211
+                },
+                {
+                  "eligible": 74,
+                  "concordance": 0.49324324324324326
+                },
+                {
+                  "eligible": 134,
+                  "concordance": 0.6206467661691542
+                }
+              ],
+              "macro_type": 0.6204966122493707,
+              "mean_per_positive": 0.6230158730158729,
+              "mean_per_comparison": 0.627807486631016
+            },
+            "fit_type_frequency": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 935,
+              "wins": 608,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 87,
+                  "concordance": 0.6781609195402297
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 74,
+                  "concordance": 0.3716216216216216
+                },
+                {
+                  "eligible": 134,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5124456352904628,
+              "mean_per_positive": 0.65625,
+              "mean_per_comparison": 0.6502673796791444
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 52,
+              "eligible": 52,
+              "comparisons": 95,
+              "wins": 53,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 11,
+                  "concordance": 0.5
+                },
+                {
+                  "eligible": 5,
+                  "concordance": 0.8
+                },
+                {
+                  "eligible": 11,
+                  "concordance": 0.45454545454545453
+                },
+                {
+                  "eligible": 25,
+                  "concordance": 0.58
+                }
+              ],
+              "macro_type": 0.5836363636363636,
+              "mean_per_positive": 0.5576923076923077,
+              "mean_per_comparison": 0.5578947368421052
+            },
+            "fit_type_frequency": {
+              "test": 52,
+              "eligible": 52,
+              "comparisons": 95,
+              "wins": 71,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 11,
+                  "concordance": 0.7727272727272727
+                },
+                {
+                  "eligible": 5,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 11,
+                  "concordance": 0.5454545454545454
+                },
+                {
+                  "eligible": 25,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5795454545454546,
+              "mean_per_positive": 0.7596153846153846,
+              "mean_per_comparison": 0.7473684210526316
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 284,
+              "eligible": 284,
+              "comparisons": 840,
+              "wins": 534,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 76,
+                  "concordance": 0.7631578947368421
+                },
+                {
+                  "eligible": 36,
+                  "concordance": 0.6157407407407408
+                },
+                {
+                  "eligible": 63,
+                  "concordance": 0.4999999999999999
+                },
+                {
+                  "eligible": 109,
+                  "concordance": 0.6299694189602447
+                }
+              ],
+              "macro_type": 0.6272170136094569,
+              "mean_per_positive": 0.6349765258215961,
+              "mean_per_comparison": 0.6357142857142857
+            },
+            "fit_type_frequency": {
+              "test": 284,
+              "eligible": 284,
+              "comparisons": 840,
+              "wins": 537,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 76,
+                  "concordance": 0.6644736842105261
+                },
+                {
+                  "eligible": 36,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 63,
+                  "concordance": 0.3412698412698411
+                },
+                {
+                  "eligible": 109,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5014358813700919,
+              "mean_per_positive": 0.6373239436619719,
+              "mean_per_comparison": 0.6392857142857142
+            }
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "type_counts_fit": [
+          316,
+          149,
+          248,
+          496
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 921,
+              "wins": 516,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 81,
+                  "concordance": 0.522633744855967
+                },
+                {
+                  "eligible": 33,
+                  "concordance": 0.39898989898989895
+                },
+                {
+                  "eligible": 85,
+                  "concordance": 0.5509803921568628
+                },
+                {
+                  "eligible": 137,
+                  "concordance": 0.6143552311435523
+                }
+              ],
+              "macro_type": 0.5217398167865703,
+              "mean_per_positive": 0.5550595238095238,
+              "mean_per_comparison": 0.5602605863192183
+            },
+            "fit_type_frequency": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 921,
+              "wins": 613,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 81,
+                  "concordance": 0.6934156378600823
+                },
+                {
+                  "eligible": 33,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 85,
+                  "concordance": 0.3705882352941176
+                },
+                {
+                  "eligible": 137,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.51600096828855,
+              "mean_per_positive": 0.6686507936507937,
+              "mean_per_comparison": 0.6655808903365906
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 59,
+              "eligible": 59,
+              "comparisons": 107,
+              "wins": 50,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 13,
+                  "concordance": 0.11538461538461539
+                },
+                {
+                  "eligible": 6,
+                  "concordance": 0.75
+                },
+                {
+                  "eligible": 18,
+                  "concordance": 0.6111111111111112
+                },
+                {
+                  "eligible": 22,
+                  "concordance": 0.5454545454545454
+                }
+              ],
+              "macro_type": 0.505487567987568,
+              "mean_per_positive": 0.4915254237288136,
+              "mean_per_comparison": 0.4672897196261682
+            },
+            "fit_type_frequency": {
+              "test": 59,
+              "eligible": 59,
+              "comparisons": 107,
+              "wins": 73,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 13,
+                  "concordance": 0.8076923076923077
+                },
+                {
+                  "eligible": 6,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 18,
+                  "concordance": 0.4444444444444444
+                },
+                {
+                  "eligible": 22,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.563034188034188,
+              "mean_per_positive": 0.6864406779661016,
+              "mean_per_comparison": 0.6822429906542056
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 277,
+              "eligible": 277,
+              "comparisons": 814,
+              "wins": 466,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 68,
+                  "concordance": 0.6004901960784313
+                },
+                {
+                  "eligible": 27,
+                  "concordance": 0.32098765432098764
+                },
+                {
+                  "eligible": 67,
+                  "concordance": 0.5348258706467661
+                },
+                {
+                  "eligible": 115,
+                  "concordance": 0.6275362318840577
+                }
+              ],
+              "macro_type": 0.5209599882325607,
+              "mean_per_positive": 0.5685920577617328,
+              "mean_per_comparison": 0.5724815724815725
+            },
+            "fit_type_frequency": {
+              "test": 277,
+              "eligible": 277,
+              "comparisons": 814,
+              "wins": 540,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 68,
+                  "concordance": 0.6715686274509802
+                },
+                {
+                  "eligible": 27,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 67,
+                  "concordance": 0.3507462686567164
+                },
+                {
+                  "eligible": 115,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5055787240269242,
+              "mean_per_positive": 0.6648616125150422,
+              "mean_per_comparison": 0.6633906633906634
+            }
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "type_counts_fit": [
+          313,
+          141,
+          262,
+          493
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 924,
+              "wins": 553,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 84,
+                  "concordance": 0.7499999999999999
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.6422764227642276
+                },
+                {
+                  "eligible": 71,
+                  "concordance": 0.5657276995305165
+                },
+                {
+                  "eligible": 140,
+                  "concordance": 0.5023809523809524
+                }
+              ],
+              "macro_type": 0.6150962686689241,
+              "mean_per_positive": 0.5947420634920635,
+              "mean_per_comparison": 0.5984848484848485
+            },
+            "fit_type_frequency": {
+              "test": 336,
+              "eligible": 336,
+              "comparisons": 924,
+              "wins": 622,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 84,
+                  "concordance": 0.7103174603174602
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 71,
+                  "concordance": 0.3661971830985915
+                },
+                {
+                  "eligible": 140,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5191286608540129,
+              "mean_per_positive": 0.6716269841269841,
+              "mean_per_comparison": 0.6731601731601732
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 51,
+              "eligible": 51,
+              "comparisons": 89,
+              "wins": 45,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 13,
+                  "concordance": 0.3076923076923077
+                },
+                {
+                  "eligible": 11,
+                  "concordance": 0.8181818181818182
+                },
+                {
+                  "eligible": 10,
+                  "concordance": 0.65
+                },
+                {
+                  "eligible": 17,
+                  "concordance": 0.4411764705882353
+                }
+              ],
+              "macro_type": 0.5542626491155902,
+              "mean_per_positive": 0.5294117647058824,
+              "mean_per_comparison": 0.5056179775280899
+            },
+            "fit_type_frequency": {
+              "test": 51,
+              "eligible": 51,
+              "comparisons": 89,
+              "wins": 61,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 13,
+                  "concordance": 0.9230769230769231
+                },
+                {
+                  "eligible": 11,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 10,
+                  "concordance": 0.55
+                },
+                {
+                  "eligible": 17,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.6182692307692308,
+              "mean_per_positive": 0.6764705882352942,
+              "mean_per_comparison": 0.6853932584269663
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 285,
+              "eligible": 285,
+              "comparisons": 835,
+              "wins": 508,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 71,
+                  "concordance": 0.8309859154929577
+                },
+                {
+                  "eligible": 30,
+                  "concordance": 0.5777777777777777
+                },
+                {
+                  "eligible": 61,
+                  "concordance": 0.5519125683060109
+                },
+                {
+                  "eligible": 123,
+                  "concordance": 0.5108401084010841
+                }
+              ],
+              "macro_type": 0.6178790924944576,
+              "mean_per_positive": 0.6064327485380117,
+              "mean_per_comparison": 0.6083832335329341
+            },
+            "fit_type_frequency": {
+              "test": 285,
+              "eligible": 285,
+              "comparisons": 835,
+              "wins": 561,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 71,
+                  "concordance": 0.6713615023474176
+                },
+                {
+                  "eligible": 30,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 61,
+                  "concordance": 0.33606557377049173
+                },
+                {
+                  "eligible": 123,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5018567690294773,
+              "mean_per_positive": 0.6707602339181287,
+              "mean_per_comparison": 0.6718562874251497
+            }
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "type_counts_fit": [
+          304,
+          141,
+          271,
+          494
+        ],
+        "groups": {
+          "all": {
+            "r4": {
+              "test": 335,
+              "eligible": 335,
+              "comparisons": 917,
+              "wins": 525,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 93,
+                  "concordance": 0.6415770609318996
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.5081300813008129
+                },
+                {
+                  "eligible": 62,
+                  "concordance": 0.6182795698924731
+                },
+                {
+                  "eligible": 139,
+                  "concordance": 0.5227817745803357
+                }
+              ],
+              "macro_type": 0.5726921216763803,
+              "mean_per_positive": 0.5716417910447761,
+              "mean_per_comparison": 0.5725190839694656
+            },
+            "fit_type_frequency": {
+              "test": 335,
+              "eligible": 335,
+              "comparisons": 917,
+              "wins": 618,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 93,
+                  "concordance": 0.6917562724014337
+                },
+                {
+                  "eligible": 41,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 62,
+                  "concordance": 0.379032258064516
+                },
+                {
+                  "eligible": 139,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5176971326164874,
+              "mean_per_positive": 0.6771144278606964,
+              "mean_per_comparison": 0.6739367502726281
+            }
+          },
+          "seen_in_fit": {
+            "r4": {
+              "test": 57,
+              "eligible": 57,
+              "comparisons": 102,
+              "wins": 54,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 14,
+                  "concordance": 0.21428571428571427
+                },
+                {
+                  "eligible": 13,
+                  "concordance": 0.6538461538461539
+                },
+                {
+                  "eligible": 6,
+                  "concordance": 0.8333333333333334
+                },
+                {
+                  "eligible": 24,
+                  "concordance": 0.6458333333333334
+                }
+              ],
+              "macro_type": 0.5868246336996338,
+              "mean_per_positive": 0.5614035087719298,
+              "mean_per_comparison": 0.5294117647058824
+            },
+            "fit_type_frequency": {
+              "test": 57,
+              "eligible": 57,
+              "comparisons": 102,
+              "wins": 70,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 14,
+                  "concordance": 0.8214285714285714
+                },
+                {
+                  "eligible": 13,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 6,
+                  "concordance": 0.5833333333333334
+                },
+                {
+                  "eligible": 24,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.6011904761904762,
+              "mean_per_positive": 0.6842105263157895,
+              "mean_per_comparison": 0.6862745098039216
+            }
+          },
+          "unseen_in_fit": {
+            "r4": {
+              "test": 278,
+              "eligible": 278,
+              "comparisons": 815,
+              "wins": 471,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 79,
+                  "concordance": 0.7172995780590717
+                },
+                {
+                  "eligible": 28,
+                  "concordance": 0.4404761904761904
+                },
+                {
+                  "eligible": 56,
+                  "concordance": 0.5952380952380951
+                },
+                {
+                  "eligible": 115,
+                  "concordance": 0.4971014492753624
+                }
+              ],
+              "macro_type": 0.5625288282621799,
+              "mean_per_positive": 0.5737410071942446,
+              "mean_per_comparison": 0.5779141104294478
+            },
+            "fit_type_frequency": {
+              "test": 278,
+              "eligible": 278,
+              "comparisons": 815,
+              "wins": 548,
+              "ties": 0,
+              "per_type": [
+                {
+                  "eligible": 79,
+                  "concordance": 0.6687763713080167
+                },
+                {
+                  "eligible": 28,
+                  "concordance": 0.0
+                },
+                {
+                  "eligible": 56,
+                  "concordance": 0.35714285714285715
+                },
+                {
+                  "eligible": 115,
+                  "concordance": 1.0
+                }
+              ],
+              "macro_type": 0.5064798071127184,
+              "mean_per_positive": 0.6756594724220624,
+              "mean_per_comparison": 0.6723926380368098
+            }
+          }
+        }
+      }
+    ]
+  }
+}
