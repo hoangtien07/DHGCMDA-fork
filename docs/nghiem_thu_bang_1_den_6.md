@@ -724,3 +724,26 @@ Trên v3.2, 120 bộ ba test thuộc các cặp đã ghi nhận đủ năm loạ
 **Kết luận cho tái hiện.** ROC-AUC toàn tập ứng viên của R4 là 0,92635 và 0,88220. Hai số đó so sánh bộ ba qua nhiều cặp khác nhau. Khi cố định cặp, kết quả phụ thuộc rõ vào cách cân trọng số các loại. Vì vậy, không thể dùng ROC-AUC Bảng 4 để suy ra recall Top-1 ở Bảng 3. Phép kiểm này chưa xác định scorer hoặc split của tác giả. Trạng thái tái hiện giữ ở mức một phần.
 
 Lệnh chấm là `.venv/Scripts/python -B paper_repro/check_r4_within_pair.py`. Mã kiểm hash đầu vào, độ phủ ID, điểm từng lượt đã lưu và đối chiếu đếm thắng/hòa với thứ hạng trung bình khi có điểm bằng nhau. Phép duyệt độc lập từng bộ ba khớp mọi nhóm của mười fold, hai lần chạy sinh cùng SHA-256. [Mã chấm](../paper_repro/check_r4_within_pair.py) · [Số đếm, kết quả từng fold và từng loại](../paper_repro/evidence/table4-within-pair.json)
+
+### Bảng 4 · chọn đầu ra nào để chấm bộ ba?
+
+Bài báo mô tả bộ dự đoán song tuyến tính cho cả sự tồn tại của liên kết và loại liên kết. Phương trình 33 dùng xác suất loại trong loss, còn mục Evaluation settings mô tả cách chia bộ ba dương và lấy mẫu chưa ghi nhận. Các mô tả này chưa xác định giá trị đưa vào scorer của lần công bố. Mã R4 ở hàm evaluate lấy điểm tồn tại nhân xác suất loại và đánh dấu lựa chọn đó là một giả định. [Bài báo, phương trình 33 và Evaluation settings](https://link.springer.com/article/10.1186/s12859-026-06436-w) · [Mã R4](../faithful_repro/code/faithful_r4.py)
+
+Đã chạy lại đúng mười fold tại epoch đã lưu, đọc trực tiếp hai đầu ra trước phép nhân. Tích khớp từng ô của cả mười tensor điểm trong kho. Điểm validation và 11 lượt test của mỗi fold cũng khớp theo ID. Chấm riêng điểm tồn tại, điểm của loại được hỏi và tích hai điểm. Mỗi cách có một ngưỡng F1 riêng chọn trên cùng validation ở từng fold. Bảng dưới lấy trung bình đều mười lượt test bổ sung trong mỗi fold rồi trung bình đều năm fold. AUPR dùng tích phân hình thang.
+
+| HMDD | Điểm dùng để xếp hạng | ROC-AUC | AUPR | F1 ở ngưỡng validation |
+|---|---|---:|---:|---:|
+| v2.0 | Tồn tại × loại | 0,92475 | 0,92053 | 0,84823 |
+| v2.0 | Tồn tại | 0,92559 | 0,92321 | 0,85003 |
+| v2.0 | Loại | 0,63295 | 0,55741 | 0,69275 |
+| v2.0 | Bảng 4 công bố (ngưỡng chưa biết) | 0,96690 | 0,97380 | 0,92780 |
+| v3.2 | Tồn tại × loại | 0,88167 | 0,87412 | 0,80665 |
+| v3.2 | Tồn tại | 0,87663 | 0,87590 | 0,80217 |
+| v3.2 | Loại | 0,54613 | 0,51105 | 0,67278 |
+| v3.2 | Bảng 4 công bố (ngưỡng chưa biết) | 0,91810 | 0,92710 | 0,86740 |
+
+**Cận F1 trên các điểm đã lưu.** Với mỗi lượt, duyệt mọi ngưỡng của cả ba cách đọc và giữ F1 cao nhất. Trên mười lượt thông thường, dù được chọn lại cả cách đọc và ngưỡng sau khi biết nhãn test, F1 trung bình tối đa là 0,86240 ở v2.0 và 0,81107 ở v3.2. Nếu còn được chọn lượt thuận lợi nhất trong 11 lượt riêng cho từng fold, cận tăng tới **0,87465** và **0,81647**. Vẫn thiếu lần lượt **0,05315** và **0,05093** so với F1 công bố. Các cận mô tả lựa chọn hồi cứu trên cùng điểm, ID, nhãn và cách gộp năm fold. Một đầu ra và một ngưỡng được dùng chung cho mọi mẫu trong mỗi lượt.
+
+**Quyết định.** Khép giả thuyết chỉ đổi giữa ba đầu ra hoặc thay ngưỡng là đủ để khớp chính xác F1 Bảng 4 trên các lượt R4 này. R4 vẫn đạt dung sai tuyệt đối 0,1 với cách chấm ban đầu ở cả hai bộ. Phép kiểm không xác định cách tác giả xử lý fold, huấn luyện hay tính F1. Trước khi chạy thêm một mô hình, bằng chứng có khả năng phân biệt là danh sách ID kèm nhãn hoặc điểm của một fold gắn với lần công bố.
+
+Từ gốc repo, chạy `.venv/Scripts/python -B paper_repro/check_r4_score_heads.py score --dataset v2.0` và thay phiên bản bằng `v3.2` để chấm trực tiếp mười tệp đầu ra. Dùng `capture --dataset VERSION --fold N` để tái tạo một tệp theo cấu hình CPU đã ghi ở mục toàn bộ ứng viên của phiên bản tương ứng. Mỗi tệp lưu hai mảng điểm cùng thứ tự ID của kho R4, lần lượt cho validation dương/âm, test dương, rồi 11 lượt test âm. Kiểm độc lập bằng đếm thắng/hòa, tích phân đường precision–recall và duyệt các ngưỡng phân biệt đã khớp cả 330 tổ hợp đầu ra và lượt test. [Kết quả v2.0](../paper_repro/evidence/table4-v20/r4-score-heads.json) · [Kết quả v3.2](../paper_repro/evidence/table4-v32/r4-score-heads.json) · [Mã chấm](../paper_repro/check_r4_score_heads.py)

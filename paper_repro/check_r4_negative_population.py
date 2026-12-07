@@ -19,7 +19,7 @@ def check_scores(scores, a):
         np.testing.assert_array_equal(selected, a["test_scores"][i])
 
 
-def replay(index, stem, tensor, data_path, result_path):
+def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False):
     import torch
     sys.path.insert(0, str(ROOT / "code"))
     import faithful_r4 as r4
@@ -38,14 +38,13 @@ def replay(index, stem, tensor, data_path, result_path):
     fold = r4.make_splits(data["Y"], args, np.random.default_rng(args.seed))[index]
     r4.seed_all(args.seed + index)
     forward = r4.DHGCMDA.forward
-    scores = None
+    heads = None
 
     def capture(model, *inputs):
-        nonlocal scores
+        nonlocal heads
         output = forward(model, *inputs)
         if not model.training:
-            ex, tp = (x.detach().cpu().numpy() for x in output[:2])
-            scores = ex[:, :, None] * tp
+            heads = tuple(x.detach().cpu().numpy() for x in output[:2])
         return output
 
     with np.load(stem.with_suffix(".npz")) as archived:
@@ -54,11 +53,17 @@ def replay(index, stem, tensor, data_path, result_path):
         with patch.object(r4.DHGCMDA, "forward", capture):
             run = r4.run_fold(data, fold, args, torch.device("cpu"), print)
         assert run["best_epoch"] == meta["selected_epoch"]
+        ex, tp = heads
+        scores = ex[:, :, None] * tp
         assert scores.shape == data["Y"].shape and np.isfinite(scores).all()
         check_scores(scores, archived)
         val = np.vstack((fold["val"], fold["val_neg"]))
         np.testing.assert_array_equal(scores[tuple(val.T)], archived["best_val_scores"])
-    np.save(tensor, scores, allow_pickle=False)
+    if verify_saved:
+        np.testing.assert_array_equal(scores, np.load(tensor, allow_pickle=False))
+    else:
+        np.save(tensor, scores, allow_pickle=False)
+    return ex, tp
 
 
 def summarize_pool(pos, negatives, seed, paper_auc):
