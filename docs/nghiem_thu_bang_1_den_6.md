@@ -780,3 +780,23 @@ Bảng số đếm cộng năm fold để đọc quy mô. Bất biến TP và su
 **Quyết định.** Khép giả thuyết chỉ đổi đơn vị chấm trên điểm R4 đã lưu. Không hàng nào đạt đồng thời P/R/F1 trong dung sai của Bảng 3 hoặc Hình 4a. Kết luận áp dụng khi mỗi cặp nhận đúng một dự đoán, giữ nguyên nhãn test và tính recall theo loại trong fold. Quy tắc chọn một nhãn tham chiếu duy nhất cho cặp đa nhãn hoặc một tập ID khác đòi hỏi bằng chứng riêng. Chưa có căn cứ chạy thêm seed cho giả thuyết này.
 
 Lệnh chấm là `.venv/Scripts/python -B paper_repro/check_r4_top1_units.py`. Kết quả lưu TP, support thật, số dự đoán và P/R/F1 theo fold và nhóm, cùng độ lệch từng chỉ số đến hai đích. Số đo từng loại được đối chiếu với scikit-learn. [Kết quả đầy đủ](../paper_repro/evidence/table3-v32/r4-top1-units.json) · [Mã chấm](../paper_repro/check_r4_top1_units.py)
+
+### Bảng 3 v3.2 · cận recall khi chọn một nhãn thật cho mỗi cặp test
+
+Giữ nguyên dự đoán Top-1 của R4, seed 1234. Mỗi cặp trong mỗi fold phải giữ đúng một nhãn thuộc phần test. Trên CV theo bộ ba, 712/10.984 lượt cặp có nhiều nhãn test để chọn, các lượt còn lại có duy nhất một nhãn. Một cặp có thể xuất hiện ở các fold khác nhau. Macro-recall lấy trung bình đều năm loại trong từng fold rồi trung bình đều năm fold. Mọi loại đều có cặp chỉ mang nhãn đó trong mỗi fold.
+
+| Phân hoạch | Quy tắc nhãn | Macro-recall |
+|---|---|---:|
+| CV bộ ba, chấm theo cặp trong fold | Giữ mọi nhãn test (mốc trước) | 0,25750 |
+| Cùng dự đoán và ID | Chọn một nhãn theo thứ tự ưu tiên chung, đủ 120 thứ tự | 0,24607–0,26578 |
+| Cùng dự đoán và ID | Chọn nhãn thuận lợi nhất riêng cho từng cặp và từng fold, có biết dự đoán | **0,27919**, cực đại đạt được |
+| CV theo cặp thực sự | Recall đa nhãn trong log R4 | 0,25703 |
+| CV theo cặp thực sự | Cận trên với mọi cách giữ một nhãn thật, suy ra từ số đếm của log | **≤ 0,45049**, làm tròn lên |
+
+**Vì sao 0,27919 là cực đại.** Nếu dự đoán thuộc các nhãn cho phép của cặp, gán nhãn đó thành nhãn tham chiếu luôn có lợi hoặc giữ nguyên recall của từng lớp liên quan. Sau bước này, TP của mỗi loại đã cố định. Các cặp còn lại đều bị dự đoán sai, nên chỉ còn quyết định phân một FN vào loại nào trong số nhãn thật của chúng. Với TP cố định, tổng của các tỷ số TP/(TP+FN) là hàm lồi theo vector FN. Có thể cho phép phân FN theo tỷ lệ để xét miền khả thi lồi. Tại một cực đại, hàm tuyến tính tiếp xúc theo gradient cũng đạt cực đại ở đó; mọi nghiệm tối ưu của hàm tuyến tính này đều tối ưu cho bài toán ban đầu theo bất đẳng thức tiếp tuyến. Tối ưu tuyến tính chỉ cần chọn loại có hệ số lớn nhất trong các loại cho phép của từng cặp. Vì thế có nghiệm nguyên tối ưu dùng một thứ tự ưu tiên chung cho **các cặp bắt buộc sai** trong mỗi fold. Duyệt đủ 120 thứ tự cho bước này cho cực đại năm fold nêu trên. Các lớp có TP bằng 0 đóng góp hằng 0 vì luôn có support dương. Phép kiểm liệt kê trực tiếp mọi cách chọn nhãn trên các ví dụ nhỏ cho cùng kết quả.
+
+**Vì sao còn có thể kết luận cho CV theo cặp.** Dựng lại năm fold của log R4 với 8.735 cặp. Với lớp k, số TP ban đầu lấy từ recall lớp nhân support, kiểm ra số nguyên từng fold và kiểm tổng TP bằng số dự đoán trúng. Nếu có S cặp chỉ mang nhãn k thì ít nhất max(0, S−TP) cặp như vậy vẫn bị sai dù chọn lại nhãn các cặp đa nhãn. Do đó recall sau chọn nhãn không thể vượt TP/[TP+max(0, S−TP)]. Trung bình các cận cho 0,45048221. Phép nới lỏng không đòi các lớp cùng đạt cận nên chưa khẳng định giá trị này đạt được.
+
+**Quyết định.** Recall Bảng 3 là 0,9421; biên dưới dung sai tuyệt đối 0,1 là 0,8421. Cả hai giao thức R4 trên đều nằm dưới biên ngay cả khi được chọn nhãn sau khi biết dự đoán. Vì vậy khép hướng chỉ đổi nhãn tham chiếu ở bước chấm trên các ID này. Với Hình 4a (recall 0,5253), cực đại 0,27919 cũng loại dung sai của hình cho nhánh CV bộ ba; cận 0,45049 của CV theo cặp chưa loại được biên 0,4253. Việc chọn nhãn trước huấn luyện có thể thay trọng số học được. Phép kiểm này không xác định nhãn, phân hoạch hay mô hình trong lượt công bố.
+
+Lệnh chấm là `.venv/Scripts/python -B paper_repro/check_r4_scalar_choices.py`. [Số liệu 120 thứ tự, cực đại từng fold và số đếm dùng cho cận CV cặp](../paper_repro/evidence/table3-v32/r4-scalar-choices.json)
