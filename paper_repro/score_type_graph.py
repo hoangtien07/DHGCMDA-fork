@@ -29,7 +29,7 @@ def metrics(y, scores):
                 precision=p, recall=r, f1=2*p*r/(p+r) if p+r else 0.)
 
 
-def inference(version, number, permutations_only=False):
+def inference(version, number, permutations_only=False, crossover=False):
     v20 = version == "v20"
     sys.path.insert(0, str(HERE / ("release" if v20 else "v32_release")))
     import main_experiments_hetero1 as author
@@ -63,6 +63,35 @@ def inference(version, number, permutations_only=False):
     with src as ref:
         for a, k in zip((ids, y, orig, neg), ("test_pos","truth_pos","score_pos","score_neg"), strict=True):
             np.testing.assert_array_equal(a, ref[k])
+    if crossover:
+        assert not v20 and number == 1
+        shuffled = edit_matrix(matrix, ids, "B")
+        _, _, by, ab, _ = compute(shuffled)
+        np.testing.assert_array_equal(y, by)
+        previous = json.loads((OUT / "v32-inference-1.json").read_bytes())
+        assert metrics(y, ab) == previous["B-1234"]["metrics"]
+        state = torch.load(CACHE / "resume-1-B.pt", weights_only=False, map_location="cpu")
+        assert state["epoch"] == 650 and state["identity"][1] == digest(shuffled)
+        model.load_state_dict(state["model"])
+        graph = state["graph"]
+        verify_graph(graph, shuffled)
+        _, _, plain_y, ba, _ = compute(matrix)
+        _, _, perm_y, bb, bb_neg = compute(shuffled)
+        np.testing.assert_array_equal(plain_y, y)
+        np.testing.assert_array_equal(perm_y, y)
+        with np.load(OUT / "fold1-B.npz") as ref:
+            np.testing.assert_array_equal(ids, ref["test_ids"])
+            np.testing.assert_array_equal(y, ref["test_y"])
+            np.testing.assert_array_equal(bb, ref["test_scores"])
+        meta = json.loads((OUT / "fold1-B.json").read_bytes())
+        assert digest(bb_neg) == meta["arrays"]["score_neg"]["sha256"]
+        fresh = []
+        for seed in range(1235,1254):
+            _, _, alt_y, alt, _ = compute(edit_matrix(matrix, ids, "B", seed))
+            np.testing.assert_array_equal(alt_y, y)
+            fresh.append(dict(seed=seed, metrics=metrics(y,alt)))
+        write_crossover(ids.numpy(), y, {"AA":orig, "AB":ab, "BA":ba, "BB":bb}, fresh)
+        return
     variants = [] if permutations_only else [("recode", 0)]
     if not v20:
         if not permutations_only:
@@ -100,6 +129,30 @@ def inference(version, number, permutations_only=False):
     # A display-only renaming keeps the archived source codes, graph and scores.
     np.testing.assert_array_equal(compute(matrix)[3], orig)
     write_json(OUT / f"{version}-{'permutations' if permutations_only else 'inference'}-{number}.json", result)
+
+def write_crossover(ids, y, cells, fresh):
+    tensor = np.load(HERE.parent / "v3.2_spld_paper/Y_multilabel.npy")
+    labels = tensor[tuple(ids.T)]
+    target = (labels.sum(1) == 1) & labels[:,SOURCE_TYPES.index("target")].astype(bool)
+    col = RELEASE_TYPES.index("target")
+    assert target.sum() == 389 and np.all(y[target] == col+1)
+    result, choices = {}, {}
+    for key, scores in cells.items():
+        choices[key] = scores[:,1:].argmax(1)+1
+        vec = scores[target,1:]
+        assert np.all(np.delete(vec,col,axis=1) != vec[:,col,None])
+        ranks = 1+(vec > vec[:,col,None]).sum(1)
+        result[key] = dict(metrics=metrics(y,scores), single_target_ranks=np.bincount(ranks,minlength=6)[1:].tolist())
+    paired = {}
+    for left, right in (("AA","BB"),("AA","AB"),("BA","BB"),("AA","BA"),("AB","BB")):
+        old,new = choices[left],choices[right]
+        def changes(mask):
+            changed = (old!=new) & mask
+            gain = int((changed & (new==y)).sum())
+            loss = int((changed & (old==y)).sum())
+            return dict(changed=int(changed.sum()),gained=gain,lost=loss,wrong_to_wrong=int(changed.sum())-gain-loss)
+        paired[f"{left}_to_{right}"] = dict(all_types=changes(y>0),single_target=changes(target))
+    write_json(OUT / "v32-crossover-B.json", dict(cells=result, paired=paired, other_B_permutations=fresh))
 
 
 def summarize(number):
@@ -300,7 +353,7 @@ def confirmation():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("v20", "v32", "permutations", "summary", "intermediate", "constant", "gradients", "confirmation"))
+    p.add_argument("action", choices=("v20", "v32", "permutations", "crossover", "summary", "intermediate", "constant", "gradients", "confirmation"))
     p.add_argument("--fold", type=int, default=1)
     args = p.parse_args()
     if args.action == "intermediate":
@@ -316,5 +369,5 @@ if __name__ == "__main__":
     else:
         torch.set_num_threads(2)
         torch.set_num_interop_threads(1)
-        inference("v32" if args.action == "permutations" else args.action, args.fold,
-                  permutations_only=args.action == "permutations")
+        inference("v32" if args.action in ("permutations","crossover") else args.action, args.fold,
+                  permutations_only=args.action == "permutations", crossover=args.action == "crossover")

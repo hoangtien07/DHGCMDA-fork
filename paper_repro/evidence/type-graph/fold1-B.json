@@ -1,0 +1,194 @@
+{
+  "archive_revision": "1e5cb0aca5940877e713fce039c483c2cae7f15f",
+  "profile": "K_star",
+  "fold": 1,
+  "seed": 1234,
+  "reference_npz_sha256": "0b7db013fc5146ab066494314a86836d617f5013bc92ece91c0b9be5f7be0554",
+  "arrays": {
+    "test_pos": {
+      "shape": [
+        1571,
+        2
+      ],
+      "dtype": "int64",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "d9858617ffd8bade39f89e14877be9ec4916c4bb54e9e635d52535f89e8fd157"
+    },
+    "test_neg": {
+      "shape": [
+        18475,
+        2
+      ],
+      "dtype": "int64",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "57888ec2da787b3e52ce16a051a1edc2b9cd32997de8c3e5c400113ac273bdaa"
+    },
+    "truth_pos": {
+      "shape": [
+        1571
+      ],
+      "dtype": "float32",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "d688aac15a145244db6d76e5eb4c9632b77068130c01b59c88e568602ff899b7"
+    },
+    "truth_neg": {
+      "shape": [
+        18475
+      ],
+      "dtype": "float32",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "a044c6a0fdba67ab78ca9300bd1a8fab8e8f5572bdf9407b67d020cc71dfd13d"
+    },
+    "score_pos": {
+      "shape": [
+        1571,
+        6
+      ],
+      "dtype": "float32",
+      "byte_equal": false,
+      "max_abs": 0.9908614158630371,
+      "sha256": "3c6016228b5ed6c8fd577cf9c332d827342ffab579b82ddd25d4903a795d61b6"
+    },
+    "score_neg": {
+      "shape": [
+        18475,
+        6
+      ],
+      "dtype": "float32",
+      "byte_equal": false,
+      "max_abs": 0.994905412197113,
+      "sha256": "3824b965c1e744074402bb31c59bae6e5585384fbede6bae16d3f42c244edcb5"
+    }
+  },
+  "initial_state": {
+    "type_distribution": "d8f8e94f40fa27a864f016568b53ddc643fb7125fba6a839583946cff46314b5",
+    "CL_HGCN_mi.hgcn1.hgnn1.weight": "e0a3aac92fa2aeb8cc21ecf7b24b2645247dcf423a29f9d22a0b2c73dcf0180e",
+    "CL_HGCN_mi.hgcn1.hgnn1.bias": "8e3309f41b134dc7e6c40ff255f52ea605e6e17fd89938585a9026581766fdfb",
+    "CL_HGCN_mi.hgcn2.hgnn1.weight": "4d6fc251388b420d2c7201092e503ffd4cacbe98ba8b2020e1120167a964a841",
+    "CL_HGCN_mi.hgcn2.hgnn1.bias": "711adaecd66e74e0b007ffb5fe8ff0b209114371bf3d7b4b49966ff3e8bb1a47",
+    "CL_HGCN_mi.fc1.weight": "1033e27c7dd3c9fd02ee19eedf6226faaf6f4b18d10691d3448c15ae0fea184a",
+    "CL_HGCN_mi.fc1.bias": "653f1e96a9bdbce9039de4be0a0088fd4ddf3a834b3c9399dc6ba7e2b719f8f7",
+    "CL_HGCN_mi.fc2.weight": "4734e1c3a565666cda61ce8a5bde9c3439dbed1f4a73f9083bef0e67d3f5eb95",
+    "CL_HGCN_mi.fc2.bias": "6aba172caf45d5f74989642a9622fcf97c2a2f56af5ae406a9ec6af55c1d9749",
+    "CL_HGCN_dis.hgcn1.hgnn1.weight": "478ca82a2126f97ba2db2ea25c599a07a54e554cde2fb061c8b64efe82e73542",
+    "CL_HGCN_dis.hgcn1.hgnn1.bias": "869ba3863a54f687e301885a055b3a972aea25495d4e4d2842059fc1ae267f7f",
+    "CL_HGCN_dis.hgcn2.hgnn1.weight": "4dfe845628926660b572af68f42a5ea2f73e2738989e3467e374f52d06997211",
+    "CL_HGCN_dis.hgcn2.hgnn1.bias": "6f26615bc1028304bd2591d0b71aaecf5029ad15a8e91e971cf420f76ac204ca",
+    "CL_HGCN_dis.fc1.weight": "eda0d30a957baa67a0ba665dafcb214bf021cdba309c8396846e850d5f260c88",
+    "CL_HGCN_dis.fc1.bias": "06734c7854880b5d71657a58163d7983cfe20ad0574186556d08d9153cf58093",
+    "CL_HGCN_dis.fc2.weight": "0ddd9e4802638f4f76c4d786fb2080bc19e534ed05d6ceb4af65b4059a456f87",
+    "CL_HGCN_dis.fc2.bias": "a0843e3fa71661798b07a581e3a58021a7e806c67b7e1c898d8b15a157c3d191",
+    "miRNA_decoder.projection.0.weight": "c0416061f912b6910bae05cf772a0fe75deaa25fd1e348da0456f630b7dbbc64",
+    "miRNA_decoder.projection.0.bias": "24ac904c643b98b6951b2407b809cb8b5ae09df5a1ae0b4ef7127fd968f0a4aa",
+    "miRNA_decoder.projection.3.weight": "e16af040d27233f8fdff8c7ca9a09b3b4c5931c12b71324a6dfb8450ff367e30",
+    "miRNA_decoder.projection.3.bias": "01d7a67568bb694daab0660b137f70d4d423e71fff82fcf51d659d0aa38fe494",
+    "disease_decoder.projection.0.weight": "ea248c5a23a3b260f92d590529735a0b289be90591ee3f31c6aae60c4130d196",
+    "disease_decoder.projection.0.bias": "6820fa16037b30b4999d534f13f16ebcdf26acbb19c88a5502f06a927cbc2d5b",
+    "disease_decoder.projection.3.weight": "7803ea525f6baece6f63749f842fba75c2cf8f5bb857844c77aabe7b4ce7416a",
+    "disease_decoder.projection.3.bias": "2a53798f6ab1626dbb4907abc5aab5ce7f1c761ed7f5d598abbcb9864e231fd2",
+    "node_transformers.miRNA.weight": "7413cdd6ebfe0f7de9ed53c2a88a33a2c2f0e0ef2eb1a653bfc839ebed7f8f1e",
+    "node_transformers.miRNA.bias": "7b4094e2456bcf1bdfb44505e3df761f375209430fc88ebd603b6cad65741940",
+    "node_transformers.disease.weight": "45cfe897dae252e5360ad192e6257ed5ffc19dcb332e43db3516bcc351a697af",
+    "node_transformers.disease.bias": "47461d194dd2f785c417dedb59338ad34108ad5c97234e3712a638de2e4930fb",
+    "hgt_layers.0.hgt.kqv_lin.lins.miRNA.weight": "951bd9e30c6d5f3a644593e84d408149ff86c2e78dababa5de37af239cfada7c",
+    "hgt_layers.0.hgt.kqv_lin.lins.miRNA.bias": "e7277ff973e1a926d5b840582d8ba1547f116692c74f2507141c8c0cbccf0d62",
+    "hgt_layers.0.hgt.kqv_lin.lins.disease.weight": "5ee5b984aad6694db30c669a910ff51b0566201f0443f33534ce4ba6c3b30583",
+    "hgt_layers.0.hgt.kqv_lin.lins.disease.bias": "9e9e58b35b57aad5b05bac7182c6f96551595a2182934ab4d50f13142c8f89b9",
+    "hgt_layers.0.hgt.out_lin.lins.miRNA.weight": "47305a7fe72be630bf42d7f6341551ec38f2cf593baeba2fdafb634707a63801",
+    "hgt_layers.0.hgt.out_lin.lins.miRNA.bias": "0df910ac6b8d8062e521403155d3177be05077252e3b35e671748e309de77093",
+    "hgt_layers.0.hgt.out_lin.lins.disease.weight": "6ff321432284f4cfb22aa3ac37b3136e7801cf7e2500bafbdaa179582ab0d398",
+    "hgt_layers.0.hgt.out_lin.lins.disease.bias": "f05f2f09544530123c649654acc43fd8aec6ff9190859ab1b1f572a5df5489da",
+    "hgt_layers.0.hgt.k_rel.weight": "e5c8068e17bb33e13ebab34f122a6037b8fd591c38773c87b8c74ac0bc47d797",
+    "hgt_layers.0.hgt.v_rel.weight": "284719044d51dc8c048b9431c533898c6854028e232bc85f3d05944f03de4734",
+    "hgt_layers.0.hgt.skip.disease": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+    "hgt_layers.0.hgt.skip.miRNA": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+    "hgt_layers.0.hgt.p_rel.miRNA__associates__disease": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.0.hgt.p_rel.disease__associates__miRNA": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.0.hgt.p_rel.miRNA__similar__miRNA": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.0.hgt.p_rel.disease__similar__disease": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.0.norms.miRNA.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+    "hgt_layers.0.norms.miRNA.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+    "hgt_layers.0.norms.disease.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+    "hgt_layers.0.norms.disease.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+    "hgt_layers.1.hgt.kqv_lin.lins.miRNA.weight": "57536859061e3fe40b1bccbd5acd1c4b299c92529a89f15a498f55164930182a",
+    "hgt_layers.1.hgt.kqv_lin.lins.miRNA.bias": "32d4e053d91dec94a5ef19ada47fde477183488223c7b26f48a3c2f052bdbbe6",
+    "hgt_layers.1.hgt.kqv_lin.lins.disease.weight": "7cc48d7f253c80ef6941cb8602ad529cc7f5736009cdae4fa834dbcb9241d3ef",
+    "hgt_layers.1.hgt.kqv_lin.lins.disease.bias": "d69f62b03eea8bd27287b88097c9ff025e0e8d36186100dc1b76135a6227c3f8",
+    "hgt_layers.1.hgt.out_lin.lins.miRNA.weight": "c6316bb71473f1f2aa02ec9317f0bfd142b4c2b3ab1af246a82171ed9f21999a",
+    "hgt_layers.1.hgt.out_lin.lins.miRNA.bias": "c44a56a7e0945f09b078a85693c7fe49550899a3d865e2a9f69b17abcef9ef22",
+    "hgt_layers.1.hgt.out_lin.lins.disease.weight": "f46d0d4353e276bf3a13074e8d931d71e6e34cb23f3635bce9ee53b66b4b07dd",
+    "hgt_layers.1.hgt.out_lin.lins.disease.bias": "5e8ba401f9da111abf42527ac340d00b86767b267d2bd1d55a0919c242f5c014",
+    "hgt_layers.1.hgt.k_rel.weight": "f7b66756480dac6d7a1ac142b64344753c4a48ee65dfec9817afcc5524bea156",
+    "hgt_layers.1.hgt.v_rel.weight": "0e61241d4f7d3181d4e254327615278b208058ff519db3676ac46d8e94914792",
+    "hgt_layers.1.hgt.skip.disease": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+    "hgt_layers.1.hgt.skip.miRNA": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+    "hgt_layers.1.hgt.p_rel.miRNA__associates__disease": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.1.hgt.p_rel.disease__associates__miRNA": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.1.hgt.p_rel.miRNA__similar__miRNA": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.1.hgt.p_rel.disease__similar__disease": "4f05df05f8da9356bd66425351f166a5f7305b7c805e6900d9ec0f50790c9886",
+    "hgt_layers.1.norms.miRNA.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+    "hgt_layers.1.norms.miRNA.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+    "hgt_layers.1.norms.disease.weight": "893a106828fbdb9521e1d868c985aab7ad2ae2f606edc55329265a5e7676006c",
+    "hgt_layers.1.norms.disease.bias": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+    "association_predictor.exist_relation": "f36c624560d14b6c04e3422ddd9ae0ec01e8b56200466c7cdd94e020056d4ddc",
+    "association_predictor.type_relations": "d9860098693321c3d235714f174f49e0c71fa50f3188ef941ff5e03741c37e22",
+    "association_predictor.temperature": "d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d",
+    "association_predictor.mi_projector.0.weight": "a75e1f9db56109af8268b693a672ed680ecdef93a9cad8b1e580a40e08e453ac",
+    "association_predictor.mi_projector.0.bias": "6d7cc17e26a9dd88316f730ef1cc7a6a9b9399bc96e1bf11c865d644aec4fe54",
+    "association_predictor.mi_projector.1.weight": "02722f124d0f1736a9dd7c4ddcd05630dcf16ee1ce3454e9a876005ce005d4ac",
+    "association_predictor.mi_projector.1.bias": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+    "association_predictor.dis_projector.0.weight": "41e56019d9e8368b3c9775b51c831ece7f1b4d06f2536df054013df58160895a",
+    "association_predictor.dis_projector.0.bias": "de1a8f15bfe1b6fa825b79abfa707970879d7af0b6b1f7a60973dc63b58a6f49",
+    "association_predictor.dis_projector.1.weight": "02722f124d0f1736a9dd7c4ddcd05630dcf16ee1ce3454e9a876005ce005d4ac",
+    "association_predictor.dis_projector.1.bias": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+  },
+  "torch_rng": "39b22050d719d92189fa6111327e14a017777ee1ac5d1fed1c384369cd56310a",
+  "fold_inputs": [
+    "fd8654ba3ae129bb5b85c0cf42293f14204a06b3822665ea705a5a15dd6d92d8",
+    "31e31ee4d449839bdf4c6b80051b4577cff9491d3a3dee667baf236b23c3ba6f",
+    [
+      "acf8b28361f091ea558b4843113d35de7956fc91449d0f17008108f97356773c",
+      "c6fd0cd223b2383812c542cb15f79d7d84012a8ce49dee4d7602fc512b61cde5"
+    ],
+    [
+      "d9858617ffd8bade39f89e14877be9ec4916c4bb54e9e635d52535f89e8fd157",
+      "57888ec2da787b3e52ce16a051a1edc2b9cd32997de8c3e5c400113ac273bdaa"
+    ],
+    "2e1075a8dc4393dfc3b9c0fe556398e800fe8238bf484985737294a4e3e58420",
+    "2e1075a8dc4393dfc3b9c0fe556398e800fe8238bf484985737294a4e3e58420",
+    [
+      "eee541ae73781548b067cb52a1e323e79225245eb29eb6d771cfa8a85f60c5f3",
+      "13bf5c8219f8e413c98782bfee01f52026635e0ee55d66d19fa4eda4c18b48ed"
+    ],
+    [
+      "ad5cb217cebc0cc365a234f7f2e6e8c864c32481f8ab6432b00dffcb6e65085b",
+      "a22a7e277c20f3c1631f9a831947187312b149c895e1158521c3588513c392df"
+    ],
+    "fd8654ba3ae129bb5b85c0cf42293f14204a06b3822665ea705a5a15dd6d92d8",
+    "b9207d46836f6f6c4b51832a3ef2c594ea38ca57cd7ccf2c555f2e7562c5029a",
+    "13475ce4585bde6551d3cad54a3f8e575e730b7764e6ef1b05e2c938d4524b90",
+    "e057a695f6963a310c7e7e3799a8a051fcccf6525447224e34e743514084bf5d"
+  ],
+  "input_manifest": {
+    "dataset_sha256": "f636e233cfb511d70a858d66fef84ba37120bd2389b70d42913dc3f1440a9d9f",
+    "lock_sha256": "15a73bdaed7151856a754ef03e643ee1caee06060ec3e6ff12fc96db1750d0ca",
+    "profile": "K_star",
+    "variant": "standard",
+    "diagnostic": null
+  },
+  "optimizer_steps": 650,
+  "replayed_top1": {
+    "top1_precision": 0.27689369828134947,
+    "top1_recall": 0.41860010836006306,
+    "top1_f1": 0.3333106089456581
+  },
+  "historical_top1": {
+    "top1_precision": 0.32845321451304904,
+    "top1_recall": 0.4748742192008287,
+    "top1_f1": 0.38831977407966856
+  }
+}
