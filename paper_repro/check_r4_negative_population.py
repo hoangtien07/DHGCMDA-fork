@@ -1,4 +1,4 @@
-"""Replay HMDD v3.2 R4 and measure negative sampling at fixed predictions."""
+"""Replay HMDD R4 and measure negative sampling at fixed predictions."""
 import argparse
 import sys
 from pathlib import Path
@@ -10,9 +10,7 @@ import numpy as np
 from research_score import HERE, digest, read_json, write_json
 
 ROOT = HERE.parent / "faithful_repro"
-OUT = HERE / "evidence/table4-v32"
-DATA = ROOT / "data/v3.2_ref_MDAv3.2-3.npz"
-RESULT = ROOT / "results_r4/v3.2_ref_MDAv3.2-3_triplet_none_s1234.json"
+DATASETS = {"v3.2": ("v3.2_ref_MDAv3.2-3", .9181), "v2.0": ("v2.0", .9669)}
 
 
 def check_scores(scores, a):
@@ -21,20 +19,20 @@ def check_scores(scores, a):
         np.testing.assert_array_equal(selected, a["test_scores"][i])
 
 
-def replay(index, stem, tensor):
+def replay(index, stem, tensor, data_path, result_path):
     import torch
     sys.path.insert(0, str(ROOT / "code"))
     import faithful_r4 as r4
 
     meta = read_json(stem.with_suffix(".json"))
     assert digest(Path(r4.__file__)) == meta["code_sha256"]
-    assert digest(DATA) == meta["input_sha256"]
+    assert digest(data_path) == meta["input_sha256"]
     assert digest(stem.with_suffix(".npz")) == meta["scores_sha256"]
-    assert digest(RESULT) == meta["historical_sha256"]
-    args = SimpleNamespace(**read_json(RESULT)["args"])
+    assert digest(result_path) == meta["historical_sha256"]
+    args = SimpleNamespace(**read_json(result_path)["args"])
     # The archived validation winner is known. Later discarded epochs cannot change its weights.
     args.epochs = meta["selected_epoch"]
-    with np.load(DATA) as source:
+    with np.load(data_path) as source:
         data = {k: source[k] for k in ("Y", "sim_m1", "sim_m2", "sim_d1", "sim_d2")}
     torch.set_num_threads(args.threads)
     fold = r4.make_splits(data["Y"], args, np.random.default_rng(args.seed))[index]
@@ -63,7 +61,7 @@ def replay(index, stem, tensor):
     np.save(tensor, scores, allow_pickle=False)
 
 
-def summarize_pool(pos, negatives, seed):
+def summarize_pool(pos, negatives, seed, paper_auc):
     from sklearn.metrics import roc_auc_score
 
     n, population = len(pos), len(negatives)
@@ -80,46 +78,58 @@ def summarize_pool(pos, negatives, seed):
     max_draw = float(np.partition(wins, population - n)[-n:].mean())
     return dict(n_candidates=population, expected_auc=avg, exact_draw_sd=float(sd), max_draw_auc=max_draw,
                 draw_quantiles_025_50_975=np.quantile(draws, [.025, .5, .975]).tolist(),
-                simulated_draws=len(draws), draws_at_or_above_paper_mean=int((draws >= .9181).sum()))
+                simulated_draws=len(draws), draws_at_or_above_paper_mean=int((draws >= paper_auc).sum()))
 
 
-def score(index, stem, tensor):
+def score(index, stem, tensor, data_path, result_path, version, paper_auc):
     from check_table4_test_draw_mask import sample_pairs
 
     meta = read_json(stem.with_suffix(".json"))
     assert digest(stem.with_suffix(".npz")) == meta["scores_sha256"]
-    assert digest(DATA) == meta["input_sha256"]
+    assert digest(data_path) == meta["input_sha256"]
+    assert digest(result_path) == meta["historical_sha256"]
     scores = np.load(tensor, allow_pickle=False)
-    with np.load(DATA) as source:
+    with np.load(data_path) as source:
         labels = source["Y"].astype(bool)
     assert scores.shape == labels.shape and np.isfinite(scores).all()
     with np.load(stem.with_suffix(".npz")) as a:
         check_scores(scores, a)
+        val = np.vstack((a["val"], a["val_neg"]))
+        np.testing.assert_array_equal(scores[tuple(val.T)], a["best_val_scores"])
         pos = scores[tuple(a["test"].T)]
         mask = np.zeros(labels.shape[:2], dtype=bool)
-        _, selected = sample_pairs(a, mask.shape, SimpleNamespace(**read_json(RESULT)["args"]))
+        _, selected = sample_pairs(a, mask.shape, SimpleNamespace(**read_json(result_path)["args"]))
         mask[tuple(selected.T)] = True
         np.testing.assert_array_equal(mask[tuple(a["test_negs"].reshape(-1, 3)[:, :2].T)], False)
     unknown = ~labels
     no_known_type = ~labels.any(axis=2, keepdims=True)
     protected = ~mask[:, :, None]
     sim_seed = 20261207 + index
-    pools = {key: summarize_pool(pos, scores[eligible], sim_seed) for key, eligible in (
+    pools = {key: summarize_pool(pos, scores[eligible], sim_seed, paper_auc) for key, eligible in (
         ("all", unknown), ("all_excluding_fit_negative_pairs", unknown & protected),
         ("no_known_type", unknown & no_known_type),
         ("no_known_type_excluding_fit_negative_pairs", unknown & no_known_type & protected))}
+    if version == "v2.0":
+        from check_case_rank_bounds import binary_pairs
+        from check_release_anchors import triplets
+        known = binary_pairs()
+        assert set(map(tuple, np.argwhere(labels) + 1)) == triplets("")
+        assert known.shape == labels.shape[:2] and not labels[~known].any()
+        pools["no_release_binary_association"] = summarize_pool(pos, scores[~known].ravel(), sim_seed, paper_auc)
     draws = [row["auc"] for row in meta["test_draws"]]
     write_json(tensor.with_suffix(".json"), dict(
-        dataset="v3.2", fold=index, seed=1234, epoch=meta["selected_epoch"],
-        model_code_sha256=meta["code_sha256"], dataset_sha256=digest(DATA),
+        dataset=version, fold=index, seed=1234, epoch=meta["selected_epoch"],
+        model_code_sha256=meta["code_sha256"], dataset_sha256=digest(data_path),
         archived_sha256=meta["scores_sha256"], tensor_sha256=digest(tensor), shape=list(scores.shape),
         n_positive=len(pos), n_fit_negative_pairs=int(mask.sum()), archived_auc=draws,
         archived_extra_draw_mean=float(np.mean(draws[1:])), simulation_seed=sim_seed, pools=pools))
 
 
-def summarize():
-    folds = [read_json(OUT / f"r4-fold{i}-population.json") for i in range(5)]
-    target = .91805  # Lower rounding boundary of Table 4 ROC-AUC, 0.9181.
+def summarize(directory, version, paper_auc):
+    folds = [read_json(directory / f"r4-fold{i}-population.json") for i in range(5)]
+    assert all(row["fold"] == i and row["dataset"] == version for i, row in enumerate(folds))
+    assert all(row["pools"].keys() == folds[0]["pools"].keys() for row in folds)
+    target = round(paper_auc - .00005, 5)
     result = {}
     for name in folds[0]["pools"]:
         rows = [fold["pools"][name] for fold in folds]
@@ -130,8 +140,8 @@ def summarize():
         result[name] = dict(expected_auc=expected, sd_one_draw_per_fold=variance ** .5,
                             cantelli_probability_upper=variance / (variance + gap ** 2),
                             max_draw_auc=float(np.mean([row["max_draw_auc"] for row in rows])))
-    write_json(OUT / "r4-population-summary.json", dict(
-        fold_ids=[fold["fold"] for fold in folds], paper_auc=.9181, rounding_lower=target,
+    write_json(directory / "r4-population-summary.json", dict(
+        fold_ids=[fold["fold"] for fold in folds], paper_auc=paper_auc, rounding_lower=target,
         archived_extra_draw_mean=float(np.mean([f["archived_extra_draw_mean"] for f in folds])),
         pools=result))
 
@@ -140,12 +150,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["replay", "score", "summary"])
     parser.add_argument("--fold", type=int, choices=range(5), default=0)
+    parser.add_argument("--dataset", choices=DATASETS, default="v3.2")
     args = parser.parse_args()
-    stem = OUT / f"r4-fold{args.fold}-seed1234"
-    tensor = OUT / f"r4-fold{args.fold}-population.npy"
+    dataset, paper_auc = DATASETS[args.dataset]
+    data_path = ROOT / "data" / f"{dataset}.npz"
+    result_path = ROOT / "results_r4" / f"{dataset}_triplet_none_s1234.json"
+    directory = HERE / "evidence" / ("table4-" + args.dataset.replace(".", ""))
+    stem = directory / f"r4-fold{args.fold}-seed1234"
+    tensor = directory / f"r4-fold{args.fold}-population.npy"
     if args.action == "replay":
-        replay(args.fold, stem, tensor)
+        replay(args.fold, stem, tensor, data_path, result_path)
     elif args.action == "score":
-        score(args.fold, stem, tensor)
+        score(args.fold, stem, tensor, data_path, result_path, args.dataset, paper_auc)
     else:
-        summarize()
+        summarize(directory, args.dataset, paper_auc)

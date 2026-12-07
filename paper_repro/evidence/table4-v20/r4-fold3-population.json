@@ -1,0 +1,99 @@
+{
+  "dataset": "v2.0",
+  "fold": 3,
+  "seed": 1234,
+  "epoch": 150,
+  "model_code_sha256": "d8684d727862733737ce8ba29fba686ee59a9c4d943f27d70c80c13eea4cb755",
+  "dataset_sha256": "478e2335aa110b2b9105b6d36dae83f63763d0f34cb734c33be9a3dc799ee47a",
+  "archived_sha256": "5a440b300ae79f69bd445721c779b0eccfb22ddee38d3b8ab5da11a69c3d981d",
+  "tensor_sha256": "a640abd45edbe7c4b9c8e42ff6ad7c66639784a00332cdcd1e4af637a38194c0",
+  "shape": [
+    495,
+    383,
+    4
+  ],
+  "n_positive": 336,
+  "n_fit_negative_pairs": 11080,
+  "archived_auc": [
+    0.9226721938775511,
+    0.9179510345804989,
+    0.9200503117913832,
+    0.9305555555555556,
+    0.9368622448979591,
+    0.9206260629251699,
+    0.9104751275510203,
+    0.9292889030612246,
+    0.92703018707483,
+    0.9346655328798185,
+    0.9246828939909296
+  ],
+  "archived_extra_draw_mean": 0.925218785430839,
+  "simulation_seed": 20261210,
+  "pools": {
+    "all": {
+      "n_candidates": 756661,
+      "expected_auc": 0.9271281004244146,
+      "exact_draw_sd": 0.007422774396956904,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.91177698944161,
+        0.9274376417233561,
+        0.9411318824404762
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "all_excluding_fit_negative_pairs": {
+      "n_candidates": 712341,
+      "expected_auc": 0.9270005558801055,
+      "exact_draw_sd": 0.007436765267424844,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.9121133609693877,
+        0.9272693452380952,
+        0.9410523844954649
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "no_known_type": {
+      "n_candidates": 752348,
+      "expected_auc": 0.9292907658518971,
+      "exact_draw_sd": 0.007194012908711221,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.9151694922760771,
+        0.9296077806122449,
+        0.9429917800453514
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "no_known_type_excluding_fit_negative_pairs": {
+      "n_candidates": 708028,
+      "expected_auc": 0.9292978194197054,
+      "exact_draw_sd": 0.0071940674193376256,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.9147002551020409,
+        0.9294793438208617,
+        0.942868214994331
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "no_release_binary_association": {
+      "n_candidates": 736620,
+      "expected_auc": 0.9335711271625482,
+      "exact_draw_sd": 0.006788935612742335,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.9199612918083901,
+        0.9337443310657596,
+        0.9464640022675737
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    }
+  }
+}

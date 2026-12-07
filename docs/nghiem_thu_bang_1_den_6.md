@@ -685,3 +685,23 @@ Mỗi fold có 545.157 bộ ba chưa ghi nhận, trong đó 513.230 thuộc cặ
 **Quyết định.** Mười lượt bổ sung trong kho cho AUC 0,88167. Kỳ vọng trên toàn bộ ứng viên là 0,88220, chênh +0,00053; khoảng cách từ kỳ vọng đến Bảng 4 là 0,03590. Chỉ đổi seed rút đều ở bước chấm trên các mô hình này là lời giải thích yếu. Mở rộng từ 11 lượt ra toàn bộ ID cũng cho thấy giới hạn của kết luận trước: nếu cố ý chọn các âm có điểm thấp nhất, ROC-AUC trung bình có thể đạt 1 trên tập đầy đủ. Do đó không thể loại trừ mọi danh sách âm khả dĩ. Các con số trên xác định độ biến thiên do chọn mẫu khi chấm R4; split, mô hình và cách lấy mẫu của tác giả vẫn chưa xác minh được. Bảng 4 v3.2 tiếp tục được xếp là tái hiện một phần trong dung sai 0,1.
 
 Để chấm lại từ tensor đã lưu, chạy `.venv/Scripts/python -B paper_repro/check_r4_negative_population.py score --fold N` với N từ 0 đến 4 rồi chạy cùng script với đối số `summary`. Để tái tạo một tensor từ dữ liệu, dùng `replay --fold N` trong môi trường Windows trên. Tệp theo fold lưu hash tensor, số ứng viên, phân vị của 10.000 lượt mô phỏng và các thống kê tính chính xác. [Kết quả năm fold](../paper_repro/evidence/table4-v32/r4-population-summary.json) · [Mã tái chạy và chấm](../paper_repro/check_r4_negative_population.py)
+
+### Bảng 4 · toàn bộ ứng viên âm trên điểm R4 v2.0, ngày 07/12/2026
+
+Trên năm fold R4 v2.0, khi rút đều từ toàn bộ bộ ba chưa ghi nhận, ROC-AUC kỳ vọng là **0,92635**. Mười lượt bổ sung đã lưu cho **0,92475**, thấp hơn kỳ vọng 0,00160. Khoảng cách từ kỳ vọng đến số công bố **0,96690** là **0,04055**. Phép so giữ nguyên mô hình, toàn bộ điểm dương và các fold. Mỗi fold rút không hoàn lại một số lượng âm bằng số dương. Bảng dưới dùng trung bình đều năm fold, với một lượt độc lập ở mỗi fold.
+
+| Tập bộ ba âm | Số ứng viên mỗi fold | AUC kỳ vọng | Độ lệch chuẩn của trung bình năm fold | Cận trên xác suất AUC ≥ 0,96685 |
+|---|---:|---:|---:|---:|
+| Toàn bộ bộ ba chưa ghi nhận | 756.661 | 0,92635 | 0,00309 | 0,581% |
+| Bỏ các cặp từng dùng làm âm cho loss tồn tại | 712.061–712.421 | 0,92618 | 0,00310 | 0,580% |
+| Chỉ cặp chưa có nhãn loại | 752.348 | 0,92861 | 0,00297 | 0,602% |
+| Chỉ cặp chưa có nhãn loại và chưa dùng làm âm cho loss tồn tại | 707.748–708.108 | 0,92858 | 0,00298 | 0,601% |
+| Chỉ cặp chưa ghi nhận liên kết trong ma trận nhị phân của release | 736.620 | **0,93294** | 0,00277 | 0,665% |
+
+**Ảnh hưởng của việc biết liên kết nhưng chưa biết loại.** Cả 1.679 bộ ba dương R4 khớp ID của release trên trục 495 miRNA × 383 bệnh. Ba tệp nhị phân của release cho cùng 5.430 cặp có liên kết, bao gồm 1.498 cặp có nhãn loại. Bỏ thêm 3.932 cặp còn lại, tương ứng 15.728 bộ ba, làm AUC tăng từ 0,92861 lên 0,93294. Ngay cả với cách lọc này, kỳ vọng vẫn thấp hơn số công bố 0,03396. Việc chọn tập âm nào cho lần công bố vẫn chưa xác định được. [Kiểm ID nhị phân từ ba tệp gốc](../paper_repro/check_case_rank_bounds.py)
+
+**Độ tin cậy của phép tái chạy.** Với seed 1234, toàn bộ điểm validation và điểm của 55 lượt test khớp chính xác theo ID với kho R4. Các fold test phủ đủ 1.679 bộ ba dương đúng một lần. Epoch đã chọn trong kho điểm Windows lần lượt là 130, 220, 70, 150 và 70. Ba trong năm epoch khác log R4 lịch sử (70, 170, 70, 180, 70). Vì vậy, phát biểu về khớp điểm áp dụng cho kho điểm Windows. ROC-AUC được kiểm bằng phép đếm cặp thắng/hòa và scorer scikit-learn trên toàn bộ ứng viên. Cận Cantelli trong bảng được làm tròn lên, dùng phương sai hữu hạn và biên dưới 0,96685 cho số công bố làm tròn bốn chữ số.
+
+**Quyết định.** Khép phép thử đổi seed lấy âm ở bước chấm Bảng 4 trên cả v2.0 và v3.2. Nếu chủ động chọn các ứng viên âm dễ nhất, AUC có thể đạt 1 trên cả hai bộ. Cận xác suất chỉ cho biết việc rút đều trên năm mô hình cố định khó giải thích khoảng cách đã thấy. Cận không bao hàm thay fold dương, thay scorer hoặc thay các lượt âm trước khi huấn luyện. Trạng thái Bảng 4 tiếp tục là tái hiện một phần bằng R4 thích nghi trong dung sai tuyệt đối 0,1.
+
+Để dựng lại năm tensor v2.0 trên Windows, đặt `OPENBLAS_NUM_THREADS=1` và `MKL_NUM_THREADS=1` trước khi chạy `.venv/Scripts/python -B paper_repro/check_r4_negative_population.py replay --dataset v2.0 --fold N` cho N từ 0 đến 4. Có thể chấm trực tiếp tensor trong Git bằng cách thay `replay` bằng `score`, sau đó chạy `summary --dataset v2.0`. [Kết quả chi tiết năm fold](../paper_repro/evidence/table4-v20/r4-population-summary.json) · [Mã tái chạy](../paper_repro/check_r4_negative_population.py)
