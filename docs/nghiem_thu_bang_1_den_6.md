@@ -913,3 +913,22 @@ So B với A, macro-recall giảm 0,17223. Huấn luyện lại trong điều ki
 **Phạm vi.** C loại 268 ô khỏi 1.498 cặp dương mỗi fold. Còn 1.230 cặp trên đồ thị, gồm 1.072 cặp fit và 158 cặp ngoài phần CV này. Bốn ma trận tương đồng đóng gói và các hằng số trọng số lớp của release vẫn được dùng. Trong loss tương phản, các ô vừa che đi vào mẫu số dành cho ô 0. Đó là một phần của tác động khi áp dụng cách che này cho C1. Nghiên cứu đo tác động trên C1 seed 1234 ở cùng phân hoạch; việc tác giả dùng đầu vào nào khi lập Bảng 3 vẫn chưa được xác định.
 
 Cả năm lần kiểm thay nhãn test đều khớp loss, đầu vào forward và trạng thái sau cập nhật đầu. A khớp điểm release theo từng ID ở cả năm fold. Tính độc lập TP/support từ điểm của cả 15 lượt, dùng phân số cho P/R/F1, cho sai số dưới 10⁻¹⁵ so với bảng tổng hợp. Chạy `.venv/Scripts/python -B paper_repro/check_c1_pair_mask.py summary --fold 5` để đọc kết quả từ điểm đã lưu. [Kết quả từng fold, từng mã lớp và chuyển đúng/sai](../paper_repro/evidence/v20-pair-mask/summary-5.json) · [Mã phép thử](../paper_repro/check_c1_pair_mask.py)
+
+### C1 v2.0 · tách ảnh hưởng của đặc trưng nút, siêu đồ thị và cạnh HGT ở bước dự đoán
+
+Giữ nguyên năm checkpoint A đã kiểm chứng và chấm cùng 1.340 ID. Trong mỗi fold, xóa 268 ô test khỏi ma trận liên kết dùng để tạo đầu vào mới. Thử đủ tám tổ hợp của ba thay đổi: dùng đặc trưng nút đã che, dựng lại bốn siêu đồ thị HGCN từ ma trận đã che và xóa cạnh miRNA–bệnh test theo cả hai chiều trong HGT. Các cạnh tương đồng của HGT giữ nguyên trạng thái cuối huấn luyện. Hai tổ hợp biên tái tạo đúng từng điểm dương và âm đã lưu cho A và B trên năm fold. Chấm lại các dự đoán gốc sau tám tổ hợp cho cùng điểm ban đầu.
+
+| Thành phần nhận đầu vào đã che | Top-1 P | Macro-recall | Top-1 F1 | Số cặp đổi loại so với A |
+|---|---:|---:|---:|---:|
+| Đầu vào gốc (A) | 0,50896 | 0,60245 | 0,55145 | 0 |
+| Chỉ cạnh HGT | 0,48507 | 0,56094 | 0,52012 | 177 |
+| Chỉ đặc trưng nút HGCN | 0,43881 | 0,53822 | 0,48237 | 316 |
+| Chỉ bốn siêu đồ thị HGCN | 0,41418 | 0,50567 | 0,45477 | 426 |
+| Đặc trưng nút và bốn siêu đồ thị HGCN | 0,35896 | 0,44224 | 0,39539 | 552 |
+| Toàn bộ ba thành phần (B) | 0,35970 | 0,43022 | 0,39109 | 576 |
+
+Khi cạnh HGT còn nguyên, che hai đầu vào HGCN làm macro-recall giảm 0,16021. Khi cạnh HGT đã bị xóa, cùng thao tác làm giảm 0,13072. Mức giảm xuất hiện ở cả năm fold theo cả hai thứ tự. Xét riêng từng đầu vào từ A, dựng lại siêu đồ thị làm recall giảm nhiều hơn đổi đặc trưng nút trên cả năm fold. Che riêng cạnh HGT làm giảm trung bình 0,04151; khi HGCN đã che, che thêm cạnh HGT làm giảm 0,01202. Hiệu tương tác cộng trên thang recall là +0,02949 (B − chỉ HGCN − chỉ HGT + A). Vì hiệu ứng phụ thuộc trạng thái của nhánh còn lại, các chênh lệch này không cho một tỷ lệ đóng góp duy nhất.
+
+Chỉ xóa cạnh HGT vẫn cho **3/3 ô** trong dung sai ±0,1 của Bảng 3 v2.0, dù đã đổi 177 dự đoán. Precision ở tổ hợp đó là 0,485075, cao hơn biên dưới 0,4842 khoảng 0,000875. Chỉ dựng lại siêu đồ thị từ ma trận đã che làm cả ba ô ra ngoài dung sai. Kết quả định vị ảnh hưởng trực tiếp ở bước suy luận của C1. Thí nghiệm C trước đó mới đo tác động khi huấn luyện lại, và lần chạy của tác giả vẫn thiếu hiện vật để đối chiếu.
+
+Lệnh `.venv/Scripts/python -B paper_repro/check_c1_mask_components.py` dùng các checkpoint C1 cuối fold đã lưu cục bộ. Tệp điểm dương lưu đủ 1.340 ID cho tám tổ hợp để tính lại P/R/F1 theo từng fold. [Số liệu tám tổ hợp](../paper_repro/evidence/v20-pair-mask/components.json) · [Điểm và ID](../paper_repro/evidence/v20-pair-mask/component-scores.npz) · [Mã đối chứng](../paper_repro/check_c1_mask_components.py)

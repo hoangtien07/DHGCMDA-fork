@@ -39,7 +39,7 @@ def verify_graph(graph, matrix):
         assert torch.equal(matrix[i, j], edge.edge_attr[:, 0]) and (matrix[i, j] > 0).all()
 
 
-def infer_b(test, model, fold, native_inputs, graph):
+def masked_inputs(fold, native_inputs, graph):
     import main_experiments_hetero1 as author
 
     masked = mask_fold(fold)
@@ -58,7 +58,12 @@ def infer_b(test, model, fold, native_inputs, graph):
         edge.edge_index = edge.edge_index[:, keep]
         edge.edge_attr = edge.edge_attr[keep]
     verify_graph(trimmed, masked[4])
-    return test(model, masked, *rebuild(masked[4]), trimmed)
+    return masked, rebuild(masked[4]), trimmed
+
+
+def infer_b(test, model, fold, native_inputs, graph):
+    masked, inputs, trimmed = masked_inputs(fold, native_inputs, graph)
+    return test(model, masked, *inputs, trimmed)
 
 
 def save(arm, index, fold, predictions, ref):
