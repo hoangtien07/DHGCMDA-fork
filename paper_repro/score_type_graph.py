@@ -207,6 +207,41 @@ def constant_type_loss():
     write_json(OUT / "v32-constant-loss-fold1.json",
                dict(support=counts.tolist(), weights=w.tolist(), channels=RELEASE_TYPES, conditions=result))
 
+def fit_gradients():
+    """Type-loss gradient with respect to the temperature-scaled logits on actual fit IDs."""
+    sys.path.insert(0, str(HERE / "v32_release"))
+    import main_experiments_hetero1 as author
+    crit = author.SimplifiedMultiTypeAssociationLoss(SimpleNamespace(alpha=.5))
+    with np.load(OUT / "fold1-A.npz") as f:
+        p = torch.tensor(f["fit_scores"][:,1:])
+        y = torch.tensor(f["fit_y"], dtype=torch.long)
+    assert p.min() > 0 and torch.allclose(p.sum(1), torch.ones(len(y)), atol=1e-6)
+    # log(p) and the original scaled logits differ by one constant per row.
+    z = p.log().requires_grad_()
+    ids = torch.stack((torch.arange(len(y)),torch.zeros_like(y)), 1)
+    val = crit._compute_type_loss(ids, z.softmax(1)[:, None], y[:, None])
+    val.backward()
+    weighted = torch.nn.functional.one_hot(y-1,5).double() * (1-crit.label_smoothing) + crit.label_smoothing/5
+    weighted *= crit.class_weights.double()
+    pr = p.double()
+    g = pr.softmax(1)*weighted.sum(1,keepdim=True) - weighted
+    analytic = pr*(g-(g*pr).sum(1,keepdim=True)) / crit.class_weights.double()[y-1].sum()
+    torch.testing.assert_close(analytic, z.grad.double(), rtol=1e-4, atol=2e-10)
+    correct = p.argmax(1)+1 == y
+    norm = z.grad.norm(dim=1)
+    rows = {}
+    for k, name in enumerate(RELEASE_TYPES,1):
+        mask = y == k
+        incorrect = mask & ~correct
+        rows[name] = dict(support=int(mask.sum()), correct=int((mask & correct).sum()),
+                          mean_probability_true=float(p[mask,k-1].mean()),
+                          mean_logit_gradient_norm=float(norm[mask].mean()),
+                          fraction_summed_row_norms=float(norm[mask].sum()/norm.sum()),
+                          wrong_grad_reduces_own_logit=int((z.grad[incorrect,k-1] > 0).sum()),
+                          wrong_grad_increases_own_logit=int((z.grad[incorrect,k-1] < 0).sum()))
+    write_json(OUT / "v32-final-fit-gradients.json", dict(type_loss=val.item(), per_class=rows,
+               analytic_max_abs=float((analytic-z.grad.double()).abs().max())))
+
 def confirmation():
     folds = []
     ids = set()
@@ -221,6 +256,11 @@ def confirmation():
         ref = record["A"]
         assert ref == m["test_all"]
         trials = [record[f"B-{s}"] for s in range(1234,1254)]
+        for trial in trials:
+            cm = np.asarray(trial["metrics"]["confusion"])
+            np.testing.assert_array_equal(cm.sum(1), ref["support"])
+            np.testing.assert_allclose(np.mean(cm.diagonal()/cm.sum(1)), trial["metrics"]["recall"], rtol=0, atol=1e-14)
+            assert sum(ref["tp"]) + trial["gained"] - trial["lost"] == np.trace(cm)
         row = {}
         for k in ("precision","recall","f1"):
             values = np.array([r["metrics"][k] for r in trials])
@@ -232,17 +272,43 @@ def confirmation():
     deltas = [row["recall"]["delta"] for row in folds[1:]]
     write_json(OUT / "confirmation.json", dict(folds=folds, distinct_test_ids=len(ids),
               mean_delta_held_folds=float(np.mean(deltas)), all_four_positive=all(d>0 for d in deltas)))
+    def vi(x):
+        return f"{x:.5f}".replace(".", ",")
+    pilot = json.loads((OUT / "v32-fit-test-1.json").read_bytes())
+    assert set(pilot) == {"A", "B", "C", "recode"}
+    rows = ["# K* · HMDD v3.2 · Đầu vào đồ thị và dự đoán loại liên kết", "",
+            "Fold 1 gồm 6.284 cặp fit và 1.571 cặp test. Các nhánh dùng cùng nhãn scalar, khởi tạo, ID và 650 bước. P là tỷ lệ trúng loại, R là macro-recall và F1 là điều hòa hai số đó.", "",
+            "| Đầu vào từ đầu huấn luyện | R fit | P test | R test | F1 test | Cặp test đổi dự đoán so với gốc |",
+            "|---|---:|---:|---:|---:|---:|"]
+    names = dict(A="Mã gốc", B="Hoán vị mã test", C="Che cặp test", recode="Đổi thứ tự mã đồ thị theo SPLD")
+    for name, label in names.items():
+        x = pilot[name]
+        nums = [x["fit_all"]["recall"]] + [x["test_all"][k] for k in ("precision","recall","f1")]
+        rows.append("| " + " | ".join([label,*map(vi, nums),str(x["test_vs_A"]["changed"])]) + " |")
+    rows += ["", "Dùng lại checkpoint gốc trong từng fold. So sánh A với 20 hoán vị cùng trọng số, cùng vị trí các cặp test và cùng support. Mỗi fold có 1.571 cặp test riêng. Các fold 2–5 dùng để xác nhận chiều tác động.", "",
+             "| Fold | R fit gốc | R test gốc | R test trung bình sau hoán vị | R gốc trừ R hoán vị | Lượt có R thấp hơn gốc |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for i, row in enumerate(folds, 1):
+        r = row["recall"]
+        nums = [row["fit_recall"],r["original"],r["mean_permuted"],r["delta"]]
+        rows.append("| " + " | ".join([str(i),*map(vi,nums),str(r["lower"])+" / 20"]) + " |")
+    rows += ["", f"Độ giảm macro-recall trung bình trên bốn fold xác nhận là {vi(np.mean(deltas))}. Số fold có độ giảm dương là {sum(d>0 for d in deltas)}/4. Quy tắc đã khóa yêu cầu cả bốn hiệu dương.",
+             "", "Bảng 3 công bố macro-recall 0,9421. Đây là phép kiểm trên bản port năm loại, một seed và các fold đã khôi phục. Dữ liệu của lượt công bố vẫn chưa xác định.",
+             "", "[Giao thức](confirmation.md) · [Số liệu xác nhận](confirmation.json) · [Ma trận nhầm lẫn pilot](v32-fit-test-1.json)"]
+    (OUT / "KET_QUA.md").write_text("\n".join(rows)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("v20", "v32", "permutations", "summary", "intermediate", "constant", "confirmation"))
+    p.add_argument("action", choices=("v20", "v32", "permutations", "summary", "intermediate", "constant", "gradients", "confirmation"))
     p.add_argument("--fold", type=int, default=1)
     args = p.parse_args()
     if args.action == "intermediate":
         score_intermediate()
     elif args.action == "constant":
         constant_type_loss()
+    elif args.action == "gradients":
+        fit_gradients()
     elif args.action == "confirmation":
         confirmation()
     elif args.action == "summary":
