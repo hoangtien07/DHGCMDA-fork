@@ -932,3 +932,28 @@ Khi cạnh HGT còn nguyên, che hai đầu vào HGCN làm macro-recall giảm 0
 Chỉ xóa cạnh HGT vẫn cho **3/3 ô** trong dung sai ±0,1 của Bảng 3 v2.0, dù đã đổi 177 dự đoán. Precision ở tổ hợp đó là 0,485075, cao hơn biên dưới 0,4842 khoảng 0,000875. Chỉ dựng lại siêu đồ thị từ ma trận đã che làm cả ba ô ra ngoài dung sai. Kết quả định vị ảnh hưởng trực tiếp ở bước suy luận của C1. Thí nghiệm C trước đó mới đo tác động khi huấn luyện lại, và lần chạy của tác giả vẫn thiếu hiện vật để đối chiếu.
 
 Lệnh `.venv/Scripts/python -B paper_repro/check_c1_mask_components.py` dùng các checkpoint C1 cuối fold đã lưu cục bộ. Tệp điểm dương lưu đủ 1.340 ID cho tám tổ hợp để tính lại P/R/F1 theo từng fold. [Số liệu tám tổ hợp](../paper_repro/evidence/v20-pair-mask/components.json) · [Điểm và ID](../paper_repro/evidence/v20-pair-mask/component-scores.npz) · [Mã đối chứng](../paper_repro/check_c1_mask_components.py)
+
+### Bảng 3 v3.2 · cận Top-1 khi cho đổi thang điểm riêng từng loại
+
+Câu hỏi là liệu chỉ cần đổi cách so sánh năm kênh điểm của K*/T* mới có thể đạt Bảng 3. Giữ seed 1234, nhãn scalar đã chấm, 7.855 ID dương và năm fold gốc. Cho mỗi kênh một hàm tăng nghiêm ngặt bất kỳ, dùng chung cho mọi cặp trong fold, rồi lấy đúng một loại có điểm lớn nhất. Hàm được phép khác giữa các fold. Mở rộng thêm bằng cách thử đủ 120 phép gán năm kênh cho năm nhãn, kể cả cho phép mỗi fold chọn phép gán riêng. Không học hàm hay chọn điểm mới từ nhãn test.
+
+**Một trường hợp bắt buộc sai.** Trong K* fold 1, cặp ID (100, 66) có nhãn 2 và cặp (402, 105) có nhãn 4 (ID hai trục tính từ 0). Điểm kênh 2 của hai cặp lần lượt là 0,426758 và 0,779553. Điểm kênh 4 tương ứng là 0,085692 và 0,023018. Kênh 2 xếp cặp mang nhãn 4 cao hơn cặp mang nhãn 2, đồng thời kênh 4 xếp cặp mang nhãn 2 cao hơn cặp mang nhãn 4. Nếu sau biến đổi, kênh 2 thắng kênh 4 ở cặp thứ nhất thì nó cũng thắng nghiêm ngặt ở cặp thứ hai. Do đó ít nhất một trong hai dự đoán phải sai, kể cả khi có năm kênh để so.
+
+Ghép các trường hợp như trên thành nhóm hai cặp test không dùng lại ID trong fold. Với nhãn a,b và support tương ứng là nₐ,nᵦ, mỗi nhóm buộc mất ít nhất 1/[5 × max(nₐ,nᵦ)] macro-recall và 1/N tỷ lệ đoán đúng, với N là số cặp test của fold. Lấy trung bình điều hòa của hai cận P và R cho cận F1 từng fold, sau đó lấy trung bình đều năm fold. Cách ghép ưu tiên hai lớp có support nhỏ, rồi lấy matching hai phía lớn nhất trên các cặp chưa dùng. Một tập nhóm hợp lệ đã đủ để chứng minh cận; chưa xác định cực đại thực sự đạt được.
+
+| Trên cùng nhãn scalar và ID của K*/T* | Top-1 P | Macro-recall | Top-1 F1 |
+|---|---:|---:|---:|
+| Bảng 3 công bố | 0,79150 | 0,94210 | 0,86000 |
+| Biên dưới dung sai tuyệt đối 0,1 | 0,69150 | 0,84210 | 0,76000 |
+| K* quan sát | 0,27715 | 0,43216 | 0,33712 |
+| K* cận trên, tên kênh cố định | 0,66990 | 0,77063 | 0,71673 |
+| K* cận trên, cho hoán vị kênh trong từng fold | 0,67894 | 0,77063 | 0,71943 |
+| T* quan sát | 0,32438 | 0,45530 | 0,37869 |
+| T* cận trên, tên kênh cố định | 0,66659 | 0,76932 | 0,71427 |
+| T* cận trên, cho hoán vị kênh trong từng fold | 0,67792 | 0,76932 | 0,71777 |
+
+Các cận trong bảng làm tròn lên. Ở các dòng hoán vị, mỗi chỉ số còn được phép chọn ánh xạ thuận lợi riêng. Dù vậy, **mỗi chỉ số đều nằm ngoài dung sai**, kể cả khi nới thêm 0,00005 do làm tròn số công bố. Với tên kênh cố định, có 2.593 nhóm xung đột trên K* và 2.619 nhóm trên T*. ID, nhãn và recall quan sát đã đối chiếu với mười tệp điểm và hai bản completion. Kiểm độc lập từng nhóm đã lưu bằng chỉ số hàng và tính tổng tổn thất recall bằng phân số cho cùng cận.
+
+**Quyết định.** Khép hướng đổi tên kênh hoặc hiệu chỉnh thang điểm theo lớp trên các điểm này. Các kênh vẫn có khả năng phân biệt khác nhau: AUC một loại so với các loại còn lại trên cặp dương, trung bình đều năm fold, là 0,7947 / 0,7777 / 0,5647 / 0,6670 / 0,6871 trên K* và 0,8031 / 0,7830 / 0,5607 / 0,6799 / 0,7047 trên T* (circulation, epigenetics, target, genetics, tissue). Các AUC này chỉ mô tả thứ tự theo từng kênh. Cận trên áp dụng khi mỗi kênh giữ thứ tự điểm giữa các cặp. Một hàm trộn nhiều kênh, thay checkpoint, đổi nhãn hoặc mẫu số của lần công bố là các giả thuyết khác. Giao thức tác giả cho 0,9421 vẫn chưa xác định.
+
+Lệnh `.venv/Scripts/python -B paper_repro/check_v32_score_order.py` đọc điểm đã lưu. [Cận từng fold và từng chỉ số](../paper_repro/evidence/table3-v32/score-order-bounds.json) · [Chỉ số hàng của các nhóm xung đột](../paper_repro/evidence/table3-v32/score-order-witnesses.npz) · [Mã kiểm](../paper_repro/check_v32_score_order.py)
