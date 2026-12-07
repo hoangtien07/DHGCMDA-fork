@@ -842,3 +842,26 @@ Mỗi fold dùng cùng điểm và giữ nguyên ID có nhãn trong nguồn so s
 **Quyết định.** Khép giả thuyết rằng chỉ lọc lại bậc hoặc đổi giữa hai nguồn nhãn khi chấm là đủ để đạt recall 0,9421 trên các dự đoán K*/T* này. Không huấn luyện lại chỉ vì một ô sai khác. Hướng dữ liệu còn khả năng giải thích giao thức là xác định điều kiện chọn 411 miRNA và 271 bệnh từ tập ban đầu mà không dùng sẵn danh sách SPLD. Quy tắc bậc ≥ 2 riêng lẻ chưa làm được việc đó.
 
 Chạy `.venv/Scripts/python -B paper_repro/check_v32_degree_cohort.py`. [Số liệu từng cách lọc và từng fold](../paper_repro/evidence/table3-v32/degree-cohort.json) · [Mã so khớp và chấm](../paper_repro/check_v32_degree_cohort.py)
+
+### 07/12/2026 · Nguồn thứ tự ID và giới hạn của phép lọc theo bậc trên v3.2
+
+**Thứ tự đã tái hiện được khi biết tên.** Trong `faithful_repro/lit/cuilab_old/alldata.txt`, lấy lần xuất hiện đầu tiên của mỗi tên sau khi bỏ khoảng trắng hai đầu và chuẩn hóa hoa/thường. Giữ các tên thuộc SPLD cho đúng 411/411 vị trí miRNA và 271/271 vị trí bệnh. Tên cuối cùng của hai trục xuất hiện ở hạng 602 và 882 trong nguồn. Bản `alldata_bak210505.txt` cho cùng kết quả. Trên hai trục này, cả hai bản có đủ 11.748 bộ ba và cùng dư một bộ ba hsa-mir-93 / Prolactinoma / tissue. Với `v3_alldata.txt`, kết quả tương ứng là 3/411 và 5/266 vị trí trùng khi so trong số tên hiện diện, thiếu thêm 5 tên bệnh. Thứ tự cung cấp bằng chứng để chọn bản dữ liệu cho nghiên cứu tiếp. Phép so này dùng danh sách tên đích.
+
+**Tự chọn tên từ nguồn thô.** Dùng năm loại thực nghiệm, danh sách miRNA từ nguồn đã tái dựng MISIM 2.0, tên chuẩn MeSH-C năm 2022 và một biến thể cho phép tên HMDD khớp qua từ điển UI đã lưu. Với biến thể sau, chỉ cần một heading ánh xạ thuộc C để tên gốc đủ điều kiện; giữ nguyên ID tên HMDD khi đếm. Mỗi ô dưới đây ghi số ID hoặc bộ ba trùng SPLD trên tổng số do quy tắc chọn. Ba hàng đầu đều lọc đồng thời hai trục sau khi áp dụng danh mục. Danh sách đích chỉ được dùng khi chấm các phương án này. [Giao thức và Bảng 1 của SPLD](https://academic.oup.com/bib/article/23/6/bbac390/6720405)
+
+| Quy tắc | miRNA trùng / chọn | Bệnh trùng / chọn | Bộ ba trùng / chọn |
+|---|---:|---:|---:|
+| Tên chuẩn MeSH-C, bậc bộ ba ≥ 3 một lượt | 389 / 488 | 206 / 232 | 8.883 / 9.564 |
+| Thêm ánh xạ tên, bậc bộ ba ≥ 3 một lượt | 409 / 598 | 262 / 437 | 11.367 / 16.763 |
+| Thêm ánh xạ tên, bậc bộ ba ≥ 2 một lượt | 411 / 738 | 262 / 507 | 11.370 / 17.173 |
+| Bản xấp xỉ cũ trên nguồn có tiền tố, ngưỡng 4/7 | 320 / 406 | 173 / 266 | 8.467 / 11.970 |
+
+**Vì sao riêng từ điển bệnh không thể giải quyết sai khác này.** Cố ý cấp đúng 271 tên bệnh SPLD, giữ các miRNA thuộc MISIM và lặp phép loại nút có dưới 3 láng giềng phân biệt đến khi ổn định. Còn 271 bệnh và 529 miRNA. Trong đó 401 miRNA thuộc SPLD và **128 miRNA nằm ngoài SPLD**. Ví dụ, hsa-mir-1202 vẫn có ba bệnh trong đồ thị cuối gồm carcinoma, hepatocellular; glioma; ovarian neoplasms. Hai cách tính riêng bằng tập bộ ba và ma trận kề boolean cho cùng tập cặp.
+
+Mọi nút trong đồ thị cuối đều có ít nhất ba láng giềng ngay trong đồ thị đó. Mở rộng danh mục bệnh mà vẫn giữ 271 bệnh đích chỉ có thể thêm cạnh. Đếm theo bộ ba thay cho cặp, giảm ngưỡng xuống 2 hoặc dừng sau một lượt cũng giữ toàn bộ đồ thị con này. Vì vậy **128 là cận dưới cho số miRNA dư** trên nguồn CUILab không tiền tố, với danh mục MISIM đã dùng, cùng cách giữ ID và cạnh. Một bộ lọc loại cả tên bệnh đích đã sai ngay ở trục bệnh. Nếu gộp ID, đổi nguồn cạnh hoặc áp thêm tiêu chí chọn miRNA, cận này cần được tính lại.
+
+**Hai tiêu chí bổ sung đã kiểm.** Cả 411 miRNA SPLD đều hiện diện trong `circulation.txt`. Thêm điều kiện này trước phép kiểm với 271 bệnh thật vẫn còn 62 miRNA ngoài đích trong đồ thị cuối. Yêu cầu tên phải khớp nguyên dạng một tiền chất miRBase v22 lại loại 71/411 tên đích ngay trước bước đếm bậc. Giới hạn này áp dụng cho đối chiếu tên trực tiếp; quy đổi họ miRNA sang các locus là giả thuyết riêng. [Phiên bản miRBaseConverter dùng cho đối chiếu](https://github.com/taoshengxu/miRBaseConverter/tree/78153c95bd3547ac1e115e43a240371dc7b3adcd)
+
+**Quyết định nghiên cứu.** Bảng 1 SPLD ghi 11.182 bộ ba cho v3.2-2 và 11.748 cho v3.2-3. Nếu cả hai xuất phát từ cùng tập cạnh, cùng cách đếm và chỉ tăng ngưỡng từ 2 lên 3 thì tập sau phải là tập con của tập trước. Số công bố tăng 566. Chưa xác định được điều kiện nào khác nhau hoặc liệu bảng có sai số ghi chép. Dùng tensor SPLD đã phục hồi cho các phép chấm cần đúng ID. Chỉ mở tiếp nhánh dựng cohort từ thô khi có một nguồn đầu vào, danh sách ID trung gian hoặc quy tắc ánh xạ miRNA có căn cứ để thử trên cả tên giữ và tên loại. Kết quả này không ước lượng recall của DHGCMDA. [Bảng 1 và mô tả hai tập](https://academic.oup.com/bib/article/23/6/bbac390/6720405)
+
+Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/check_v32_axis_selection.py <R/sysdata.rda>` với thư viện `rdata` và archive miRBaseConverter đã khóa như phần S4. [Số liệu và danh sách 128 miRNA kèm từng bệnh](../paper_repro/evidence/table3-v32/axis-selection.json) · [Mã đối chiếu](../paper_repro/check_v32_axis_selection.py)

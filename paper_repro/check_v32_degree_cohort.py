@@ -10,7 +10,7 @@ from v32_runs import top1_five_types
 ROOT = HERE.parent
 
 
-def prune(triples, count_types, iterative):
+def prune(triples, count_types, iterative, minimum=2):
     current = triples
     while True:
         edges = current if count_types else {(m, d) for m, d, _ in current}
@@ -18,7 +18,7 @@ def prune(triples, count_types, iterative):
         for edge in edges:
             mir[edge[0]] += 1
             dis[edge[1]] += 1
-        kept = {t for t in current if mir[t[0]] >= 2 and dis[t[1]] >= 2}
+        kept = {t for t in current if mir[t[0]] >= minimum and dis[t[1]] >= minimum}
         if not iterative or kept == current:
             return kept
         current = kept
