@@ -896,3 +896,20 @@ So ba phép đo trên cùng ID. A dùng release nguyên bản. B dùng trọng s
 Quyết định mở rộng được đặt trước khi đọc kết quả C. Chạy đủ năm fold nếu A và C khác trạng thái trong/ngoài dung sai ±0,1 ở bất kỳ ô P/R/F1 nào của Bảng 3 v2.0, hoặc nếu độ lớn chênh lệch macro-recall đạt 0,05 trên fold 1. Ngưỡng 0,05 là lựa chọn nghiên cứu của lần thử này, bằng một nửa dung sai đã dùng. Giá trị fold 1 chỉ dùng quyết định có đo tiếp. Khi mở rộng, báo trung bình đều năm fold và báo chiều tác động ở bốn fold còn lại.
 
 **Fold 1.** Điểm A khớp kho lưu cho toàn bộ 268 cặp dương và 33.854 cặp chưa ghi nhận. Macro-recall A/B/C lần lượt là 0,60590 / 0,38910 / 0,55973. F1 là 0,52946 / 0,32556 / 0,49054. Dung sai của F1 công bố 0,5970 có biên dưới 0,4970, nên kết quả A và C ở hai phía của biên. Đây là lý do mở rộng theo giao thức đã khóa tại commit `f130057`. Đổi nhãn nguồn của cả 268 cặp test trước khi che cho cùng đầu vào, loss 19,17860794 và cùng trạng thái trọng số sau bước AdamW đầu tiên. [Kết quả fold 1](../paper_repro/evidence/v20-pair-mask/summary-1.json)
+
+**Kết quả đủ năm fold.** Chấm 1.340 cặp dương phân biệt, 268 cặp mỗi fold. Bảng lấy trung bình đều năm fold, gồm cả F1 tính riêng trong từng fold. Cột cuối đếm các ô P/R/F1 có sai lệch tuyệt đối tối đa 0,1 so với hàng DHGCMDA ở Bảng 3.
+
+| HMDD v2.0 | Top-1 P | Macro-recall | Top-1 F1 | Số ô trong dung sai |
+|---|---:|---:|---:|---:|
+| Bảng 3 công bố | 0,58420 | 0,63410 | 0,59700 | — |
+| A · C1 gốc | 0,50896 | 0,60245 | 0,55145 | 3/3 |
+| B · Che ở suy luận, dùng trọng số A | 0,35970 | 0,43022 | 0,39109 | 0/3 |
+| C · Che từ đầu huấn luyện đến suy luận | 0,45149 | 0,54384 | 0,49324 | 1/3 (recall) |
+
+So C với A, macro-recall giảm 0,05861 và F1 giảm 0,05821. Cả hai chỉ số đều giảm trên **5/5 fold**. Khi chỉ lấy bốn fold sau quyết định mở rộng, mức giảm lần lượt là 0,06173 và 0,06303. Có 458 cặp đổi dự đoán, gồm 195 cặp đúng thành sai, 118 sai thành đúng và 145 sai thành loại sai khác. Theo thứ tự mã 1–4 của release, recall trung bình theo fold đổi từ 0,65970 / 0,78970 / 0,65847 / 0,30193 sang 0,51980 / 0,74240 / 0,65778 / 0,25536. Mã 1 giảm nhiều nhất, mã 3 gần như giữ nguyên. Mã số giữ cách đọc của release vì còn nghi vấn về tên sinh học của mã 3 và 4.
+
+So B với A, macro-recall giảm 0,17223. Huấn luyện lại trong điều kiện đã che (C so với B) tăng macro-recall 0,11362. Vì vậy dùng trực tiếp mức giảm A→B để ước lượng mức giảm của mô hình đã huấn luyện với đồ thị che sẽ phóng đại hiệu ứng trên cấu hình này. C thấp hơn F1 công bố 0,10376, tức thấp hơn biên chấp nhận 0,4970 thêm 0,00376. Khoảng cách P là 0,13271 và khoảng cách recall là 0,09026.
+
+**Phạm vi.** C loại 268 ô khỏi 1.498 cặp dương mỗi fold. Còn 1.230 cặp trên đồ thị, gồm 1.072 cặp fit và 158 cặp ngoài phần CV này. Bốn ma trận tương đồng đóng gói và các hằng số trọng số lớp của release vẫn được dùng. Trong loss tương phản, các ô vừa che đi vào mẫu số dành cho ô 0. Đó là một phần của tác động khi áp dụng cách che này cho C1. Nghiên cứu đo tác động trên C1 seed 1234 ở cùng phân hoạch; việc tác giả dùng đầu vào nào khi lập Bảng 3 vẫn chưa được xác định.
+
+Cả năm lần kiểm thay nhãn test đều khớp loss, đầu vào forward và trạng thái sau cập nhật đầu. A khớp điểm release theo từng ID ở cả năm fold. Tính độc lập TP/support từ điểm của cả 15 lượt, dùng phân số cho P/R/F1, cho sai số dưới 10⁻¹⁵ so với bảng tổng hợp. Chạy `.venv/Scripts/python -B paper_repro/check_c1_pair_mask.py summary --fold 5` để đọc kết quả từ điểm đã lưu. [Kết quả từng fold, từng mã lớp và chuyển đúng/sai](../paper_repro/evidence/v20-pair-mask/summary-5.json) · [Mã phép thử](../paper_repro/check_c1_pair_mask.py)
