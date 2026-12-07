@@ -1,0 +1,7 @@
+# Bảng 4 · cách lấy mẫu bộ ba chưa ghi nhận
+
+Khóa trước khi mở kết quả đối chiếu mới. Dùng R4 seed 1234 ở `7e23a8e`, cả năm fold của v2.0 và v3.2. Giữ toàn bộ mẫu dương test, điểm, epoch và mô hình trong fold. Bài mô tả chia dương theo bộ ba rồi ghép 1:1 với các bộ ba chưa ghi nhận được chọn ngẫu nhiên. Tỷ lệ 1:1 tự nó chưa cho biết có loại các bộ ba mà cặp đã có một loại khác hay không. [Bản xuất bản, Evaluation settings](https://link.springer.com/article/10.1186/s12859-026-06436-w)
+
+Chỉ tiêu chính là ROC-AUC, tính xác suất điểm dương thắng điểm âm, hòa được nửa điểm. Đối với từng lượt trong 11 lượt đã lưu (lượt chính và 10 lượt bổ sung), kiểm toàn bộ ID âm là bộ ba chưa ghi nhận. Chia riêng mẫu âm thành hai nhóm dựa trên tensor nhãn toàn tập: cặp chưa có bất kỳ loại nào, hoặc cặp đã có loại khác. Giữ nguyên tất cả điểm dương khi tính hai AUC có điều kiện. Khi lọc chỉ nhóm thứ nhất, coi mỗi lớp có cùng tổng trọng số để so thêm AUPR hình thang và F1 theo ngưỡng validation với số R4 trung bình của mười lượt bổ sung. Bộ nhãn toàn tập ở đây xác định tập ứng viên dùng để chấm.
+
+Với mỗi fold, báo AUC tốt nhất khi chọn một trong 11 lượt gốc và AUC tốt nhất khi còn cho phép đổi tỷ trọng giữa hai nhóm âm trong lượt. Mỗi điểm âm trong cùng nhóm vẫn có cùng trọng số. Nhóm rỗng không được chọn. Cận năm fold là trung bình đều của năm cực đại. Đối chiếu với cả số AUC công bố đến độ chính xác bốn chữ số và dung sai 0,1. Chỉ diễn giải cận trong phạm vi ID và điểm đã lưu. Kiểm qua cách đếm thứ hạng và scorer ROC độc lập.
