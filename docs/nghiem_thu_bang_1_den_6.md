@@ -622,3 +622,24 @@ Sau khi gộp tên bệnh cùng đề mục, 1.408 ID test tương ứng 1.401 l
 **Phạm vi kết luận.** MISIM gốc cho recall cao hơn trên fold này. Phép thử đo cả ảnh hưởng qua các miRNA dùng chung ma trận và qua huấn luyện lại. Quy tắc gộp tên bệnh, GIP tính trên toàn bộ cặp và đồ thị của K* giới hạn việc quy chênh lệch riêng cho thông tin test. Số của Bảng 3 v3.2 là trung bình nhiều fold theo giao thức tác giả chưa xác định. Một fold K* chưa đủ để kết luận về trung bình đó.
 
 Lệnh `.venv/Scripts/python -B paper_repro/check_v32_misim_fold.py compare` chấm lại từ các tệp đã lưu. Để dựng lại từ đầu trong môi trường Windows CPU đã khóa, chạy cùng script lần lượt với `matrix --cache <thư_mục_cache>`, `control`, `masked`, rồi `compare`.
+
+### Cận đối chiếu Bảng 3 v3.2 sau fold 1 loại nguồn MISIM
+
+Giữ nguyên 1.571 dự đoán sau loại nguồn ở fold 1, cùng nhãn scalar, scorer và trọng số đều cho năm fold. Dù bốn fold còn lại có recall bằng 1, trung bình năm fold chỉ đạt **0,89189**. Nếu giữ kết quả fold 1 của K* gốc thay cho kết quả sau loại nguồn, cận tương ứng là **0,89497**. Cả hai cận đều loại khả năng khớp 0,9421 đến bốn chữ số trong điều kiện này.
+
+Để vào dung sai tuyệt đối 0,1 (recall ≥ 0,8421), bốn fold còn lại phải đạt recall trung bình ít nhất **0,93777**. So với các loại đứng đầu lưu ở K* gốc trên cùng 6.284 cặp của fold 2–5, cần đổi tối thiểu **3.741** dự đoán. Một lần sửa sai thành đúng của lớp có support (s) làm tăng recall trung bình năm fold đúng (1/(25s)). Vì vậy có thể ưu tiên sửa ở lớp có support thấp nhất trước để đạt cận. Với 3.740 thay đổi thuận lợi nhất, recall vẫn chỉ đạt 0,842063. Với 3.741 thay đổi, bộ dự đoán dựng bằng nhãn thật đạt P/R/F1 **0,75302 / 0,84212 / 0,79153**, đủ cả ba ô trong dung sai. Nếu nới biên dưới tới 0,84205 để tính cả làm tròn, số thay đổi tối thiểu là 3.740. Tối ưu nguyên độc lập trên 20 nhóm fold–lớp cho cùng hai số tối thiểu. Đây là phép dựng dùng nhãn để tìm giới hạn; chưa phải số đo của mô hình trên bốn fold.
+
+Từ các cận này, fold 2 cần đạt ít nhất **0,7508104671** kể cả khi ba fold cuối đều đúng hoàn toàn và có nới biên làm tròn. Đã khóa điều kiện dừng này tại `339614b` trước huấn luyện fold 2. Lệnh tái kiểm là `.venv/Scripts/python -B paper_repro/bound_v32_misim_recall.py`. [Số đếm và phép dựng](../paper_repro/evidence/v32-misim-fold1/recall-bound.json) · [Giao thức fold 2](../paper_repro/evidence/v32-misim-fold2/protocol.md)
+
+### Quyết định sau fold 2 loại nguồn MISIM, ngày 07/12/2026
+
+**Dừng nhánh K* loại liên kết test khỏi MISIM để giải thích Bảng 3 v3.2.** Macro-recall sau loại nguồn đạt **0,45944** ở fold 1 và **0,40503** ở fold 2 trên tổng cộng 3.142 ID dương phân biệt. Dù recall ở cả ba fold còn lại bằng 1, trung bình đều năm fold tối đa là **(0,45943953 + 0,40503007 + 3)/5 = 0,77289392**. Cận này thấp hơn số công bố 0,9421 ít nhất **0,16921** và thấp hơn cả ngưỡng đã nới do làm tròn 0,84205. Phép kiểm độc lập từ các ID và phân số TP/support xác nhận cùng cận. Điều kiện dừng áp dụng cho hai fold, cách khởi tạo ghép cặp và scorer scalar đã khóa. [Quyết định dạng phân số](../paper_repro/evidence/v32-misim-fold2/decision.json)
+
+| Fold | Recall K* gốc | Recall sau loại | Hiệu số | Cặp đổi loại / 1.571 |
+|---|---:|---:|---:|---:|
+| 1 | 0,47487 | 0,45944 | −0,01543 | 202 |
+| 2 | 0,39413 | 0,40503 | +0,01090 | 191 |
+
+Fold 2 loại **1.391 liên kết nguồn** tương ứng **1.399 ID test**. Có 43 ID dương fit cùng miRNA và cùng đề mục với liên kết nguồn bị loại. Hai nhánh chạy đủ 650 bước; khởi tạo, ID và nhãn khớp, chỉ MISIM và ma trận tích hợp dẫn xuất thay đổi. Đối chứng tái sinh từng byte sáu mảng K* và khớp các thành phần loss tại 14/14 mốc log. Một lượt lấy trạng thái fold 1 bị ngắt sau epoch 200; chỉ trạng thái của lượt hoàn tất và khớp kho gốc được dùng cho fold 2. Khi loại nguồn, fold 2 có 56 cặp chuyển sai → đúng, 35 đúng → sai và 100 chuyển sang loại sai khác. P/F1 tăng từ 0,21897 / 0,28153 lên 0,23234 / 0,29529. Việc loại nguồn có hiệu ứng ngược chiều giữa hai fold. Cận trên đủ để dừng phép thử dung sai, còn hiệu ứng trung bình thực tế trên năm fold chưa được đo. [Bảng số theo nhóm và lớp](../paper_repro/evidence/v32-misim-fold2/paired.json)
+
+Để chấm lại từ điểm lưu, chạy `.venv/Scripts/python -B paper_repro/check_v32_misim_fold.py compare --fold 2` rồi `.venv/Scripts/python -B paper_repro/bound_v32_misim_recall.py --after-fold2`. Để huấn luyện lại fold 2, dùng cùng script MISIM với chế độ `matrix --fold 2 --cache <thư_mục_cache>`, `control --fold 2` và `masked --fold 2`. Trạng thái RNG sau fold 1 đã lưu trong Git; chế độ `boundary` tái tạo từ đối chứng gốc.

@@ -1,11 +1,12 @@
 """Bound Table 3 scalar recall after fixing the source-deleted K* fold 1."""
 import io
 import json
+import argparse
 from fractions import Fraction
 
 import numpy as np
 
-from audit_release import git
+from audit_release import HERE, git
 from v32_runs import top1_five_types
 
 REV = "86bdbdab79049466ca79c04867a9c2542974fad9"
@@ -84,5 +85,33 @@ def run():
     return out
 
 
+def after_fold2():
+    measured = []
+    seen = set()
+    for fold in (1, 2):
+        directory = HERE / f"evidence/v32-misim-fold{fold}"
+        checked = json.loads((directory / "paired.json").read_bytes())["groups"]["all"]
+        with np.load(directory / "masked-scores.npz") as data:
+            ids = set(map(tuple, data["test_pos"]))
+            assert seen.isdisjoint(ids) and len(ids) == 1571
+            seen.update(ids)
+            y = data["truth_pos"]
+            pred = 1 + data["score_pos"][:, 1:].argmax(axis=1)
+            counts = [int(np.count_nonzero(y == k)) for k in range(1, 6)]
+            hits = [int(np.count_nonzero((y == k) & (pred == k))) for k in range(1, 6)]
+            assert counts == checked["support"] and hits == checked["masked_tp"]
+            measured.append(metrics(counts, hits))
+    maximum = [(a + b + 3)/5 for a,b in zip(*measured, strict=True)]
+    ceiling = maximum[1]
+    return dict(fixed_folds=[1,2], tested_pairs=len(seen), masked_recall=[float(row[1]) for row in measured],
+                max_mean_recall=float(ceiling), max_mean_recall_fraction=str(ceiling),
+                smallest_gap_to_published=float(TARGET[1]-ceiling),
+                minimum_remaining_mean_for_rounding_tolerance=float((5*Fraction("0.84205")-measured[0][1]-measured[1][1])/3),
+                outside_tolerance_including_rounding=ceiling < Fraction("0.84205"))
+
+
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--after-fold2", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(after_fold2() if args.after_fold2 else run(), indent=2))
