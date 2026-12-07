@@ -6,9 +6,11 @@ Tái chạy mã phát hành DHGCMDA trên HMDD v2.0 và port năm loại trên M
 
 ## 2. Tái hiện Bảng 3 và Bảng 4
 
-Mã phát hành `06f9ba3eed92e334d9a2b8003fc06d83596e5614`. Kết luận G3 `far`.
+Mã phát hành `06f9ba3eed92e334d9a2b8003fc06d83596e5614`. Quyết định lịch sử G3 là `far`. G3 đã dùng đầu ra tồn tại để đối chiếu T* với Bảng 3 v3.2.
 
-| Run | AUC | AUPR | F1 nhị phân | Precision | Recall |
+Điểm phát hiện cặp có liên kết, tính từ kênh tồn tại.
+
+| Run | AUC | AUPR | F1 | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | c1-cpu | 0.9739 | 0.9672 | 0.9289 | 0.9045 | 0.9557 |
 | c2-cpu | 0.9631 | 0.9551 | 0.9105 | 0.8826 | 0.9418 |
@@ -16,12 +18,21 @@ Mã phát hành `06f9ba3eed92e334d9a2b8003fc06d83596e5614`. Kết luận G3 `far
 | v32-K_star-1234-cpu | 0.8861 | 0.8893 | 0.8097 | 0.7817 | 0.8403 |
 | v32-T_star-1234-cpu | 0.8713 | 0.8755 | 0.7952 | 0.7608 | 0.8343 |
 
+Bảng 3 v3.2 chấm loại liên kết. Trên 7.855 cặp test của mỗi cấu hình chuẩn, lấy argmax năm kênh loại. Trong mỗi fold, P là tỷ lệ đoán trúng, R là trung bình recall theo lớp hiện diện và F1 là trung bình điều hòa của P và R. Lấy trung bình đều năm fold.
+
+| Nguồn | Top-1 P | Top-1 R | Top-1 F1 | ΔR so với Bảng 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Bảng 3 v3.2 | 0.7915 | 0.9421 | 0.8600 | — |
+| v32-K_star-1234-cpu | 0.2771 | 0.4322 | 0.3371 | -0.5099 |
+| v32-T_star-1234-cpu | 0.3244 | 0.4553 | 0.3787 | -0.4868 |
+
+Các đối chiếu hiệu chuẩn lịch sử dưới đây giữ cách đọc cột của G2/G3. Hai dòng Bảng 4 dùng điểm tồn tại theo cặp. Phép tái hiện Bảng 4 theo bộ ba được báo cáo riêng trong [nghiệm thu](../../../docs/nghiem_thu_bang_1_den_6.md).
+
 | Đối chiếu | Sai lệch có dấu |
 | --- | --- |
 | v2.0 Bảng 4 | auc +0.0001, aupr +0.0003, f1 +0.0011 |
 | v2.0 Bảng 3 | top1_precision -0.0282, top1_recall -0.0089, top1_f1 -0.0086 |
 | v3.2 Bảng 4 | auc -0.0410, aupr -0.0288, f1 -0.0577 |
-| v3.2 Bảng 3 | precision -0.0307, recall -0.1078, f1 -0.0648 |
 
 Chênh lệch C3 − C1 khi đổi seed, tính trên cùng cách chia fold của mã phát hành.
 

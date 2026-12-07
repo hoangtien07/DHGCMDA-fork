@@ -7,7 +7,7 @@ from statistics import mean, stdev
 
 from clean_protocol import DATASETS, RUNS
 from prepare_v32 import DATASET
-from v32_runs import run_name
+from v32_runs import TABLE3, run_name
 
 
 def read(path):
@@ -35,8 +35,10 @@ def main():
         "Tái chạy mã phát hành DHGCMDA trên HMDD v2.0 và port năm loại trên MDAv3.2-3. "
         "Giao thức đánh giá có kiểm soát dùng cùng các cặp fit, validation và test cho mọi phương pháp.", "",
         "## 2. Tái hiện Bảng 3 và Bảng 4", "",
-        f"Mã phát hành `{calibration['release']}`. Kết luận G3 `{decision['status']}`.", "",
-        "| Run | AUC | AUPR | F1 nhị phân | Precision | Recall |", "| --- | ---: | ---: | ---: | ---: | ---: |",
+        f"Mã phát hành `{calibration['release']}`. Quyết định lịch sử G3 là `{decision['status']}`. "
+        "G3 đã dùng đầu ra tồn tại để đối chiếu T* với Bảng 3 v3.2.", "",
+        "Điểm phát hiện cặp có liên kết, tính từ kênh tồn tại.", "",
+        "| Run | AUC | AUPR | F1 | Precision | Recall |", "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     expected = [f"c{n}-{device}" for n in range(1, 4)]
     expected.extend([run_name(profile, 1234, device) for profile in ("K_star", "T_star")])
@@ -44,11 +46,25 @@ def main():
     for name in expected + optional:
         metrics = rescored[name]["binary_author_evaluation"]
         lines.append(row(name, metrics, ("auc", "aupr", "f1", "precision", "recall")))
-    lines.extend(["", "| Đối chiếu | Sai lệch có dấu |", "| --- | --- |"])
+    lines.extend(["", "Bảng 3 v3.2 chấm loại liên kết. Trên 7.855 cặp test của mỗi cấu hình chuẩn, "
+                  "lấy argmax năm kênh loại. Trong mỗi fold, P là tỷ lệ đoán trúng, R là trung bình recall "
+                  "theo lớp hiện diện và F1 là trung bình điều hòa của P và R. Lấy trung bình đều năm fold.", "",
+                  "| Nguồn | Top-1 P | Top-1 R | Top-1 F1 | ΔR so với Bảng 3 |",
+                  "| --- | ---: | ---: | ---: | ---: |"])
+    target = {k: v[0] for k, v in TABLE3.items()}
+    lines.append(row("Bảng 3 v3.2", target, ("precision", "recall", "f1")) + " — |")
+    for profile in ("K_star", "T_star"):
+        name = run_name(profile, 1234, device)
+        values = rescored[name]["mean"]
+        lines.append(f"| {name} | {values['top1_precision']:.4f} | {values['top1_recall']:.4f} | "
+                     f"{values['top1_f1']:.4f} | {values['top1_recall'] - target['recall']:+.4f} |")
+    lines.extend(["", "Các đối chiếu hiệu chuẩn lịch sử dưới đây giữ cách đọc cột của G2/G3. "
+                  "Hai dòng Bảng 4 dùng điểm tồn tại theo cặp. Phép tái hiện Bảng 4 theo bộ ba "
+                  "được báo cáo riêng trong [nghiệm thu](../../../docs/nghiem_thu_bang_1_den_6.md).", "",
+                  "| Đối chiếu | Sai lệch có dấu |", "| --- | --- |"])
     for label, metrics in (("v2.0 Bảng 4", calibration["g2"]["delta"]),
                            ("v2.0 Bảng 3", calibration["c2_table3_delta"]),
-                           ("v3.2 Bảng 4", decision["table4_K_star"]["delta"]),
-                           ("v3.2 Bảng 3", decision["table3_T_star"]["delta"])):
+                           ("v3.2 Bảng 4", decision["table4_K_star"]["delta"])):
         delta = ", ".join(f"{key} {value:+.4f}" for key, value in metrics.items())
         lines.append(f"| {label} | {delta} |")
 
