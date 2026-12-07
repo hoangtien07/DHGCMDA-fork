@@ -1058,3 +1058,14 @@ Cùng fold 1, seed huấn luyện 1234, giữ cố định toàn bộ nhãn ch�
 | Hoán vị | Cùng hoán vị đã huấn luyện | 0,27689 | 0,41860 | 0,33331 | 10 |
 
 Với trọng số A, chuyển từ mã gốc sang hoán vị làm macro-recall giảm 0,05306. Với trạng thái cuối B, cùng chuyển đổi làm tăng 0,02709. Riêng trên B, 19 hoán vị khác (seed 1235–1253) cho recall 0,37160–0,42277, trung bình 0,39005. Hoán vị dùng khi huấn luyện cao hơn 18/19 lượt này. Phép đối chiếu bổ sung có tính thăm dò, dùng chung checkpoint và tập test. Trên 389 cặp chỉ mang target, so A/A với B/B có 3 cặp được sửa, 14 cặp mất dự đoán đúng và 102 cặp chuyển giữa hai loại sai. Kết quả cho thấy sự phụ thuộc giữa trạng thái huấn luyện và cách biểu diễn đồ thị khi suy luận trên fold này. Đường huấn luyện tạo ra cả trọng số lẫn các cạnh tương đồng HGT cuối. Phép đo chưa tách riêng hai thành phần ấy và chưa xác định cách lập Bảng 3 của tác giả. [Bốn phép đo, số chuyển theo ID và 19 hoán vị](../paper_repro/evidence/type-graph/v32-crossover-B.json) · [Điểm fit và test của B](../paper_repro/evidence/type-graph/fold1-B.npz)
+
+**Tách trọng số và đồ thị HGT cuối trong cùng pilot.** Chấm đủ tám tổ hợp giữa bộ trọng số A/B, đồ thị tương đồng HGT cuối A/B và ma trận loại đầu vào gốc/hoán vị. Hai chiều cạnh liên kết có cùng 8.735 tọa độ và đặc trưng nút bằng nhau; thuộc tính cạnh liên kết được đặt lại theo ma trận đang chấm. Các đồ thị thật sự khác nhau. Ở miRNA, A và B có lần lượt 16.928 và 17.882 cạnh tương đồng có hướng, chung 10.468. Ở bệnh, hai số là 736 và 774, chung 218.
+
+| Trọng số | Đồ thị tương đồng HGT | Recall với mã gốc | Recall với mã hoán vị |
+|---|---|---:|---:|
+| A | A | 0,47487 | 0,42181 |
+| A | B | 0,46922 | 0,42278 |
+| B | A | 0,39868 | 0,42967 |
+| B | B | 0,39151 | 0,41860 |
+
+Với trọng số A, mã gốc cho recall cao hơn ở cả hai đồ thị; với trọng số B, cùng hoán vị đã dùng trong huấn luyện cho recall cao hơn ở cả hai đồ thị. Chỉ đổi đồ thị tương đồng làm 75–93/1.571 cặp đổi dự đoán tùy điều kiện, hiệu recall tuyệt đối lớn nhất 0,01108. Chiều tác động của mã ở suy luận đi cùng bộ trọng số trong bốn so sánh này. Lịch sử cập nhật HGT trong huấn luyện vẫn có thể ảnh hưởng qua chính trọng số đã học. [Số liệu tám tổ hợp](../paper_repro/evidence/type-graph/v32-crossover-B.json)

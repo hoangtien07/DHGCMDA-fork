@@ -72,8 +72,22 @@ def inference(version, number, permutations_only=False, crossover=False):
         assert metrics(y, ab) == previous["B-1234"]["metrics"]
         state = torch.load(CACHE / "resume-1-B.pt", weights_only=False, map_location="cpu")
         assert state["epoch"] == 650 and state["identity"][1] == digest(shuffled)
+        graph_a = graph
+        graph_b = state["graph"]
+        edge_counts = {}
+        assert graph_a.edge_types == graph_b.edge_types and graph_a.node_types == graph_b.node_types
+        for name in graph_a.node_types:
+            assert torch.equal(graph_a[name].x, graph_b[name].x)
+        for relation in graph_a.edge_types:
+            if relation[1] == "associates":
+                assert torch.equal(graph_a[relation].edge_index, graph_b[relation].edge_index)
+            else:
+                assert relation[1] == "similar"
+                left, right = (set(map(tuple,g[relation].edge_index.T.tolist())) for g in (graph_a, graph_b))
+                edge_counts[relation[0]] = dict(A=len(left), B=len(right), common=len(left & right))
+        graph = graph_b
+        aba, abb = compute(matrix)[3], compute(shuffled)[3]
         model.load_state_dict(state["model"])
-        graph = state["graph"]
         verify_graph(graph, shuffled)
         _, _, plain_y, ba, _ = compute(matrix)
         _, _, perm_y, bb, bb_neg = compute(shuffled)
@@ -90,7 +104,11 @@ def inference(version, number, permutations_only=False, crossover=False):
             _, _, alt_y, alt, _ = compute(edit_matrix(matrix, ids, "B", seed))
             np.testing.assert_array_equal(alt_y, y)
             fresh.append(dict(seed=seed, metrics=metrics(y,alt)))
-        write_crossover(ids.numpy(), y, {"AA":orig, "AB":ab, "BA":ba, "BB":bb}, fresh)
+        graph = graph_a
+        baa, bab = compute(matrix)[3], compute(shuffled)[3]
+        write_crossover(ids.numpy(), y, {"AA":orig, "AB":ab, "BA":ba, "BB":bb}, fresh,
+                        {"AAA":orig, "AAB":ab, "ABA":aba, "ABB":abb,
+                         "BAA":baa, "BAB":bab, "BBA":ba, "BBB":bb}, edge_counts)
         return
     variants = [] if permutations_only else [("recode", 0)]
     if not v20:
@@ -130,7 +148,7 @@ def inference(version, number, permutations_only=False, crossover=False):
     np.testing.assert_array_equal(compute(matrix)[3], orig)
     write_json(OUT / f"{version}-{'permutations' if permutations_only else 'inference'}-{number}.json", result)
 
-def write_crossover(ids, y, cells, fresh):
+def write_crossover(ids, y, cells, fresh, factorial, edge_counts):
     tensor = np.load(HERE.parent / "v3.2_spld_paper/Y_multilabel.npy")
     labels = tensor[tuple(ids.T)]
     target = (labels.sum(1) == 1) & labels[:,SOURCE_TYPES.index("target")].astype(bool)
@@ -152,7 +170,16 @@ def write_crossover(ids, y, cells, fresh):
             loss = int((changed & (old==y)).sum())
             return dict(changed=int(changed.sum()),gained=gain,lost=loss,wrong_to_wrong=int(changed.sum())-gain-loss)
         paired[f"{left}_to_{right}"] = dict(all_types=changes(y>0),single_target=changes(target))
-    write_json(OUT / "v32-crossover-B.json", dict(cells=result, paired=paired, other_B_permutations=fresh))
+    detailed = {}
+    for code, scores in factorial.items():
+        alternate = code[0] + ("B" if code[1] == "A" else "A") + code[2]
+        pred = scores[:,1:].argmax(1)+1
+        switched = pred != factorial[alternate][:,1:].argmax(1)+1
+        detailed[code] = dict(metrics=metrics(y,scores), target_only_hits=int((pred[target]==col+1).sum()),
+                              predictions_changed_by_graph_swap=int(switched.sum()))
+    write_json(OUT / "v32-crossover-B.json", dict(cells=result, paired=paired, other_B_permutations=fresh,
+               key_order=["weights","HGT_similarity_graph","association_input"], similarity_edges=edge_counts,
+               factorial=detailed))
 
 
 def summarize(number):
