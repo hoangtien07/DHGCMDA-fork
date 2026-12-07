@@ -873,3 +873,18 @@ Tính lại trên 5 tệp dự đoán mỗi cấu hình, 7.855 ID cặp dương 
 ### C1 v2.0 · hoán vị loại của cặp test ở bước dự đoán
 
 Câu hỏi là liệu dự đoán loại của C1 có thay đổi khi chỉ đổi mã loại của cặp test trong đầu vào. Khóa fold 1, seed huấn luyện 1234, đủ 650 bước AdamW và 268 ID test dương. Lượt chính hoán vị 268 nhãn bằng NumPy PCG64 seed 1234, giữ tổng số nhãn từng loại, trạng thái tồn tại của tất cả các cặp, nhãn tham chiếu để chấm, trọng số và danh sách cạnh HGT cuối huấn luyện. Dựng lại hai bộ đặc trưng nút, bốn ma trận siêu đồ thị và tính lại embedding ở chế độ eval. Chạy thêm 19 hoán vị (seed 1235–1253) trên cùng fold để đo độ nhạy với cách xáo. Điều kiện diễn giải là khôi phục được ID, nhãn và điểm gốc của cả cặp dương lẫn cặp chưa ghi nhận. Báo riêng thay đổi argmax khi chỉ đổi thuộc tính cạnh HGT, chỉ đổi đặc trưng nút, chỉ đổi siêu đồ thị và khi đổi đồng thời. Đếm số cặp chuyển sang nhãn vừa gán trên các cặp thực sự đổi nhãn. Mọi chỉ số hiệu năng đều chấm với nhãn gốc.
+
+**Đường đi trong mã.** Release chuyển ma trận loại toàn tập sang `md_p`, cũng dùng làm `md_true`. Khi chấm, giữ riêng `md_true` ban đầu và bản sao ma trận dùng làm đầu vào. Mã loại trong ma trận đầu vào đi vào đặc trưng HGCN qua phép nối và đi vào cả bốn ma trận siêu đồ thị qua phép tìm láng giềng. HGT dùng chỉ số cạnh và đặc trưng nút đã học. Đổi riêng giá trị thuộc tính trên hai chiều cạnh liên kết giữ nguyên từng điểm trong cả 268 cặp dương và 33.854 cặp chưa ghi nhận.
+
+| Đầu vào tại cùng trạng thái cuối C1, fold 1 | Cặp đổi dự đoán / 268 | Macro-recall loại | F1 loại |
+|---|---:|---:|---:|
+| Gốc, khớp điểm lưu | 0 | 0,60590 | 0,52946 |
+| Chỉ đổi đặc trưng nút | 18 | 0,61734 | 0,54092 |
+| Chỉ dựng lại bốn siêu đồ thị từ nhãn đã hoán vị | 51 | 0,57802 | 0,49500 |
+| Đổi đồng thời, seed 1234 | 64 | 0,56021 | 0,47128 |
+
+Trong lượt chính, 179 cặp nhận mã loại khác sau hoán vị. Có 40 cặp trong số đó đổi dự đoán, 14 chuyển sang mã vừa gán và 6 rời mã vừa gán. Thêm 24 cặp giữ nguyên nhãn đầu vào cũng đổi dự đoán. So với nhãn thật, 27 dự đoán đúng thành sai và 10 sai thành đúng. Số đúng của mã 4 giảm từ 34 xuống 18 trên 132 cặp. Toàn bộ 268 hàng điểm dương thay đổi. Điều này phù hợp với việc cập nhật đầu vào của một đồ thị dùng chung giữa nhiều cặp.
+
+Trong 20 lần hoán vị, có 47–70 cặp đổi dự đoán mỗi lần. Macro-recall nằm trong khoảng 0,50546–0,57844, trung vị 0,53801, thấp hơn mốc 0,60590 ở cả 20 lần. Đây là độ nhạy với hoán vị trên cùng fold và cùng trọng số. Nhãn loại test thực sự ảnh hưởng đến dự đoán C1 v2.0 ở bước suy luận, và nhãn đúng cho macro-recall cao hơn các hoán vị đã thử. Chưa đo mức sai lệch so với mô hình huấn luyện và chấm khi đã che nhãn test từ đầu. Phép này cũng chưa xác định tác giả có dùng đường đi này cho Bảng 3, hay nguyên nhân của 0,9421 trên v3.2.
+
+Đếm lại bằng ma trận nhầm lẫn theo ID và khôi phục đầu vào gốc sau can thiệp đều khớp. Chạy `.venv/Scripts/python -B paper_repro/check_c1_test_types.py score paper_repro/runs/cpu/c1-cpu/fold1-final-eval.pt` trên workspace hiện tại. Trạng thái cuối đã lưu cục bộ. Chế độ `capture` dựng lại trạng thái từ release nếu cần. [Số liệu theo lớp, từng hoán vị và dự đoán theo ID](../paper_repro/evidence/v20-view-routing/test-type-permutation.json) · [Mã đối chứng](../paper_repro/check_c1_test_types.py)
