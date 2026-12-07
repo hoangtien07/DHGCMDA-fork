@@ -957,3 +957,21 @@ Các cận trong bảng làm tròn lên. Ở các dòng hoán vị, mỗi chỉ 
 **Quyết định.** Khép hướng đổi tên kênh hoặc hiệu chỉnh thang điểm theo lớp trên các điểm này. Các kênh vẫn có khả năng phân biệt khác nhau: AUC một loại so với các loại còn lại trên cặp dương, trung bình đều năm fold, là 0,7947 / 0,7777 / 0,5647 / 0,6670 / 0,6871 trên K* và 0,8031 / 0,7830 / 0,5607 / 0,6799 / 0,7047 trên T* (circulation, epigenetics, target, genetics, tissue). Các AUC này chỉ mô tả thứ tự theo từng kênh. Cận trên áp dụng khi mỗi kênh giữ thứ tự điểm giữa các cặp. Một hàm trộn nhiều kênh, thay checkpoint, đổi nhãn hoặc mẫu số của lần công bố là các giả thuyết khác. Giao thức tác giả cho 0,9421 vẫn chưa xác định.
 
 Lệnh `.venv/Scripts/python -B paper_repro/check_v32_score_order.py` đọc điểm đã lưu. [Cận từng fold và từng chỉ số](../paper_repro/evidence/table3-v32/score-order-bounds.json) · [Chỉ số hàng của các nhóm xung đột](../paper_repro/evidence/table3-v32/score-order-witnesses.npz) · [Mã kiểm](../paper_repro/check_v32_score_order.py)
+
+### Bảng 3 v3.2 · chọn nhãn scalar thuận lợi nhất và bổ sung 880 cặp còn thiếu
+
+Giữ nguyên dự đoán argmax năm loại của K*/T*, seed 1234, cùng ID và fold của 7.855 cặp đã chấm. Tensor SPLD cho 1.890 cặp trong số này mang nhiều nhãn. Khi cho mỗi cặp chọn một nhãn thật sau khi biết dự đoán, K* vẫn sai bắt buộc trên 5.252 cặp và T* trên 4.889 cặp, vì loại được dự đoán nằm ngoài tất cả nhãn thật của cặp đó. Nếu chỉ dùng một trong 120 thứ tự ưu tiên chung cho tất cả cặp và fold, khoảng macro-recall đạt được là 0,36734–0,44083 cho K* và 0,38337–0,46346 cho T*.
+
+| Giả thiết chấm | K* P | K* R | K* F1 | T* P | T* R | T* F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Nhãn scalar của port, 7.855 cặp | 0,27715 | 0,43216 | 0,33712 | 0,32438 | 0,45530 | 0,37869 |
+| Nhãn thật thuận lợi nhất theo từng cặp đã chấm | 0,33138 | 0,52197 | 0,40498 | 0,37759 | 0,54527 | 0,44613 |
+| Cận khi thêm 880 cặp, cho đoán đúng tất cả và tự chọn lớp | ≤ 0,39875 | ≤ 0,57580 | ≤ 0,47095 | ≤ 0,44030 | ≤ 0,60093 | ≤ 0,50818 |
+
+P là tỷ lệ đoán trúng loại, R là macro-recall và F1 là điều hòa của P và R trong từng fold trước khi lấy trung bình đều năm fold. Ở hàng cuối, giữ nguyên 1.571 ID đã chấm trong từng fold và bổ sung 176 suất để đủ 1.747 cặp/fold, tổng 8.735 cặp. Cho mọi suất bổ sung đúng và tự do chọn lớp, kể cả khi lớp đó khác nhãn thật trong SPLD. Các số ở hàng này làm tròn lên và chỉ là cận cho dữ liệu thực. Các cận thấp hơn cả ba biên dưới dung sai 0,1 (P 0,6915, R 0,8421, F1 0,7600).
+
+**Cách tính.** Chọn nhãn trùng dự đoán cho tất cả các lượt có thể trúng. Điều này đồng thời tối đa số trúng và không làm giảm recall lớp nào. Với các lượt còn lại, phân bổ một FN vào một trong các loại thật của cặp. Khi giữ cố định số TP bổ sung mỗi lớp, tổng TP/(TP+FN) là hàm lồi theo các FN. Có nghiệm tối ưu dùng một thứ tự ưu tiên chung cho các cặp buộc sai, như phép kiểm R4 ở trên. Với mỗi thứ tự trong số 120 thứ tự, thêm một TP cho lớp có mức tăng recall lớn nhất ở mỗi lượt. Với support s và FN f, mức tăng recall lớp là f/[s(s+1)], giảm dần khi thêm TP. So các mức tăng bằng phân số và lấy tốt nhất trên tất cả thứ tự. Do số đúng cố định sau bước chọn nhãn thuận lợi, cùng nghiệm tối đa được P, R và F1.
+
+**Kiểm độc lập.** Từ điểm và ID gốc, dựng lại nhãn theo nghiệm lưu và tính TP/support bằng phân số cho cùng recall trên cả mười fold. Trên ví dụ nhỏ có năm lớp, thử mọi cách gán từng nhãn và ba suất bổ sung cho cùng cực đại 13/20. Một cận thô hơn chỉ dùng lỗi bắt buộc trên cặp đơn nhãn, đồng thời cho *mỗi lớp* đủ cả 176 TP bổ sung, vẫn chỉ cho R ≤ 0,69956 ở K* và ≤ 0,71893 ở T*. Kết luận vì vậy cũng đứng vững với phép kiểm đơn giản này.
+
+**Quyết định.** Trên các dự đoán K*/T* đã lưu, việc chọn một nhãn thật khác khi chấm và tăng độ phủ test từ 7.855 lên 8.735 cặp theo cách trên vẫn chưa đủ để đạt Bảng 3. Phép kiểm giữ nguyên bố trí fold và dự đoán trên ID cũ. Nếu đổi nhãn trước huấn luyện, đổi phân hoạch hoặc đồng thời đổi cả thứ tự dự đoán và nhãn tham chiếu, cần một phép kiểm khác. [Kết quả và nghiệm từng fold](../paper_repro/evidence/table3-v32/scalar-coverage.json) · [Mã tính cận](../paper_repro/check_v32_scalar_coverage.py)
