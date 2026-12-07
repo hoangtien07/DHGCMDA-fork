@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import traceback
 
 import psutil
@@ -38,9 +39,32 @@ def train(arm, fold=1):
     assert json.loads(result.read_bytes())["optimizer_steps"] == 650
 
 
+def confirmation():
+    # Wait for the final pilot summary, which also verifies all four arms by ID.
+    summary = OUT / "v32-fit-test-1.json"
+    for _ in range(12 * 60):
+        try:
+            if set(json.loads(summary.read_bytes())) == {"A", "B", "C", "recode"}:
+                break
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+        time.sleep(60)
+    else:
+        raise RuntimeError("Pilot has not produced a validated four-arm report within 12 hours")
+    for fold in range(2, 6):
+        train("A", fold)
+        invoke(f"summary-{fold}", ["paper_repro/score_type_graph.py", "summary", "--fold", str(fold)])
+        invoke(f"permutations-{fold}", ["paper_repro/score_type_graph.py", "permutations", "--fold", str(fold)])
+    invoke("confirmation", ["paper_repro/score_type_graph.py", "confirmation"])
+
+
 def main():
     os.environ["PYTHONIOENCODING"] = "utf-8"
     LOG.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["confirmation"]:
+        return confirmation()
+    if sys.argv[1:]:
+        raise ValueError(sys.argv[1:])
     for arm in ("A", "B", "C", "recode"):
         train(arm)
         invoke("summary", ["paper_repro/score_type_graph.py","summary"])

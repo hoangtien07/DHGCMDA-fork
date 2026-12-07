@@ -29,7 +29,7 @@ def metrics(y, scores):
                 precision=p, recall=r, f1=2*p*r/(p+r) if p+r else 0.)
 
 
-def inference(version, number):
+def inference(version, number, permutations_only=False):
     v20 = version == "v20"
     sys.path.insert(0, str(HERE / ("release" if v20 else "v32_release")))
     import main_experiments_hetero1 as author
@@ -63,9 +63,11 @@ def inference(version, number):
     with src as ref:
         for a, k in zip((ids, y, orig, neg), ("test_pos","truth_pos","score_pos","score_neg"), strict=True):
             np.testing.assert_array_equal(a, ref[k])
-    variants = [("recode", 0)]
+    variants = [] if permutations_only else [("recode", 0)]
     if not v20:
-        variants += [("C", 0)] + [("B", s) for s in range(1234, 1254)]
+        if not permutations_only:
+            variants.append(("C", 0))
+        variants += [("B", s) for s in range(1234, 1254)]
     result = {"A": metrics(y, orig)}
     if v20 and number == 1 and (OUT / "v20-fold1-recode.npz").exists():
         fit = fold[2][0]
@@ -97,7 +99,7 @@ def inference(version, number):
         result[f"{variant}-{seed}"] = row
     # A display-only renaming keeps the archived source codes, graph and scores.
     np.testing.assert_array_equal(compute(matrix)[3], orig)
-    write_json(OUT / f"{version}-inference-{number}.json", result)
+    write_json(OUT / f"{version}-{'permutations' if permutations_only else 'inference'}-{number}.json", result)
 
 
 def summarize(number):
@@ -205,19 +207,48 @@ def constant_type_loss():
     write_json(OUT / "v32-constant-loss-fold1.json",
                dict(support=counts.tolist(), weights=w.tolist(), channels=RELEASE_TYPES, conditions=result))
 
+def confirmation():
+    folds = []
+    ids = set()
+    for fold in range(1,6):
+        source = "inference" if fold == 1 else "permutations"
+        record = json.loads((OUT / f"v32-{source}-{fold}.json").read_bytes())
+        m = json.loads((OUT / f"v32-fit-test-{fold}.json").read_bytes())["A"]
+        with np.load(OUT / f"fold{fold}-A.npz") as arrays:
+            these = set(map(tuple, arrays["test_ids"].tolist()))
+            assert len(these) == 1571 and these.isdisjoint(ids)
+            ids.update(these)
+        ref = record["A"]
+        assert ref == m["test_all"]
+        trials = [record[f"B-{s}"] for s in range(1234,1254)]
+        row = {}
+        for k in ("precision","recall","f1"):
+            values = np.array([r["metrics"][k] for r in trials])
+            row[k] = dict(original=ref[k], mean_permuted=float(values.mean()),
+                          delta=float(ref[k]-values.mean()), lower=int(np.sum(values < ref[k])))
+        row["mean_changed"] = float(np.mean([r["changed"] for r in trials]))
+        row["fit_recall"] = m["fit_all"]["recall"]
+        folds.append(row)
+    deltas = [row["recall"]["delta"] for row in folds[1:]]
+    write_json(OUT / "confirmation.json", dict(folds=folds, distinct_test_ids=len(ids),
+              mean_delta_held_folds=float(np.mean(deltas)), all_four_positive=all(d>0 for d in deltas)))
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("v20", "v32", "summary", "intermediate", "constant"))
+    p.add_argument("action", choices=("v20", "v32", "permutations", "summary", "intermediate", "constant", "confirmation"))
     p.add_argument("--fold", type=int, default=1)
     args = p.parse_args()
     if args.action == "intermediate":
         score_intermediate()
     elif args.action == "constant":
         constant_type_loss()
+    elif args.action == "confirmation":
+        confirmation()
     elif args.action == "summary":
         summarize(args.fold)
     else:
         torch.set_num_threads(2)
         torch.set_num_interop_threads(1)
-        inference(args.action, args.fold)
+        inference("v32" if args.action == "permutations" else args.action, args.fold,
+                  permutations_only=args.action == "permutations")
