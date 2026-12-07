@@ -16,6 +16,7 @@ import numpy as np
 import torch
 
 OUT = HERE / "evidence/v20-pair-mask"
+RUN = HERE / "runs/cpu/c1-cpu"
 
 
 def mask_fold(fold):
@@ -157,6 +158,10 @@ def run(target, arm, scratch):
             else:
                 def masked_test(model, data, *inputs):
                     save("A", index, fold, test(model, data, *inputs), ref)
+                    # The archived folds contain scores; keep replayed release weights for later checks.
+                    path = RUN / f"fold{index}-final-eval.pt"
+                    torch.save((model, data, inputs[:-1], inputs[-1]), path.with_suffix(".tmp.pt"))
+                    path.with_suffix(".tmp.pt").replace(path)
                     return infer_b(test, model, fold, inputs[:-1], inputs[-1])
                 with patch.object(author, "test_optimized", masked_test):
                     preds, steps = original(train, model, fold, opt, args)
@@ -220,16 +225,16 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     if args.arm == "summary":
         write_json(OUT / f"summary-{args.fold}.json", summarize(args.fold))
-    elif args.arm == "B" and args.fold == 1:
+    elif args.arm == "B" and (RUN / f"fold{args.fold}-final-eval.pt").exists():
         torch.set_num_threads(2)
         torch.set_num_interop_threads(1)
         sys.path.insert(0, str(HERE / "release"))
         from main_experiments_hetero1 import test_optimized
-        path = HERE / "runs/cpu/c1-cpu/fold1-final-eval.pt"
+        path = RUN / f"fold{args.fold}-final-eval.pt"
         model, data, inputs, graph = torch.load(path, map_location="cpu", weights_only=False)
-        with archive_fold(1) as ref:
-            save("A", 1, data, test_optimized(model, data, *inputs, graph), ref)
-            save("B", 1, data, infer_b(test_optimized, model, data, inputs, graph), ref)
+        with archive_fold(args.fold) as ref:
+            save("A", args.fold, data, test_optimized(model, data, *inputs, graph), ref)
+            save("B", args.fold, data, infer_b(test_optimized, model, data, inputs, graph), ref)
     else:
         with TemporaryDirectory(prefix="dhg-c1-mask-") as tmp:
             run(args.fold, args.arm, Path(tmp))
