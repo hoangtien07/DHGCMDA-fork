@@ -64,6 +64,16 @@ def inference(version, number):
     if not v20:
         variants += [("C", 0)] + [("B", s) for s in range(1234, 1254)]
     result = {"A": metrics(y, orig)}
+    if v20 and number == 1 and (OUT / "v20-fold1-recode.npz").exists():
+        fit = fold[2][0]
+        fit_fold = (*fold[:3], (fit, fold[3][1][:0]), *fold[4:])
+        fit_y, _, fit_scores, _ = author.test_optimized(model, fit_fold, *native, graph)
+        result["A_fit"] = metrics(fit_y, fit_scores)
+        with np.load(OUT / "v20-fold1-recode.npz") as trained:
+            for key, expected in (("test_ids", ids), ("test_y", y), ("fit_ids", fit), ("fit_y", fit_y)):
+                np.testing.assert_array_equal(trained[key], expected)
+            result["recode_trained"] = {"fit":metrics(fit_y,trained["fit_scores"]), "test":metrics(y,trained["test_scores"]),
+                "changed":int(np.sum(orig[:,1:].argmax(1) != trained["test_scores"][:,1:].argmax(1)))}
     for variant, seed in variants:
         mat = recode(matrix) if variant == "recode" else edit_matrix(matrix, ids, variant, seed)
         if variant == "recode":

@@ -80,6 +80,10 @@ def capture(arm, number, v20=False):
 
             native = author.test_optimized
             def score(model, data, *inputs):
+                from check_c1_pair_mask import verify_graph
+                assert torch.equal(inputs[0][:, :matrix.shape[1]], matrix)
+                assert torch.equal(inputs[1][:, :matrix.shape[0]], matrix.T)
+                verify_graph(inputs[-1], matrix)
                 outputs = native(model, data, *inputs)
                 # Change only the rows retrieved from the same final model.
                 fit_data = (*data[:3], (fit, data[3][1][:0]), *data[4:])

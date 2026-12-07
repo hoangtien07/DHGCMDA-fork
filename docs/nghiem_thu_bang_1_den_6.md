@@ -992,3 +992,15 @@ Giả thuyết là ba số P/R/F1 0,7915 / 0,9421 / 0,8600 xuất phát từ bà
 **Phản ví dụ chọn mẫu.** Chọn ngưỡng chung trong từng cấu hình sao cho dự đoán đúng 7.400/7.855 cặp dương. Ngưỡng là 0,238411665 với K* và 0,239612952 với T*. Ở từng fold, chọn số cặp âm có điểm trên hoặc bằng ngưỡng lần lượt là [493, 292, 392, 391, 392] và [503, 286, 387, 389, 396]. Phần còn lại lấy từ các cặp âm dưới ngưỡng. Mã dùng thứ tự ID trong kho và dịch một vị trí mỗi lượt, tạo đủ 5 mẫu/fold, từng mẫu chấm đúng 1:1. Các chỉ số được tính lại từ những cặp đã chọn, cả ba cùng làm tròn đúng hàng công bố. Cách dựng dùng nhãn test và các con số đích một cách hồi cứu.
 
 **Quyết định.** Đổi seed lấy mẫu đều trên các điểm này rất khó giải thích việc khớp chính xác F1 nhị phân 0,8600. Ngược lại, cả ba chỉ số nhị phân có thể vào dung sai ±0,1 trên lượt gốc, thậm chí có thể khớp bốn chữ số nếu chọn mẫu theo điểm. Do đó độ gần của hàng số chưa xác định được tác giả dùng kênh nào. Kết luận Top-1 năm loại và hiện trạng tái hiện một phần giữ nguyên. Để phân biệt hai cơ chế, cần ID dương/âm của một lượt công bố cùng điểm và quy tắc chấm, hoặc bộ đếm theo từng loại và mẫu số thực tế. [Kết quả từng fold và cách dựng mẫu](../paper_repro/evidence/table3-v32/binary-draw-bounds.json) · [Mã kiểm](../paper_repro/check_v32_binary_draws.py)
+
+### C1 v2.0 · Hoán đổi mã 3 và 4 riêng trong đồ thị
+
+Giữ nguyên nhãn đã chọn cho từng cặp, chỉ tiêu chấm, bốn cột đầu ra và trọng số lớp. Trên fold 1, seed 1234, hoán đổi độ lớn 3 và 4 của 974 ô đã có liên kết trước khi tạo đặc trưng và đồ thị. Hai view miRNA có 194 và 247 siêu cạnh đổi thành viên; hai view bệnh có 170 và 199. ID và trạng thái có liên kết của mọi cặp giữ nguyên. Khi khôi phục mã gốc, điểm khớp kho lưu.
+
+| C1 fold 1, cùng 268 cặp test | Top-1 P | Macro-recall | F1 | Số cặp đổi dự đoán |
+|---|---:|---:|---:|---:|
+| Mã gốc | 0,47015 | 0,60590 | 0,52946 | 0 |
+| Đổi mã lúc suy luận, cố định trọng số gốc | 0,45522 | 0,58078 | 0,51040 | 76 |
+| Đổi mã từ trước huấn luyện, cùng khởi tạo và 650 bước | 0,48507 | 0,63344 | 0,54942 | 83 |
+
+Trên cùng 1.072 ID fit, macro-recall gốc là 0,71150 và sau huấn luyện với mã đổi là 0,72034. Trên test, số đúng theo mã gốc chuyển từ 29/21/42/34 sang 44/19/43/24 sau huấn luyện. Cả hai lượt giữ nguyên support 60/24/52/132. Mã số ảnh hưởng hàng xóm và dự đoán trong C1, ngay cả khi ý nghĩa lớp trong loss và scorer không đổi. Hiệu ứng recall khác chiều giữa đổi riêng ở suy luận và đổi từ đầu. Đây là pilot một fold. [Kết quả theo lớp](../paper_repro/evidence/type-graph/v20-inference-1.json) · [Điểm fit/test theo ID](../paper_repro/evidence/type-graph/v20-fold1-recode.npz)
