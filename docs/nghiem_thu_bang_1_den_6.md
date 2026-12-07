@@ -800,3 +800,18 @@ Giữ nguyên dự đoán Top-1 của R4, seed 1234. Mỗi cặp trong mỗi fol
 **Quyết định.** Recall Bảng 3 là 0,9421; biên dưới dung sai tuyệt đối 0,1 là 0,8421. Cả hai giao thức R4 trên đều nằm dưới biên ngay cả khi được chọn nhãn sau khi biết dự đoán. Vì vậy khép hướng chỉ đổi nhãn tham chiếu ở bước chấm trên các ID này. Với Hình 4a (recall 0,5253), cực đại 0,27919 cũng loại dung sai của hình cho nhánh CV bộ ba; cận 0,45049 của CV theo cặp chưa loại được biên 0,4253. Việc chọn nhãn trước huấn luyện có thể thay trọng số học được. Phép kiểm này không xác định nhãn, phân hoạch hay mô hình trong lượt công bố.
 
 Lệnh chấm là `.venv/Scripts/python -B paper_repro/check_r4_scalar_choices.py`. [Số liệu 120 thứ tự, cực đại từng fold và số đếm dùng cho cận CV cặp](../paper_repro/evidence/table3-v32/r4-scalar-choices.json)
+
+### Bảng 3 v3.2 · dùng đúng một nhãn loại khi huấn luyện R4 năm loại
+
+Khóa trước quy tắc ở commit `a012844`. Chia theo cặp, seed 1234, giữ năm loại và 8.735 cặp, trong đó 2.110 cặp có nhiều nhãn. Chọn một nhãn theo mã lớn nhất của bản port cho thứ tự ưu tiên tissue, genetics, target, epigenetics, circulation. Đây là giả thuyết về tiền xử lý của lần công bố. Hai nhánh dùng đúng cùng ID, cùng nhãn scalar ở validation và test. Đối chứng giữ mọi nhãn của cặp fit, nhánh thử chỉ giữ một nhãn. Trọng số lớp trong loss được tính từ nhãn fit của từng nhánh. Tập cặp tồn tại, đầu vào ban đầu, khởi tạo và siêu tham số được ghép cặp. Epoch chọn độc lập bằng cùng scorer validation của R4.
+
+| Fold (chỉ số từ 0) | Cặp test | Recall fit đa nhãn | Recall fit một nhãn | Epoch đã chọn (đa / một) | Số cặp đổi dự đoán |
+|---|---:|---:|---:|---:|---:|
+| 0 | 1.747 | 0,21912 | 0,28791 | 30 / 60 | 940 |
+| 1 | 1.747 | 0,22542 | 0,32363 | 50 / 170 | 1.209 |
+
+Trên hai fold đã đo, macro-P/macro-R/F1 điều hòa của hai giá trị này trong fold chuyển từ **0,23096 / 0,22227 / 0,22649** sang **0,27094 / 0,30577 / 0,28704**. Macro-F1 tính theo từng lớp chuyển từ 0,16118 lên 0,21622. Mức tăng recall lần lượt là 0,06879 và 0,09820. Phép đối chứng đo tác động của thay nhãn fit cùng thay đổi trọng số lớp và checkpoint do quy trình R4 dẫn ra.
+
+**Dừng sau hai fold theo giao thức.** Dù ba fold còn lại đạt recall 1, trung bình năm fold của nhánh một nhãn chỉ có thể lên đến **(0,28790534 + 0,32362517 + 3)/5 = 0,72230610**. Giá trị này thấp hơn biên dưới đã nới do làm tròn 0,84205 và cách recall công bố 0,9421 ít nhất 0,21979. Ma trận nhầm lẫn dựng độc lập trên 3.494 ID test phân biệt và phép tính TP/support bằng phân số cho cùng cận. Ba fold cuối chưa được đo; không suy rộng hiệu số hai fold thành cải thiện trung bình năm fold. Kết luận chỉ áp dụng cho seed, quy tắc ưu tiên, split và cách chấm đã khóa.
+
+Lệnh chấm lại từ điểm đã lưu là `.venv/Scripts/python -B paper_repro/run_r4_scalar_fit.py --score-only`. Bốn lượt huấn luyện đã lưu điểm trước khi bước xuất báo cáo gặp lỗi chuyển kiểu boolean NumPy sang JSON. Đã sửa bước xuất và chấm lại từ bốn tệp đã lưu. [Giao thức](../paper_repro/evidence/r4-scalar-fit/protocol.md) · [TP, support, số dự đoán và kết quả từng fold](../paper_repro/evidence/r4-scalar-fit/results.json)
