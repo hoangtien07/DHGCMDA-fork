@@ -25,9 +25,10 @@ class FoldChecked(Exception):
     """Exit after scoring fold 1 without advancing the runner's random stream."""
 
 
-def run(profile, scratch):
+def run(profile, scratch, *, data_root=None, fold_output=None):
     os.environ["DHGCMDA_RUN_ROOT"] = str(scratch)
     import run_v20
+    import v32_runs
     from v32_runs import top1_five_types
 
     def saved(relative):
@@ -52,6 +53,14 @@ def run(profile, scratch):
             assert raw == (data / target).read_bytes()
             assert hashlib.sha256(raw).hexdigest() == manifest["data"]["variants"]["standard"][target]
 
+    runtime_root = data_root if data_root is not None else HERE / "data"
+    if data_root is not None:
+        assert hashlib.sha256((HERE / "data/manifest.json").read_bytes()).hexdigest() == config["input_manifest"]["dataset_sha256"]
+        runtime_manifest = (runtime_root / "manifest.json").read_bytes()
+        manifest["data"]["variants"]["standard"]["M_FSM.txt"] = hashlib.sha256(
+            (runtime_root / "standard" / data.name / "M_FSM.txt").read_bytes()).hexdigest()
+        assert json.loads(runtime_manifest) == manifest
+        config["input_manifest"]["dataset_sha256"] = hashlib.sha256(runtime_manifest).hexdigest()
     archived = saved(f"{run_name}/fold_1.npz")
     result = dict(archive_revision=REV, profile=profile, fold=1, seed=1234,
                   reference_npz_sha256=hashlib.sha256(archived).hexdigest(), arrays={})
@@ -61,10 +70,20 @@ def run(profile, scratch):
         actual = json.loads((scratch / run_name / "config.json").read_bytes())
         # The archived absolute checkout path is machine-specific. The runner
         # has verified the contents of every input file against its manifest.
-        assert Path(actual["args"]["data_path"]).resolve() == data.parent.resolve()
+        assert Path(actual["args"]["data_path"]).resolve() == (runtime_root / "standard").resolve()
         expected = {**config, "args": {**config["args"], "data_path": actual["args"]["data_path"]}}
         assert actual == expected
         with np.load(io.BytesIO(archived)) as reference:
+            if fold_output is not None:
+                import torch
+                def digest_tensor(t):
+                    return hashlib.sha256(t.detach().cpu().numpy().tobytes()).hexdigest()
+                result["initial_state"] = {k: digest_tensor(t) for k, t in model.state_dict().items()}
+                result["torch_rng"] = digest_tensor(torch.get_rng_state())
+                result["fold_inputs"] = [[digest_tensor(v) for v in t] if isinstance(t, (list, tuple))
+                                         else digest_tensor(t) for t in fold]
+                result["input_manifest"] = actual["input_manifest"]
+                output = {"fit_pos": fold[2][0].detach().cpu().numpy()}
             for key, ids in zip(("test_pos", "test_neg"), fold[3]):
                 np.testing.assert_array_equal(ids.cpu().numpy() if hasattr(ids, "cpu") else ids, reference[key])
             predictions, result["optimizer_steps"] = train(train_epoch, model, fold, opt, args)
@@ -76,12 +95,16 @@ def run(profile, scratch):
                 result["arrays"][key] = dict(shape=list(value.shape), dtype=str(value.dtype),
                     byte_equal=value.tobytes() == ref.tobytes(), max_abs=float(abs(value-ref).max()),
                     sha256=hashlib.sha256(value.tobytes()).hexdigest())
+                if fold_output is not None:
+                    output[key] = value
+            if fold_output is not None:
+                np.savez_compressed(fold_output, **output)
             result["replayed_top1"] = top1_five_types(np.asarray(predictions[0]), np.asarray(predictions[2]))
             result["historical_top1"] = top1_five_types(reference["truth_pos"], reference["score_pos"])
         raise FoldChecked
 
     sys.argv = ["run_v20.py", "v32", "--profile", profile, "--seed", "1234", "--device", "cpu"]
-    with chdir(scratch), patch.object(run_v20, "train_full_fold", compare):
+    with chdir(scratch), patch.object(v32_runs, "DATA", runtime_root), patch.object(run_v20, "train_full_fold", compare):
         try:
             run_v20.main()
         except FoldChecked:

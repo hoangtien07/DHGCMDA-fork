@@ -65,6 +65,12 @@ def confirmed_misim_pairs(mirnas, diseases, binary, source, pairs):
     return mapped, confirmed
 
 
+def export_score(value):
+    if value < 1e-4:
+        return float(format(value, ".3g"))
+    return float(Decimal(str(value)).quantize(Decimal("1e-9"), rounding=ROUND_HALF_UP))
+
+
 def misim(mirnas, diseases, binary, distributed, cache):
     source, raw, pairs = misim_source_pairs()
     all_mir = sorted({m for m, _ in pairs})
@@ -85,11 +91,6 @@ def misim(mirnas, diseases, binary, distributed, cache):
     np.testing.assert_allclose(sub, distributed, atol=5e-8, rtol=0)
     small = (sub > 0) & (sub < 0.0001)
     # Infer a sufficient export rule on the published numeric precision.
-    def export_score(value):
-        if value < 1e-4:
-            return float(format(value, ".3g"))
-        return float(Decimal(str(value)).quantize(Decimal("1e-9"), rounding=ROUND_HALF_UP))
-
     from_supplement = np.vectorize(export_score)(reference[np.ix_(idx, idx)])
     np.testing.assert_array_equal(from_supplement, distributed)
     exact_raw = sum((mirnas[i], diseases[j]) in raw for i, j in np.argwhere(binary))

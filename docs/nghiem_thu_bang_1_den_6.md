@@ -604,3 +604,21 @@ Trung bình đều theo fold, P/R/F1 của release là **0,50896 / 0,60245 / 0,5
 **Quyết định.** Khép phép thử định tuyến trên C1 seed 1234. Can thiệp làm thay đổi dự đoán ở cấp cặp, còn chiều thay đổi F1 phụ thuộc fold. Mô hình dùng đồ thị release có chứa nhãn test. Tập chấm là 1.340/1.498 cặp có loại trên v2.0. Đây là giới hạn khi suy rộng kết quả sang giao thức che nhãn hoặc sang v3.2. Giao thức tác giả cho Bảng 3 vẫn chưa xác định.
 
 Lệnh `.venv/Scripts/python -B paper_repro/check_v20_view_routing.py compare-all` tái kiểm toàn bộ từ điểm đã lưu. Để huấn luyện lại fold 2–5, dùng lần lượt chế độ `release` và `own-view` với `--fold N`. Mỗi fold dùng trạng thái trước bước chấm của release ngay trước đó, lưu trong `before-eval.npz`. Bản chạy đầu fold 1 chưa lưu trạng thái này nên đã chạy lại riêng đối chứng bằng `release --fold 1`. Nhánh view riêng fold 1 dùng kết quả ở `8991906`.
+
+### Loại các liên kết test đã xác nhận khỏi nguồn MISIM, K* v3.2 fold 1
+
+Ở seed 1234, sau khi loại 1.401 liên kết miRNA–đề mục bệnh khỏi nguồn MISIM và huấn luyện lại K*, macro-recall Top-1 trên 1.571 cặp dương giảm từ **0,47487 xuống 0,45944** (−0,01543). Hai nhánh dùng cùng trọng số khởi tạo, trạng thái RNG Torch, ID và nhãn, mỗi nhánh hoàn tất 650 bước AdamW. Đối chứng khớp từng byte với cả sáu mảng K* lưu trước đây. Trong 12 thành phần dữ liệu vào của fold, chỉ ma trận MISIM và ma trận tương đồng miRNA tích hợp tính từ nó thay đổi. [Giao thức khóa ở 5ceadee](../paper_repro/evidence/v32-misim-fold1/protocol.md) · [Điểm, số đếm và các ID fit dùng chung đề mục](../paper_repro/evidence/v32-misim-fold1/paired.json)
+
+| Cặp dương test | Số cặp | Recall gốc | Recall sau loại | Đổi loại | Sai → đúng | Đúng → sai |
+|---|---:|---:|---:|---:|---:|---:|
+| Toàn fold | 1.571 | 0,47487 | 0,45944 | 202 | 48 | 51 |
+| Đã xác nhận trùng nguồn | 1.408 | 0,47293 | 0,45951 | 180 | 47 | 47 |
+| Chưa xác nhận trùng nguồn | 163 | 0,46615 | 0,43514 | 22 | 1 | 4 |
+
+Toàn fold có 516 → 513 dự đoán đúng, P theo cặp 0,32845 → 0,32654, F1 0,38832 → 0,38176. Số đúng của năm lớp theo ID thay đổi **+2 / −1 / +2 / −8 / +2**, trên support **266 / 29 / 452 / 139 / 685**. Mức giảm macro-recall chủ yếu đến từ lớp 4 (82 → 74 trên 139 cặp). Riêng nhóm 163 cặp chỉ có hai mẫu lớp 2. Các recall theo nhóm là số mô tả tính riêng với mẫu số từng lớp.
+
+Sau khi gộp tên bệnh cùng đề mục, 1.408 ID test tương ứng 1.401 liên kết nguồn phân biệt. Phép loại này cũng chạm tới **48 ID dương trong fit** có cùng miRNA và cùng đề mục với liên kết bị loại. Nhãn huấn luyện của các ID ấy vẫn giữ nguyên. Trong nguồn còn 12.849/14.250 liên kết. Việc tính lại thay đổi hồ sơ của 348/411 miRNA và 164.578/168.921 ô ma trận. Hai cách tính kiểm tra trên toàn ma trận sau loại có sai khác tuyệt đối tối đa 4,44 × 10⁻¹⁶ trước khi xuất float32. [Danh sách loại theo ID](../paper_repro/evidence/v32-misim-fold1/removed.csv) · [Kiểm chứng ma trận](../paper_repro/evidence/v32-misim-fold1/matrix.json)
+
+**Phạm vi kết luận.** MISIM gốc cho recall cao hơn trên fold này. Phép thử đo cả ảnh hưởng qua các miRNA dùng chung ma trận và qua huấn luyện lại. Quy tắc gộp tên bệnh, GIP tính trên toàn bộ cặp và đồ thị của K* giới hạn việc quy chênh lệch riêng cho thông tin test. Số của Bảng 3 v3.2 là trung bình nhiều fold theo giao thức tác giả chưa xác định. Một fold K* chưa đủ để kết luận về trung bình đó.
+
+Lệnh `.venv/Scripts/python -B paper_repro/check_v32_misim_fold.py compare` chấm lại từ các tệp đã lưu. Để dựng lại từ đầu trong môi trường Windows CPU đã khóa, chạy cùng script lần lượt với `matrix --cache <thư_mục_cache>`, `control`, `masked`, rồi `compare`.
