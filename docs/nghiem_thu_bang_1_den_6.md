@@ -643,3 +643,24 @@ Từ các cận này, fold 2 cần đạt ít nhất **0,7508104671** kể cả 
 Fold 2 loại **1.391 liên kết nguồn** tương ứng **1.399 ID test**. Có 43 ID dương fit cùng miRNA và cùng đề mục với liên kết nguồn bị loại. Hai nhánh chạy đủ 650 bước; khởi tạo, ID và nhãn khớp, chỉ MISIM và ma trận tích hợp dẫn xuất thay đổi. Đối chứng tái sinh từng byte sáu mảng K* và khớp các thành phần loss tại 14/14 mốc log. Một lượt lấy trạng thái fold 1 bị ngắt sau epoch 200; chỉ trạng thái của lượt hoàn tất và khớp kho gốc được dùng cho fold 2. Khi loại nguồn, fold 2 có 56 cặp chuyển sai → đúng, 35 đúng → sai và 100 chuyển sang loại sai khác. P/F1 tăng từ 0,21897 / 0,28153 lên 0,23234 / 0,29529. Việc loại nguồn có hiệu ứng ngược chiều giữa hai fold. Cận trên đủ để dừng phép thử dung sai, còn hiệu ứng trung bình thực tế trên năm fold chưa được đo. [Bảng số theo nhóm và lớp](../paper_repro/evidence/v32-misim-fold2/paired.json)
 
 Để chấm lại từ điểm lưu, chạy `.venv/Scripts/python -B paper_repro/check_v32_misim_fold.py compare --fold 2` rồi `.venv/Scripts/python -B paper_repro/bound_v32_misim_recall.py --after-fold2`. Để huấn luyện lại fold 2, dùng cùng script MISIM với chế độ `matrix --fold 2 --cache <thư_mục_cache>`, `control --fold 2` và `masked --fold 2`. Trạng thái RNG sau fold 1 đã lưu trong Git; chế độ `boundary` tái tạo từ đối chứng gốc.
+
+### Bảng 4 · ảnh hưởng của cách chọn mẫu âm trên cùng điểm R4, ngày 07/12/2026
+
+Bài mô tả chia bộ ba dương thành năm fold rồi lấy số bộ ba chưa ghi nhận bằng số dương. Một bộ ba chưa ghi nhận có thể thuộc cặp miRNA–bệnh đã có loại liên kết khác. Để đo ảnh hưởng của lựa chọn này, phép kiểm giữ toàn bộ mẫu dương, các điểm R4 và ngưỡng validation của từng fold. Trạng thái cặp được xác định bằng tensor nhãn toàn tập dùng để chấm. Phép kiểm trước đây theo độ hiện diện của cặp trong tập fit còn lọc cả phía dương nên trả lời câu hỏi khác. [Bài báo, Evaluation settings](https://link.springer.com/article/10.1186/s12859-026-06436-w) · [Giao thức khóa trước ở 5b25ef5](../paper_repro/evidence/table4-negative-protocol.md)
+
+| Bộ dữ liệu | Tập âm khi chấm | ROC-AUC | AUPR hình thang | F1 |
+|---|---|---:|---:|---:|
+| v2.0 | Toàn bộ mẫu âm R4 | 0,92475 | 0,92053 | 0,84823 |
+| v2.0 | Chỉ cặp chưa có loại nào | 0,92740 | 0,92560 | 0,85000 |
+| v2.0 | Bảng 4 công bố | 0,96690 | 0,97380 | 0,92780 |
+| v3.2 | Toàn bộ mẫu âm R4 | 0,88167 | 0,87412 | 0,80665 |
+| v3.2 | Chỉ cặp chưa có loại nào | 0,89955 | 0,90356 | 0,81883 |
+| v3.2 | Bảng 4 công bố | 0,91810 | 0,92710 | 0,86740 |
+
+Mỗi số R4 trong bảng là trung bình đều năm fold và mười lượt bổ sung mỗi fold. Sau khi lọc, các mẫu âm còn lại nhận cùng trọng số để hai lớp có tổng trọng số bằng nhau. Có 96/16.790 lượt âm v2.0 và 6.664/117.480 lượt âm v3.2 thuộc cặp đã có loại khác. Đây là số lần xuất hiện qua các lượt lấy mẫu. Lọc nhóm này làm ROC-AUC tăng lần lượt 0,00265 và 0,01789.
+
+Khi giữ tất cả mẫu âm trong mỗi lượt nhưng chọn lượt tốt nhất trong 11 lượt riêng cho từng fold, ROC-AUC trung bình năm fold tối đa là **0,93612** trên v2.0 và **0,88618** trên v3.2. Khi còn cho phép đổi tỷ trọng hai nhóm âm tùy ý, ROC-AUC trong mỗi lượt là trung bình có trọng số của hai ROC-AUC có điều kiện. Cực đại đạt được khi dồn toàn bộ trọng số vào một nhóm có mẫu. Lấy luôn lượt thuận lợi nhất mỗi fold cho cận **0,94874** và **0,90344**, thấp hơn Bảng 4 tương ứng **0,01816** và **0,01466**. Trên v2.0, một fold đạt cực đại với nhóm chỉ có một mẫu âm. Cận dùng nhãn test để tính mức thuận lợi nhất, nên không dùng để báo hiệu năng mô hình.
+
+**Quyết định.** Khép phép thử đổi lượt hoặc tỷ trọng giữa hai nhóm âm trên đúng các ID và điểm đã lưu. Hai lựa chọn này chưa đủ để giải thích chính xác ROC-AUC Bảng 4. Cả sáu ô R4 gốc đã nằm trong dung sai tuyệt đối 0,1. Kết luận tái hiện vẫn là một phần vì split, điểm và scorer tác giả chưa được xác minh. Một phép kiểm tiếp theo có khả năng phân biệt là xác định có thể tái sinh cùng điểm R4 trên toàn bộ bộ ba ứng viên từ checkpoint hay không. Nếu làm được, cần đối chiếu điểm trên ID đã lưu trước khi đo ảnh hưởng của các ID âm nằm ngoài 11 lượt. Khi đó mới có căn cứ lượng hóa độ biến thiên do bốc mẫu trên toàn bộ tập ứng viên.
+
+Tái kiểm bằng `.venv/Scripts/python -B paper_repro/check_table4_negative_candidates.py`. Mã kiểm ID, hash đầu vào, ngưỡng validation và kết quả gốc của cả 110 lượt, đồng thời đối chiếu cách đếm cặp thắng/hòa với ROC-AUC của scikit-learn. Hai lần chạy cho cùng nội dung JSON. [Kết quả từng lượt và cận từng fold](../paper_repro/evidence/table4-negative-candidates.json)
