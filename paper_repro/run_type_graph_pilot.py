@@ -58,11 +58,48 @@ def confirmation():
     invoke("confirmation", ["paper_repro/score_type_graph.py", "confirmation"])
 
 
+def publish_completed_results(start_head):
+    """Publish only the finite experiment's verified outputs on its research branch."""
+    branch = "research/track-p5-pretrain-2"
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=HERE.parent, text=True,
+                                       stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW).strip()
+    decision = json.loads((OUT / "confirmation.json").read_bytes())
+    assert len(decision["folds"]) == 5 and decision["distinct_test_ids"] == 7855
+    assert git("branch", "--show-current") == branch
+    if git("rev-parse", "HEAD") != start_head:
+        remote = git("ls-remote", "--heads", "origin", f"refs/heads/{branch}").split()[0]
+        if remote != git("rev-parse", "HEAD"):
+            raise RuntimeError("Unpublished branch changes appeared during confirmation; results saved locally")
+    files = ["KET_QUA.md", "confirmation.json", "v32-fit-test-1.json"]
+    for arm in ("B","C","recode"):
+        files.extend([f"fold1-{arm}.json", f"fold1-{arm}.npz"])
+    for fold in range(2,6):
+        files.extend([f"fold{fold}-A.json", f"fold{fold}-A.npz", f"v32-permutations-{fold}.json",
+                      f"v32-fit-test-{fold}.json"])
+        if fold < 5:
+            files.append(f"control-before-eval-{fold}.npz")
+    paths = [(OUT / f).relative_to(HERE.parent).as_posix() for f in files]
+    assert all((HERE.parent / path).is_file() for path in paths)
+    git("add", "--", *paths)
+    if git("status", "--porcelain", "--", *paths):
+        git("commit", "--only", "-m", "Report completed K-star graph-input pilots and four held-fold controls", "--", *paths)
+    rev = git("rev-parse", "HEAD")
+    git("push", "origin", f"{rev}:refs/heads/{branch}")
+    assert git("ls-remote", "--heads", "origin", f"refs/heads/{branch}").split()[0] == rev
+    (LOG / "published.txt").write_text(rev+"\n", encoding="utf-8")
+
+
 def main():
     os.environ["PYTHONIOENCODING"] = "utf-8"
     LOG.mkdir(parents=True, exist_ok=True)
-    if sys.argv[1:] == ["confirmation"]:
-        return confirmation()
+    if sys.argv[1:] in (["confirmation"], ["confirmation", "--publish"]):
+        os.environ.update(GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never")
+        start_head = subprocess.check_output(["git","rev-parse","HEAD"],cwd=HERE.parent,text=True).strip()
+        confirmation()
+        if "--publish" in sys.argv:
+            publish_completed_results(start_head)
+        return
     if sys.argv[1:]:
         raise ValueError(sys.argv[1:])
     for arm in ("A", "B", "C", "recode"):
