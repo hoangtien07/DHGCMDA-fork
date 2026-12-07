@@ -747,3 +747,36 @@ Bài báo mô tả bộ dự đoán song tuyến tính cho cả sự tồn tại
 **Quyết định.** Khép giả thuyết chỉ đổi giữa ba đầu ra hoặc thay ngưỡng là đủ để khớp chính xác F1 Bảng 4 trên các lượt R4 này. R4 vẫn đạt dung sai tuyệt đối 0,1 với cách chấm ban đầu ở cả hai bộ. Phép kiểm không xác định cách tác giả xử lý fold, huấn luyện hay tính F1. Trước khi chạy thêm một mô hình, bằng chứng có khả năng phân biệt là danh sách ID kèm nhãn hoặc điểm của một fold gắn với lần công bố.
 
 Từ gốc repo, chạy `.venv/Scripts/python -B paper_repro/check_r4_score_heads.py score --dataset v2.0` và thay phiên bản bằng `v3.2` để chấm trực tiếp mười tệp đầu ra. Dùng `capture --dataset VERSION --fold N` để tái tạo một tệp theo cấu hình CPU đã ghi ở mục toàn bộ ứng viên của phiên bản tương ứng. Mỗi tệp lưu hai mảng điểm cùng thứ tự ID của kho R4, lần lượt cho validation dương/âm, test dương, rồi 11 lượt test âm. Kiểm độc lập bằng đếm thắng/hòa, tích phân đường precision–recall và duyệt các ngưỡng phân biệt đã khớp cả 330 tổ hợp đầu ra và lượt test. [Kết quả v2.0](../paper_repro/evidence/table4-v20/r4-score-heads.json) · [Kết quả v3.2](../paper_repro/evidence/table4-v32/r4-score-heads.json) · [Mã chấm](../paper_repro/check_r4_score_heads.py)
+
+### Bảng 3 v3.2 · đổi đơn vị chấm Top-1 trên cùng điểm R4
+
+**Đổi đơn vị chấm từ bộ ba test sang cặp test làm macro-recall thay đổi đúng 0.** Với R4 v3.2 seed 1234, recall là 0,25750 cho cả hai cách. Khoảng cách đến Bảng 3 (0,9421) là 0,68460 và đến Hình 4a (0,5253) là 0,26780. Chỉ riêng recall đã nằm ngoài dung sai tuyệt đối 0,1 ở cả hai đích.
+
+Giữ nguyên điểm của năm mô hình đã fit theo bộ ba. Lấy loại có điểm cao nhất trong năm kênh cho mỗi cặp, không có trường hợp hòa ở vị trí đầu. Khi chấm theo bộ ba, mỗi dòng test có một nhãn đúng. Khi chấm theo cặp, gộp tất cả loại **thuộc phần test của fold** cho cùng miRNA và bệnh, giữ một dự đoán. Nhãn chỉ có trong fit hoặc validation không được tính đúng. Cột số lượt là tổng qua năm fold. Có 8.735 cặp phân biệt toàn tập, một cặp có thể đóng góp ở nhiều fold của phép chia bộ ba.
+
+| Đơn vị | Trạng thái của cặp trong tập dương fit | Số lượt | Macro-P | Macro-R | Macro-F1 theo loại | F1 điều hòa macro-P/R |
+|---|---|---:|---:|---:|---:|---:|
+| Bộ ba | Toàn bộ | 11.748 | 0,23634 | 0,25750 | 0,14276 | 0,24612 |
+| Cặp trong fold | Toàn bộ | 10.984 | 0,24801 | 0,25750 | 0,14726 | 0,25237 |
+| Bộ ba | Đã có loại khác | 4.214 | 0,20646 | 0,23709 | 0,13010 | 0,21983 |
+| Cặp trong fold | Đã có loại khác | 3.789 | 0,22468 | 0,23709 | 0,13611 | 0,22984 |
+| Bộ ba | Chưa có loại nào | 7.534 | 0,23396 | 0,24049 | 0,13945 | 0,23627 |
+| Cặp trong fold | Chưa có loại nào | 7.195 | 0,24265 | 0,24049 | 0,14267 | 0,24074 |
+
+Tính mỗi chỉ số trong từng fold rồi lấy trung bình đều năm fold. Macro-P dùng 0 khi một loại không được dự đoán. Macro-F1 theo loại là trung bình của năm F1 riêng. Hai nhóm có cơ cấu loại khác nhau, nên macro-recall toàn bộ không phải trung bình theo số lượt của hai hàng nhóm.
+
+| Loại | Số nhãn test thật | TP của cả hai cách | Số dự đoán theo bộ ba | Số dự đoán theo cặp |
+|---|---:|---:|---:|---:|
+| Genetics | 1.155 | 71 | 673 | 613 |
+| Epigenetics | 403 | 227 | 4.487 | 4.026 |
+| Circulation | 2.293 | 1.207 | 4.980 | 4.834 |
+| Target | 3.997 | 242 | 582 | 543 |
+| Tissue | 3.900 | 338 | 1.026 | 968 |
+
+Bảng số đếm cộng năm fold để đọc quy mô. Bất biến TP và support còn được kiểm trong từng fold, từng loại và từng nhóm fit. Với một cặp chỉ dự đoán một loại, cặp có thể khớp tối đa một trong các bộ ba test của nó. Vì thế gộp dòng giữ nguyên TP và support theo loại, dù số lượt dự đoán giảm. Nhận xét này phụ thuộc vào việc giữ tất cả nhãn test khi gộp.
+
+**Đối chiếu với lượt chia theo cặp thực sự.** Log R4 CV theo cặp sẵn có ở cùng seed cho P/R/F1 = 0,34448 / 0,25703 / 0,28818. Scorer R4 lấy P bằng tỷ lệ cặp mà dự đoán thuộc tập nhãn thật, R bằng macro-recall và F1 bằng điều hòa hai số trong fold. Dùng chính cách chấm đó trên các cặp gộp từ CV bộ ba cho 0,18974 / 0,25750 / 0,21745. Lượt chia theo cặp thay cả dữ liệu fit và tập test, nên chênh lệch giữa hai lượt không đo riêng hiệu ứng của phép gộp. [Log CV theo cặp](../faithful_repro/results_r4/v3.2_ref_MDAv3.2-3_type_none_s1234.json)
+
+**Quyết định.** Khép giả thuyết chỉ đổi đơn vị chấm trên điểm R4 đã lưu. Không hàng nào đạt đồng thời P/R/F1 trong dung sai của Bảng 3 hoặc Hình 4a. Kết luận áp dụng khi mỗi cặp nhận đúng một dự đoán, giữ nguyên nhãn test và tính recall theo loại trong fold. Quy tắc chọn một nhãn tham chiếu duy nhất cho cặp đa nhãn hoặc một tập ID khác đòi hỏi bằng chứng riêng. Chưa có căn cứ chạy thêm seed cho giả thuyết này.
+
+Lệnh chấm là `.venv/Scripts/python -B paper_repro/check_r4_top1_units.py`. Kết quả lưu TP, support thật, số dự đoán và P/R/F1 theo fold và nhóm, cùng độ lệch từng chỉ số đến hai đích. Số đo từng loại được đối chiếu với scikit-learn. [Kết quả đầy đủ](../paper_repro/evidence/table3-v32/r4-top1-units.json) · [Mã chấm](../paper_repro/check_r4_top1_units.py)
