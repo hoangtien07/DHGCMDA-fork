@@ -74,8 +74,16 @@ def inspect():
         report[arm] = dict(folds=folds, singleton_rank_counts=np.sum([f["singleton_ranks"] for f in folds],axis=0).tolist(),
             singleton_winner_counts=np.sum([f["singleton_winners"] for f in folds],axis=0).tolist(),
             optimistic_macro_recall_by_k=[{"fraction":str(x),"value":float(x)} for x in caps],
-            minimum_top1_rescues={str(t):minimum_rescues(caps[0], misses, supports, t)
-                                 for t in (Fraction("0.84205"),Fraction("0.94205"))})
+            minimum_top1_rescues={t: minimum_rescues(caps[0], misses, supports, Fraction(t))
+                                 for t in ("0.84205","0.94205")})
+    with np.load(OUT / "fold1-A.npz") as fitted:
+        labels = tensor[tuple(fitted["fit_ids"].T)]
+        np.testing.assert_array_equal(fitted["fit_y"], (labels*np.arange(1,6)).max(axis=1))
+        mask = (labels.sum(axis=1) == 1) & labels[:, TARGET]
+        values = fitted["fit_scores"][mask,1:]
+        assert np.all(values[:,TARGET,None] != np.delete(values,TARGET,axis=1))
+        ranks = 1+(values > values[:,TARGET,None]).sum(axis=1)
+        report["K_star"]["fold1_fit_single_target_ranks"] = np.bincount(ranks, minlength=6)[1:].tolist()
     return report
 
 
