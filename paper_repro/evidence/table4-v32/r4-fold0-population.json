@@ -1,0 +1,86 @@
+{
+  "dataset": "v3.2",
+  "fold": 0,
+  "seed": 1234,
+  "epoch": 30,
+  "model_code_sha256": "d8684d727862733737ce8ba29fba686ee59a9c4d943f27d70c80c13eea4cb755",
+  "dataset_sha256": "135e20502a73e18c0b0017f880c163fad3bfcc2c35345dae63a9d0515e18321c",
+  "archived_sha256": "0cc219c71e54d740dc62fa44556c1958d04236fcf1dd9221463edb552b34437e",
+  "tensor_sha256": "0aa1b86114b4c14d87aff34c24f3873a0d7662b0f4a45c8cf615d74e6e3af7b3",
+  "shape": [
+    411,
+    271,
+    5
+  ],
+  "n_positive": 2350,
+  "n_fit_negative_pairs": 67310,
+  "archived_auc": [
+    0.8726125848800362,
+    0.8806830239927569,
+    0.8779594386600271,
+    0.8798793119058398,
+    0.8749350837483023,
+    0.8791489361702127,
+    0.8764215482118607,
+    0.8743607062019013,
+    0.8697696695337256,
+    0.8718150294250792,
+    0.8740590312358534
+  ],
+  "archived_extra_draw_mean": 0.8759031779085559,
+  "simulation_seed": 20261207,
+  "pools": {
+    "all": {
+      "n_candidates": 545157,
+      "expected_auc": 0.8760535932280136,
+      "exact_draw_sd": 0.0035650008095991577,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.8691027184246265,
+        0.876097419646899,
+        0.8829248121321865
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "all_excluding_fit_negative_pairs": {
+      "n_candidates": 208607,
+      "expected_auc": 0.846440652070079,
+      "exact_draw_sd": 0.004224512180473492,
+      "max_draw_auc": 0.9996363965595292,
+      "draw_quantiles_025_50_975": [
+        0.8382411068356722,
+        0.8464368945224083,
+        0.8545911226799456
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "no_known_type": {
+      "n_candidates": 513230,
+      "expected_auc": 0.8945129432658658,
+      "exact_draw_sd": 0.003007900089695733,
+      "max_draw_auc": 1.0,
+      "draw_quantiles_025_50_975": [
+        0.8886931100045271,
+        0.8945934812132186,
+        0.9005702716161157
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    },
+    "no_known_type_excluding_fit_negative_pairs": {
+      "n_candidates": 176680,
+      "expected_auc": 0.8947111968265743,
+      "exact_draw_sd": 0.002987051724413197,
+      "max_draw_auc": 0.9996324128564962,
+      "draw_quantiles_025_50_975": [
+        0.8887163988229968,
+        0.894694069714803,
+        0.9004911905839748
+      ],
+      "simulated_draws": 10000,
+      "draws_at_or_above_paper_mean": 0
+    }
+  }
+}
