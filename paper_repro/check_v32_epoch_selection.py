@@ -147,22 +147,30 @@ def check_fold(number, verify_prefix=False):
     raise AssertionError("No selected model evaluated")
 
 
-def score_final_validation(number):
-    """Measure late recovery only after all epoch-selection decisions have closed."""
+def final_scores(number, val_ids):
+    """Score extra positive IDs and verify that the original test scores replay exactly."""
     sys.path.insert(0, str(HERE / "v32_release"))
     import main_experiments_hetero1 as author
     model, fold, inputs, graph = torch.load(
         HERE / f"runs/type-graph/fold{number}-A.pt", map_location="cpu", weights_only=False)
-    with np.load(OUT / f"fold{number}.npz") as early:
-        val, test = (torch.from_numpy(early[key]) for key in ("val_ids", "test_ids"))
-        both = torch.cat([val, test])
-        data = (*fold[:3], (both, test[:0]), *fold[4:])
-        y, _, scores, _ = author.test_optimized(model, data, *inputs, graph)
-        np.testing.assert_array_equal(y[:len(val)], early["val_y"])
-        np.testing.assert_array_equal(y[len(val):], early["test_y"])
+    val = torch.from_numpy(val_ids)
+    test = fold[3][0]
+    both = torch.cat([val, test])
+    data = (*fold[:3], (both, test[:0]), *fold[4:])
+    y, _, scores, _ = author.test_optimized(model, data, *inputs, graph)
     with np.load(CONTROL / f"fold{number}-A.npz") as original:
+        np.testing.assert_array_equal(test, original["test_ids"])
+        np.testing.assert_array_equal(y[len(val):], original["test_y"])
         np.testing.assert_array_equal(scores[len(val):], original["test_scores"])
-    return metrics(y[:len(val)], scores[:len(val)].numpy())
+    return y[:len(val)].numpy(), scores[:len(val)].numpy()
+
+
+def score_final_validation(number):
+    """Measure late recovery only after all epoch-selection decisions have closed."""
+    with np.load(OUT / f"fold{number}.npz") as early:
+        y, scores = final_scores(number, early["val_ids"])
+        np.testing.assert_array_equal(y, early["val_y"])
+    return metrics(y, scores)
 
 
 if __name__ == "__main__":

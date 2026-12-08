@@ -1124,3 +1124,24 @@ Từ epoch 20 đến 110, ở cả mười lần kiểm tra của mỗi fold, to
 **Quyết định theo cận.** Sau fold 1, nếu bốn fold còn lại hoàn hảo thì trung bình recall có thể đạt 0,842526, vẫn trên ngưỡng dung sai 0,84205. Sau fold 2, ngay cả khi cho ba fold còn lại recall bằng 1, cận còn **0,683761**. Dừng ở hai fold theo quy tắc đã khóa. Đây là cận trên cho năm fold ở cấu hình đã thử. Điểm thực đo chỉ gồm 3.142 cặp test của hai fold. Các lựa chọn khác về tập validation, chỉ số hoặc số lượt chờ vẫn có thể chọn epoch khác. [Số liệu fold 1](../paper_repro/evidence/v32-epoch-selection/fold1.json) · [Số liệu fold 2](../paper_repro/evidence/v32-epoch-selection/fold2.json) · [Cận bằng phân số và kết quả kiểm validation ở epoch 650](../paper_repro/evidence/v32-epoch-selection/decision.json)
 
 **Kiểm tra đường huấn luyện.** Lượt thử kỹ thuật ban đầu lệch loss ở epoch 50 do thao tác deepcopy của PyG Linear khởi tạo một lớp tạm và tiêu thụ RNG. Lượt đó đã dừng trước khi chấm test. Bản sửa bảo toàn RNG quanh cả thao tác sao chép và chấm validation. Ở hai fold đã báo cáo, khởi tạo, RNG đầu và hash các đầu vào khớp đối chứng. Tất cả thành phần loss ghi ở epoch 1, 50 và 100 khớp đến bốn số thập phân. Chạy trainer gốc đến epoch 10 mà không gắn phép đo validation cho lại đúng từng phần tử của ma trận 1.571 × 6 điểm test ở mỗi fold. Chấm lại checkpoint 650 trên tập validation và test ghép chung cũng trả về điểm test khớp kho gốc. Ma trận nhầm lẫn của các trạng thái được chọn, số chuyển đúng/sai và cận phân số đã được tính lại từ các tệp điểm. [Mã chạy](../paper_repro/check_v32_epoch_selection.py) · [Kiểm epoch 10 fold 1](../paper_repro/evidence/v32-epoch-selection/native-prefix-1.json) · [Kiểm epoch 10 fold 2](../paper_repro/evidence/v32-epoch-selection/native-prefix-2.json)
+
+### Bảng 3 v3.2 · Chấm trực tiếp đủ 8.735 cặp dương với năm checkpoint K* cuối
+
+Lần trước 880 cặp còn thiếu được đưa vào bằng một cận giả định. Lần này chấm cả 880 cặp bằng từng checkpoint K* epoch 650. Cùng lần suy luận đó, điểm của 1.571 cặp test gốc trong từng fold khớp từng phần tử với kho đã lưu. Đối chiếu với tensor đa nhãn cho đủ 8.735 cặp và 11.748 nhãn dương. Trong 880 cặp bổ sung có 660 cặp đơn nhãn và tổng cộng 1.192 nhãn. Các cặp bổ sung nằm ngoài loss loại của cả năm mô hình, nhưng đồ thị đầu vào vẫn chứa mã loại toàn tập.
+
+Giữ cố định 7.855 lượt dự đoán test gốc. Để mỗi cặp bổ sung chỉ đóng góp một lần, sắp ID theo tọa độ tensor rồi dùng PCG64 seed 1234 hoán vị 880 vị trí gán fold, đúng 176 vị trí mỗi fold. Mỗi fold hoàn chỉnh có 1.747 ID khác nhau, tách khỏi 6.284 ID fit của mô hình tương ứng. Đây là phép chấm mở rộng trên checkpoint đã có. Một lượt huấn luyện CV trên đủ 8.735 cặp sẽ có 6.988 ID ở bốn fold train, nên phép đo này chưa tái hiện cách huấn luyện đó.
+
+| Chỉ số, trung bình đều qua năm fold | 7.855 cặp gốc | 8.735 cặp đầy đủ |
+|---|---:|---:|
+| K* · tỷ lệ đúng một nhãn scalar | 0,27715 | 0,27487 |
+| K* · macro-recall năm loại | 0,43216 | 0,43056 |
+| K* · F1 điều hòa hai chỉ số trong fold | 0,33712 | 0,33495 |
+| SPLD đa nhãn · tỷ lệ cặp trúng ít nhất một nhãn thật | 0,33138 | 0,32833 |
+| SPLD đa nhãn · số cặp trúng / tổng nhãn thật | 0,24647 | 0,24396 |
+| SPLD đa nhãn · trung bình theo cặp của trúng / số nhãn thật | 0,26436 | 0,26217 |
+
+Cả hai phép chấm dùng cùng điểm dự đoán. Đối chiếu thứ tự kênh với tensor trước khi chấm. Mọi hàng điểm dùng cho bảng có loại đứng đầu duy nhất. 2.177/7.855 cặp gốc có dự đoán trùng nhãn scalar, và 224/880 cặp bổ sung trùng nhãn theo cách gán đã chọn.
+
+**Độ nhạy với việc phân 880 cặp.** Số cặp được đúng 0, 1, 2, 3, 4 và 5 mô hình đoán trúng lần lượt là 471, 106, 79, 66, 66 và 92. Cho phép biết nhãn thật để phân cặp thuận lợi hoặc bất lợi nhất, vẫn buộc đủ 176 cặp mới mỗi fold. Bài toán gán nguyên đạt từ 92 đến 409 cặp mới đúng. Một phép ghép cặp hai phía độc lập cho cùng hai đầu mút. Vì vậy **tỷ lệ đúng scalar trên toàn bộ cặp chỉ có thể nằm trong [0,25976; 0,29605]**. Đây là hai cực trị đạt được.
+
+Riêng macro-recall, đối với từng lớp trong từng fold, gọi h và n là TP và support gốc, g là số cặp bổ sung của lớp mà checkpoint đoán đúng, chặn g ở 176. Cho phép lớp nhận cả g cặp đúng và bỏ qua mọi lỗi thêm cho cận (h+g)/(n+g). Lấy trung bình qua năm lớp và năm fold cho **cận trên 0,50679** với mọi cách gán cân bằng, thấp hơn biên dung sai 0,84205. Đây là cận nới lỏng vì các lớp và các fold có thể cùng đòi một suất gán. Việc tính lại từ vector nhãn và dự đoán trên từng ID cho cùng cả ba chỉ số SPLD và macro-recall scalar. Kết quả chốt phần thiếu ID ở khâu chấm K*; tác động khi đưa các ID vào huấn luyện theo phân hoạch mới vẫn là câu hỏi riêng. [Điểm của 5 mô hình trên 880 ID và cách gán](../paper_repro/evidence/type-graph/complete-pair-scores.npz) · [Số từng fold và các cận](../paper_repro/evidence/type-graph/complete-pairs.json) · [Mã kiểm](../paper_repro/check_v32_complete_pairs.py)
