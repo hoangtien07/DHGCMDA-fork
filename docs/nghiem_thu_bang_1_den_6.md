@@ -1160,3 +1160,20 @@ Riêng macro-recall, đối với từng lớp trong từng fold, gọi h và n 
 Trên 1.571 cặp test gốc, macro-recall giảm 0,02388 và 0,00099 ở hai fold. Trên 176 cặp bổ sung, giảm tương ứng 0,03420 và 0,02286. Xét toàn bộ test, fold 1 có 63 cặp sai thành đúng và 96 cặp đúng thành sai. Fold 2 có 29 cặp sai thành đúng và 119 cặp đúng thành sai. Ở fold 2, số dự đoán đúng tissue giảm từ 114 xuống 28 trên 782 cặp, trong khi epigenetics tăng từ 24 lên 28 trên 32 cặp. Macro-recall cho mỗi lớp cùng trọng số, nên mức giảm của tỷ lệ trúng theo cặp lớn hơn mức giảm của macro-recall ở fold này.
 
 **Dừng sau fold 2.** Cho ba fold còn lại recall bằng 1 thì trung bình năm fold tối đa là (0,45091423 + 0,38887799 + 3) / 5 = **0,76795845**, dưới biên dung sai 0,84205. Đã đối chiếu lại nhãn từ tensor, ma trận nhầm lẫn, số cặp đổi đúng/sai và cận bằng phân số từ các điểm theo ID. Hai phép thử liên tiếp đã kiểm việc bổ sung các cặp bị bỏ ở bước chấm và ở bước học có giám sát. Trong cấu hình K* và phân hoạch đã khóa, chúng chưa giải thích được recall 0,9421. Các số thực đo chỉ bao phủ hai fold của phép huấn luyện mới. [Điểm fold 1](../paper_repro/evidence/v32-complete-fit/fold1.npz) · [Điểm fold 2](../paper_repro/evidence/v32-complete-fit/fold2.npz) · [Đối chiếu từng nhóm và cận](../paper_repro/evidence/v32-complete-fit/result.json)
+
+### Bảng 3 v2.0 · Có thể khớp đồng thời ba số với chính hàm chấm phát hành không?
+
+**Câu trả lời phụ thuộc vào phân hoạch.** Xét một lượt năm fold, mỗi cặp dương cho một dự đoán và một nhãn scalar, P là tỷ lệ đúng, R là trung bình recall các lớp hiện diện, F1 lấy điều hòa P và R trong fold. Lấy trung bình đều qua năm fold. Số công bố là 0,5842 / 0,6341 / 0,5970. [Bảng 3](../_pdf_text/p28.txt) · [Hàm chấm tại commit phát hành](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/Calculate_Metrics.py#L263-L375)
+
+| Bộ cặp và cách gộp | Kiểm khớp bốn chữ số |
+|---|---|
+| C1 gốc, 5 × 268 cặp | P có dạng H/1.340 với H nguyên. Hai mức kề mục tiêu là 782/1.340 = 0,58358 và 783/1.340 = 0,58433. Không mức nào làm tròn thành 0,5842. |
+| Đủ 1.498 cặp, cộng số đúng trước khi chia tổng | Khoảng 1.498 × [0,58415; 0,58425] không chứa số nguyên. |
+| Đủ 1.498 cặp, chấm riêng 300/300/300/299/299 rồi lấy trung bình | Có bộ dự đoán giả định cho 0,584216 / 0,634089 / 0,597039 trên đúng nhãn và ID đã lưu. Cả ba số làm tròn khớp Bảng 3. |
+| C1 thực đo trên cùng 1.498 cặp với cách gộp ở hàng trên | 0,514045 / 0,596094 / 0,551791. Cả ba ô trong dung sai 0,1. |
+
+Gọi A và B là tổng số đúng trong nhóm ba fold có 300 cặp và nhóm hai fold có 299 cặp. P = (A/300 + B/299)/5. Duyệt nguyên cho hai khả năng để P làm tròn đúng. Khi A+B = 875, B phải thuộc 367–411. Khi A+B = 876, B phải thuộc 68–112. Từ 770 dự đoán scalar đúng của C1 cần tăng ròng ít nhất 105 để đạt P công bố. Ngay cả khi cho từng cặp đa nhãn chọn nhãn thật thuận lợi nhất sau khi biết dự đoán, chỉ có 825/1.498 dự đoán trùng bất kỳ nhãn thật nào của cặp. Vì thế vẫn cần ít nhất 50 cặp đang đoán trượt toàn bộ nhãn chuyển thành trúng để đạt P. Hai số này là điều kiện cần cho P.
+
+**Điều kiện kiểm tra được nếu có điểm từng fold.** Ký hiệu d = (P−R)/(P+R) trong mỗi fold, lấy trọng số tỉ lệ P+R. Từ H(P,R) = (P+R)(1−d²)/2 suy ra phương sai có trọng số của d bằng 2 × [H(P̄,R̄) − F̄] / (P̄+R̄). Khi tính cả biên làm tròn, ba ô công bố đòi hỏi độ lệch chuẩn có trọng số ít nhất **0,134545**. C1 đủ cặp cho **0,021046**. Bốn lượt fork seed 0/1/42/1234 đã ghi đủ ba trung bình trong log, tương ứng **0,03431 / 0,00898 / 0,05395 / 0,03352** theo cùng giả thiết về scorer. Các lượt này chỉ dùng làm mốc so sánh mô tả. Độ phân tán cần thiết chưa xác định được độ phân tán thực của tác giả.
+
+Các số TP giả định được tìm sau khi biết đích công bố. Đã dựng dự đoán bốn loại cho từng ID, gọi trực tiếp hàm Top-1 phát hành, kiểm công thức gộp bằng phân số và tính lại từ nhãn bằng scikit-learn. Kết quả chứng minh khả năng đồng thời của ba ô trên phân hoạch đủ cặp; chưa có căn cứ gán ma trận nhầm lẫn này cho lần công bố. [TP theo lớp và số liệu từng fold](../paper_repro/evidence/table3-v20-coverage/joint-feasibility.json) · [Mã kiểm](../paper_repro/check_v20_table3_feasibility.py)
