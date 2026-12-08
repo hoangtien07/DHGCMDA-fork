@@ -1262,3 +1262,24 @@ Trang 13 của bản xuất bản mô tả Adam, điều chỉnh learning rate v
 **Quyết định sau hai fold.** Macro-recall của Adam trung bình **0,43079**, so với **0,43450** của AdamW. Ngay cả khi ba fold còn lại đều đạt 1, trung bình năm fold của thiết kế Adam ghép cặp này chỉ có thể đạt **0,77231**, thấp hơn biên chấp nhận **0,06974**. Dừng thử riêng optimizer trên K* tám head. Cận áp dụng cho hai trạng thái khởi tạo đã ghép với K* ở seed 1234, với dữ liệu và giao thức chấm đã nêu.
 
 **Liên hệ với lịch validation đã chạy.** Lấy chuỗi F1 validation của AdamW ở epoch 10, 20, …, 110 trên hai fold, gọi `ReduceLROnPlateau` của PyTorch 2.5.1 với mode min, factor 0,8, patience 50 và chỉ số 1 − F1. Mỗi fold có 11 lần gọi, dừng với 10 lượt không cải thiện, learning rate luôn bằng 0,0001. Với đúng nhịp chấm và điều kiện dừng này, nối bộ điều chỉnh vào validation sẽ giữ nguyên learning rate đến lúc dừng. Bài báo chưa cho biết nhịp gọi thực tế. [Lịch validation fold 1](../paper_repro/evidence/v32-epoch-selection/fold1.json) · [Fold 2](../paper_repro/evidence/v32-epoch-selection/fold2.json)
+
+### Bảng 3 v3.2 · Tác động đồng thời của số head HGT và optimizer
+
+Bài báo ghi bốn head HGT mỗi tầng ở trang 12 và Adam ở trang 13. Hai phép kiểm riêng từng yếu tố còn bỏ ngỏ khả năng Adam có tác động khác khi dùng bốn head. Chạy ô còn thiếu, 4 head + Adam, trên K* fold 1 và 2, 650 bước mỗi fold, cùng 256 kênh mỗi tầng. So hash trạng thái khởi tạo, trạng thái ngẫu nhiên của PyTorch và các tensor đầu vào với lượt 4 head + AdamW trước khi huấn luyện. Giữ learning rate, weight decay, scorer, epoch cuối, dữ liệu và giao thức ghép fold như hai phép kiểm trước. Ba ô còn lại dùng điểm đã lưu. [Mã chạy](../paper_repro/check_v32_hgt_heads.py)
+
+Trước khi có điểm mới, chọn macro-recall làm chỉ số chính. Trong mỗi fold, tính tương tác bằng mức thay đổi recall khi đổi AdamW sang Adam ở bốn head trừ đi mức thay đổi tương ứng ở tám head. Mô tả riêng hai fold vì chúng dùng cùng một seed huấn luyện. Với ô kết hợp, tính cận trên theo quy tắc (R₁ + R₂ + 3)/5 và so với biên 0,84205.
+
+Để kiểm mức độ bù lỗi, một phép tính bổ sung cho phép biết nhãn thật và chọn một trong bốn dự đoán Top-1 trên từng ID. Trong mỗi loại, đếm số ID ít nhất một cấu hình đoán đúng và chia cho support của loại đó. Trung bình năm tỷ lệ là macro-recall cao nhất có thể đạt nếu chỉ được chọn giữa bốn nhãn Top-1 đã xuất cho từng ID. Phép tính này giới hạn đúng họ lựa chọn đã nêu. Phối hợp xác suất hoặc huấn luyện lại có thể sinh ra nhãn Top-1 khác. [Mã chấm bốn cấu hình](../paper_repro/score_v32_head_optimizer.py)
+
+| Cấu hình | Macro-recall fold 1 | Macro-recall fold 2 | Trung bình hai fold |
+|---|---:|---:|---:|
+| 8 head + AdamW | 0,47487 | 0,39413 | 0,43450 |
+| 4 head + AdamW | 0,42939 | 0,39269 | 0,41104 |
+| 8 head + Adam | 0,47027 | 0,39130 | 0,43079 |
+| 4 head + Adam | 0,41835 | 0,38953 | 0,40394 |
+
+Đã kiểm đủ 650 bước ở mỗi ô, ID/nhãn và hash mảng điểm so với bản lưu của từng lượt. Tương tác trên thang macro-recall là −0,00644 ở fold 1 và −0,00033 ở fold 2. Tại cả hai fold đã đo, dùng Adam cùng bốn head vẫn cho recall thấp hơn cả ba cấu hình đối chứng. Cận trên năm fold cho chính cấu hình kết hợp là **0,76158**, còn thiếu 0,08047 so với 0,84205. [Điểm thô fold 1](../paper_repro/evidence/v32-optimizer/fold1-adam-four-heads.npz) · [Điểm thô fold 2](../paper_repro/evidence/v32-optimizer/fold2-adam-four-heads.npz)
+
+**Cận khi được chọn cấu hình theo từng cặp.** Cấu hình mới đoán trúng 16 ID ở fold 1 và 10 ở fold 2 mà cả ba cấu hình cũ đều trượt. Cả bốn cùng trượt 942 và 1.091 ID, tổng cộng **2.033/3.142**. Ở lớp target, chỉ 29/452 và 27/450 ID được ít nhất một cấu hình đoán đúng. Macro-recall tốt nhất nếu biết nhãn thật để chọn là 0,53752 và 0,47602. Cho ba fold còn lại recall bằng 1, trung bình năm fold tối đa **0,80271**, thấp hơn biên chấp nhận 0,03934. Đã đếm lại theo từng ID bằng cách đọc riêng bốn mảng xác suất, lấy argmax và tính hai cận bằng phân số. [TP, support và số liệu từng cấu hình](../paper_repro/evidence/v32-optimizer/head-optimizer-summary.json)
+
+**Quyết định.** Khép phép kiểm số head × optimizer cho mục tiêu recall Bảng 3 trên bản port K* năm loại, seed 1234 và thiết kế ghép cặp này. Chạy thêm ba fold không thể đảo ngược kết luận về dung sai với hai fold đã cố định. Giao thức tạo số 0,9421 của tác giả vẫn chưa xác định.

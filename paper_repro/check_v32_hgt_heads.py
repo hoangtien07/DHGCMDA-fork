@@ -4,6 +4,7 @@ from copy import copy
 import json
 import os
 from pathlib import Path
+from shutil import copyfile
 import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -16,7 +17,7 @@ import torch
 OUT = HERE / "evidence/type-graph"
 
 
-def capture(number, scratch):
+def capture(number, scratch, use_adam=False):
     os.environ["DHGCMDA_RUN_ROOT"] = str(scratch)
     sys.path.insert(0, str(HERE / "v32_release"))
     import main_experiments_hetero1 as author
@@ -24,6 +25,7 @@ def capture(number, scratch):
     from run_v20 import train_full_fold
 
     ref = json.loads((OUT / f"fold{number}-A.json").read_bytes())
+    four_head_ref = json.loads((OUT / f"fold{number}-four-heads.json").read_bytes()) if use_adam else None
     constructor = author.HeterogenousGraphCLAMIR
     meta = {}
     calls = 0
@@ -57,6 +59,13 @@ def capture(number, scratch):
         assert isinstance(opt, torch.optim.AdamW) and not opt.state
         variant = copy(args)
         variant.n_head = 4
+        if use_adam:
+            assert {k: digest(t) for k, t in model.state_dict().items()} == four_head_ref["initial_state"]
+            assert digest(torch.get_rng_state()) == four_head_ref["torch_rng"]
+            assert hashes == four_head_ref["fold_inputs"]
+            assert opt.defaults["lr"] == 1e-4 and opt.defaults["weight_decay"] == 1e-5
+            assert getattr(opt, "scheduler", None) is None
+            opt = torch.optim.Adam(model.parameters(), **opt.defaults)
         return train_full_fold(trainer, model, fold, opt, variant)
 
     boundary = None if number == 1 else HERE / "evidence/v32-misim-fold2/control-before-eval-1.npz"
@@ -66,6 +75,13 @@ def capture(number, scratch):
                      fold_output=scores)
     assert result["optimizer_steps"] == 650 and result["input_manifest"] == ref["input_manifest"]
     assert all(result["arrays"][k]["byte_equal"] for k in ("test_pos","test_neg","truth_pos","truth_neg"))
+    if use_adam:
+        result["heads"] = 4
+        result["optimizer"] = "Adam"
+        target = HERE / "evidence/v32-optimizer" / f"fold{number}-adam-four-heads"
+        copyfile(scores, target.with_suffix(".npz"))
+        write_json(target.with_suffix(".json"), result)
+        return
     from score_type_graph import metrics
     with np.load(scores) as alt, np.load(HERE / f"evidence/cpu-plan/v32-K_star-1234-cpu/fold_{number}.npz") as base:
         y = alt["truth_pos"]
@@ -82,6 +98,7 @@ def capture(number, scratch):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fold", type=int, choices=(1, 2))
+    parser.add_argument("--adam", action="store_true", help="Run the fourth cell of the paired optimizer comparison")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="dhg-hgt-heads-") as directory:
-        capture(args.fold, Path(directory))
+        capture(args.fold, Path(directory), args.adam)
