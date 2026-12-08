@@ -1794,3 +1794,24 @@ Dùng 1.498 ID thật theo năm fold R4 seed 1234 (300/300/300/299/299), giữ �
 **Ba hàng bất khả thi.** Do trung bình điều hòa là hàm lõm, trung bình F1 qua các fold không thể vượt trung bình điều hòa của P và R sau gộp nếu dùng cùng trọng số. Cho cả P và R dịch lên mép trên của ô làm tròn, F1 tối đa vẫn thấp hơn mép dưới F1 in lần lượt 0,00037459 (AVF), 0,00002557 (HGT) và 0,00022217 (DV). Đây là cận cho mọi bộ dự đoán theo công thức trên. Các độ lệch do bất đẳng thức nhỏ hơn nhiều so với dung sai thực nghiệm 0,1.
 
 **Quyết định.** Precision và macro-recall đồng thời khả thi trên dữ liệu thật ở cả sáu hàng. Với ba hàng còn lại sau khi áp dụng cận F1, đã có dự đoán minh họa cho toàn bộ bộ ba. Do đó chỉ việc thử thêm seed hoặc checkpoint dưới cùng công thức không thể làm cả Hình 4a v2.0 khớp đến chữ số in. Ở dung sai 0,1, cả sáu lượt huấn luyện đã lưu vẫn có ít nhất một cột vượt ngưỡng. Các bộ dự đoán dựng từ nhãn test chỉ dùng kiểm tính khả thi. [Mã dựng và chấm](../paper_repro/evidence/figure4/check_v20_joint_scores.py) · [ID và dự đoán minh họa](../paper_repro/evidence/figure4/v20-joint-calls.npz) · [Điểm chính xác và so với lượt huấn luyện](../paper_repro/evidence/figure4/v20-joint-scores.json)
+
+### Hình 4a v2.0 · Chấm lại số đếm của sáu lượt đã huấn luyện
+
+Giữ cặp test, toàn bộ nhãn thật của mỗi cặp, số lần gọi từng loại và số lần gọi đúng từng loại trong mỗi fold. Đọc sáu bộ kết quả seed 1234 từ faithful_repro/results và dựng lại support từng loại từ tensor v2.0. Nhân recall theo loại với support thu lại số nguyên TP, sau đó tính lại đúng toàn bộ P/R/F1 R4 đã lưu ở 30 fold. Bảng ghi sai lệch theo chiều điểm công bố trừ điểm R4, với năm fold có trọng số bằng nhau.
+
+| Cấu hình | Thiếu P | Thiếu R | Thiếu F1 | Recall theo cặp cao nhất có thể (trung bình fold) | Ít nhất bao nhiêu ID phải đổi Top-1 để R4 vào dung sai ở cả P và R |
+|---|---:|---:|---:|---:|---:|
+| Đầy đủ | 0,15502 | 0,22426 | 0,18789 | 0,40851 | 100 |
+| Bỏ CL | 0,12891 | 0,19334 | 0,15911 | 0,41319 | 72 |
+| Bỏ HGCN | 0,12520 | 0,20670 | 0,16456 | 0,40660 | 81 |
+| Bỏ AVF | 0,05895 | 0,15572 | 0,10621 | 0,48995 | 41 |
+| Bỏ HGT | 0,14419 | 0,20961 | 0,17546 | 0,37451 | 84 |
+| Bỏ DV | 0,08373 | 0,15071 | 0,11586 | 0,42224 | 36 |
+
+**Chấm lại theo loại.** Kiểm scorer R4, micro, macro và trung bình theo support của từng loại. Macro-precision dùng 0 khi không có dự đoán cho một loại. Mỗi scorer được tính theo hai cách: lấy trung bình đều năm fold hoặc cộng số đếm trước rồi chấm. Trong 48 phép so (6 cấu hình × 4 scorer × 2 cách gộp), không bộ ba nào đạt dung sai tuyệt đối 0,1 cho cả ba số, kể cả khi nới thêm 0,00005 cho làm tròn.
+
+**Chấm lại theo từng cặp.** Số đếm theo loại chưa cho biết dự đoán đúng rơi vào ID đơn nhãn hay đa nhãn. Trong mỗi fold, cho phân bổ lại toàn bộ dự đoán giữa các ID theo mọi cách giữ nguyên số lần gọi và số TP của cả bốn loại. Giải bài toán luồng để tìm riêng cực tiểu và cực đại của recall và F1 theo cặp. Mỗi cận có một phân bổ nguyên đạt được và chứng nhận đối ngẫu nguyên cùng giá trị sau khi nhân điểm với 60. Hai cực trị của hai chỉ số có thể do các phân bổ khác nhau đạt được. Đã chấm lại các phân bổ minh họa bằng scikit-learn và kiểm cả 120 cực trị bằng thuật toán network simplex độc lập. Riêng ngay cả recall thuận lợi nhất, cho chọn một trong hai cách gộp, cũng còn lệch số in ít nhất 0,12851 trên cả sáu cấu hình.
+
+**Cách đọc cột số ID.** Một lần đổi Top-1 có thể tăng macro-recall nhiều nhất bằng đóng góp của một TP mới ở loại và fold tương ứng. Xếp các mức tăng từ lớn nhất, có giới hạn bởi số nhãn còn bị bỏ sót. Cho mỗi lần đổi đạt nguyên mức tăng và giữ mọi TP cũ, kể cả khi điều này có thể bất khả thi trên ID thật. Làm tương tự cho precision rồi lấy cận lớn hơn của hai chỉ số. Các số 36–100 là mức tối thiểu bắt buộc, chưa có bằng chứng rằng chỉ cần đổi đúng chừng ấy ID là đủ. Cận dùng dung sai 0,1 đã nới làm tròn.
+
+**Quyết định.** Khép việc chỉ đổi giữa các công thức chấm vừa xét trên sáu bộ số đếm v2.0 này. Ở dung sai thực nghiệm, đã xác định phần sai khác buộc phải liên quan đến thay đổi dự đoán nếu giữ nguyên scorer R4, nhãn và phân hoạch. Nguồn của sai khác giữa dự đoán và lượt công bố vẫn chưa xác định. [Mã kiểm và chứng nhận cận](../paper_repro/evidence/figure4/rescore_v20_counts.py) · [Số đếm, điểm và cận từng fold](../paper_repro/evidence/figure4/v20-rescore-counts.json)
