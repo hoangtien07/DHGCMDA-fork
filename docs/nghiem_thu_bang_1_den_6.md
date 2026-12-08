@@ -1234,3 +1234,31 @@ Chấm Top-1 trên năm kênh loại bằng cùng hàm của bản port, lấy t
 Trên 3.142 ID dương riêng biệt, đổi số head làm 350/1.571 và 464/1.571 ID đổi loại dự đoán. Mỗi fold mất ròng hai lần trúng. Macro-recall giảm 0,04548 ở fold 1 và 0,00144 ở fold 2 vì các lần trúng chuyển giữa các loại có support khác nhau. Chẳng hạn ở fold 1, lớp tissue tăng từ 224 lên 252 lần trúng trên 685 cặp, trong khi lớp epigenetics giảm từ 23 xuống 19 trên 29 cặp. Đã đối chiếu lại ID và nhãn với kho Git của K*, kiểm SHA-256 từng mảng và tính lại ma trận nhầm lẫn, macro-recall cùng F1 từ điểm thô.
 
 **Quyết định.** Recall bốn head trung bình hai fold là **0,41104**. Ngay cả khi cả ba fold còn lại đạt 1, trung bình năm fold tối đa **0,76442**, thấp hơn biên 0,84205 tới **0,07763**. Dừng phép thử số head trên cấu hình K* ghép cặp này. Cận dùng đúng hai fold, trạng thái khởi tạo và scorer nêu trên. Giao thức tác giả và kết quả nếu huấn luyện liên tiếp năm fold bốn head với chuỗi ngẫu nhiên riêng vẫn chưa xác định. [Số liệu fold 1](../paper_repro/evidence/type-graph/fold1-four-heads.json) · [Điểm theo ID fold 1](../paper_repro/evidence/type-graph/fold1-four-heads.npz) · [Số liệu fold 2](../paper_repro/evidence/type-graph/fold2-four-heads.json) · [Điểm theo ID fold 2](../paper_repro/evidence/type-graph/fold2-four-heads.npz)
+
+### Bảng 3 v3.2 · Thay riêng AdamW bằng Adam trên K*
+
+Trang 13 của bản xuất bản mô tả Adam, điều chỉnh learning rate và dừng sớm. Phép kiểm này cô lập riêng lựa chọn optimizer trên K* tám head, seed 1234, cùng khởi tạo, fold, luồng ngẫu nhiên đầu huấn luyện và scorer năm loại. Giữ nguyên learning rate 0,0001, weight decay 0,00001, hệ số β (0,9 và 0,999), ε = 10⁻⁸, hạng L2 trong loss, ngưỡng cắt gradient 1,0 và lịch 650 bước cố định của đường chạy K*. Việc giữ các giá trị này là lựa chọn để so ghép cặp. Chưa có hiện vật cho biết tác giả đã dùng tổ hợp nào để tạo Bảng 3. [Bản xuất bản](https://doi.org/10.1186/s12859-026-06436-w)
+
+**Kiểm tại bước đầu.** Dùng một lượt lan truyền ngược và cùng gradient sau cắt cho cả hai optimizer. Với Adam, weight decay được cộng vào gradient trước khi tính các moment. Với AdamW, weight decay tác động trực tiếp lên trọng số. Đối chiếu toàn bộ trọng số sau cập nhật với công thức bước đầu có hiệu chỉnh độ lệch cho cả hai nhánh. Một lần chạy AdamW trực tiếp bằng trainer gốc cũng khớp SHA-256 toàn bộ trọng số và điểm loại lẫn điểm tồn tại trên các ID dương với nhánh AdamW của phép kiểm ở cả hai fold. Khi thử ban đầu, thao tác sao chép mô hình đã tiêu thụ trạng thái ngẫu nhiên của PyTorch. Các số dưới đây dùng lượt đã cô lập thao tác sao chép và vượt kiểm tra với trainer gốc. [Mã kiểm](../paper_repro/check_v32_optimizer.py)
+
+| Bước 1 | Fold 1 | Fold 2 |
+|---|---:|---:|
+| Phần tử trọng số khác nhau trên 2.347.461 phần tử | 1.006.173 | 1.004.748 |
+| Chuẩn L2 của chênh hai cập nhật / chuẩn L2 cập nhật AdamW | 17,42% | 17,35% |
+| Sai khác tuyệt đối lớn nhất ở xác suất loại trên cặp test dương | 0,00000831 | 0,00000893 |
+| Số cặp đổi Top-1 trên 1.571 ID | 1 | 0 |
+
+**Quyết định trước khi có điểm cuối.** Mức chênh của cập nhật đủ lớn để đo trực tiếp ở bước 650 trên hai fold. Khóa so sánh Adam với checkpoint cuối AdamW trên cùng ID, kiểm bằng hash rằng lượt dài đi qua đúng trọng số Adam ở bước 1. Với macro-recall thực đo R₁, R₂ của Adam, cận trên năm fold ghép cặp là (R₁ + R₂ + 3)/5. Dừng kiểm giả thuyết nếu cận này thấp hơn 0,84205, biên dưới thuận lợi cho recall công bố 0,9421 với dung sai 0,1. [Bước 1 ở fold 1](../paper_repro/evidence/v32-optimizer/fold1-step1.json) · [Bước 1 ở fold 2](../paper_repro/evidence/v32-optimizer/fold2-step1.json)
+
+| Fold | Optimizer ở bước 650 | P | Macro-recall | F1 |
+|---|---|---:|---:|---:|
+| 1 | AdamW | 0,32845 | 0,47487 | 0,38832 |
+| 1 | Adam | 0,33291 | 0,47027 | 0,38984 |
+| 2 | AdamW | 0,21897 | 0,39413 | 0,28153 |
+| 2 | Adam | 0,20178 | 0,39130 | 0,26626 |
+
+Đã xác minh đủ 650 bước mỗi fold, ID và nhãn test dương/âm khớp kho K*, hai tập test dương không trùng nhau và không giao với tập fit của chính fold. Tính lại từ điểm thô cho đúng ma trận nhầm lẫn, P, macro-recall và F1 của cả hai optimizer. Fold 1 đổi 143 dự đoán Top-1, gồm 37 cặp từ sai thành đúng và 30 cặp từ đúng thành sai. Fold 2 đổi 178 dự đoán, tương ứng 33 và 60 cặp. Hai lượt chạy song song đầu tiên gặp lỗi thư viện PyTorch trên Windows. Kết quả cuối lấy từ hai lượt chạy lần lượt hoàn tất và qua kiểm hash bước đầu. [Fold 1](../paper_repro/evidence/v32-optimizer/fold1-step650.json) · [Điểm theo ID fold 1](../paper_repro/evidence/v32-optimizer/fold1-adam.npz) · [Fold 2](../paper_repro/evidence/v32-optimizer/fold2-step650.json) · [Điểm theo ID fold 2](../paper_repro/evidence/v32-optimizer/fold2-adam.npz)
+
+**Quyết định sau hai fold.** Macro-recall của Adam trung bình **0,43079**, so với **0,43450** của AdamW. Ngay cả khi ba fold còn lại đều đạt 1, trung bình năm fold của thiết kế Adam ghép cặp này chỉ có thể đạt **0,77231**, thấp hơn biên chấp nhận **0,06974**. Dừng thử riêng optimizer trên K* tám head. Cận áp dụng cho hai trạng thái khởi tạo đã ghép với K* ở seed 1234, với dữ liệu và giao thức chấm đã nêu.
+
+**Liên hệ với lịch validation đã chạy.** Lấy chuỗi F1 validation của AdamW ở epoch 10, 20, …, 110 trên hai fold, gọi `ReduceLROnPlateau` của PyTorch 2.5.1 với mode min, factor 0,8, patience 50 và chỉ số 1 − F1. Mỗi fold có 11 lần gọi, dừng với 10 lượt không cải thiện, learning rate luôn bằng 0,0001. Với đúng nhịp chấm và điều kiện dừng này, nối bộ điều chỉnh vào validation sẽ giữ nguyên learning rate đến lúc dừng. Bài báo chưa cho biết nhịp gọi thực tế. [Lịch validation fold 1](../paper_repro/evidence/v32-epoch-selection/fold1.json) · [Fold 2](../paper_repro/evidence/v32-epoch-selection/fold2.json)

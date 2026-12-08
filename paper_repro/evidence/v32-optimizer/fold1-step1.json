@@ -1,0 +1,227 @@
+{
+  "fold": 1,
+  "seed": 1234,
+  "steps": 1,
+  "reference_revision": "1e5cb0aca5940877e713fce039c483c2cae7f15f",
+  "arrays": {
+    "test_pos": {
+      "shape": [
+        1571,
+        2
+      ],
+      "dtype": "int64",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "d9858617ffd8bade39f89e14877be9ec4916c4bb54e9e635d52535f89e8fd157"
+    },
+    "test_neg": {
+      "shape": [
+        18475,
+        2
+      ],
+      "dtype": "int64",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "57888ec2da787b3e52ce16a051a1edc2b9cd32997de8c3e5c400113ac273bdaa"
+    },
+    "truth_pos": {
+      "shape": [
+        1571
+      ],
+      "dtype": "float32",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "d688aac15a145244db6d76e5eb4c9632b77068130c01b59c88e568602ff899b7"
+    },
+    "truth_neg": {
+      "shape": [
+        18475
+      ],
+      "dtype": "float32",
+      "byte_equal": true,
+      "max_abs": 0.0,
+      "sha256": "a044c6a0fdba67ab78ca9300bd1a8fab8e8f5572bdf9407b67d020cc71dfd13d"
+    },
+    "score_pos": {
+      "shape": [
+        1571,
+        6
+      ],
+      "dtype": "float32",
+      "byte_equal": false,
+      "max_abs": 0.8052855134010315,
+      "sha256": "5634944175c93e0b393aabd66cf4c292897d08894df77a7af2cab19b8d4fc537"
+    },
+    "score_neg": {
+      "shape": [
+        18475,
+        6
+      ],
+      "dtype": "float32",
+      "byte_equal": false,
+      "max_abs": 0.8053637742996216,
+      "sha256": "75e50ed4246b3da302bc47aecc11abd3ec3b053edcbdde8a1df4497488dc5430"
+    }
+  },
+  "shared_optimizer_settings": {
+    "lr": 0.0001,
+    "weight_decay": 1e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "amsgrad": false,
+    "foreach": null,
+    "maximize": false,
+    "fused": null,
+    "capturable": false,
+    "differentiable": false
+  },
+  "step": {
+    "gradient_sha256": "9d8a63d150c89dd43d8e419ea8644eeb9b12931df48e71e1242b776d8d48c7df",
+    "gradient_norm": 1.0000035236013902,
+    "before_sha256": "3d3034052b8cf60e343208900c654ebc727c58f54df3a8490d0288cd1269e7bf",
+    "adamw_sha256": "5df39dd807447332559fc8070f323c2cead63168a976bc03873ab2e104320b5a",
+    "adam_sha256": "8cefc8c2e0f7d4dd9a85eb9a0ecb3a9e42764eaeb2d4220078b0313c9ea08043",
+    "elements": 2347461,
+    "unequal": 1006173,
+    "max_abs": 0.0001996159553527832,
+    "relative_update_l2": 0.1741753837971871
+  },
+  "scores": {
+    "adam": {
+      "n": 1571,
+      "support": [
+        266,
+        29,
+        452,
+        139,
+        685
+      ],
+      "tp": [
+        170,
+        4,
+        165,
+        4,
+        62
+      ],
+      "confusion": [
+        [
+          170,
+          16,
+          38,
+          7,
+          35
+        ],
+        [
+          9,
+          4,
+          10,
+          1,
+          5
+        ],
+        [
+          190,
+          43,
+          165,
+          9,
+          45
+        ],
+        [
+          63,
+          5,
+          62,
+          4,
+          5
+        ],
+        [
+          291,
+          36,
+          282,
+          14,
+          62
+        ]
+      ],
+      "recall_by_class": [
+        0.6390977443609023,
+        0.13793103448275862,
+        0.36504424778761063,
+        0.02877697841726619,
+        0.0905109489051095
+      ],
+      "precision": 0.25779758115849777,
+      "recall": 0.25227219079072943,
+      "f1": 0.2550049587564219
+    },
+    "adamw": {
+      "n": 1571,
+      "support": [
+        266,
+        29,
+        452,
+        139,
+        685
+      ],
+      "tp": [
+        171,
+        4,
+        165,
+        4,
+        62
+      ],
+      "confusion": [
+        [
+          171,
+          16,
+          38,
+          7,
+          34
+        ],
+        [
+          9,
+          4,
+          10,
+          1,
+          5
+        ],
+        [
+          190,
+          43,
+          165,
+          9,
+          45
+        ],
+        [
+          63,
+          5,
+          62,
+          4,
+          5
+        ],
+        [
+          291,
+          36,
+          282,
+          14,
+          62
+        ]
+      ],
+      "recall_by_class": [
+        0.6428571428571429,
+        0.13793103448275862,
+        0.36504424778761063,
+        0.02877697841726619,
+        0.0905109489051095
+      ],
+      "precision": 0.25843411839592617,
+      "recall": 0.25302407048997755,
+      "f1": 0.2557004815289535
+    },
+    "changed": 1,
+    "gained": 0,
+    "lost": 1,
+    "max_type_score_delta": 8.314847946166992e-06,
+    "adamw_score_sha256": "67325c2604685274be550c9315ab8359e4d226aed3507d61a1d56fa7cb3a883b"
+  }
+}
