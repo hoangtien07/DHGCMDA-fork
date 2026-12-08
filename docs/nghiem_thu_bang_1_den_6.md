@@ -1775,3 +1775,22 @@ Giả sử mỗi mô hình đoán đúng hoặc sai đúng một lần trên t�
 **v3.2.** Mẫu số chung nhỏ nhất là 3.537. Có 564 mẫu số khả thi từ 1 đến 8.735, bao gồm cả 5.705 và 8.735. Sáu precision không đủ để chọn giữa giao thức bốn và năm loại. Riêng 6.342 cặp, sau khi lấy trung bình đều năm fold thực tế có cỡ 1.265/1.249/1.261/1.275/1.292, có thể dựng số trúng cho đủ sáu hàng. Đã đối chiếu độc lập các cận bằng phần dư nguyên và kiểm lại từng nghiệm bằng phân số chính xác.
 
 **Quyết định.** Khép giả thuyết gộp một lượt trên cùng tập con 1.498 cặp cho sáu precision v2.0 ở mức bốn chữ số. Giữ mở giả thuyết lấy trung bình qua fold khác cỡ hoặc nhiều lượt. Kết quả thu hẹp giao thức khả thi, chưa giải thích sai số mô hình ở dung sai 0,1 hoặc xác nhận recall và F1. [Sáu hàng số in](../paper_repro/evidence/figure4/check_harmonic.py) · [Mã kiểm](../paper_repro/evidence/figure4/check_precision_denominators.py) · [Số trúng và cận từng cấu hình](../paper_repro/evidence/figure4/precision-denominators.json)
+
+### Hình 4a v2.0 · Kiểm đồng thời precision, recall và F1 trên cùng dự đoán Top-1
+
+Dùng 1.498 ID thật theo năm fold R4 seed 1234 (300/300/300/299/299), giữ đủ nhãn của từng cặp. Trong fold, precision là tỷ lệ dự đoán trúng một nhãn thật, recall là trung bình đều của bốn recall theo loại, F1 là trung bình điều hòa của hai số này. Cuối cùng lấy trung bình đều năm fold. Mỗi hàng dưới đây dùng một bộ 1.498 dự đoán tự dựng sau khi biết nhãn. Ba cột trong cùng một hàng luôn dùng chung các dự đoán đó. Cột cuối dùng sáu lượt huấn luyện đã lưu tại faithful_repro/results.
+
+| Hàng | Có bộ dự đoán cho đúng cả P và R ở bốn chữ số? | Có bộ dự đoán cho đúng cả P/R/F1? | Sai số lớn nhất trong ba cột của lượt huấn luyện đã lưu |
+|---|---|---|---:|
+| DHGCMDA | Có | Có | 0,22426 |
+| Bỏ CL | Có | Có | 0,19334 |
+| Bỏ HGCN | Có | Có | 0,20670 |
+| Bỏ AVF | Có | Bất khả thi với scorer này | 0,15572 |
+| Bỏ HGT | Có | Bất khả thi với scorer này | 0,20961 |
+| Bỏ DV | Có | Bất khả thi với scorer này | 0,15071 |
+
+**Các hàng khả thi.** Phân số trúng giữa các fold, rồi chọn số trúng từng loại trong giới hạn số ID có nhãn thật. Với mỗi hàng, lưu loại được dự đoán cho từng ID. Ví dụ mô hình đầy đủ cho P/R/F1 bằng 0,56415385 / 0,63409824 / 0,59699926. Hàng bỏ HGCN sát biên hơn, nhưng 0,53184838 / 0,59434952 / 0,56136461 vẫn làm tròn đúng cả ba ô. Chạy chính hàm top1 của R4 trên các dự đoán này xác nhận kết quả tính bằng phân số.
+
+**Ba hàng bất khả thi.** Do trung bình điều hòa là hàm lõm, trung bình F1 qua các fold không thể vượt trung bình điều hòa của P và R sau gộp nếu dùng cùng trọng số. Cho cả P và R dịch lên mép trên của ô làm tròn, F1 tối đa vẫn thấp hơn mép dưới F1 in lần lượt 0,00037459 (AVF), 0,00002557 (HGT) và 0,00022217 (DV). Đây là cận cho mọi bộ dự đoán theo công thức trên. Các độ lệch do bất đẳng thức nhỏ hơn nhiều so với dung sai thực nghiệm 0,1.
+
+**Quyết định.** Precision và macro-recall đồng thời khả thi trên dữ liệu thật ở cả sáu hàng. Với ba hàng còn lại sau khi áp dụng cận F1, đã có dự đoán minh họa cho toàn bộ bộ ba. Do đó chỉ việc thử thêm seed hoặc checkpoint dưới cùng công thức không thể làm cả Hình 4a v2.0 khớp đến chữ số in. Ở dung sai 0,1, cả sáu lượt huấn luyện đã lưu vẫn có ít nhất một cột vượt ngưỡng. Các bộ dự đoán dựng từ nhãn test chỉ dùng kiểm tính khả thi. [Mã dựng và chấm](../paper_repro/evidence/figure4/check_v20_joint_scores.py) · [ID và dự đoán minh họa](../paper_repro/evidence/figure4/v20-joint-calls.npz) · [Điểm chính xác và so với lượt huấn luyện](../paper_repro/evidence/figure4/v20-joint-scores.json)
