@@ -1,0 +1,168 @@
+{
+  "population": 8735,
+  "fold_size": 1747,
+  "draws_without_replacement": true,
+  "folds": 5,
+  "label_sha256": "dada337c617bcff16cf67b57034e1d5688c3b09591e7d6fb6b01e5c2c75d7a25",
+  "threshold": 0.84205,
+  "tail_budget": "1/100000000000",
+  "bounds": {
+    "epigenetics": {
+      "total": 403,
+      "lo": 33,
+      "hi": 137,
+      "extreme": [
+        137,
+        137,
+        63,
+        33,
+        33
+      ],
+      "lower_tail": 7.500424441249183e-12,
+      "upper_tail": 4.931019239884587e-12
+    },
+    "genetics": {
+      "total": 1155,
+      "lo": 150,
+      "hi": 319,
+      "extreme": [
+        319,
+        319,
+        217,
+        150,
+        150
+      ],
+      "lower_tail": 8.892171123175618e-12,
+      "upper_tail": 7.110827355665662e-12
+    },
+    "circulation": {
+      "total": 2293,
+      "lo": 351,
+      "hi": 571,
+      "extreme": [
+        571,
+        571,
+        449,
+        351,
+        351
+      ],
+      "lower_tail": 9.488187444586387e-12,
+      "upper_tail": 7.478703808917695e-12
+    },
+    "tissue": {
+      "total": 3900,
+      "lo": 656,
+      "hi": 905,
+      "extreme": [
+        905,
+        905,
+        778,
+        656,
+        656
+      ],
+      "lower_tail": 8.24440383583938e-12,
+      "upper_tail": 8.106236274177472e-12
+    },
+    "target": {
+      "total": 3997,
+      "lo": 675,
+      "hi": 925,
+      "extreme": [
+        925,
+        925,
+        797,
+        675,
+        675
+      ],
+      "lower_tail": 8.150737212172691e-12,
+      "upper_tail": 6.91976212755832e-12
+    },
+    "miss_genetics": {
+      "total": 76,
+      "lo": 0,
+      "hi": 41,
+      "extreme": [
+        41,
+        35,
+        0,
+        0,
+        0
+      ],
+      "lower_tail": 0.0,
+      "upper_tail": 9.76459934890834e-12
+    },
+    "miss_circulation": {
+      "total": 336,
+      "lo": 24,
+      "hi": 119,
+      "extreme": [
+        119,
+        119,
+        50,
+        24,
+        24
+      ],
+      "lower_tail": 6.053174514816337e-12,
+      "upper_tail": 5.674343685917686e-12
+    },
+    "miss_tissue": {
+      "total": 901,
+      "lo": 108,
+      "hi": 260,
+      "extreme": [
+        260,
+        260,
+        165,
+        108,
+        108
+      ],
+      "lower_tail": 7.658271362346541e-12,
+      "upper_tail": 5.913787671758904e-12
+    },
+    "miss_target": {
+      "total": 1094,
+      "lo": 140,
+      "hi": 305,
+      "extreme": [
+        305,
+        305,
+        204,
+        140,
+        140
+      ],
+      "lower_tail": 9.917344954450457e-12,
+      "upper_tail": 6.735382693242838e-12
+    },
+    "tissue_target_only": {
+      "total": 606,
+      "lo": 62,
+      "hi": 188,
+      "extreme": [
+        188,
+        188,
+        106,
+        62,
+        62
+      ],
+      "lower_tail": 7.281610780177412e-12,
+      "upper_tail": 8.300867834308978e-12
+    }
+  },
+  "penalties": {
+    "genetics": "76/319",
+    "circulation": "4032/6257",
+    "tissue": "811801/740666",
+    "target": "598418/457919",
+    "tissue_target_only": "183618/274627"
+  },
+  "cap_fraction": "32336498062503060303627/38411899310987273358350",
+  "cap": 0.8418354375216636,
+  "union_bound": 7.206092785457724e-10,
+  "conservative_probability_bound": "1/1000000000",
+  "if_pair_precision_rounds_to_paper": {
+    "hits": 6914,
+    "missed": 4834,
+    "recall_upper": "38841/43675",
+    "value": 0.8893188322839153
+  }
+}
