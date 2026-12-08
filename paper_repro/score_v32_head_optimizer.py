@@ -12,22 +12,26 @@ ROOT = Path(__file__).resolve().parent / "evidence"
 OUT = ROOT / "v32-optimizer"
 
 
+def score_paths(number):
+    adam4 = OUT / f"fold{number}-adam-four-heads"
+    adam8 = OUT / f"fold{number}-adam"
+    adamw4 = ROOT / "type-graph" / f"fold{number}-four-heads"
+    return {
+        "8-AdamW": (ROOT / f"cpu-plan/v32-K_star-1234-cpu/fold_{number}.npz",
+                    ROOT / "type-graph" / f"fold{number}-A.json"),
+        "4-AdamW": (adamw4.with_suffix(".npz"), adamw4.with_suffix(".json")),
+        "8-Adam": (adam8.with_suffix(".npz"), OUT / f"fold{number}-step650.json"),
+        "4-Adam": (adam4.with_suffix(".npz"), adam4.with_suffix(".json")),
+    }
+
+
 def summarize():
     rows = []
     seen = set()
     joint_sum = Fraction(0)
     oracle_sum = Fraction(0)
     for number in (1, 2):
-        control = ROOT / "type-graph" / f"fold{number}-A.json"
-        adam4 = OUT / f"fold{number}-adam-four-heads"
-        adam8 = OUT / f"fold{number}-adam"
-        adamw4 = ROOT / "type-graph" / f"fold{number}-four-heads"
-        paths = {
-            "8-AdamW": (ROOT / f"cpu-plan/v32-K_star-1234-cpu/fold_{number}.npz", control),
-            "4-AdamW": (adamw4.with_suffix(".npz"), adamw4.with_suffix(".json")),
-            "8-Adam": (adam8.with_suffix(".npz"), OUT / f"fold{number}-step650.json"),
-            "4-Adam": (adam4.with_suffix(".npz"), adam4.with_suffix(".json")),
-        }
+        paths = score_paths(number)
         arms, choices = {}, {}
         with np.load(paths["8-AdamW"][0]) as ref:
             y = ref["truth_pos"]

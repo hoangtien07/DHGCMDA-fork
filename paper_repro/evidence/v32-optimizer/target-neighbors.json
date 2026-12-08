@@ -1,0 +1,704 @@
+{
+  "order_of_comparisons": [
+    "all other singletons",
+    "same miRNA",
+    "same disease"
+  ],
+  "type_order": [
+    "circulation",
+    "epigenetics",
+    "target",
+    "genetics",
+    "tissue"
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "arms": {
+        "8-AdamW": {
+          "all": {
+            "n": 452,
+            "rank_counts": [
+              25,
+              70,
+              162,
+              182,
+              13
+            ],
+            "gap_quartiles": [
+              0.3689214512705803,
+              0.5561213754117489,
+              0.8407107579987496
+            ],
+            "gap_at_most_001": 25,
+            "gap_at_most_005": 29
+          },
+          "singleton": {
+            "n": 389,
+            "rank_counts": [
+              21,
+              65,
+              136,
+              154,
+              13
+            ],
+            "gap_quartiles": [
+              0.3623059466481209,
+              0.5475027188658714,
+              0.8188021034002304
+            ],
+            "gap_at_most_001": 21,
+            "gap_at_most_005": 25
+          },
+          "matched": {
+            "eligible": 289,
+            "comparators": 796,
+            "comparison_counts": [
+              230044,
+              864,
+              1775
+            ],
+            "all_diseases_with_matched_class_mix": 0.5713373792408475,
+            "mean_win_probability": [
+              0.5666263845177447,
+              0.5031704838798264,
+              0.47763730886568284
+            ]
+          }
+        },
+        "4-AdamW": {
+          "all": {
+            "n": 452,
+            "rank_counts": [
+              15,
+              88,
+              202,
+              139,
+              8
+            ],
+            "gap_quartiles": [
+              0.38724832981824875,
+              0.5845047514885664,
+              0.8618405596353114
+            ],
+            "gap_at_most_001": 16,
+            "gap_at_most_005": 18
+          },
+          "singleton": {
+            "n": 389,
+            "rank_counts": [
+              13,
+              76,
+              169,
+              123,
+              8
+            ],
+            "gap_quartiles": [
+              0.38518213480710983,
+              0.5835614800453186,
+              0.8614964261651039
+            ],
+            "gap_at_most_001": 14,
+            "gap_at_most_005": 15
+          },
+          "matched": {
+            "eligible": 289,
+            "comparators": 796,
+            "comparison_counts": [
+              230044,
+              864,
+              1775
+            ],
+            "all_diseases_with_matched_class_mix": 0.5634748462802951,
+            "mean_win_probability": [
+              0.5584366469023316,
+              0.5319053111440654,
+              0.479070905065715
+            ]
+          }
+        },
+        "8-Adam": {
+          "all": {
+            "n": 452,
+            "rank_counts": [
+              22,
+              68,
+              171,
+              172,
+              19
+            ],
+            "gap_quartiles": [
+              0.35120583698153496,
+              0.550167752429843,
+              0.8405998265370727
+            ],
+            "gap_at_most_001": 23,
+            "gap_at_most_005": 27
+          },
+          "singleton": {
+            "n": 389,
+            "rank_counts": [
+              18,
+              63,
+              146,
+              145,
+              17
+            ],
+            "gap_quartiles": [
+              0.352508969604969,
+              0.5492726899683475,
+              0.8364477567374706
+            ],
+            "gap_at_most_001": 19,
+            "gap_at_most_005": 23
+          },
+          "matched": {
+            "eligible": 289,
+            "comparators": 796,
+            "comparison_counts": [
+              230044,
+              864,
+              1775
+            ],
+            "all_diseases_with_matched_class_mix": 0.5660662260112329,
+            "mean_win_probability": [
+              0.5612317643581228,
+              0.5157961223705168,
+              0.45240785262411565
+            ]
+          }
+        },
+        "4-Adam": {
+          "all": {
+            "n": 452,
+            "rank_counts": [
+              15,
+              82,
+              160,
+              183,
+              12
+            ],
+            "gap_quartiles": [
+              0.3855653880164027,
+              0.5886916173622012,
+              0.8630699487403035
+            ],
+            "gap_at_most_001": 15,
+            "gap_at_most_005": 18
+          },
+          "singleton": {
+            "n": 389,
+            "rank_counts": [
+              13,
+              73,
+              140,
+              151,
+              12
+            ],
+            "gap_quartiles": [
+              0.39061708003282547,
+              0.5878917630761862,
+              0.8642577342689037
+            ],
+            "gap_at_most_001": 13,
+            "gap_at_most_005": 15
+          },
+          "matched": {
+            "eligible": 289,
+            "comparators": 796,
+            "comparison_counts": [
+              230044,
+              864,
+              1775
+            ],
+            "all_diseases_with_matched_class_mix": 0.550292809506295,
+            "mean_win_probability": [
+              0.5460042426666206,
+              0.5252347998022737,
+              0.4701505386193967
+            ]
+          }
+        }
+      },
+      "best": {
+        "n": 452,
+        "rank_counts": [
+          29,
+          124,
+          201,
+          93,
+          5
+        ],
+        "gap_quartiles": [
+          0.262858422473073,
+          0.42771522887051105,
+          0.7009682657662779
+        ],
+        "gap_at_most_001": 29,
+        "gap_at_most_005": 37
+      },
+      "best_singleton": {
+        "n": 389,
+        "rank_counts": [
+          25,
+          110,
+          170,
+          79,
+          5
+        ],
+        "gap_quartiles": [
+          0.2510480731725693,
+          0.43066051602363586,
+          0.7023871466517448
+        ],
+        "gap_at_most_001": 25,
+        "gap_at_most_005": 32
+      },
+      "all_missed": {
+        "n": 423,
+        "rank_counts": [
+          0,
+          124,
+          201,
+          93,
+          5
+        ],
+        "gap_quartiles": [
+          0.2986821234226227,
+          0.44667073525488377,
+          0.7178555284626782
+        ],
+        "gap_at_most_001": 0,
+        "gap_at_most_005": 8
+      }
+    },
+    {
+      "fold": 2,
+      "arms": {
+        "8-AdamW": {
+          "all": {
+            "n": 450,
+            "rank_counts": [
+              14,
+              64,
+              227,
+              131,
+              14
+            ],
+            "gap_quartiles": [
+              0.32389276288449764,
+              0.6616955120116472,
+              0.9191103456541896
+            ],
+            "gap_at_most_001": 14,
+            "gap_at_most_005": 24
+          },
+          "singleton": {
+            "n": 397,
+            "rank_counts": [
+              11,
+              60,
+              206,
+              107,
+              13
+            ],
+            "gap_quartiles": [
+              0.3193645626306534,
+              0.6533801220357418,
+              0.9177819872274995
+            ],
+            "gap_at_most_001": 11,
+            "gap_at_most_005": 20
+          },
+          "matched": {
+            "eligible": 318,
+            "comparators": 798,
+            "comparison_counts": [
+              253764,
+              1004,
+              1870
+            ],
+            "all_diseases_with_matched_class_mix": 0.55680793571442,
+            "mean_win_probability": [
+              0.5517134030043662,
+              0.6101631422386139,
+              0.5009889906526495
+            ]
+          }
+        },
+        "4-AdamW": {
+          "all": {
+            "n": 450,
+            "rank_counts": [
+              5,
+              88,
+              159,
+              193,
+              5
+            ],
+            "gap_quartiles": [
+              0.4025702429935336,
+              0.6538356691598892,
+              0.909660127479583
+            ],
+            "gap_at_most_001": 7,
+            "gap_at_most_005": 10
+          },
+          "singleton": {
+            "n": 397,
+            "rank_counts": [
+              5,
+              82,
+              138,
+              167,
+              5
+            ],
+            "gap_quartiles": [
+              0.39895350858569145,
+              0.6307426765561104,
+              0.8893655017018318
+            ],
+            "gap_at_most_001": 7,
+            "gap_at_most_005": 10
+          },
+          "matched": {
+            "eligible": 318,
+            "comparators": 798,
+            "comparison_counts": [
+              253764,
+              1004,
+              1870
+            ],
+            "all_diseases_with_matched_class_mix": 0.5599026424776564,
+            "mean_win_probability": [
+              0.5624202014470129,
+              0.6018987389270408,
+              0.5024316290005378
+            ]
+          }
+        },
+        "8-Adam": {
+          "all": {
+            "n": 450,
+            "rank_counts": [
+              15,
+              70,
+              231,
+              125,
+              9
+            ],
+            "gap_quartiles": [
+              0.3623333964496851,
+              0.6679460778832436,
+              0.9125099185621366
+            ],
+            "gap_at_most_001": 16,
+            "gap_at_most_005": 22
+          },
+          "singleton": {
+            "n": 397,
+            "rank_counts": [
+              12,
+              64,
+              213,
+              100,
+              8
+            ],
+            "gap_quartiles": [
+              0.36477117240428925,
+              0.6593627482652664,
+              0.911300799343735
+            ],
+            "gap_at_most_001": 13,
+            "gap_at_most_005": 18
+          },
+          "matched": {
+            "eligible": 318,
+            "comparators": 798,
+            "comparison_counts": [
+              253764,
+              1004,
+              1870
+            ],
+            "all_diseases_with_matched_class_mix": 0.553579081404909,
+            "mean_win_probability": [
+              0.5483401900978861,
+              0.6095972772859564,
+              0.49063364892938294
+            ]
+          }
+        },
+        "4-Adam": {
+          "all": {
+            "n": 450,
+            "rank_counts": [
+              3,
+              64,
+              177,
+              202,
+              4
+            ],
+            "gap_quartiles": [
+              0.4241239344701171,
+              0.6853844374418259,
+              0.9261038340628147
+            ],
+            "gap_at_most_001": 4,
+            "gap_at_most_005": 8
+          },
+          "singleton": {
+            "n": 397,
+            "rank_counts": [
+              3,
+              60,
+              152,
+              178,
+              4
+            ],
+            "gap_quartiles": [
+              0.4179159700870514,
+              0.6596232689917088,
+              0.9156260890886188
+            ],
+            "gap_at_most_001": 4,
+            "gap_at_most_005": 8
+          },
+          "matched": {
+            "eligible": 318,
+            "comparators": 798,
+            "comparison_counts": [
+              253764,
+              1004,
+              1870
+            ],
+            "all_diseases_with_matched_class_mix": 0.5651421458358714,
+            "mean_win_probability": [
+              0.5653717627401835,
+              0.603181366153064,
+              0.5182728309881716
+            ]
+          }
+        }
+      },
+      "best": {
+        "n": 450,
+        "rank_counts": [
+          27,
+          126,
+          233,
+          63,
+          1
+        ],
+        "gap_quartiles": [
+          0.2413785457611084,
+          0.4121176563203335,
+          0.7973254066891968
+        ],
+        "gap_at_most_001": 28,
+        "gap_at_most_005": 36
+      },
+      "best_singleton": {
+        "n": 397,
+        "rank_counts": [
+          24,
+          116,
+          203,
+          53,
+          1
+        ],
+        "gap_quartiles": [
+          0.23644717782735825,
+          0.40319597721099854,
+          0.7947413399815559
+        ],
+        "gap_at_most_001": 25,
+        "gap_at_most_005": 32
+      },
+      "all_missed": {
+        "n": 423,
+        "rank_counts": [
+          0,
+          126,
+          233,
+          63,
+          1
+        ],
+        "gap_quartiles": [
+          0.27889956906437874,
+          0.4554523453116417,
+          0.8263691877946258
+        ],
+        "gap_at_most_001": 1,
+        "gap_at_most_005": 9
+      }
+    },
+    {
+      "fold": 3,
+      "arms": {
+        "8-AdamW": {
+          "all": {
+            "n": 469,
+            "rank_counts": [
+              18,
+              59,
+              232,
+              146,
+              14
+            ],
+            "gap_quartiles": [
+              0.3053554743528366,
+              0.514676358550787,
+              0.8668689988553524
+            ],
+            "gap_at_most_001": 20,
+            "gap_at_most_005": 22
+          },
+          "singleton": {
+            "n": 419,
+            "rank_counts": [
+              17,
+              56,
+              207,
+              126,
+              13
+            ],
+            "gap_quartiles": [
+              0.30733897536993027,
+              0.5036695338785648,
+              0.8638914804905653
+            ],
+            "gap_at_most_001": 19,
+            "gap_at_most_005": 21
+          },
+          "matched": {
+            "eligible": 298,
+            "comparators": 782,
+            "comparison_counts": [
+              233036,
+              842,
+              1989
+            ],
+            "all_diseases_with_matched_class_mix": 0.5844831342101114,
+            "mean_win_probability": [
+              0.58131361678024,
+              0.5633335996591029,
+              0.5707221144747117
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "arms": {
+        "8-AdamW": {
+          "all": {
+            "n": 498,
+            "rank_counts": [
+              2,
+              46,
+              287,
+              158,
+              5
+            ],
+            "gap_quartiles": [
+              0.37679548189044,
+              0.6362207252532244,
+              0.9097930390853435
+            ],
+            "gap_at_most_001": 2,
+            "gap_at_most_005": 8
+          },
+          "singleton": {
+            "n": 449,
+            "rank_counts": [
+              2,
+              42,
+              256,
+              144,
+              5
+            ],
+            "gap_quartiles": [
+              0.3739091381430626,
+              0.6228954046964645,
+              0.9082991667091846
+            ],
+            "gap_at_most_001": 2,
+            "gap_at_most_005": 8
+          },
+          "matched": {
+            "eligible": 315,
+            "comparators": 747,
+            "comparison_counts": [
+              235305,
+              910,
+              2009
+            ],
+            "all_diseases_with_matched_class_mix": 0.5775903761340119,
+            "mean_win_probability": [
+              0.5719767960731815,
+              0.5910702058601218,
+              0.529836302192192
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "arms": {
+        "8-AdamW": {
+          "all": {
+            "n": 470,
+            "rank_counts": [
+              28,
+              76,
+              227,
+              129,
+              10
+            ],
+            "gap_quartiles": [
+              0.3904913254082203,
+              0.6023223865777254,
+              0.8985690614208579
+            ],
+            "gap_at_most_001": 29,
+            "gap_at_most_005": 31
+          },
+          "singleton": {
+            "n": 403,
+            "rank_counts": [
+              28,
+              70,
+              196,
+              102,
+              7
+            ],
+            "gap_quartiles": [
+              0.37057048827409744,
+              0.5962781794369221,
+              0.892903323750943
+            ],
+            "gap_at_most_001": 28,
+            "gap_at_most_005": 30
+          },
+          "matched": {
+            "eligible": 287,
+            "comparators": 785,
+            "comparison_counts": [
+              225295,
+              871,
+              1817
+            ],
+            "all_diseases_with_matched_class_mix": 0.5684572924991623,
+            "mean_win_probability": [
+              0.5616192103686273,
+              0.5752482418858729,
+              0.5421580088058875
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

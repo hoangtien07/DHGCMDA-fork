@@ -1283,3 +1283,24 @@ Trước khi có điểm mới, chọn macro-recall làm chỉ số chính. Tron
 **Cận khi được chọn cấu hình theo từng cặp.** Cấu hình mới đoán trúng 16 ID ở fold 1 và 10 ở fold 2 mà cả ba cấu hình cũ đều trượt. Cả bốn cùng trượt 942 và 1.091 ID, tổng cộng **2.033/3.142**. Ở lớp target, chỉ 29/452 và 27/450 ID được ít nhất một cấu hình đoán đúng. Macro-recall tốt nhất nếu biết nhãn thật để chọn là 0,53752 và 0,47602. Cho ba fold còn lại recall bằng 1, trung bình năm fold tối đa **0,80271**, thấp hơn biên chấp nhận 0,03934. Đã đếm lại theo từng ID bằng cách đọc riêng bốn mảng xác suất, lấy argmax và tính hai cận bằng phân số. [TP, support và số liệu từng cấu hình](../paper_repro/evidence/v32-optimizer/head-optimizer-summary.json)
 
 **Quyết định.** Khép phép kiểm số head × optimizer cho mục tiêu recall Bảng 3 trên bản port K* năm loại, seed 1234 và thiết kế ghép cặp này. Chạy thêm ba fold không thể đảo ngược kết luận về dung sai với hai fold đã cố định. Giao thức tạo số 0,9421 của tác giả vẫn chưa xác định.
+
+### K* v3.2 · Khoảng cách điểm của loại target và so sánh giữa các cặp cùng bệnh
+
+**Thứ hạng tốt nhất trên cùng một ID.** Lấy 902 cặp test có nhãn scalar target ở fold 1 và 2. Với từng cặp, xét hạng của target trong năm kênh loại, rồi lấy hạng tốt nhất qua bốn cấu hình số head × optimizer. Số cặp từ hạng 1 đến 5 lần lượt là **56, 250, 434, 156 và 6**. Ngay cả khi được biết nhãn thật để chọn cấu hình, 596 cặp vẫn chỉ đạt hạng 3–5. Khi chỉ giữ 786 cặp có duy nhất nhãn target trong tensor SPLD, các số tương ứng là 49, 226, 373, 132 và 6. Không có hòa điểm với target trên các ID đang xét.
+
+Trên 846 cặp mà cả bốn cấu hình cùng đoán sai, lấy khoảng cách nhỏ nhất giữa xác suất loại thắng và xác suất target qua bốn cấu hình, riêng cho từng ID. Chỉ **1/846** có khoảng cách không quá 0,01 và **17/846** không quá 0,05. Trung vị của khoảng cách nhỏ nhất là 0,44667 ở fold 1 và 0,45545 ở fold 2. Các số mô tả đầu ra softmax đã lưu. Chúng cho biết mức chênh khi chọn Top-1, chưa cho biết nguyên nhân sinh ra mức chênh.
+
+**Điểm target có xếp đúng khi giữ cùng bệnh?** Chỉ giữ cặp test có đúng một loại được ghi nhận trong tensor SPLD. So mỗi cặp target với các cặp đối chứng mang một loại khác trong cùng fold. Chỉ đưa cặp target vào phân tích nếu có cả đối chứng cùng miRNA lẫn đối chứng cùng bệnh. Trên cùng tập ID target đủ điều kiện, tính tỷ lệ điểm target thắng (hòa tính ½) theo ba cách chọn đối chứng. Tính trung bình đều theo ID target trong từng fold, rồi trung bình đều các fold. Mốc 0,5 biểu thị hai phía có xác suất thắng bằng nhau. Các cặp đối chứng có thể được dùng nhiều lần.
+
+| Fold K* 8 head + AdamW | Target đơn nhãn đủ đối chứng / tổng | Tất cả đối chứng | Cùng miRNA | Cùng bệnh | Tất cả bệnh, giữ tỷ lệ loại đối chứng của bệnh đang xét |
+|---|---:|---:|---:|---:|---:|
+| 1 | 289/389 | 0,56663 | 0,50317 | 0,47764 | 0,57134 |
+| 2 | 318/397 | 0,55171 | 0,61016 | 0,50099 | 0,55681 |
+| 3 | 298/419 | 0,58131 | 0,56333 | 0,57072 | 0,58448 |
+| 4 | 315/449 | 0,57198 | 0,59107 | 0,52984 | 0,57759 |
+| 5 | 287/403 | 0,56162 | 0,57525 | 0,54216 | 0,56846 |
+| Trung bình đều năm fold | 1.507/2.057 cộng dồn | **0,56665** | **0,56860** | **0,52427** | **0,57174** |
+
+Ở hai fold đầu, cả bốn cấu hình đều cho xác suất thắng thấp hơn khi cố định bệnh so với dùng tất cả đối chứng. Sau đó khóa câu hỏi về chiều thay đổi và kiểm trên fold 3–5 của K* gốc bằng điểm đã lưu. Cả ba đều giảm, nhưng trung bình chỉ từ 0,57164 xuống 0,54757, và từng fold vẫn trên 0,5. Khi thay tập đối chứng cùng bệnh bằng đối chứng từ tất cả bệnh, nhưng giữ nguyên tỷ lệ từng loại đối chứng riêng cho mỗi ID target, xác suất thắng cao hơn so cùng bệnh ở cả năm fold. Sự khác biệt mô tả này vẫn còn sau khi kiểm soát thành phần loại đối chứng. Chưa thể quy nguyên nhân cho đặc trưng bệnh, nhánh HGT hay cách thu thập dữ liệu. Phép đo chỉ gồm các cặp có liên kết đã biết và đủ đối chứng, với mã loại test còn trong đồ thị K*.
+
+Kết luận cho Bảng 3 vẫn là tái hiện một phần. Khoảng cách điểm và thứ hạng cho thấy việc xử lý các cặp gần hòa có phạm vi rất hẹp đối với lỗi target. Xác suất thắng khi so hai cặp ở trên là chỉ số chẩn đoán riêng, không thay cho macro-recall Top-1 công bố. Đã kiểm thứ tự kênh theo tensor SPLD, ID, hash mảng điểm, các số hạng cũ của K* và tính lại các tỷ lệ thắng bằng cách sắp điểm đối chứng rồi đếm thắng/hòa. [Mã kiểm](../paper_repro/check_v32_target_neighbors.py) · [Số liệu theo fold và cấu hình](../paper_repro/evidence/v32-optimizer/target-neighbors.json)
