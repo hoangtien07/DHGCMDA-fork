@@ -1610,3 +1610,25 @@ Chỉ số chính là F1 theo cặp của một view trừ hai view trên đủ 
 **Kiểm theo cơ cấu loại dự đoán.** Kỳ vọng chênh lệch F1 khi hoán vị cặp dự đoán trong fold là −0,00523, +0,03159, +0,00348 và +0,02850 theo thứ tự bốn hàng. Kỳ vọng có cùng dấu với hiệu thực ở cả bốn hàng. Ở tổ hợp chia 2, huấn luyện 1, nó chỉ giải thích +0,00348 trong hiệu thực +0,02283. Tương tác tính từ kỳ vọng này là −0,01180, còn tương tác quan sát là −0,05427. Chỉ đếm số dự đoán từng loại chưa đủ để giải thích toàn bộ độ nhạy giữa hai yếu tố.
 
 **Quyết định.** Tại tổ hợp (1,1), thay riêng phân hoạch hoặc thay riêng seed huấn luyện đều có thể đảo chiều tác động của việc bỏ view. Ba trong bốn tổ hợp cho hiệu dương bằng cả hai cách chấm, trong khi Hình 4a công bố hiệu −0,05790. Giữ trạng thái tái hiện một phần. Kết quả bác bỏ cách diễn giải rằng một trong hai yếu tố là nguyên nhân duy nhất cho hai lượt đã chọn trong R4. Khởi tạo, dropout, lấy mẫu và chọn checkpoint vẫn đi cùng nhau trong yếu tố huấn luyện. Có thể chạy lại hai tổ hợp chéo bằng `compare_v32_single_view.py --seed 1 --fit-seed 2` và lệnh đảo hai seed. [Đối chiếu bốn tổ hợp](../paper_repro/evidence/figure4/v32-single-view-cv/crossed-seeds.json) · [Mã kiểm](../paper_repro/evidence/figure4/check_v32_crossed_seeds.py)
+
+### Hình 4a v3.2 · Vai trò của thời điểm chọn checkpoint ở phân hoạch 1
+
+Trên phân hoạch 1, đổi seed huấn luyện từng làm hiệu F1 theo cặp của một view trừ hai view chuyển từ −0,01540 sang +0,04114. Để tách ảnh hưởng của thời điểm chấm khỏi thay đổi quỹ đạo huấn luyện, giữ nguyên năm fold, cả hai cấu hình và seed huấn luyện 1 và 2. Lưu dự đoán tại mọi mốc validation từ bước 10 đến 100, cách 10 bước. Đây là khoảng cả bốn lượt trong mỗi fold đều đã trải qua theo quy tắc dừng sớm ban đầu. Từng lượt chạy lại đến ít nhất bước 100 và đến cả checkpoint được chọn trong lượt cũ nếu nó muộn hơn. Kiểm ma trận xác suất test của checkpoint cũ bằng đối chiếu từng phần tử trước khi dùng quỹ đạo.
+
+Chỉ số chính là hiệu F1 theo cặp ở cùng một bước cho cả bốn mô hình trong từng fold. Bước chung tối đa hóa trung bình đều F1 validation theo scorer R4 của cả bốn mô hình trên lưới 10–100, chọn mốc sớm nhất khi hòa. Các phép đối chiếu dùng cùng lưới gồm cho mỗi mô hình tự chọn, buộc hai kiến trúc trong từng seed dùng cùng bước, và cố định một bước cho cả hai seed lẫn năm fold. Ghi đủ mười mốc cố định, không chọn mốc theo điểm test. Giữ kết quả chọn riêng ban đầu có giới hạn 650 bước để đo ảnh hưởng khi thu ngắn khoảng lựa chọn.
+
+| Cách chọn bước trong từng fold | Hiệu F1 khi bỏ view, seed huấn luyện 1 | Hiệu F1 khi bỏ view, seed huấn luyện 2 | Hiệu ở seed 2 trừ hiệu ở seed 1 |
+|---|---:|---:|---:|
+| Validation riêng như lượt gốc, tối đa 650 bước | −0,01540 | +0,04114 | +0,05654 |
+| Validation riêng, cùng giới hạn 100 bước | +0,00198 | +0,00872 | +0,00674 |
+| Validation chọn chung cho hai kiến trúc trong từng seed, giới hạn 100 bước | +0,02969 | +0,02633 | −0,00336 |
+| Validation chọn chung cho hai kiến trúc và cả hai seed, giới hạn 100 bước | +0,03636 | +0,03213 | −0,00423 |
+
+Trong 20 quỹ đạo, 18 checkpoint gốc nằm trong 100 bước đầu. Khi chỉ rút ngắn khoảng được chọn, cả 18 lượt này chọn lại đúng bước và cho đúng dự đoán ban đầu. Hai lượt thay đổi đều nằm ở phía có lợi cho độ chênh giữa hai seed trong phép đo gốc:
+
+- **Seed 1, fold 2, mô hình hai view.** Mốc gốc 600 cho F1 test 0,26543, còn mốc 40 do validation chọn trên lưới ngắn cho 0,17852. Mô hình một view vẫn ở bước 50 với F1 0,18241. Đổi khoảng được chọn làm hiệu trong fold chuyển từ −0,08302 thành +0,00389.
+- **Seed 2, fold 1, mô hình một view.** Mốc gốc 480 cho F1 test 0,33791, còn mốc 100 trên lưới ngắn cho 0,17579. Mô hình hai view vẫn ở bước 80 với F1 0,18061. Hiệu trong fold chuyển từ +0,15730 thành −0,00482.
+
+Hai thay đổi này cộng lại làm độ chênh giữa hai seed giảm **0,04981**, tương đương 88,1% độ chênh 0,05654 của phép đo gốc. Đây là phân rã số học trên phân hoạch 1 với hai quỹ đạo đã biết. Khi ép cả bốn mô hình chấm cùng bước, validation chọn 40, 80, 40, 20 và 20 lần lượt cho fold 0–4. Hiệu một view trừ hai view dương ở trung bình năm fold cho cả hai seed theo quy tắc này. Nếu cố định một bước cho mọi fold, dao động vẫn hiện diện. Ở bước 10 hai hiệu là −0,00305 và +0,02221. Ở bước 50 là −0,00044 và −0,00082. Ở bước 100 là +0,00729 và −0,00318. Cả mười mốc cách nhau 10 bước đều đã được chấm.
+
+**Quyết định.** Hai checkpoint muộn giải thích phần lớn độ chênh giữa hai seed quan sát ở phân hoạch 1. Ở cùng thời điểm, ảnh hưởng của seed huấn luyện vẫn đo được và dấu của hiệu có thể thay đổi theo bước. Dữ liệu này chưa xác định quy tắc dừng gốc của tác giả hoặc tác động riêng của khởi tạo, dropout và lấy mẫu. Giữ kết luận tái hiện một phần. Đây là phép chẩn đoán hồi cứu trên cùng quỹ đạo R4, không phải căn cứ để đổi giới hạn huấn luyện sang 100 bước nhằm khớp Hình 4a. [Mã truy checkpoint](../paper_repro/evidence/figure4/check_v32_checkpoint_times.py) · [Hai mươi quỹ đạo và kết quả từng mốc](../paper_repro/evidence/figure4/v32-single-view-cv/split1-checkpoint-times/summary.json)
