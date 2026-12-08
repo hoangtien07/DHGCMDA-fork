@@ -1,0 +1,144 @@
+{
+  "seed": 1234,
+  "type_order": [
+    "circulation",
+    "epigenetics",
+    "target",
+    "genetics",
+    "tissue"
+  ],
+  "release_to_source": [
+    [
+      1311,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      15,
+      140,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      2613,
+      0,
+      0
+    ],
+    [
+      46,
+      9,
+      217,
+      484,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      3900
+    ]
+  ],
+  "triplet_sha256": "dcfac85287470d8bc008e28a4949bf014405514f039a7944a3143c8ff80c69ac",
+  "fixed_prediction_effect_of_rescoring": [
+    {
+      "fold": 1,
+      "changed": 56,
+      "max_precision_change": 0.03564608529598982,
+      "min_recall_change": -0.11911590748297275,
+      "max_recall_change": 0.11911590748297275
+    },
+    {
+      "fold": 2,
+      "changed": 43,
+      "max_precision_change": 0.02737110120942075,
+      "min_recall_change": -0.09860386150118625,
+      "max_recall_change": 0.09860386150118625
+    },
+    {
+      "fold": 3,
+      "changed": 46,
+      "max_precision_change": 0.02928071292170592,
+      "min_recall_change": -0.11533838398668818,
+      "max_recall_change": 0.11533838398668822
+    },
+    {
+      "fold": 4,
+      "changed": 52,
+      "max_precision_change": 0.033099936346276254,
+      "min_recall_change": -0.11189906093758747,
+      "max_recall_change": 0.11189906093758747
+    },
+    {
+      "fold": 5,
+      "changed": 51,
+      "max_precision_change": 0.032463399108847865,
+      "min_recall_change": -0.12159125188536954,
+      "max_recall_change": 0.12159125188536953
+    }
+  ],
+  "evaluated_folds": [
+    1,
+    2
+  ],
+  "remaining_folds_assumed_perfect": 3,
+  "five_fold_upper_bounds": {
+    "release": {
+      "precision": 0.758115849777212,
+      "recall": 0.7699345216889084,
+      "f1": 0.763806575778178
+    },
+    "source": {
+      "precision": 0.7625716104392107,
+      "recall": 0.7735062852899816,
+      "f1": 0.7678610301429425
+    }
+  },
+  "exploratory_any_true_scalar": {
+    "folds": [
+      {
+        "fold": 1,
+        "possible_hits": [
+          199,
+          48,
+          188,
+          16,
+          316
+        ],
+        "forced_fn": [
+          104,
+          8,
+          271,
+          69,
+          232
+        ],
+        "recall_upper_fraction": "597602038/1111457025"
+      },
+      {
+        "fold": 2,
+        "possible_hits": [
+          176,
+          42,
+          124,
+          8,
+          331
+        ],
+        "forced_fn": [
+          99,
+          7,
+          315,
+          90,
+          239
+        ],
+        "recall_upper_fraction": "149706269/306531750"
+      }
+    ],
+    "five_fold_recall_upper": "2612698445042719/3244732065933750",
+    "decimal": 0.8052123848601508
+  }
+}

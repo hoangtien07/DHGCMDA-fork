@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -91,6 +92,8 @@ def score(number):
 
 
 def summarize():
+    from check_v32_joint_top1 import limits
+
     original, source = labels()
     transition = np.zeros((5, 5), dtype=int)
     pos = original > 0
@@ -117,10 +120,31 @@ def summarize():
     for rule in ("release", "source"):
         caps[rule] = {metric: (3 + sum(f["scores"]["source"][rule][metric] for f in folds)) / 5
                       for metric in ("precision", "recall", "f1")}
+    tensor_path = ROOT / DATASET / "Y_multilabel.npy"
+    pinned = json.loads((HERE / "data/manifest.json").read_bytes())["data"]["source_sha256"]
+    assert sha(tensor_path) == pinned["Y_multilabel.npy"]
+    tensor = np.load(tensor_path, allow_pickle=False)
+    channels = [SOURCE_TYPES.index(name) for name in RELEASE_TYPES]
+    np.testing.assert_array_equal((tensor[:, :, channels] * np.arange(1, 6)).max(2), original)
+    oracle = []
+    for number in (1, 2):
+        with np.load(OUT / f"fold{number}.npz") as trained:
+            truth = tensor[tuple(trained["test_pos"].T)][:, channels].astype(bool)
+            pred = trained["score_pos"][:, 1:].argmax(1)
+        eligible = truth[np.arange(len(pred)), pred]
+        hits = np.bincount(pred[eligible], minlength=5)
+        forced = truth[(truth.sum(1) == 1) & ~eligible].sum(0)
+        assert np.all(truth[truth.sum(1) == 1].any(0))
+        values = limits(hits, forced, int(eligible.sum()), len(pred), 0)
+        oracle.append(dict(fold=number, possible_hits=hits.tolist(), forced_fn=forced.tolist(),
+                           recall_upper_fraction=str(values[1])))
+    oracle_cap = (3 + sum(Fraction(f["recall_upper_fraction"]) for f in oracle)) / 5
     result = dict(seed=1234, type_order=RELEASE_TYPES, release_to_source=transition.tolist(),
                   triplet_sha256=sha(ROOT / DATASET / "triplets.csv"),
                   fixed_prediction_effect_of_rescoring=exposure, evaluated_folds=[1, 2],
-                  remaining_folds_assumed_perfect=3, five_fold_upper_bounds=caps)
+                  remaining_folds_assumed_perfect=3, five_fold_upper_bounds=caps,
+                  exploratory_any_true_scalar=dict(folds=oracle, five_fold_recall_upper=str(oracle_cap),
+                                                   decimal=float(oracle_cap)))
     (OUT / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 

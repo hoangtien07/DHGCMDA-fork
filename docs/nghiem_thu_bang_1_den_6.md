@@ -1379,3 +1379,23 @@ Các cận R và F1 trong bảng làm tròn lên. Trên 7.855 ID gốc, số c�
 **Cách kiểm.** Trên từng cặp, hiệu điểm giữa hai loại là hàm tuyến tính của w. Với mỗi loại, giao bốn bất đẳng thức với [0,1] để biết loại đó có thể đứng đầu hay không. Dùng phân số chính xác từ số thực đã lưu, rồi kiểm độc lập bằng cách xét hai đầu đoạn cùng mọi giao điểm của hai đường điểm. Với từng hoán vị, đếm số cặp có ít nhất một nhãn thật nằm trong tập ứng viên. Để chặn recall của từng loại, cấp TP cho mọi cặp có thể vừa mang nhãn đó vừa đoán trúng nó, kể cả khi cùng cặp được cấp cho nhiều loại. Chỉ bắt buộc FN trên cặp đơn nhãn không thể đoán trúng. Cận vì vậy nới lỏng cả tử số và mẫu số theo hướng thuận lợi. Phân bổ 176 TP bổ sung theo lợi ích cận biên giảm dần của TP/(TP+FN) và lấy điều hòa hai cận trong cùng fold. Một phép kiểm thô hơn cấp cả 176 TP cho **từng** loại cùng lúc vẫn cho macro-R ≤ 0,77826. Đã đối chiếu số trúng tối đa và cận thô theo từng fold bằng phép tính riêng. [Mã kiểm](../paper_repro/check_v32_joint_top1.py) · [Kết quả, phân số và ánh xạ từng fold](../paper_repro/evidence/table3-v32/joint-top1-choices.json)
 
 **Quyết định.** Trên hai kho xác suất và các fold đã xác minh, đổi nhãn scalar khi chấm, hoán vị cùng từ điển kênh và trộn hai vector xác suất theo từng ID vẫn không đạt dung sai của Bảng 3 v3.2. Việc thay nhãn trước huấn luyện, biến đổi phi tuyến riêng từng kênh hoặc dùng tensor điểm của một lần chạy khác nằm ngoài phép kiểm này. Cách chấm thực của tác giả vẫn chưa xác định.
+
+
+### Bảng 3 v3.2 · Đổi thứ tự gộp nhãn trước huấn luyện K*
+
+Trên 8.735 cặp của bản dựng v3.2, giữ dòng cuối trong CSV triplet cục bộ làm 287 cặp đổi nhãn so với giữ dòng cuối sau khi sắp theo mã loại K*. Cả hai cách đều chọn một trong các nhãn có thật của cặp. Mã SPLD phục hồi đọc riêng năm ma trận và lưu đủ nhãn. Thứ tự dòng của CSV cục bộ chưa xác định được quy tắc tác giả DHGCMDA dùng.
+
+Chọn trước hai fold đầu, seed 1234, 650 bước AdamW mỗi fold. Thay nhãn đích ở hàm loss loại trên 192/6.284 và 205/6.284 cặp fit. Giữ cùng các ID, hash khởi tạo, trạng thái ngẫu nhiên ban đầu, đồ thị và trọng số lớp của đối chứng. Đồ thị K* vẫn chứa mã loại gốc ở cả cặp test. Chấm trên hai tập test rời nhau, mỗi tập 1.571 cặp dương. P là tỷ lệ đoán đúng trên cặp, R lấy trung bình recall qua năm loại, F1 lấy điều hòa của P và R trong từng fold. Các hàng dưới là trung bình đều hai fold.
+
+| Nhãn khi huấn luyện | Nhãn khi chấm | P | R | F1 |
+|---|---|---:|---:|---:|
+| K* gốc | K* gốc | 0,27371 | 0,43450 | 0,33492 |
+| K* gốc | Thứ tự CSV | 0,26162 | 0,43751 | 0,32646 |
+| Thứ tự CSV | K* gốc | 0,39529 | 0,42484 | 0,40952 |
+| Thứ tự CSV | Thứ tự CSV | 0,40643 | 0,43377 | 0,41965 |
+
+Khi cố định nhãn chấm K*, số dự đoán Top-1 đổi là 658 và 776. Riêng lớp target, số cặp đúng tăng từ 25 lên 137 ở fold 1 và từ 14 lên 89 ở fold 2. Với genetics, số cặp đúng giảm từ 82 xuống 14 và từ 65 xuống 8. Macro-recall giảm 0,03522 ở fold 1 nhưng tăng 0,01588 ở fold 2. Đã dựng nhãn lại trực tiếp từ tensor năm loại và kiểm độc lập cả tám bộ P/R/F1 trên đúng ID test.
+
+**Quyết định theo điều kiện đã khóa.** Với nhãn CSV ở cả huấn luyện và chấm, hai fold đạt R lần lượt 0,45751 và 0,41003. Tặng recall 1 cho cả ba fold còn lại cho cận trung bình năm fold **0,77351**. Chấm bằng nhãn K* gốc cho cận **0,76994** (đều làm tròn lên). Hai cận đều thấp hơn biên 0,84205 của recall Bảng 3 với dung sai 0,1 và sai số làm tròn. Dừng ba fold còn lại của phép thay riêng nhãn loss.
+
+**Kiểm tra mở rộng sau thí nghiệm.** Giữ nguyên dự đoán và tên kênh của hai fold đã huấn luyện lại. Cho chọn bất kỳ nhãn thật nào cho mỗi cặp sau khi biết dự đoán. Với từng loại, cấp TP cho mọi cặp có thể trúng loại đó và chỉ bắt buộc FN trên các cặp đơn nhãn dự đoán sai. Khi đó TP/(TP+FN) chặn trên recall của loại. Tặng ba fold chưa chạy điểm 1 vẫn chỉ cho macro-recall năm fold **≤ 0,80522** (làm tròn lên). Bởi vậy đổi tiếp quy tắc gộp nhãn khi chấm cũng không cứu được cấu hình huấn luyện này. Kết luận giới hạn ở ID, đồ thị, trọng số lớp, tên kênh và cách lấy trung bình đã kiểm. Ảnh hưởng của việc đổi mã loại ngay từ lúc dựng đồ thị vẫn là một câu hỏi riêng. [Thiết kế và lệnh](../paper_repro/evidence/v32-source-order-fit/README.md) · [Fold 1](../paper_repro/evidence/v32-source-order-fit/fold1.json) · [Fold 2](../paper_repro/evidence/v32-source-order-fit/fold2.json) · [Cận và số đếm từng lớp](../paper_repro/evidence/v32-source-order-fit/summary.json)
