@@ -1655,3 +1655,19 @@ Các bước chung mà validation R4 chọn cho fold 0 đến 4 lần lượt l�
 Nếu buộc hai mô hình dùng cùng bước trong từng fold, có 920.205 tổ hợp. Cả 920.205 đều nằm trong dung sai 0,1 cho cả ba **hiệu** P/R/F1, nhưng không tổ hợp nào đạt dung sai đó cho cả sáu **giá trị tuyệt đối**. Sai số lớn nhất trong sáu ô ít nhất là 0,29033. Có 262 tổ hợp khớp riêng hiệu F1 trong biên làm tròn của hai ô bốn chữ số thập phân. Không tổ hợp nào khớp đồng thời ba hiệu trong biên làm tròn. Phép tính lại bằng scikit-learn trên từng checkpoint và duyệt tổ hợp bằng số thực xác nhận hai cận F1, các sai số cực tiểu và số tổ hợp trong dung sai 0,1.
 
 **Quyết định nghiên cứu.** Dừng khảo sát thời điểm chọn checkpoint cho seed 1234 trên quỹ đạo và scorer này. Kết quả giải thích được vì sao có thể thu được mức giảm F1 gần Hình 4a mà cả hai mức F1 tuyệt đối vẫn thấp. Trạng thái Hình 4a v3.2 tiếp tục là tái hiện một phần. [Kết quả theo fold, checkpoint và cận trên](../paper_repro/evidence/figure4/v32-single-view-cv/seed1234-checkpoint-times/summary.json) · [Mã chấm](../paper_repro/evidence/figure4/score_v32_anchor_times.py)
+
+### Hình 4a v3.2 · Mẫu số 7.855 cặp và số cặp tối thiểu phải loại
+
+Câu hỏi là liệu thu tập test R4 từ 8.735 xuống 7.855 cặp, như số ID phân biệt đã chấm ở K*, có thể giải thích sáu số P/R/F1 của hai cấu hình hay không. Giữ nguyên năm fold R4, seed 1234, Top-1 và cách chấm từng cặp. Hai cấu hình dùng cùng tập con. Đã so khớp hai từ điển miRNA và bệnh, sắp lại năm kênh theo tên rồi kiểm toàn bộ tensor nhãn giữa R4 và bộ dữ liệu dùng để đối chiếu K*. Khi lấy đúng 7.855 ID K* và dùng checkpoint chung do validation R4 chọn trong từng fold, F1 gộp theo cặp là **0,26670** cho mô hình đầy đủ và **0,20791** khi bỏ DV. Hai số in là 0,5678 và 0,5099.
+
+Nếu cho chọn *bất kỳ* 7.855 cặp và chọn checkpoint tốt nhất riêng cho từng cấu hình trong mỗi fold sau khi nhìn test, cận trên F1 lần lượt là **0,33107 / 0,28037** khi mỗi cặp có trọng số bằng nhau. Khi năm fold có trọng số bằng nhau dù số cặp còn lại khác nhau, cận lần lượt là **0,37938 / 0,32699**. Cả hai cách gộp đều dưới biên yêu cầu **0,46775 / 0,40985**, đã nới thêm nửa đơn vị làm tròn. Các cận dùng tổng đóng góp F1 tối đa của từng fold trên toàn bộ checkpoint. Nếu fold mất d cặp thì tổng đó chia cho (1.747 − d) chặn F1 của fold. Tổng năm cận là hàm lồi của số cặp bỏ, đạt cực đại ở một cách dồn cả 880 lượt bỏ vào một fold. Quy hoạch động độc lập cho cùng hai cận.
+
+| Checkpoint trong từng fold | Giữ nhiều nhất để cả sáu ô vào dung sai 0,1 | Phải bỏ ít nhất trên 8.735 cặp |
+|---|---:|---:|
+| Validation R4 chọn chung cho hai cấu hình | 4.403 | 4.332 |
+| Validation R4 chọn riêng theo lượt gốc | 4.551 | 4.184 |
+| Cho phép chọn riêng bất kỳ checkpoint nào đã ghi, dùng cả nhãn test | 5.373 | 3.362 |
+
+Ba hàng của bảng cho trọng số bằng nhau cho từng cặp còn lại. Để chứng minh số giữ tối đa, giữ mọi cặp mà ít nhất một cấu hình đoán trúng rồi bổ sung các cặp cả hai đều trượt. Chấm lại từng tập con bằng scikit-learn xác nhận cả sáu ô đạt dung sai. Nếu giữ thêm một cặp thì ngay cả giữ nguyên toàn bộ tổng đóng góp F1 khi bỏ DV cũng không đủ đạt biên dưới. Ở hàng cuối tổng đó đã tối đa qua mọi checkpoint đã ghi cho từng fold. Các tập con dựng bằng nhãn test chứng minh tính khả thi về số học. Chưa có hiện vật cho thấy tác giả dùng các tập con đó.
+
+**Quyết định.** Khép giả thuyết rằng chỉ cần loại 880 cặp trong khi giữ dự đoán R4 và cách chấm Top-1 theo cặp là đủ để giải thích Hình 4a v3.2 ở seed 1234. Cận 3.362 cặp chỉ áp dụng khi gộp đều theo cặp. [Mã kiểm](../paper_repro/evidence/figure4/check_v32_shared_subset.py) · [Điểm trên ID K*, cận và tập con đạt cận](../paper_repro/evidence/figure4/v32-single-view-cv/seed1234-checkpoint-times/shared-subset.json)
