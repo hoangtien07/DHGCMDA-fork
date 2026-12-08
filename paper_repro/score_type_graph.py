@@ -29,7 +29,7 @@ def metrics(y, scores):
                 precision=p, recall=r, f1=2*p*r/(p+r) if p+r else 0.)
 
 
-def inference(version, number, permutations_only=False, crossover=False):
+def inference(version, number, permutations_only=False, crossover=False, source_order=False):
     v20 = version == "v20"
     sys.path.insert(0, str(HERE / ("release" if v20 else "v32_release")))
     import main_experiments_hetero1 as author
@@ -63,6 +63,44 @@ def inference(version, number, permutations_only=False, crossover=False):
     with src as ref:
         for a, k in zip((ids, y, orig, neg), ("test_pos","truth_pos","score_pos","score_neg"), strict=True):
             np.testing.assert_array_equal(a, ref[k])
+    if source_order:
+        from check_v32_source_order_fit import GRAPH_OUT, labels
+        original, source = labels()
+        np.testing.assert_array_equal(matrix.numpy(), original)
+        updated = torch.as_tensor(source, dtype=matrix.dtype)
+        edited, incidence, check_y, full, full_neg = compute(updated)
+        np.testing.assert_array_equal(check_y, y)
+        def predict(values):
+            _, _, pos, neg = author.test_optimized(model, fold, *values, graph)
+            return pos.numpy(), neg.numpy()
+        # Holding the rebuilt inputs fixed, directly check whether the two
+        # association edge attributes affect either set of final scores.
+        retained, retained_neg = predict(edited)
+        np.testing.assert_array_equal(retained, full)
+        np.testing.assert_array_equal(retained_neg, full_neg)
+        arms = dict(original=orig, features=predict([*edited[:2], *native[2:]])[0],
+                    propagation=predict([*native[:2], *edited[2:]])[0], both=full)
+        test_positions = tuple(ids.T)
+        test_only, outside_test = matrix.clone(), updated.clone()
+        test_only[test_positions] = updated[test_positions]
+        outside_test[test_positions] = matrix[test_positions]
+        assert torch.equal((test_only != matrix) | (outside_test != matrix), updated != matrix)
+        for name, partial in (("test_only", test_only), ("outside_test", outside_test)):
+            _, _, partial_y, arms[name], _ = compute(partial)
+            np.testing.assert_array_equal(partial_y, y)
+        alt_y = source[tuple(ids.T)]
+        rows = {}
+        for arm, scores in arms.items():
+            flips = scores[:, 1:].argmax(1) != orig[:, 1:].argmax(1)
+            rows[arm] = dict(release=metrics(y, scores), source=metrics(alt_y, scores),
+                             flips=int(flips.sum()), flips_unchanged_truth=int(flips[y == alt_y].sum()),
+                             score_hash=digest(scores))
+        GRAPH_OUT.mkdir(exist_ok=True)
+        write_json(GRAPH_OUT / f"frozen{number}.json", dict(fold=number, arms=rows,
+                   changed_test_cells=int((test_only != matrix).sum()),
+                   changed_hyperedges=[int((a != b).any(0).sum()) for a,b in zip(h0, incidence, strict=True)],
+                   edge_attribute_positive_and_negative_scores_equal=True))
+        return
     if crossover:
         assert not v20 and number == 1
         shuffled = edit_matrix(matrix, ids, "B")
@@ -380,7 +418,7 @@ def confirmation():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("v20", "v32", "permutations", "crossover", "summary", "intermediate", "constant", "gradients", "confirmation"))
+    p.add_argument("action", choices=("v20", "v32", "permutations", "crossover", "summary", "intermediate", "constant", "gradients", "confirmation", "source-order"))
     p.add_argument("--fold", type=int, default=1)
     args = p.parse_args()
     if args.action == "intermediate":
@@ -396,5 +434,6 @@ if __name__ == "__main__":
     else:
         torch.set_num_threads(2)
         torch.set_num_interop_threads(1)
-        inference("v32" if args.action in ("permutations","crossover") else args.action, args.fold,
-                  permutations_only=args.action == "permutations", crossover=args.action == "crossover")
+        inference("v32" if args.action in ("permutations","crossover","source-order") else args.action, args.fold,
+                  permutations_only=args.action == "permutations", crossover=args.action == "crossover",
+                  source_order=args.action == "source-order")
