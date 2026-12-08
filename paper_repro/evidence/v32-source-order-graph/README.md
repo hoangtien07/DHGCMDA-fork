@@ -14,4 +14,7 @@ Chỉ số quyết định là macro-recall năm loại với các fold có tr�
 .venv/Scripts/python -B paper_repro/check_v32_source_order_fit.py 1 --graph
 .venv/Scripts/python -B paper_repro/check_v32_source_order_fit.py 2 --graph
 .venv/Scripts/python -B paper_repro/check_v32_source_order_fit.py summary --graph
+.venv/Scripts/python -B paper_repro/check_v32_source_order_loader.py
 ```
+
+Phép kiểm bổ sung chạy bộ nạp phát hành hai lần trong hai thư mục cache mới. So sánh các tensor của cách nạp gốc với hash K* theo từng fold. Ghi trạng thái bộ sinh số ngẫu nhiên ngay trước khi xáo danh sách cặp dương, đối chiếu từng ID và tính cận chỉ số trên cả hai cách chia. Các dự đoán dựng để kiểm cận là nghiệm toán học. Các tệp `fold1.npz` và `fold2.npz` lưu dự đoán mô hình thật trên fold K* cố định.
