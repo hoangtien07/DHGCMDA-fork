@@ -1459,3 +1459,22 @@ Hai cột cuối cho chọn ngưỡng sau khi biết đáp án. Với hai fold s
 **Trường hợp lọt vào dung sai.** Với K* đã lưu, nếu chọn ngưỡng riêng sau khi biết nhãn và bỏ lớp vắng, có thể giữ lần lượt 1, 1, 5, 1.571 và 1 cặp. Khi đó P/R/F1 là 0,81525/0,85139/0,83015 so với 0,7915/0,9421/0,8600 công bố. Ba fold chỉ còn một cặp thuộc loại 4 và mỗi fold đó có trọng số bằng fold giữ cả 1.571 cặp. Duyệt toàn bộ ngưỡng cho thấy nếu mỗi fold giữ ít nhất hai cặp, ngay cả cận R cũng xuống dưới biên dung sai. Với T* sinh lại, cận R bằng 1 ở cột cuối cần ba fold giả định hoàn hảo. Để còn khả năng đạt biên dung sai, ít nhất một trong hai fold quan sát phải giữ tối đa bốn cặp.
 
 **Quyết định.** Giữ trạng thái tái hiện một phần. Trên hai chuỗi đủ năm fold, ngay cả với ngưỡng riêng và được bỏ lớp vắng, recall công bố vẫn vượt cận của cả K* và T*. Trường hợp K* lọt dung sai cho biết mức độ nhạy với mẫu số và cách cân fold. Để đối chiếu giao thức hai giai đoạn với tác giả cần số cặp được giữ, support từng loại và quy tắc chọn ngưỡng của lần công bố. Có thể chạy lại bằng `python -B paper_repro/check_v32_conditional_top1.py`. [Số liệu từng fold, số cặp và hash đầu vào](../paper_repro/evidence/table3-v32/conditional-top1.json)
+
+### Bảng 3 v3.2 · Phải bỏ bao nhiêu cặp test mới đủ recall?
+
+Giữ nguyên ID ban đầu, nhãn scalar, dự đoán Top-1 và trung bình đều theo lớp rồi theo fold. Cho chọn bất kỳ cặp nào để bỏ sau khi biết đáp án. Hàng đầu và hàng thứ hai trong bảng dùng trọn năm fold với 7.855 cặp. Hai hàng cuối chỉ có 3.142 cặp quan sát trong hai fold sinh lại từ CSV. Với hai hàng này, cả ba fold còn thiếu được cấp recall bằng 1 và mọi số lượt bỏ đều tính trên hai fold quan sát.
+
+| Nguồn điểm | Ít nhất bao nhiêu cặp phải bỏ để R ≥ 0,84205 | Ít nhất bao nhiêu cặp phải bỏ để R ≥ 0,94205 | R tối đa nếu giữ mọi cặp đơn nhãn | Ít nhất bao nhiêu cặp **đơn nhãn** phải bỏ để R ≥ 0,84205 |
+|---|---:|---:|---:|---:|
+| K* đã lưu | 3.037 | 4.689 | 0,48540 | 2.400 |
+| T* đã lưu | 2.824 | 4.313 | 0,51225 | 2.102 |
+| K* sinh lại, cấp điểm tối đa cho ba fold còn lại | 217 | 1.503 | 0,77797 | 165 |
+| T* sinh lại, cấp điểm tối đa cho ba fold còn lại | 154 | 1.243 | 0,78732 | 97 |
+
+Hai cột đầu xét riêng recall. Mốc 0,84205 là biên dưới sau dung sai 0,1 và làm tròn. Mốc 0,94205 là biên dưới làm tròn của 0,9421. Hai cột cuối cho bỏ tùy ý mọi cặp đa nhãn theo tensor SPLD, đồng thời giữ nhãn dùng để chấm cho những cặp còn lại. Hai bài toán tối thiểu hóa số cặp bỏ và số cặp đơn nhãn bỏ có thể cho các tập con khác nhau.
+
+**Cách xác định mức tối thiểu.** Mỗi tổ hợp fold và lớp đều có ít nhất một dự đoán đúng. Thêm lại tất cả cặp đúng luôn giữ hoặc tăng recall, kể cả khi khôi phục một lớp đã biến mất với recall bằng 1. Vì vậy nghiệm giữ nhiều cặp nhất có thể giữ hết cặp đúng. Với h cặp đúng trong n cặp, bỏ d lỗi cho recall h/(n−d). Quy hoạch động phân bổ tổng số lỗi bỏ giữa các fold và lớp để tối đa hóa tổng recall. Với mỗi mốc, mã kiểm chứng một tập con đạt mốc và chứng minh rằng dù chọn thuận lợi nhất, bỏ ít hơn một cặp vẫn chưa đủ. Chứng minh dùng số nguyên với sai số làm tròn có cận, rồi chấm tập con bằng phân số. Đã kiểm riêng bằng vét cạn một ví dụ nhỏ có lớp vắng và dựng lại trực tiếp 18 tập con từ ID và điểm từng cặp.
+
+**Khi xét cả P/R/F1.** Trên năm fold đã lưu, riêng biên dưới của P đã đòi bỏ ít nhất 3.280 cặp K* và 3.022 cặp T*. Tìm được tập con K* bỏ 4.721 cặp, đạt 0,69179/0,89289/0,77907, và tập con T* bỏ 4.089 cặp, đạt 0,69162/0,87752/0,77182. Cả hai bộ ba lọt dung sai. Số cặp phải bỏ tối thiểu để ba chỉ số cùng lọt dung sai vì vậy nằm trong [3.280, 4.721] cho K* và [3.022, 4.089] cho T*.
+
+**Quyết định.** Hai chuỗi đủ năm fold có 1.890 cặp đa nhãn và 5.965 cặp đơn nhãn. Mọi quy tắc chỉ xử lý sai khác bằng cách loại cặp đa nhãn đều thiếu ít nhất 2.400 lượt loại cặp đơn nhãn ở K* hoặc 2.102 ở T* để recall vào dung sai. Đây là điều kiện có thể đối chiếu nếu tìm thấy số cặp tác giả thực sự chấm. Chọn cặp sau khi xem đáp án chỉ cho biết giới hạn toán học của những dự đoán hiện có. [Mã kiểm](../paper_repro/check_v32_recall_coverage.py) · [Số đếm và chứng cứ tại hai phía của từng mốc](../paper_repro/evidence/table3-v32/recall-coverage.json)
