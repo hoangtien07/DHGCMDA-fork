@@ -1304,3 +1304,23 @@ Trên 846 cặp mà cả bốn cấu hình cùng đoán sai, lấy khoảng các
 Ở hai fold đầu, cả bốn cấu hình đều cho xác suất thắng thấp hơn khi cố định bệnh so với dùng tất cả đối chứng. Sau đó khóa câu hỏi về chiều thay đổi và kiểm trên fold 3–5 của K* gốc bằng điểm đã lưu. Cả ba đều giảm, nhưng trung bình chỉ từ 0,57164 xuống 0,54757, và từng fold vẫn trên 0,5. Khi thay tập đối chứng cùng bệnh bằng đối chứng từ tất cả bệnh, nhưng giữ nguyên tỷ lệ từng loại đối chứng riêng cho mỗi ID target, xác suất thắng cao hơn so cùng bệnh ở cả năm fold. Sự khác biệt mô tả này vẫn còn sau khi kiểm soát thành phần loại đối chứng. Chưa thể quy nguyên nhân cho đặc trưng bệnh, nhánh HGT hay cách thu thập dữ liệu. Phép đo chỉ gồm các cặp có liên kết đã biết và đủ đối chứng, với mã loại test còn trong đồ thị K*.
 
 Kết luận cho Bảng 3 vẫn là tái hiện một phần. Khoảng cách điểm và thứ hạng cho thấy việc xử lý các cặp gần hòa có phạm vi rất hẹp đối với lỗi target. Xác suất thắng khi so hai cặp ở trên là chỉ số chẩn đoán riêng, không thay cho macro-recall Top-1 công bố. Đã kiểm thứ tự kênh theo tensor SPLD, ID, hash mảng điểm, các số hạng cũ của K* và tính lại các tỷ lệ thắng bằng cách sắp điểm đối chứng rồi đếm thắng/hòa. [Mã kiểm](../paper_repro/check_v32_target_neighbors.py) · [Số liệu theo fold và cấu hình](../paper_repro/evidence/v32-optimizer/target-neighbors.json)
+
+### K* v3.2 · Tách phần riêng của từng nút và phần tương tác trong bộ dự đoán loại
+
+**Phép đo.** Trên năm checkpoint K* tám head + AdamW ở bước 650, lấy hai vector 128 chiều ngay sau phép chiếu cuối của miRNA và bệnh. Với loại c, logit trước softmax là tổng theo chiều của tích giữa vector miRNA, vector bệnh và vector quan hệ của c, chia cho nhiệt độ đã học. Đã chấm lại đúng toàn bộ ID, nhãn và điểm gốc của cả tập test dương và tập chưa ghi nhận. Dựng lại năm xác suất loại từ hai vector thu được khớp từng phần tử trên 7.855 ID dương.
+
+Với mỗi vector nút, viết nó thành vector trung bình cộng độ lệch khỏi trung bình. Khai triển tích ở trên cho bốn số hạng: hằng số, hiệu ứng riêng của miRNA, hiệu ứng riêng của bệnh và tích giữa hai độ lệch. Đối chứng cộng giữ ba số hạng đầu rồi áp dụng cùng softmax năm loại. Mỗi checkpoint có hai cách tính trung bình: trọng số đều trên 411 miRNA và 271 bệnh, hoặc trọng số mỗi nút theo số lần xuất hiện trong 6.284 cặp dương fit của fold. Đã kiểm đẳng thức khôi phục logit và đối chiếu logit cộng bằng trung bình theo hàng và cột của ma trận logit đầy đủ cho từng loại. Đây là phép tách ở bộ dự đoán cuối. Mỗi vector nút đã chứa thông tin từ đồ thị sau huấn luyện.
+
+| Thành phần dùng để chấm | Xác suất xếp đúng target trong cùng bệnh | Macro-recall Top-1 năm loại | Số cặp target đoán đúng / 2.339 |
+|---|---:|---:|---:|
+| Hằng số + hiệu ứng miRNA, trọng số nút đều | 0,51168 | 0,25927 | 15 |
+| Hằng số + hiệu ứng bệnh, trọng số nút đều | 0,50000 | 0,35806 | 0 |
+| Cộng cả hai hiệu ứng nút, trọng số nút đều | 0,52251 | 0,39138 | 8 |
+| Cộng cả hai hiệu ứng nút, trọng số theo tần suất fit | 0,52561 | 0,40462 | 21 |
+| Mô hình đầy đủ, gồm tương tác | **0,52427** | **0,43216** | **87** |
+
+Hai cột tỷ lệ dùng trung bình đều năm fold. Cột xếp đúng dùng 1.507 cặp target đơn nhãn đủ đối chứng như phép kiểm trước, tổng cộng 9.460 so sánh cùng bệnh. Cột số trúng tính trên toàn bộ cặp test có nhãn scalar target. Khi chỉ giữ hiệu ứng bệnh, mọi cặp cùng bệnh có cùng điểm nên mỗi so sánh nhận ½.
+
+**Tác động lên Top-1.** Với trọng số nút đều, khôi phục tương tác làm 80 cặp target từ sai thành đúng và 1 cặp từ đúng thành sai. Với trọng số theo tần suất fit, các số tương ứng là 69 và 3. Macro-recall đủ năm loại tăng trên từng fold ở cả hai cách tính trung bình.
+
+**Tác động lên xếp hạng trong cùng bệnh.** Với trọng số nút đều, giá trị trung bình của phần thắng thêm là 0,09028, phần thắng bị mất là 0,08852, hiệu ròng +0,00176. Với trọng số theo tần suất fit, hai phần là 0,07479 và 0,07613, hiệu ròng −0,00134. Mỗi cặp target có trọng số bằng nhau trong fold, điểm hòa tính ½. Tương tác đủ sức đảo nhiều so sánh theo cả hai chiều và giúp một số cặp vượt lên hạng nhất giữa năm loại. Mức tăng ròng về khả năng phân biệt target giữa hai cặp cùng bệnh đổi dấu theo cách chọn mốc trung bình. Chưa thể quy nguyên nhân của recall thấp cho HGT, cho dữ liệu đầu vào hoặc cho toàn bộ quá trình huấn luyện từ phép tách này. [Mã kiểm](../paper_repro/check_v32_decoder_terms.py) · [Số liệu từng fold và từng lớp](../paper_repro/evidence/v32-optimizer/decoder-terms.json)
