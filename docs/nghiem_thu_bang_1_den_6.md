@@ -1815,3 +1815,24 @@ Giữ cặp test, toàn bộ nhãn thật của mỗi cặp, số lần gọi t�
 **Cách đọc cột số ID.** Một lần đổi Top-1 có thể tăng macro-recall nhiều nhất bằng đóng góp của một TP mới ở loại và fold tương ứng. Xếp các mức tăng từ lớn nhất, có giới hạn bởi số nhãn còn bị bỏ sót. Cho mỗi lần đổi đạt nguyên mức tăng và giữ mọi TP cũ, kể cả khi điều này có thể bất khả thi trên ID thật. Làm tương tự cho precision rồi lấy cận lớn hơn của hai chỉ số. Các số 36–100 là mức tối thiểu bắt buộc, chưa có bằng chứng rằng chỉ cần đổi đúng chừng ấy ID là đủ. Cận dùng dung sai 0,1 đã nới làm tròn.
 
 **Quyết định.** Khép việc chỉ đổi giữa các công thức chấm vừa xét trên sáu bộ số đếm v2.0 này. Ở dung sai thực nghiệm, đã xác định phần sai khác buộc phải liên quan đến thay đổi dự đoán nếu giữ nguyên scorer R4, nhãn và phân hoạch. Nguồn của sai khác giữa dự đoán và lượt công bố vẫn chưa xác định. [Mã kiểm và chứng nhận cận](../paper_repro/evidence/figure4/rescore_v20_counts.py) · [Số đếm, điểm và cận từng fold](../paper_repro/evidence/figure4/v20-rescore-counts.json)
+
+### Hình 4a v2.0 · Giữ số lần gọi mỗi loại, đổi cặp nhận dự đoán
+
+Sáu lượt huấn luyện seed 1234 có 1.498 ID ngoài fit và năm fold 300/300/300/299/299. Lượt trước giữ cả số lần gọi và số lần trúng từng loại. Lần này chỉ giữ số lần gọi từng loại trong từng fold, cho phép thay cặp nhận dự đoán và chấm bằng cùng hàm Top-1 của R4. Cột sai số lấy giá trị lớn nhất của ba sai lệch tuyệt đối P/R/F1 so với hàng tương ứng trong hình.
+
+| Cấu hình | Sai số dự đoán đã huấn luyện | Sai số của một cách gán có xem nhãn test | P/R/F1 khi gán bằng tần suất fit | Sai số khi gán bằng tần suất fit |
+|---|---:|---:|---|---:|
+| Đầy đủ | 0,22426 | 0,03546 | 0,52863 / 0,53597 / 0,53207 | 0,09813 |
+| Bỏ CL | 0,19334 | 0,03138 | 0,52265 / 0,53137 / 0,52691 | 0,07733 |
+| Bỏ HGCN | 0,20670 | 0,04230 | 0,55808 / 0,54141 / 0,54947 | 0,05289 |
+| Bỏ AVF | 0,15572 | 0,05253 | 0,57872 / 0,54852 / 0,56295 | 0,06998 |
+| Bỏ HGT | 0,20961 | 0,03349 | 0,54000 / 0,54218 / 0,54104 | 0,03902 |
+| Bỏ DV | 0,15071 | 0,03979 | 0,53002 / 0,52429 / 0,52710 | 0,04461 |
+
+**Cách gán có xem đáp án.** Trong mỗi fold, dựng một cách gán tối đa hóa macro-recall rồi hoán đổi từng cặp từ một thứ tự ngẫu nhiên để tiến tới cách gán đó. Chọn một điểm trên đường hoán đổi dùng cùng tỷ lệ tiến độ cho cả năm fold. Mỗi nghiệm trong bảng là dự đoán cụ thể đạt đồng thời cả ba số trong dung sai 0,1. Sai số ghi trong bảng là mức đạt được, có thể còn cách gán tốt hơn.
+
+**Đối chứng dùng dữ liệu fit.** Với loại k, cho mỗi cặp điểm log(1 + số lần miRNA có nhãn k) + log(1 + số lần bệnh có nhãn k) − log(1 + tổng số nhãn k). Các số đếm chỉ lấy trên phần fit của chính fold, đã tách validation. Giữ nguyên số lần gọi từng loại từ đầu ra mô hình trên fold test rồi gán sao cho tổng điểm tần suất lớn nhất. Phép gán dùng chung toàn bộ ID test của fold và hạn ngạch từ mô hình; không dùng nhãn test để chọn cách gán. Nếu bỏ hạn ngạch và lấy argmax trên từng ID, cả sáu cấu hình có cùng P/R/F1 0,58342 / 0,53073 / 0,55574; đối chứng chung này lọt dung sai ở năm hàng, riêng hàng đầy đủ lệch recall 0,10337. Lặp việc gán có hạn ngạch với 32 thứ tự ID ngẫu nhiên cho cùng tổng điểm tối ưu; cả 32 lần đều lọt dung sai cho cả sáu bộ ba. Đây là kiểm độ nhạy với lựa chọn giữa các nghiệm hòa trên cùng kết quả fit.
+
+**Độ giảm sau ablation.** Hình 4a v2.0 cho F1 giảm ở cả năm ablation so với mô hình đầy đủ. Đối chứng dùng tần suất fit và hạn ngạch cho F1 giảm ở hai trong năm cấu hình (bỏ CL, bỏ DV). Bỏ AVF cho F1 tăng 0,03088, trong khi hình in mức giảm 0,01490. Vượt kiểm tra dung sai 0,1 cho cả 18 ô vì vậy chưa xác nhận thứ tự và tác động của các thành phần. Đã kiểm độc lập bằng bài toán vận tải tuyến tính trên 30 fold và chấm lại 90 vector dự đoán (ba cách gán × 30 fold) bằng chính hàm R4.
+
+**Quyết định.** Với các fold và scorer này, phân bố số lần gọi từng loại của sáu mô hình đủ để đạt dung sai khi thay đổi cách ghép loại với ID. Kết quả chỉ ra nên đối chiếu thứ tự hoặc điểm dự đoán ở cấp cặp nếu có hiện vật phù hợp. Đối chứng tần suất là phép chẩn đoán về mức phân biệt của tiêu chí nghiệm thu; nó không xác định điểm gốc của tác giả. [Mã kiểm](../paper_repro/evidence/figure4/check_v20_fixed_calls.py) · [Điểm và kiểm độ nhạy](../paper_repro/evidence/figure4/v20-fixed-histogram.json) · [ID và các cách gán đã kiểm](../paper_repro/evidence/figure4/v20-fixed-histogram-calls.npz)
