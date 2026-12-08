@@ -1,0 +1,1108 @@
+{
+  "target_prf": [
+    0.7915,
+    0.9421,
+    0.86
+  ],
+  "absolute_tolerance_with_rounding": 0.10005,
+  "runs": {
+    "archived_K_star": {
+      "sources": {
+        "paper_repro/evidence/cpu-plan/v32-K_star-1234-cpu/fold_1.npz": "0b7db013fc5146ab066494314a86836d617f5013bc92ece91c0b9be5f7be0554",
+        "paper_repro/evidence/cpu-plan/v32-K_star-1234-cpu/fold_2.npz": "b14dd80af3aa7e8a52b7c3d85f01ee18054a37de4608f5bb858cf3c1435cc0b6",
+        "paper_repro/evidence/cpu-plan/v32-K_star-1234-cpu/fold_3.npz": "b9b9266a84b42a9e244702c852ba0bd1ca24301d24f1850823cb8a864ce57261",
+        "paper_repro/evidence/cpu-plan/v32-K_star-1234-cpu/fold_4.npz": "124c0505ab3d95176dc834ba752161cb671f0bea0362001de1549ad4e7f3ef8c",
+        "paper_repro/evidence/cpu-plan/v32-K_star-1234-cpu/fold_5.npz": "cb74cb85c69c51c18ceda09e40f93098afe774a9af48841ebc7c176f8e987426"
+      },
+      "unfiltered": {
+        "retained": [
+          1571,
+          1571,
+          1571,
+          1571,
+          1571
+        ],
+        "class_support": [
+          [
+            266,
+            29,
+            452,
+            139,
+            685
+          ],
+          [
+            240,
+            31,
+            450,
+            138,
+            712
+          ],
+          [
+            232,
+            30,
+            469,
+            139,
+            701
+          ],
+          [
+            212,
+            29,
+            498,
+            130,
+            702
+          ],
+          [
+            246,
+            24,
+            470,
+            130,
+            701
+          ]
+        ],
+        "mean_prf": [
+          0.2771483131763208,
+          0.43216303734764416,
+          0.33711780314303724
+        ]
+      },
+      "at_half": {
+        "retained": [
+          737,
+          711,
+          720,
+          731,
+          774
+        ],
+        "class_support": [
+          [
+            56,
+            8,
+            207,
+            89,
+            377
+          ],
+          [
+            53,
+            13,
+            204,
+            77,
+            364
+          ],
+          [
+            43,
+            9,
+            188,
+            79,
+            401
+          ],
+          [
+            50,
+            6,
+            226,
+            79,
+            370
+          ],
+          [
+            63,
+            10,
+            227,
+            87,
+            387
+          ]
+        ],
+        "mean_prf": [
+          0.22875464079192748,
+          0.3600972916574067,
+          0.2795918775650178
+        ]
+      },
+      "all_five": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            1552,
+            1544,
+            1544,
+            1539,
+            1540
+          ],
+          "class_support": [
+            [
+              261,
+              29,
+              442,
+              139,
+              681
+            ],
+            [
+              237,
+              31,
+              441,
+              137,
+              698
+            ],
+            [
+              227,
+              30,
+              455,
+              138,
+              694
+            ],
+            [
+              209,
+              28,
+              482,
+              130,
+              690
+            ],
+            [
+              239,
+              24,
+              460,
+              129,
+              688
+            ]
+          ],
+          "mean_prf": [
+            0.27823278439863436,
+            0.4316233771687683,
+            0.3377744431204038
+          ],
+          "threshold": 0.16684170067310333
+        },
+        "max_common_recall_on_observed_folds": 0.43241196528562653,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1563,
+            1485,
+            1456,
+            1568,
+            1488
+          ],
+          "class_support": [
+            [
+              264,
+              29,
+              448,
+              139,
+              683
+            ],
+            [
+              222,
+              31,
+              428,
+              135,
+              669
+            ],
+            [
+              206,
+              29,
+              429,
+              131,
+              661
+            ],
+            [
+              212,
+              29,
+              495,
+              130,
+              702
+            ],
+            [
+              225,
+              23,
+              445,
+              127,
+              668
+            ]
+          ],
+          "mean_prf": [
+            0.2788098439144814,
+            0.43481156111489616,
+            0.33923698277136827
+          ]
+        },
+        "five_fold_recall_upper": 0.43481156111489616,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": null,
+        "common_within_tolerance": false,
+        "separate_within_tolerance": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        },
+        "separate_within_printed_cells": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        }
+      },
+      "present_only": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "mean_prf": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "threshold": 0.7542312145233154
+        },
+        "max_common_recall_on_observed_folds": 0.8,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1,
+            1,
+            1,
+            3,
+            1
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "mean_prf": [
+            0.8666666666666668,
+            0.9,
+            0.8800000000000001
+          ]
+        },
+        "five_fold_recall_upper": 0.9,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": 1,
+        "common_within_tolerance": false,
+        "separate_within_tolerance": {
+          "feasible": true,
+          "retained": [
+            1,
+            1,
+            5,
+            1571,
+            1
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              3
+            ],
+            [
+              212,
+              29,
+              498,
+              130,
+              702
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "mean_prf": [
+            0.8152514322087843,
+            0.8513879455451441,
+            0.8301493717411752
+          ]
+        },
+        "separate_within_printed_cells": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        }
+      }
+    },
+    "archived_T_star": {
+      "sources": {
+        "paper_repro/evidence/cpu-plan/v32-T_star-1234-cpu/fold_1.npz": "4320b9f07f458326c1b8f5235a2e7f215c2cf67ee68d784ae35f30658648159a",
+        "paper_repro/evidence/cpu-plan/v32-T_star-1234-cpu/fold_2.npz": "857a8afdb3f40b4f16821c95c6b78dfc69fc3742c58cbf3ea7ec935d2569face",
+        "paper_repro/evidence/cpu-plan/v32-T_star-1234-cpu/fold_3.npz": "6623075fa951995e43436d9729de5c8bca338be8b2fbb737e1e026cd5ae67432",
+        "paper_repro/evidence/cpu-plan/v32-T_star-1234-cpu/fold_4.npz": "32b77fab1d8ef93967ad1126fad2bf3834f339cc417beac1c58fc935b863eb21",
+        "paper_repro/evidence/cpu-plan/v32-T_star-1234-cpu/fold_5.npz": "ef41acec32ded9ad384555d8777e3c936db939c463e0617e2e38f80d0dad404a"
+      },
+      "unfiltered": {
+        "retained": [
+          1571,
+          1571,
+          1571,
+          1571,
+          1571
+        ],
+        "class_support": [
+          [
+            266,
+            29,
+            452,
+            139,
+            685
+          ],
+          [
+            240,
+            31,
+            450,
+            138,
+            712
+          ],
+          [
+            232,
+            30,
+            469,
+            139,
+            701
+          ],
+          [
+            212,
+            29,
+            498,
+            130,
+            702
+          ],
+          [
+            246,
+            24,
+            470,
+            130,
+            701
+          ]
+        ],
+        "mean_prf": [
+          0.3243793761935073,
+          0.4552971793839147,
+          0.3786856176350897
+        ]
+      },
+      "at_half": {
+        "retained": [
+          679,
+          678,
+          679,
+          758,
+          735
+        ],
+        "class_support": [
+          [
+            51,
+            9,
+            185,
+            85,
+            349
+          ],
+          [
+            47,
+            13,
+            203,
+            74,
+            341
+          ],
+          [
+            40,
+            10,
+            183,
+            80,
+            366
+          ],
+          [
+            55,
+            7,
+            241,
+            79,
+            376
+          ],
+          [
+            51,
+            9,
+            210,
+            84,
+            381
+          ]
+        ],
+        "mean_prf": [
+          0.28229446525483193,
+          0.36266844344099336,
+          0.3172633168493052
+        ]
+      },
+      "all_five": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            1546,
+            1548,
+            1531,
+            1543,
+            1552
+          ],
+          "class_support": [
+            [
+              263,
+              29,
+              440,
+              139,
+              675
+            ],
+            [
+              237,
+              31,
+              444,
+              136,
+              700
+            ],
+            [
+              228,
+              30,
+              446,
+              138,
+              689
+            ],
+            [
+              208,
+              28,
+              486,
+              129,
+              692
+            ],
+            [
+              240,
+              24,
+              464,
+              129,
+              695
+            ]
+          ],
+          "mean_prf": [
+            0.3254018424145929,
+            0.4565714265783626,
+            0.3798250528150279
+          ],
+          "threshold": 0.16840039193630219
+        },
+        "max_common_recall_on_observed_folds": 0.4565714265783626,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1532,
+            1446,
+            1559,
+            1524,
+            1433
+          ],
+          "class_support": [
+            [
+              260,
+              29,
+              435,
+              139,
+              669
+            ],
+            [
+              214,
+              31,
+              418,
+              131,
+              652
+            ],
+            [
+              232,
+              30,
+              461,
+              139,
+              697
+            ],
+            [
+              205,
+              26,
+              479,
+              129,
+              685
+            ],
+            [
+              209,
+              23,
+              422,
+              124,
+              655
+            ]
+          ],
+          "mean_prf": [
+            0.32528425487250234,
+            0.45874455730435926,
+            0.3805328873131379
+          ]
+        },
+        "five_fold_recall_upper": 0.45874455730435926,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": null,
+        "common_within_tolerance": false,
+        "separate_within_tolerance": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        },
+        "separate_within_printed_cells": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        }
+      },
+      "present_only": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            13,
+            3,
+            13,
+            2,
+            1
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              1,
+              5,
+              7
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              6,
+              4,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "mean_prf": [
+            0.5538461538461539,
+            0.5428571428571429,
+            0.5474782608695652
+          ],
+          "threshold": 0.694379448890686
+        },
+        "max_common_recall_on_observed_folds": 0.5428571428571429,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1,
+            1446,
+            1559,
+            1,
+            1
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              214,
+              31,
+              418,
+              131,
+              652
+            ],
+            [
+              232,
+              30,
+              461,
+              139,
+              697
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "mean_prf": [
+            0.7274186293479967,
+            0.7850352584833059,
+            0.7508796369379329
+          ]
+        },
+        "five_fold_recall_upper": 0.7850352584833059,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": null,
+        "common_within_tolerance": false,
+        "separate_within_tolerance": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        },
+        "separate_within_printed_cells": {
+          "feasible": false,
+          "reason": "marginal upper bound"
+        }
+      }
+    },
+    "regenerated_K_star": {
+      "sources": {
+        "paper_repro/evidence/v32-source-order-native/fold1.npz": "a6e0d945e4549b323e099d1d5d23725e10f4af77b2f0a7620922184b52c5833c",
+        "paper_repro/evidence/v32-source-order-native/fold2.npz": "2607f10601e456f3f2e8825e1fa878483dfc8b1306cd48c1c3436251f0c77b6b"
+      },
+      "unfiltered": {
+        "retained": [
+          1571,
+          1571
+        ],
+        "class_support": [
+          [
+            268,
+            31,
+            484,
+            81,
+            707
+          ],
+          [
+            280,
+            33,
+            493,
+            92,
+            673
+          ]
+        ],
+        "mean_prf": [
+          0.24633991088478677,
+          0.4144362254908097,
+          0.30900376588383405
+        ]
+      },
+      "at_half": {
+        "retained": [
+          725,
+          656
+        ],
+        "class_support": [
+          [
+            56,
+            7,
+            241,
+            31,
+            390
+          ],
+          [
+            51,
+            12,
+            222,
+            37,
+            334
+          ]
+        ],
+        "mean_prf": [
+          0.19320437342304458,
+          0.36482777791333687,
+          0.2521013056431308
+        ]
+      },
+      "all_five": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            1570,
+            1568
+          ],
+          "class_support": [
+            [
+              268,
+              31,
+              484,
+              81,
+              706
+            ],
+            [
+              280,
+              33,
+              491,
+              92,
+              672
+            ]
+          ],
+          "mean_prf": [
+            0.24665808202261796,
+            0.41450619118181425,
+            0.30927399870433936
+          ],
+          "threshold": 0.08091302216053009
+        },
+        "max_common_recall_on_observed_folds": 0.4151043529618943,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1509,
+            1557
+          ],
+          "class_support": [
+            [
+              246,
+              30,
+              465,
+              80,
+              688
+            ],
+            [
+              278,
+              33,
+              489,
+              91,
+              666
+            ]
+          ],
+          "mean_prf": [
+            0.2438318068467806,
+            0.4157878161725259,
+            0.30739418989847656
+          ]
+        },
+        "five_fold_recall_upper": 0.7663151264690103,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": null
+      },
+      "present_only": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            1570,
+            1568
+          ],
+          "class_support": [
+            [
+              268,
+              31,
+              484,
+              81,
+              706
+            ],
+            [
+              280,
+              33,
+              491,
+              92,
+              672
+            ]
+          ],
+          "mean_prf": [
+            0.24665808202261796,
+            0.41450619118181425,
+            0.30927399870433936
+          ],
+          "threshold": 0.08091302216053009
+        },
+        "max_common_recall_on_observed_folds": 0.4151043529618943,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1509,
+            2
+          ],
+          "class_support": [
+            [
+              246,
+              30,
+              465,
+              80,
+              688
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "mean_prf": [
+            0.36762756792577866,
+            0.45169177202837296,
+            0.39859427316707163
+          ]
+        },
+        "five_fold_recall_upper": 0.7806767088113492,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": null
+      }
+    },
+    "regenerated_T_star": {
+      "sources": {
+        "paper_repro/evidence/v32-source-order-native/T_star/fold1.npz": "aac7524bc206fa632d31585e9ca5cfea2d3a089dd27f4480f5c55537aab5a19f",
+        "paper_repro/evidence/v32-source-order-native/T_star/fold2.npz": "616f5f02ab9297504c530f16dd31bfd3cc327fddc534fcfc64cc8f450b6b0052"
+      },
+      "unfiltered": {
+        "retained": [
+          1571,
+          1571
+        ],
+        "class_support": [
+          [
+            268,
+            31,
+            484,
+            81,
+            707
+          ],
+          [
+            280,
+            33,
+            493,
+            92,
+            673
+          ]
+        ],
+        "mean_prf": [
+          0.3058561425843412,
+          0.43360503539585704,
+          0.3586410241792306
+        ]
+      },
+      "at_half": {
+        "retained": [
+          670,
+          615
+        ],
+        "class_support": [
+          [
+            51,
+            6,
+            210,
+            31,
+            372
+          ],
+          [
+            48,
+            14,
+            203,
+            39,
+            311
+          ]
+        ],
+        "mean_prf": [
+          0.2637726004125713,
+          0.37966129675825167,
+          0.3107700149471723
+        ]
+      },
+      "all_five": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            1425,
+            1408
+          ],
+          "class_support": [
+            [
+              217,
+              31,
+              435,
+              76,
+              666
+            ],
+            [
+              240,
+              31,
+              448,
+              84,
+              605
+            ]
+          ],
+          "mean_prf": [
+            0.3009088417065391,
+            0.43629354530703585,
+            0.35612645183468883
+          ],
+          "threshold": 0.28306344151496887
+        },
+        "max_common_recall_on_observed_folds": 0.43629354530703585,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1114,
+            1250
+          ],
+          "class_support": [
+            [
+              126,
+              18,
+              359,
+              63,
+              548
+            ],
+            [
+              190,
+              28,
+              409,
+              78,
+              545
+            ]
+          ],
+          "mean_prf": [
+            0.28237558348294434,
+            0.43906146447900196,
+            0.34351908177265544
+          ]
+        },
+        "five_fold_recall_upper": 0.7756245857916009,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": null
+      },
+      "present_only": {
+        "best_common_on_observed_folds": {
+          "retained": [
+            4,
+            30
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              0,
+              7,
+              1,
+              21
+            ]
+          ],
+          "mean_prf": [
+            0.6666666666666666,
+            0.6785714285714286,
+            0.6724137931034483
+          ],
+          "threshold": 0.6914203763008118
+        },
+        "max_common_recall_on_observed_folds": 0.6785714285714286,
+        "per_fold_threshold_max_recall": {
+          "retained": [
+            1,
+            1
+          ],
+          "class_support": [
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "mean_prf": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "five_fold_recall_upper": 1.0,
+        "largest_min_retained_per_observed_fold_compatible_with_recall": 4
+      }
+    }
+  }
+}
