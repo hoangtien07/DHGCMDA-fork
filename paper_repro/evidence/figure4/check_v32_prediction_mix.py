@@ -14,7 +14,7 @@ def credits(truth):
 def permuted_calls(credit, calls, groups):
     """Exact expected score of each arm when paired calls move together within groups."""
     n = len(credit)
-    by_class = np.zeros((2, 5))
+    by_class = np.zeros((2, credit.shape[1]))
     variance = 0.0
     movable = 0
     for group in np.unique(groups):
@@ -36,7 +36,7 @@ def permuted_calls(credit, calls, groups):
 def fit_reference(train_credit, train_group, test_group, calls):
     size = max(train_group.max(), test_group.max()) + 1
     counts = np.bincount(train_group, minlength=size)
-    sums = np.zeros((size, 5))
+    sums = np.zeros((size, train_credit.shape[1]))
     np.add.at(sums, train_group, train_credit)
     avg = np.tile(train_credit.mean(axis=0), (size, 1))
     np.divide(sums, counts[:, None], out=avg, where=counts[:, None] > 0)

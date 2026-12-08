@@ -1704,3 +1704,20 @@ Mỗi cấu hình có đúng một dự đoán ngoài fit cho từng ID trong 6.
 **Đối chứng tần suất.** Chọn một loại duy nhất theo số nhãn trong tập fit, độc lập cho từng fold. Cả năm fold đều chọn target. Cùng một dự đoán hằng cho P/R/F1 theo cặp là 0,63026 / 0,53654 / 0,56521, trong dung sai cho cả sáu số của hai hàng trong hình. F1 chỉ lệch 0,00259 so với mô hình đầy đủ công bố. Dự đoán này có recall bằng 0 ở ba loại còn lại và không thể tạo ra mức giảm khi bỏ DV. Điều này cho thấy dung sai tuyệt đối có thể chấp nhận cả đối chứng khi gộp điểm theo cặp trên tập bốn loại.
 
 **Quyết định.** Ở seed 1234 với dữ liệu, cách lập đồ thị và quy tắc dừng nêu trên, việc giới hạn bốn loại ngay từ đầu vẫn chưa đưa hai hàng Hình 4a v3.2 vào dung sai. Giữ trạng thái tái hiện một phần. [Dự đoán theo fold và kết quả hai cấu hình](../paper_repro/evidence/figure4/v32-single-view-cv/four-type-fit/summary.json)
+
+### Hình 4a v3.2 · Loại nào làm F1 giảm khi bỏ DV sau khi học bốn loại?
+
+Giữ nguyên dự đoán ngoài fit của R4 bốn loại, seed 1234 và 6.342 ID. Mỗi dự đoán đúng đóng góp 2/(1 + số nhãn thật của cặp) vào tổng F1 theo cặp của loại được gọi. Chia theo số cặp của từng fold rồi lấy trung bình đều năm fold. Số đếm dưới đây cộng qua các fold, còn cột cuối là đóng góp vào hiệu F1 bỏ DV trừ đầy đủ.
+
+| Loại | Cặp mang nhãn thật | Dự đoán đầy đủ / bỏ DV | Đúng đầy đủ / bỏ DV | Đóng góp vào hiệu F1 |
+|---|---:|---:|---:|---:|
+| genetics | 1.155 | 316 / 361 | 56 / 99 | +0,00422 |
+| epigenetics | 403 | 1.430 / 2.195 | 137 / 235 | +0,01145 |
+| circulation | 2.293 | 2.655 / 3.141 | 1.136 / 1.321 | +0,02737 |
+| target | 3.997 | 1.941 / 645 | 1.312 / 422 | −0,12114 |
+
+Các cặp đa nhãn xuất hiện trong nhiều mẫu số nhãn thật. Mỗi cấu hình chỉ gọi một loại cho mỗi cặp. Bỏ DV mất 890 lượt đúng ở target, thêm 326 lượt đúng ở ba loại kia, ròng mất 564. Hiệu F1 là −0,07810. Bốn fold mang dấu âm và fold 3 mang dấu dương (+0,05974). Macro-recall tăng từ 0,30428 lên 0,33682 vì chỉ số này cho bốn loại trọng số bằng nhau.
+
+**Kiểm vai trò của bệnh.** Trong từng fold và từng bệnh, hoán vị đồng thời hai dự đoán giữa các cặp, bảo toàn số lần từng cấu hình gọi mỗi loại cho bệnh đó. Tính kỳ vọng chính xác từ các bảng đếm. Có 6.108 cặp trong nhóm có ít nhất hai cặp. Kỳ vọng F1 đầy đủ và bỏ DV lần lượt là 0,36931 và 0,29116, cho hiệu −0,07815 (quan sát −0,07810). Nếu chỉ giữ tần suất theo fold, hiệu kỳ vọng là −0,08319. Tách riêng một phép kiểm dùng tập fit: với mỗi dự đoán test, thay điểm trúng thực tế bằng đóng góp F1 trung bình của loại được gọi cho cùng bệnh trong tập fit. Có 20 cặp gặp bệnh vắng trong fit, dùng trung bình toàn fit. Ước lượng hiệu từ các tần suất fit là −0,07818. Phép tính này vẫn dùng loại do từng mô hình dự đoán trên test. Kiểm độc lập từ từng ID cho cùng kết quả.
+
+**Diễn giải.** Lợi thế F1 theo cặp của mô hình đầy đủ tập trung ở target. Phân bố loại dự đoán theo bệnh đã cho hiệu gần bằng hiệu quan sát dù bỏ ghép dự đoán với từng miRNA trong bệnh khi tính kỳ vọng. Chênh lệch tổng hợp vì vậy chưa chứng minh DV nhận diện cơ chế tốt hơn trên từng cặp. Số đếm thuộc R4 độc lập. Phân bố đúng/sai theo loại của tác giả vẫn chưa xác định. [Mã kiểm](../paper_repro/evidence/figure4/check_v32_four_type_counts.py) · [Kết quả từng fold, loại và chuyển đổi Top-1](../paper_repro/evidence/figure4/v32-single-view-cv/four-type-fit/type-counts.json)
