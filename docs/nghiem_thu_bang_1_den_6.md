@@ -1632,3 +1632,26 @@ Trong 20 quỹ đạo, 18 checkpoint gốc nằm trong 100 bước đầu. Khi c
 Hai thay đổi này cộng lại làm độ chênh giữa hai seed giảm **0,04981**, tương đương 88,1% độ chênh 0,05654 của phép đo gốc. Đây là phân rã số học trên phân hoạch 1 với hai quỹ đạo đã biết. Khi ép cả bốn mô hình chấm cùng bước, validation chọn 40, 80, 40, 20 và 20 lần lượt cho fold 0–4. Hiệu một view trừ hai view dương ở trung bình năm fold cho cả hai seed theo quy tắc này. Nếu cố định một bước cho mọi fold, dao động vẫn hiện diện. Ở bước 10 hai hiệu là −0,00305 và +0,02221. Ở bước 50 là −0,00044 và −0,00082. Ở bước 100 là +0,00729 và −0,00318. Cả mười mốc cách nhau 10 bước đều đã được chấm.
 
 **Quyết định.** Hai checkpoint muộn giải thích phần lớn độ chênh giữa hai seed quan sát ở phân hoạch 1. Ở cùng thời điểm, ảnh hưởng của seed huấn luyện vẫn đo được và dấu của hiệu có thể thay đổi theo bước. Dữ liệu này chưa xác định quy tắc dừng gốc của tác giả hoặc tác động riêng của khởi tạo, dropout và lấy mẫu. Giữ kết luận tái hiện một phần. Đây là phép chẩn đoán hồi cứu trên cùng quỹ đạo R4, không phải căn cứ để đổi giới hạn huấn luyện sang 100 bước nhằm khớp Hình 4a. [Mã truy checkpoint](../paper_repro/evidence/figure4/check_v32_checkpoint_times.py) · [Hai mươi quỹ đạo và kết quả từng mốc](../paper_repro/evidence/figure4/v32-single-view-cv/split1-checkpoint-times/summary.json)
+
+### Hình 4a v3.2 · So lại seed 1234 trên toàn bộ thời gian quan sát chung
+
+Trang 13 của bản xuất bản cho biết tác giả dùng Adam và dừng sớm theo kết quả validation. Đoạn này không nêu chỉ số validation, tần suất đánh giá, patience, hay chọn riêng checkpoint cho từng cấu hình ablation. Lịch năm epoch ở trang 12 mô tả cập nhật cạnh đồ thị. Trong phép kiểm này các tham số của R4 vẫn là giả định của bản tái lập độc lập. [Bản xuất bản, trang 12–13](https://pmc-oa-opendata.s3.amazonaws.com/PMC13169815.1/PMC13169815.1.pdf#page=13)
+
+Giữ phân hoạch và seed huấn luyện 1234. Chạy lại đủ năm fold của cả hai cấu hình đến khi R4 dừng, ghi mọi lần đánh giá validation cách nhau 10 bước cùng dự đoán test tương ứng. Xét ba cách chấm trên quỹ đạo thực có. Đầu tiên dùng checkpoint riêng của mỗi mô hình như trước. Kế đến giới hạn cả hai vào những bước cả hai thực sự đã đi qua trong từng fold, vẫn cho chọn riêng checkpoint. Cuối cùng chọn một bước chung cho hai mô hình bằng trung bình F1 validation của chúng. Phép so chính dùng scorer R4 trên validation. Phép nhạy cảm dùng F1 theo cặp trên validation. Mọi trường hợp hòa lấy mốc sớm nhất. Với các quy tắc dựa trên validation, chỉ chấm test sau khi đã chọn checkpoint. Báo thêm tất cả các thời điểm cố định mà cả mười quỹ đạo đều đạt tới. Seed 1234 được chọn vì kết quả cũ gần Hình 4a, nên đây là truy nguyên một trường hợp đã biết.
+
+Mỗi fold có 6.289 cặp huấn luyện, 699 cặp validation và 1.747 cặp test. Mỗi cặp trong 8.735 cặp test xuất hiện đúng một lần qua năm fold. Ở checkpoint gốc của cả mười lượt, xác suất dự đoán khớp từng bit với bản lưu trước. Bảng dưới ghi F1 test tính trên từng cặp rồi lấy trung bình. Hàng Hình 4a ghi số in để đối chiếu, cách gộp gốc của tác giả vẫn chưa xác định.
+
+| Quy tắc | Hai view | Bỏ DV | Hiệu bỏ DV trừ hai view |
+|---|---:|---:|---:|
+| Hình 4a v3.2 | 0,56780 | 0,50990 | −0,05790 |
+| Validation R4 chọn riêng trên toàn bộ quỹ đạo | 0,26965 | 0,21355 | −0,05610 |
+| Validation R4 chọn chung một bước trong mỗi fold | 0,26664 | 0,20661 | −0,06003 |
+| Validation F1 theo cặp chọn chung một bước trong mỗi fold | 0,28305 | 0,21488 | −0,06816 |
+
+Các bước chung mà validation R4 chọn cho fold 0 đến 4 lần lượt là 30, 50, 110, 380 và 10. Hiệu F1 lệch số in 0,00213. Nếu ấn định cùng một bước cho cả năm fold, hiệu là −0,05885 ở bước 10 nhưng thành +0,00182 ở bước 70. Vì seed được chọn sau khi đã thấy hiệu gần số in, sự trùng khớp về độ giảm ở đây chỉ có giá trị truy nguyên.
+
+**Cận trên từ dự đoán test đã lưu.** Cho phép nhìn nhãn test và lấy checkpoint tốt nhất riêng cho từng mô hình ở từng fold. Trên toàn bộ 269 checkpoint đã quan sát, F1 trung bình tối đa là **0,29772** cho hai view và **0,25213** khi bỏ DV. Hai khoảng cách tới F1 công bố lần lượt là 0,27008 và 0,25777, đều vượt dung sai 0,1. Đây là cận trên hồi cứu cho hai quỹ đạo theo từng fold với scorer F1 theo cặp.
+
+Nếu buộc hai mô hình dùng cùng bước trong từng fold, có 920.205 tổ hợp. Cả 920.205 đều nằm trong dung sai 0,1 cho cả ba **hiệu** P/R/F1, nhưng không tổ hợp nào đạt dung sai đó cho cả sáu **giá trị tuyệt đối**. Sai số lớn nhất trong sáu ô ít nhất là 0,29033. Có 262 tổ hợp khớp riêng hiệu F1 trong biên làm tròn của hai ô bốn chữ số thập phân. Không tổ hợp nào khớp đồng thời ba hiệu trong biên làm tròn. Phép tính lại bằng scikit-learn trên từng checkpoint và duyệt tổ hợp bằng số thực xác nhận hai cận F1, các sai số cực tiểu và số tổ hợp trong dung sai 0,1.
+
+**Quyết định nghiên cứu.** Dừng khảo sát thời điểm chọn checkpoint cho seed 1234 trên quỹ đạo và scorer này. Kết quả giải thích được vì sao có thể thu được mức giảm F1 gần Hình 4a mà cả hai mức F1 tuyệt đối vẫn thấp. Trạng thái Hình 4a v3.2 tiếp tục là tái hiện một phần. [Kết quả theo fold, checkpoint và cận trên](../paper_repro/evidence/figure4/v32-single-view-cv/seed1234-checkpoint-times/summary.json) · [Mã chấm](../paper_repro/evidence/figure4/score_v32_anchor_times.py)

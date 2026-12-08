@@ -18,28 +18,33 @@ ARMS = ("none","no_dv")
 
 
 def archive(seed, fold, arm):
+    if seed == 1234:
+        return OUT/f"fold{fold}-{arm}.npz"
     directory = OUT / ("seed1" if seed == 1 else "split1-fit2")
     return directory / f"fold{fold}-{arm}.npz"
 
 
-def replay(seed):
-    log = R4 / "results_r4/v3.2_ref_MDAv3.2-3_type_none_s1.json"
+def replay(seed, only_arm=None):
+    split_seed = 1234 if seed == 1234 else 1
+    log = R4 / "results_r4"/f"v3.2_ref_MDAv3.2-3_type_none_s{split_seed}.json"
     bundle = R4 / "data/v3.2_ref_MDAv3.2-3.npz"
     hashes = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (log,bundle,R4/"code/faithful_r4.py")}
     args = SimpleNamespace(**json.loads(log.read_bytes())["args"])
-    assert args.seed == 1 and args.eval_every == 10 and args.patience == 10 and args.early_stop
+    assert args.seed == split_seed and args.eval_every == 10 and args.patience == 10 and args.early_stop
     with np.load(bundle,allow_pickle=True) as z:
         data = dict(z)
     folds = r4.make_splits(data["Y"],args,np.random.default_rng(args.seed))
     args.seed = seed
     torch.set_num_threads(args.threads)
-    directory = DEST / f"fit{seed}"
+    directory = OUT/"seed1234-checkpoint-times" if seed == 1234 else DEST/f"fit{seed}"
     directory.mkdir(parents=True,exist_ok=True)
     for f,fold in enumerate(folds):
         test,val = fold["test"],fold["val"]
         val_truth = data["Y"][tuple(val.T)]
         assert (len(fold["train"]),len(val),len(test)) == (6289,699,1747)
         for arm in ARMS:
+            if only_arm is not None and only_arm != arm:
+                continue
             args.ablation = arm
             base = archive(seed,f,arm)
             with np.load(base) as z:
@@ -48,14 +53,16 @@ def replay(seed):
                 original = z["probabilities"]
                 best = int(z["epoch"])
             fingerprint = hashlib.sha256(base.read_bytes()).hexdigest()
+            epochs = np.arange(10,min(650,best+100)+1,10) if seed==1234 else GRID
             path = directory / f"fold{f}-{arm}.npz"
             if path.exists():
                 with np.load(path) as z:
                     assert str(z["source_sha256"]) == fingerprint
-                    np.testing.assert_array_equal(z["epochs"],GRID)
+                    np.testing.assert_array_equal(z["epochs"],epochs)
                 continue
-            args.epochs = max(best,int(GRID[-1]))
+            args.epochs = 650 if seed == 1234 else max(best,int(GRID[-1]))
             calls, validation, snapshots = {}, {}, set()
+            val_calls = {}
             step = 0
             forward = r4.DHGCMDA.forward
             def capture(model, *inputs):
@@ -63,24 +70,31 @@ def replay(seed):
                 result = forward(model,*inputs)
                 if model.training:
                     step += 1
-                elif (step in GRID or step == best) and step not in snapshots:
+                elif (step in epochs or step == best) and step not in snapshots:
                     # Native validation forward, after optimizer and any graph refresh.
                     snapshots.add(step)
                     p = result[1].detach().numpy()
                     test_p = p[tuple(test.T)]
                     if step == best:
                         np.testing.assert_array_equal(test_p,original)
-                    if step in GRID:
+                    if step in epochs:
                         calls[step] = test_p.argmax(1).astype(np.uint8)
-                        validation[step] = r4.top1(val_truth,p[tuple(val.T)])["top1_f1"]
+                        val_p = p[tuple(val.T)]
+                        validation[step] = r4.top1(val_truth,val_p)["top1_f1"]
+                        if seed == 1234:
+                            val_calls[step] = val_p.argmax(1).astype(np.uint8)
                 return result
             r4.seed_all(seed+f)
             with patch.object(r4.DHGCMDA,"forward",capture):
                 result = r4.run_fold(data,fold,args,torch.device("cpu"),lambda _:None)
-            assert best in snapshots and set(calls)==set(GRID) and result["best_epoch"] == best
+            assert best in snapshots and set(calls)==set(epochs) and result["best_epoch"] == best
+            extra = {}
+            if seed == 1234:
+                assert step == epochs[-1]
+                extra.update(validation_calls=np.stack([val_calls[e] for e in epochs]),val_ids=val)
             temp = path.with_suffix(".tmp.npz")
-            np.savez_compressed(temp,epochs=GRID,test_calls=np.stack([calls[e] for e in GRID]),
-                                validation_f1=np.array([validation[e] for e in GRID]),source_sha256=fingerprint)
+            np.savez_compressed(temp,epochs=epochs,test_calls=np.stack([calls[e] for e in epochs]),
+                                validation_f1=np.array([validation[e] for e in epochs]),source_sha256=fingerprint,**extra)
             temp.replace(path)
             print(f"fit {seed} fold {f} {arm}: archived probabilities matched at epoch {best}",flush=True)
 
@@ -150,10 +164,11 @@ def summarize():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fit-seed", type=int, choices=(1,2))
+    parser.add_argument("--fit-seed", type=int, choices=(1,2,1234))
+    parser.add_argument("--arm", choices=ARMS)
     options = parser.parse_args()
     with threadpool_limits(limits=1):
         if options.fit_seed is None:
             summarize()
         else:
-            replay(options.fit_seed)
+            replay(options.fit_seed,options.arm)
