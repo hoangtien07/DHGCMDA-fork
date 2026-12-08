@@ -1197,3 +1197,19 @@ Trên 1.498 cặp của C1 đủ năm fold, dùng bốn xác suất loại ở �
 Cách kiểm cận dưới dùng đặc tính F1 của release. Trong fold j, đặt pⱼ là tỷ lệ trúng, rⱼ là macro-recall và H là trung bình điều hòa. Với D = (P̄−R̄)/(P̄+R̄), hiệu H(P̄,R̄)−F̄ bằng trung bình của [(pⱼ−rⱼ)−D(pⱼ+rⱼ)]²/[2(pⱼ+rⱼ)], quy ước 0 khi cả hai bằng 0. Ba ô đã in đòi hiệu này ít nhất 0,011027996 sau khi nới biên làm tròn. Ở mỗi δ, đếm theo lớp số ID bắt buộc đúng và số ID có thể đúng. Các TP nằm trong tích bốn khoảng đếm. Vì biểu thức bình phương chia cho hàm tuyến tính dương là hàm lồi của pⱼ,rⱼ khi giữ D, chỉ cần kiểm 16 đỉnh mỗi fold để chặn trên. Với mỗi đỉnh, kiểm hai đầu mút D do biên làm tròn cho phép. Tổng hợp các cực đại độc lập làm cận thuận lợi hơn cho giả thuyết. Ngay dưới δ = 0,7953346222639084, cận trên cho hiệu chỉ đạt 0,010976484. Đã kiểm lại các cực trị theo lớp và hai phía của ngưỡng P bằng phép đếm riêng. [Mã kiểm](../paper_repro/check_v20_score_margins.py) · [Số từng fold và các ngưỡng](../paper_repro/evidence/table3-v20-coverage/score-margins.json)
 
 C1 vẫn đạt dung sai 0,1 ở cả ba chỉ số khi dùng điểm gốc. Phép kiểm loại sai khác do làm tròn hoặc phá hòa đã xét như lời giải thích cho **khớp bốn chữ số** của Bảng 3 trên các điểm đó. Nó chưa cho biết tác giả dùng những điểm hay phân hoạch nào.
+
+### Bảng 3 · Giữ số hàng xóm của từng nút và đổi các cặp nối trong HGT
+
+Bài báo mô tả HGT tổng hợp thông tin từ các nút lân cận qua hai tầng. Ta có thể kiểm trực tiếp ở bước suy luận xem danh tính các nút lân cận có ảnh hưởng tới dự đoán loại khi giữ số hàng xóm cố định. Trên cả năm checkpoint C1 và năm checkpoint K* của seed huấn luyện 1234, chạy lại mô hình gốc đã khớp từng phần tử với kho ID, nhãn và điểm của cả cặp dương lẫn cặp chưa ghi nhận. Hai tầng HGTConv trên cả mười checkpoint đều có tám head mỗi tầng. Bản xuất bản ghi bốn head mỗi tầng ở trang 12. [Bài báo](https://doi.org/10.1186/s12859-026-06436-w)
+
+Chỉ thay các cạnh liên kết miRNA–bệnh ở đầu vào HGT cuối. Trong từng nhóm cùng mã loại scalar, lấy hai cạnh, đổi hai đầu bệnh, bỏ lượt tạo cạnh trùng và cập nhật cả chiều ngược. Như vậy từng miRNA và từng bệnh giữ đúng số cạnh của **từng mã loại**. Giữ toàn bộ cạnh tương đồng, đặc trưng nút, siêu đồ thị, nhãn chấm và trọng số. Thử 10 lượt đổi trên mỗi cạnh, dùng cùng ba seed 1234/1235/1236 cho hai phiên bản. Đây là ba đồ thị thay thế trên cùng một bộ trọng số mỗi fold. Đối chứng chỉ đảo thứ tự duyệt cạnh liên kết cho **0** cặp đổi Top-1 trên cả 10 fold, độ lệch điểm lớn nhất dưới 0,000002.
+
+| Kết quả trên cặp dương test | C1 · HMDD v2.0 | K* · HMDD v3.2 |
+|---|---:|---:|
+| Số ID riêng qua năm fold | 1.340 | 7.855 |
+| Cạnh gốc được thay trong mỗi đồ thị | 1.129–1.134 / 1.498 | 5.814–5.851 / 8.735 |
+| Số ID đổi Top-1 mỗi lượt | 343–373 | 2.082–2.189 |
+| Macro-recall gốc → sau đổi | 0,60245 → 0,55085–0,55969 | 0,43216 → 0,39045–0,39670 |
+| F1 gốc → sau đổi | 0,55145 → 0,49679–0,50825 | 0,33712 → 0,29764–0,30232 |
+
+Mỗi chỉ số trong bảng là trung bình đều của năm fold. Khoảng là min–max của ba lượt đổi. Macro-recall giảm trong từng fold ở cả ba lượt trên cả hai phiên bản. Do đó các cạnh nối đúng cặp cung cấp thông tin mà chỉ giữ bậc nút theo mã loại chưa bảo toàn được ở bước suy luận. Cả hai đồ thị gốc chứa cặp test, vì vậy kết quả còn gồm tác động của thông tin cặp test đã đi vào đồ thị. Phép kiểm này chưa định lượng đóng góp của HGT khi huấn luyện lại hoặc khả năng dự đoán trên cặp mới. Riêng v3.2, macro-recall gốc vẫn thấp hơn mức 0,9421 công bố tới 0,50994. Hướng kiểm kế tiếp là tách cấu hình bốn và tám head trên cùng fold, giữ các thành phần còn lại cố định và ghi cả kích thước ẩn thực tế do release tự căn theo số head. [Mã kiểm](../paper_repro/check_hgt_neighbors.py) · [Kết quả từng fold v2.0](../paper_repro/evidence/type-graph/v20-degree-swaps.json) · [Kết quả từng fold v3.2](../paper_repro/evidence/type-graph/v32-degree-swaps.json)
