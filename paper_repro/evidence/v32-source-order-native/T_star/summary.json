@@ -1,0 +1,198 @@
+{
+  "seed": 1234,
+  "source_triplets_sha256": "dcfac85287470d8bc008e28a4949bf014405514f039a7944a3143c8ff80c69ac",
+  "association_csv_sha256": "88aa0ef7f6ee9e2faa8176283b1402de547d57f9c05b6643ad8c1b370a7ef311",
+  "generated_code_sha256": {
+    "hetero_model.py": "8491b8c423ce07a77c8da95181af061df974c752ec81a9b2b0db1b30a7c86763",
+    "main_experiments_hetero1.py": "a400d9d3551ed71e3297ba35d607167da242385c665d0060afe5e1ccbbcb1d44",
+    "param.py": "b6ccd0fd8ab4d1910ba1f1a3e21c17d527b14df64beba63c6cc2d883f1a620ba"
+  },
+  "input_manifest": {
+    "dataset_sha256": "b1992c92d5a920b0fc3a9a17ee655beb582a44ee0ebd7d5387358c55ecfa7afa",
+    "lock_sha256": "15a73bdaed7151856a754ef03e643ee1caee06060ec3e6ff12fc96db1750d0ca",
+    "profile": "T_star",
+    "variant": "standard",
+    "diagnostic": null
+  },
+  "effective_weights": [
+    0.36182719469070435,
+    3.31143856048584,
+    0.1766948252916336,
+    1.0211385488510132,
+    0.128900945186615
+  ],
+  "class_counts": [
+    1372,
+    149,
+    2830,
+    484,
+    3900
+  ],
+  "remaining": 3,
+  "folds": [
+    {
+      "fold": 1,
+      "steps": 650,
+      "metrics": {
+        "n": 1571,
+        "support": [
+          268,
+          31,
+          484,
+          81,
+          707
+        ],
+        "tp": [
+          150,
+          21,
+          34,
+          36,
+          197
+        ],
+        "confusion": [
+          [
+            150,
+            57,
+            9,
+            29,
+            23
+          ],
+          [
+            3,
+            21,
+            0,
+            6,
+            1
+          ],
+          [
+            87,
+            214,
+            34,
+            91,
+            58
+          ],
+          [
+            13,
+            24,
+            2,
+            36,
+            6
+          ],
+          [
+            65,
+            334,
+            27,
+            84,
+            197
+          ]
+        ],
+        "recall_by_class": [
+          0.5597014925373134,
+          0.6774193548387096,
+          0.07024793388429752,
+          0.4444444444444444,
+          0.27864214992927866
+        ],
+        "precision": 0.2788033099936346,
+        "recall": 0.40609107512680875,
+        "f1": 0.33061896363573656
+      },
+      "prediction_sha256": "aac7524bc206fa632d31585e9ca5cfea2d3a089dd27f4480f5c55537aab5a19f",
+      "initial_state_differences_vs_K_star": [
+        "type_distribution"
+      ],
+      "test_ids_sha256": "750b7acfb9c3ebe4c46ddd064edd0fea50e2a510547b5ee0ef9cf905c15569c5"
+    },
+    {
+      "fold": 2,
+      "steps": 650,
+      "metrics": {
+        "n": 1571,
+        "support": [
+          280,
+          33,
+          493,
+          92,
+          673
+        ],
+        "tp": [
+          167,
+          26,
+          16,
+          45,
+          269
+        ],
+        "confusion": [
+          [
+            167,
+            47,
+            4,
+            39,
+            23
+          ],
+          [
+            1,
+            26,
+            0,
+            3,
+            3
+          ],
+          [
+            88,
+            187,
+            16,
+            110,
+            92
+          ],
+          [
+            13,
+            23,
+            2,
+            45,
+            9
+          ],
+          [
+            60,
+            223,
+            11,
+            110,
+            269
+          ]
+        ],
+        "recall_by_class": [
+          0.5964285714285714,
+          0.7878787878787878,
+          0.032454361054766734,
+          0.4891304347826087,
+          0.399702823179792
+        ],
+        "precision": 0.33290897517504775,
+        "recall": 0.4611189956649053,
+        "f1": 0.3866630847227246
+      },
+      "prediction_sha256": "616f5f02ab9297504c530f16dd31bfd3cc327fddc534fcfc64cc8f450b6b0052",
+      "initial_state_differences_vs_K_star": [
+        "type_distribution"
+      ],
+      "test_ids_sha256": "31d63034cfe961d41ae3e69873d2f1c782314c8628f3e2711c304e6ee0f81093"
+    }
+  ],
+  "five_fold_bounds": {
+    "precision": [
+      0.12234245703373647,
+      0.7223424570337365
+    ],
+    "recall": [
+      0.17344201415834282,
+      0.7734420141583428
+    ],
+    "f1": [
+      0.14345640967169224,
+      0.7434564096716922
+    ]
+  },
+  "excluded": [
+    "recall",
+    "f1"
+  ]
+}

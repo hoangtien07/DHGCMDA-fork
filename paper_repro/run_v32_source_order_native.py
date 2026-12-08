@@ -1,6 +1,7 @@
 """Run the locked profiles with regenerated CSV folds, class counts and five-type port."""
 import argparse
 from contextlib import chdir
+import hashlib
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -27,7 +28,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def run(scratch, profile, folder):
+def run(scratch, profile, folder, checkpoint=False):
     _, source = labels()
     counts = np.bincount(source.ravel())[1:].tolist()
     audit = read(GRAPH_OUT / "native-loader.json")
@@ -96,7 +97,23 @@ def run(scratch, profile, folder):
             calls += 1
             return native_loss(self, indices, scores, matrix)
         with patch.object(author.SimplifiedMultiTypeAssociationLoss, "_compute_type_loss", loss):
-            predictions, steps = train(trainer, model, fold, opt, args)
+            if checkpoint:
+                from probe_type_graph import checkpoint_trainer
+                signature = json.dumps([profile, hashes, config["input_manifest"], state, expect, digest(torch.get_rng_state())], sort_keys=True)
+                key = hashlib.sha256(signature.encode()).hexdigest()[:24]
+                path = prep.HERE / "runs" / f"source-order-{profile}-fold{number}-{key}.pt"
+                resume, start = checkpoint_trainer(trainer, path, model, opt, fold[4])
+                updates = []
+                handle = opt.register_step_post_hook(lambda *_: updates.append(None))
+                try:
+                    predictions = resume(model, fold, opt, args)
+                finally:
+                    handle.remove()
+                assert len(updates) == calls
+                steps = start + len(updates)
+                calls += start
+            else:
+                predictions, steps = train(trainer, model, fold, opt, args)
         assert calls == steps == 650
         y, yn, scores, neg = [t.detach().numpy() for t in predictions]
         test = fold[3][0].numpy()
@@ -193,20 +210,30 @@ def compare(folder, profile):
                     np.testing.assert_array_equal(k[key], t[key])
                 before = k["score_pos"][:,1:].argmax(1)+1
                 after = pred+1
+                # Give each ID the better of its two observed Top-1 predictions.
+                choose_k = (before == y) & (after != y)
+                best_endpoint = np.where(choose_k[:, None], k["score_pos"], t["score_pos"])
                 entry["paired_K_to_T"] = dict(changed=int((before!=after).sum()),
-                        gained=int(((before!=y) & (after==y)).sum()), lost=int(((before==y) & (after!=y)).sum()))
+                        gained=int(((before!=y) & (after==y)).sum()), lost=int(choose_k.sum()),
+                        both_wrong=int(((before!=y) & (after!=y)).sum()), best_endpoint=metrics(y,best_endpoint))
         report.append(entry)
     cap = {k: (summary["remaining"] + sum(e["favorable_scalar"][k] for e in report))/5 for k in TARGET}
-    write_json(folder / "comparison.json", dict(folds=report, perfect_remaining_upper_with_favorable_scalar=cap))
+    result = dict(folds=report, perfect_remaining_upper_with_favorable_scalar=cap)
+    paired = [e["paired_K_to_T"] for e in report if "paired_K_to_T" in e]
+    if paired:
+        result["perfect_remaining_upper_select_K_or_T_per_ID"] = {
+            k: (5-len(paired) + sum(e["best_endpoint"][k] for e in paired))/5 for k in TARGET}
+    write_json(folder / "comparison.json", result)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=("K_star", "T_star"), default="K_star")
     parser.add_argument("--score-only", action="store_true")
+    parser.add_argument("--checkpoint", action="store_true", help="Save or resume at 50-step boundaries")
     args = parser.parse_args()
     folder = OUT if args.profile == "K_star" else OUT / args.profile
     if not args.score_only:
         with TemporaryDirectory(dir=prep.HERE / "runs") as tmp:
-            run(Path(tmp), args.profile, folder)
+            run(Path(tmp), args.profile, folder, args.checkpoint)
     compare(folder, args.profile)
