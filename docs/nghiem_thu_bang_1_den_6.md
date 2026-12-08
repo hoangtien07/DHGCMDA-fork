@@ -1145,3 +1145,18 @@ Cả hai phép chấm dùng cùng điểm dự đoán. Đối chiếu thứ tự
 **Độ nhạy với việc phân 880 cặp.** Số cặp được đúng 0, 1, 2, 3, 4 và 5 mô hình đoán trúng lần lượt là 471, 106, 79, 66, 66 và 92. Cho phép biết nhãn thật để phân cặp thuận lợi hoặc bất lợi nhất, vẫn buộc đủ 176 cặp mới mỗi fold. Bài toán gán nguyên đạt từ 92 đến 409 cặp mới đúng. Một phép ghép cặp hai phía độc lập cho cùng hai đầu mút. Vì vậy **tỷ lệ đúng scalar trên toàn bộ cặp chỉ có thể nằm trong [0,25976; 0,29605]**. Đây là hai cực trị đạt được.
 
 Riêng macro-recall, đối với từng lớp trong từng fold, gọi h và n là TP và support gốc, g là số cặp bổ sung của lớp mà checkpoint đoán đúng, chặn g ở 176. Cho phép lớp nhận cả g cặp đúng và bỏ qua mọi lỗi thêm cho cận (h+g)/(n+g). Lấy trung bình qua năm lớp và năm fold cho **cận trên 0,50679** với mọi cách gán cân bằng, thấp hơn biên dung sai 0,84205. Đây là cận nới lỏng vì các lớp và các fold có thể cùng đòi một suất gán. Việc tính lại từ vector nhãn và dự đoán trên từng ID cho cùng cả ba chỉ số SPLD và macro-recall scalar. Kết quả chốt phần thiếu ID ở khâu chấm K*; tác động khi đưa các ID vào huấn luyện theo phân hoạch mới vẫn là câu hỏi riêng. [Điểm của 5 mô hình trên 880 ID và cách gán](../paper_repro/evidence/type-graph/complete-pair-scores.npz) · [Số từng fold và các cận](../paper_repro/evidence/type-graph/complete-pairs.json) · [Mã kiểm](../paper_repro/check_v32_complete_pairs.py)
+
+### Bảng 3 v3.2 · Huấn luyện K* trên 6.988 cặp dương trong mỗi fold
+
+Đã hoàn tất hai fold, mỗi fold đủ 650 bước AdamW. So với K* gốc, mỗi fold bổ sung 704 cặp dương vào cả loss tồn tại và loss loại, giữ 62.840 ID âm, cùng khởi tạo và ma trận đầu vào. Hai mô hình được chấm trên cùng 1.747 ID test trong mỗi fold. Có tổng cộng 3.494 ID test phân biệt. Với từng fold, tập train và test rời nhau và hợp của chúng bằng đúng 8.735 cặp dương của tensor. Việc giữ số mẫu âm cố định làm tỷ lệ âm/dương ở loss tồn tại đổi từ 10 xuống khoảng 8,99. Mã loại của các cặp test vẫn xuất hiện trong đồ thị toàn tập như K* gốc. Cách phân 880 cặp bổ sung và điều kiện dừng đã khóa ở commit `7632f04`. [Giao thức](../paper_repro/evidence/v32-complete-fit/protocol.md)
+
+| Fold | Số cặp dương train | Tỷ lệ trúng trên test | Macro-recall | F1 |
+|---|---:|---:|---:|---:|
+| 1 | 6.284 | 0,32627 | 0,47667 | 0,38739 |
+| 1 | 6.988 | 0,30738 | 0,45091 | 0,36557 |
+| 2 | 6.284 | 0,21637 | 0,39026 | 0,27839 |
+| 2 | 6.988 | 0,16485 | 0,38888 | 0,23155 |
+
+Trên 1.571 cặp test gốc, macro-recall giảm 0,02388 và 0,00099 ở hai fold. Trên 176 cặp bổ sung, giảm tương ứng 0,03420 và 0,02286. Xét toàn bộ test, fold 1 có 63 cặp sai thành đúng và 96 cặp đúng thành sai. Fold 2 có 29 cặp sai thành đúng và 119 cặp đúng thành sai. Ở fold 2, số dự đoán đúng tissue giảm từ 114 xuống 28 trên 782 cặp, trong khi epigenetics tăng từ 24 lên 28 trên 32 cặp. Macro-recall cho mỗi lớp cùng trọng số, nên mức giảm của tỷ lệ trúng theo cặp lớn hơn mức giảm của macro-recall ở fold này.
+
+**Dừng sau fold 2.** Cho ba fold còn lại recall bằng 1 thì trung bình năm fold tối đa là (0,45091423 + 0,38887799 + 3) / 5 = **0,76795845**, dưới biên dung sai 0,84205. Đã đối chiếu lại nhãn từ tensor, ma trận nhầm lẫn, số cặp đổi đúng/sai và cận bằng phân số từ các điểm theo ID. Hai phép thử liên tiếp đã kiểm việc bổ sung các cặp bị bỏ ở bước chấm và ở bước học có giám sát. Trong cấu hình K* và phân hoạch đã khóa, chúng chưa giải thích được recall 0,9421. Các số thực đo chỉ bao phủ hai fold của phép huấn luyện mới. [Điểm fold 1](../paper_repro/evidence/v32-complete-fit/fold1.npz) · [Điểm fold 2](../paper_repro/evidence/v32-complete-fit/fold2.npz) · [Đối chiếu từng nhóm và cận](../paper_repro/evidence/v32-complete-fit/result.json)
