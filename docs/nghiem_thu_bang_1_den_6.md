@@ -1361,3 +1361,21 @@ Gộp năm mức mất cho cận recall **0,84183544** bên trong các khoảng,
 **Kiểm riêng hai ô P và R cho bất kỳ cách chia đều nào.** Nếu P là tỷ lệ cặp đoán trúng một nhãn thật, P làm tròn thành 0,7915 buộc đúng 6.914/8.735 cặp theo số nguyên. Khi đó ít nhất 4.834 trong 11.748 nhãn không được thu hồi. Support mỗi loại trong một fold tối đa là 1.747 nên R không vượt **1 − 4.834/(25 × 1.747) = 0,88931883**. Cận này loại khớp chính xác *đồng thời* hai ô dưới cách tính trên, kể cả với phân hoạch do người nghiên cứu chọn.
 
 **Quyết định.** Dừng tìm seed chia đều ngẫu nhiên cho giả thuyết năm loại giữ đủ nhãn. Với cách chỉ giữ một nhãn thật trên mỗi cặp, một dự đoán đúng có thể thu hồi toàn bộ nhãn chấm của cặp. Vì vậy cả hai cận trên không áp dụng cho cách chấm scalar. Chưa có bằng chứng xác định tác giả dùng cách nào.
+
+### Bảng 3 v3.2 · Đổi đồng thời nhãn scalar, thứ tự kênh và lựa chọn điểm K*/T*
+
+Khi giữ đúng một nhãn thật cho mỗi cặp, đã có ví dụ toán học tạo được cả ba số Bảng 3 với dự đoán giả định trên một phân hoạch dựng riêng. Câu hỏi ở đây là liệu **điểm đã huấn luyện thật** có đạt dung sai nếu nới đồng thời quy tắc chọn dự đoán và nhãn dùng để chấm. Dùng hai kho CPU K*/T* seed 1234, năm fold cùng ID, kiểm hash cả mười tệp và tensor nhãn SPLD. Chấm P bằng tỷ lệ cặp đoán đúng, R bằng trung bình recall năm loại, F1 bằng điều hòa P/R trong từng fold, rồi trung bình đều qua fold. Dùng công thức của scorer phát hành được áp cho năm loại trong bản port.
+
+Với mỗi cặp, cho chọn tùy ý trọng số w từ 0 đến 1, rồi lấy argmax của năm xác suất loại trong (1−w)K* + wT*. Loại kênh tồn tại và cho chọn mọi kết quả đồng hạng. Trong mỗi fold, cho chọn một trong 120 hoán vị để gán chung năm kênh của hai kho điểm cho năm loại. Trên mỗi cặp test, cho chọn **bất kỳ nhãn thật** của cặp để làm nhãn scalar, kể cả sau khi thấy dự đoán. Các quyền chọn này chỉ nhằm tìm giới hạn thuận lợi nhất. Mỗi chỉ số còn được phép dùng hoán vị thuận lợi riêng khi tính cận.
+
+| Bộ cặp | P tối đa trong phép kiểm | Cận trên macro-R | Cận trên F1 |
+|---|---:|---:|---:|
+| 7.855 cặp có điểm | 4.230/7.855 ≈ 0,53851 | 0,59362 | 0,52897 |
+| 8.735 cặp, tặng đủ 880 dự đoán còn thiếu đều đúng | 5.110/8.735 ≈ 0,58500 | 0,68613 | 0,63152 |
+| Biên dưới dung sai 0,1 quanh số in, kể cả biên làm tròn | 0,69145 | 0,84205 | 0,75995 |
+
+Các cận R và F1 trong bảng làm tròn lên. Trên 7.855 ID gốc, số cặp có thể đoán trúng nhiều nhất lần lượt là 886, 852, 834, 822 và 836 trên 1.571 cặp/fold. Nếu giữ tên kênh gốc, tổng chỉ đạt 3.250. Có 84 ID xuất hiện thêm một ứng viên Top-1 ở giữa đoạn phối điểm so với hai đầu đoạn. Khi mở rộng đủ cặp, giữ nguyên fold và điểm của các ID cũ, tặng 176 TP mỗi fold và cho tự chọn loại của từng TP bổ sung. Mức P ở hàng thứ hai là cực đại của giả thiết thuận lợi đó.
+
+**Cách kiểm.** Trên từng cặp, hiệu điểm giữa hai loại là hàm tuyến tính của w. Với mỗi loại, giao bốn bất đẳng thức với [0,1] để biết loại đó có thể đứng đầu hay không. Dùng phân số chính xác từ số thực đã lưu, rồi kiểm độc lập bằng cách xét hai đầu đoạn cùng mọi giao điểm của hai đường điểm. Với từng hoán vị, đếm số cặp có ít nhất một nhãn thật nằm trong tập ứng viên. Để chặn recall của từng loại, cấp TP cho mọi cặp có thể vừa mang nhãn đó vừa đoán trúng nó, kể cả khi cùng cặp được cấp cho nhiều loại. Chỉ bắt buộc FN trên cặp đơn nhãn không thể đoán trúng. Cận vì vậy nới lỏng cả tử số và mẫu số theo hướng thuận lợi. Phân bổ 176 TP bổ sung theo lợi ích cận biên giảm dần của TP/(TP+FN) và lấy điều hòa hai cận trong cùng fold. Một phép kiểm thô hơn cấp cả 176 TP cho **từng** loại cùng lúc vẫn cho macro-R ≤ 0,77826. Đã đối chiếu số trúng tối đa và cận thô theo từng fold bằng phép tính riêng. [Mã kiểm](../paper_repro/check_v32_joint_top1.py) · [Kết quả, phân số và ánh xạ từng fold](../paper_repro/evidence/table3-v32/joint-top1-choices.json)
+
+**Quyết định.** Trên hai kho xác suất và các fold đã xác minh, đổi nhãn scalar khi chấm, hoán vị cùng từ điển kênh và trộn hai vector xác suất theo từng ID vẫn không đạt dung sai của Bảng 3 v3.2. Việc thay nhãn trước huấn luyện, biến đổi phi tuyến riêng từng kênh hoặc dùng tensor điểm của một lần chạy khác nằm ngoài phép kiểm này. Cách chấm thực của tác giả vẫn chưa xác định.
