@@ -1754,3 +1754,24 @@ Với ngưỡng 5 điểm phần trăm, hiệu dương ở cả năm fold. Nếu
 Khoảng mô tả dùng 5.000 lượt lấy mẫu lại các bệnh có so sánh hợp lệ cho từng điều kiện, có hoàn lại. Mỗi lượt dùng cùng trọng số bệnh cho hai mô hình và cả năm fold, giữ nguyên checkpoint và dự đoán. Các khoảng chưa tính biến thiên do huấn luyện lại, đổi seed hoặc do miRNA lặp giữa nhiều bệnh. Đối chiếu độc lập bằng phân số chính xác và duyệt từng cặp xác nhận số so sánh, điểm, kết quả trên cùng ID và các khoảng theo bệnh.
 
 **Quyết định.** Trong R4 seed 1234, lợi thế xếp hạng target còn quan sát được khi lịch sử lệch tối đa 5 điểm phần trăm. Ghép bằng nhau chính xác chỉ giữ khoảng 9,1% ID target có đối chứng ban đầu và khoảng theo bệnh còn chứa 0. Do đó chưa đủ căn cứ để khẳng định lợi thế độc lập với lịch sử miRNA. Đây là kết quả trên chỉ số xếp hạng nội bộ, chưa xác nhận cách tính Top-1 của Hình 4a. [Mã kiểm](../paper_repro/evidence/figure4/check_v32_target_history.py) · [Số liệu và cận theo từng điều kiện](../paper_repro/evidence/figure4/v32-single-view-cv/four-type-fit/within-disease-target-history.json)
+
+### Hình 4a · Sáu số Top-1 precision có thể dùng chung mẫu số nào?
+
+Giả sử mỗi mô hình đoán đúng hoặc sai đúng một lần trên từng cặp, dùng cùng N cặp cho sáu cấu hình, sau đó lấy tổng số trúng chia N. Với số in p có bốn chữ số thập phân, đoạn [N(p − 0,00005), N(p + 0,00005)] phải chứa một số nguyên cho từng hàng. Cho phép cả hai đầu mút để kiểm theo hướng có lợi cho giả thuyết. Lấy trung bình đều các fold bằng kích thước cũng dẫn đến điều kiện này. Đây là phép kiểm riêng precision ở độ chính xác công bố. Các số trúng thỏa điều kiện là chứng cứ số học, chưa xác định fold hay số trúng thực của tác giả.
+
+| Phiên bản và số cặp chấm | Số hàng precision có thể in đúng, trên sáu hàng |
+|---|---:|
+| v2.0 · C1, 1.340 | 2 |
+| v2.0 · toàn bộ 1.498 cặp có loại | 2 |
+| v3.2 · bốn loại theo bộ chia release, 5.705 | 6 |
+| v3.2 · toàn bộ 6.342 cặp có một trong bốn loại | 2 |
+| v3.2 · tập K*/T*, 7.855 | 3 |
+| v3.2 · toàn bộ 8.735 cặp có loại | 6 |
+
+**v2.0.** Mẫu số chung nhỏ nhất là 3.800 (sáu số trúng 2.144, 2.060, 2.021, 2.086, 1.971, 1.924). Như vậy không một tập con nào của 1.498 cặp được chấm một lần và gộp theo cặp có thể sinh cả sáu số precision. Nếu mỗi lượt đều dùng lại trọn 1.498 cặp với trọng số bằng nhau, số lượt nhỏ nhất cho lưới số trúng phù hợp là 5. Điều này chưa chứng minh bài đã chạy năm lượt độc lập.
+
+**Kiểm ngoại lệ khi gộp theo fold.** Chia 1.498 cặp thành 300/300/300/299/299 và cho năm fold trọng số bằng nhau thì cả sáu precision đều khả thi về mặt số đếm khi xét từng mô hình. Duyệt toàn bộ tổng số trúng của ba fold lớn và hai fold nhỏ. Với tổng cố định, phân số trúng đều nhất giữa các fold cùng cỡ đạt biên độ precision nhỏ nhất. Để in 0,5063 khi bỏ DV, precision giữa fold cao nhất và thấp nhất phải cách ít nhất 0,30563. Số trúng 116/115/115/206/206 theo thứ tự năm fold đạt cận. Lượt tái lập độc lập seed 1234 đã lưu có biên độ 0,07000. Tương tự, bỏ HGCN cần ít nhất 0,24538 (đã lưu 0,17498) và bỏ AVF cần 0,15213 (đã lưu 0,11193). Điều kiện này có thể đối chiếu với điểm từng fold nếu có thêm hiện vật.
+
+**v3.2.** Mẫu số chung nhỏ nhất là 3.537. Có 564 mẫu số khả thi từ 1 đến 8.735, bao gồm cả 5.705 và 8.735. Sáu precision không đủ để chọn giữa giao thức bốn và năm loại. Riêng 6.342 cặp, sau khi lấy trung bình đều năm fold thực tế có cỡ 1.265/1.249/1.261/1.275/1.292, có thể dựng số trúng cho đủ sáu hàng. Đã đối chiếu độc lập các cận bằng phần dư nguyên và kiểm lại từng nghiệm bằng phân số chính xác.
+
+**Quyết định.** Khép giả thuyết gộp một lượt trên cùng tập con 1.498 cặp cho sáu precision v2.0 ở mức bốn chữ số. Giữ mở giả thuyết lấy trung bình qua fold khác cỡ hoặc nhiều lượt. Kết quả thu hẹp giao thức khả thi, chưa giải thích sai số mô hình ở dung sai 0,1 hoặc xác nhận recall và F1. [Sáu hàng số in](../paper_repro/evidence/figure4/check_harmonic.py) · [Mã kiểm](../paper_repro/evidence/figure4/check_precision_denominators.py) · [Số trúng và cận từng cấu hình](../paper_repro/evidence/figure4/precision-denominators.json)
