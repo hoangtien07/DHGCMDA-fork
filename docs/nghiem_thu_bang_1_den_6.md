@@ -1836,3 +1836,21 @@ Sáu lượt huấn luyện seed 1234 có 1.498 ID ngoài fit và năm fold 300/
 **Độ giảm sau ablation.** Hình 4a v2.0 cho F1 giảm ở cả năm ablation so với mô hình đầy đủ. Đối chứng dùng tần suất fit và hạn ngạch cho F1 giảm ở hai trong năm cấu hình (bỏ CL, bỏ DV). Bỏ AVF cho F1 tăng 0,03088, trong khi hình in mức giảm 0,01490. Vượt kiểm tra dung sai 0,1 cho cả 18 ô vì vậy chưa xác nhận thứ tự và tác động của các thành phần. Đã kiểm độc lập bằng bài toán vận tải tuyến tính trên 30 fold và chấm lại 90 vector dự đoán (ba cách gán × 30 fold) bằng chính hàm R4.
 
 **Quyết định.** Với các fold và scorer này, phân bố số lần gọi từng loại của sáu mô hình đủ để đạt dung sai khi thay đổi cách ghép loại với ID. Kết quả chỉ ra nên đối chiếu thứ tự hoặc điểm dự đoán ở cấp cặp nếu có hiện vật phù hợp. Đối chứng tần suất là phép chẩn đoán về mức phân biệt của tiêu chí nghiệm thu; nó không xác định điểm gốc của tác giả. [Mã kiểm](../paper_repro/evidence/figure4/check_v20_fixed_calls.py) · [Điểm và kiểm độ nhạy](../paper_repro/evidence/figure4/v20-fixed-histogram.json) · [ID và các cách gán đã kiểm](../paper_repro/evidence/figure4/v20-fixed-histogram-calls.npz)
+
+### Hình 4a v2.0 · Có thể lấy trung bình theo fold để khôi phục cả năm chiều thay đổi F1 không?
+
+Bài in F1 của mô hình đầy đủ cao hơn cả năm ablation. Tính hiệu F1 của từng ablation trừ F1 của mô hình đầy đủ trên cùng fold rồi mới lấy trung bình. Một bộ trọng số phải áp dụng cho cả sáu mô hình. Kiểm hai bộ số liệu riêng: sáu lượt tái lập v2.0 seed 1234 trên 1.498 cặp và sáu log fork seed 1, exist_weight 0,3. Đây là hai triển khai với cấu hình riêng, nên không gộp kết quả giữa chúng.
+
+| Thành phần bị bỏ | Hiệu F1 công bố | Tái lập seed 1234, scorer R4 | Fork seed 1, F1 từ log |
+|---|---:|---:|---:|
+| CL | −0,02380 | +0,00498 | +0,01880 |
+| HGCN | −0,03560 | −0,01227 | +0,00454 |
+| AVF | −0,01490 | +0,06678 | −0,00674 |
+| HGT | −0,04870 | −0,03627 | +0,05562 |
+| DV | −0,06090 | +0,01112 | −0,00432 |
+
+**Cho phép chọn bất kỳ trọng số fold.** Với mỗi cách gộp, lấy giá trị lớn nhất trong năm hiệu F1. Nếu cả năm ablation đều làm giảm F1 thì giá trị này phải âm. Tối thiểu hóa nó trên mọi trọng số fold không âm có tổng bằng 1, kể cả các nghiệm đặt trọng số bằng 0 cho một số fold. Với scorer R4, giá trị nhỏ nhất vẫn **+0,01279**. Cụ thể, lấy khoảng 89,73% hiệu khi bỏ AVF và 10,27% hiệu khi bỏ DV tạo một tổ hợp có giá trị dương trong cả năm fold. Vì vậy ít nhất một trong hai ablation tăng F1 dưới mọi cách gộp fold chung. Với log fork, cận là **+0,00734** từ hai hiệu CL và HGT. Các hiệu fork tính từ F1 từng fold in bốn chữ số; sai số làm tròn tối đa 0,00010 của một hiệu không đủ để đổi kết luận. Nếu tối thiểu hóa sai số lớn nhất tới năm hiệu công bố, sai số nhỏ nhất đạt 0,03242 ở R4 và 0,04080 ở fork. Riêng khi gộp đều năm fold, sai số lớn nhất của R4 là 0,08168, dưới dung sai 0,1 dù chỉ đúng chiều hai trong năm hiệu.
+
+**Đổi cách chấm.** Với seed 1234, cận dưới cho hiệu lớn nhất vẫn dương khi chọn bất kỳ trọng số fold chung trên các F1 macro (+0,00854), micro (+0,02194) hoặc theo support (+0,01469). Nếu giữ năm fold bằng trọng số nhưng cho mỗi fold tự chọn trọng số bốn loại khi gộp F1 theo loại, cận còn +0,00692. Với F1 theo từng cặp rồi trung bình đều năm fold, các cận từ số đếm ở lượt trước buộc hiệu bỏ AVF nằm trong [0,04316; 0,11882], trái chiều số in −0,01490. Nếu bỏ luôn ràng buộc về tổng trọng số mỗi fold và cho chọn tự do 20 trọng số fold × loại dùng chung, có thể dựng hiệu âm cho cả năm ablation. Ngay trong họ rộng này, sai số lớn nhất tới năm hiệu in vẫn ít nhất 0,01294. Bộ trọng số chọn từ các kết quả test chỉ là ví dụ toán học.
+
+**Quyết định.** Khép giả thuyết rằng chỉ thay trọng số năm fold của scorer R4 trên các kết quả v2.0 này là đủ để tái hiện hiệu ứng ablation. Chiều thay đổi và sai số tuyệt đối 0,1 trả lời hai câu hỏi khác nhau trên dữ liệu thật. Các cận được kiểm bằng trọng số khả thi và trọng số đối ngẫu; đã tính lại bằng phân số từ TP, support và số dự đoán cho R4 cùng hai phép kiểm 20 trọng số. [Mã kiểm](../paper_repro/evidence/figure4/check_v20_ablation_order.py) · [Năm hiệu, trọng số và chứng nhận tối ưu](../paper_repro/evidence/figure4/v20-ablation-order.json)
