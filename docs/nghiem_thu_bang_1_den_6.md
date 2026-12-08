@@ -1069,3 +1069,19 @@ Với trọng số A, chuyển từ mã gốc sang hoán vị làm macro-recall 
 | B | B | 0,39151 | 0,41860 |
 
 Với trọng số A, mã gốc cho recall cao hơn ở cả hai đồ thị; với trọng số B, cùng hoán vị đã dùng trong huấn luyện cho recall cao hơn ở cả hai đồ thị. Chỉ đổi đồ thị tương đồng làm 75–93/1.571 cặp đổi dự đoán tùy điều kiện, hiệu recall tuyệt đối lớn nhất 0,01108. Chiều tác động của mã ở suy luận đi cùng bộ trọng số trong bốn so sánh này. Lịch sử cập nhật HGT trong huấn luyện vẫn có thể ảnh hưởng qua chính trọng số đã học. [Số liệu tám tổ hợp](../paper_repro/evidence/type-graph/v32-crossover-B.json)
+
+### Bảng 3 v3.2 · Cùng một ID khi vào fit ở bốn fold và khi vào test ở fold còn lại
+
+Trên K* seed 1234, đã đối sánh đủ 7.855 ID dương. Mỗi ID xuất hiện đúng một lần ở test và bốn lần ở fit, với cùng nhãn scalar trong cả năm lần. Điểm test của cả năm mô hình khớp từng phần tử với kho K* gốc. Top-1 là loại có điểm cao nhất trong năm cột loại. Phép đối chiếu này đo độ lặp của lỗi giữa các mô hình dùng chung nhiều dữ liệu huấn luyện.
+
+| Fold | Đúng/tổng trên fit chỉ mang target | Đúng/tổng trên test chỉ mang target | Số ID test chỉ mang target mà cả năm mô hình đều sai |
+|---|---:|---:|---:|
+| 1 | 91/1.668 | 21/389 | 340 |
+| 2 | 63/1.660 | 11/397 | 352 |
+| 3 | 94/1.638 | 17/419 | 368 |
+| 4 | 8/1.608 | 2/449 | 392 |
+| 5 | 129/1.654 | 28/403 | 351 |
+
+Cùng 2.057 ID chỉ mang target, K* đoán đúng 79/2.057 lần trên test (3,84%) và 385/8.228 lượt trên fit (4,68%). Trong 79 ID đúng trên test, 22 ID sai ở cả bốn lần trên fit. Tỷ lệ cả năm mô hình đều sai là 1.803/2.057 (87,65%) ở target, 899/2.141 (41,99%) ở tissue, 311/1.196 (26,00%) ở circulation, 94/441 (21,32%) ở genetics và 0/130 ở epigenetics. Target là lớp có lỗi lặp nhiều nhất trên các ID đơn nhãn. So sánh này chưa tách được tác động nhân quả của việc đưa một ID vào fit.
+
+Nếu cho phép biết nhãn thật và chọn riêng cho mỗi ID một trong năm dự đoán Top-1, bốn lựa chọn đến từ mô hình đã học chính ID đó. Chỉ giữ 1.803 lỗi target bắt buộc và giả định mọi ID khác đều đúng cho cận macro-recall 0,84588. Cận riêng lớp này còn cao hơn biên dung sai 0,84205. Khi tính đúng các lỗi bắt buộc của **tất cả** 7.855 ID, cực đại đạt 0,64260 (từng fold 0,65362 / 0,64553 / 0,63764 / 0,62678 / 0,64942). Mỗi ID được tính là đúng nếu có ít nhất một dự đoán trùng nhãn. Lấy trung bình recall năm loại trong từng fold rồi trung bình đều năm fold. Đã kiểm riêng bằng cách gom theo ID, dựng trực tiếp năm vector dự đoán và gọi recall_score. Cực đại thấp hơn biên dung sai 0,19945 và thấp hơn số công bố 0,9421 khoảng 0,29950. Kết quả loại được giả thuyết chọn nhầm giữa năm bộ dự đoán Top-1 đã lưu, trong phạm vi bộ ID, nhãn scalar và cách gộp đang xét. Các trọng số ở epoch khác, cách chấm khác và giao thức tác giả vẫn là những câu hỏi riêng. [Bảng chéo và cận theo fold](../paper_repro/evidence/type-graph/single-target-ranks.json) · [Mã tính](../paper_repro/check_v32_single_target.py)

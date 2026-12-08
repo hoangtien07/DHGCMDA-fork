@@ -25,6 +25,76 @@ def minimum_rescues(bound, miss_by_fold, supports, goal):
     return total
 
 
+def paired_fit_history(tensor, reference_ids):
+    """Compare one held-out prediction and four training-set predictions for each ID."""
+    shape = tensor.shape[:2]
+    scalar = (tensor * np.arange(1, 6)).max(axis=2)
+    singleton = tensor.sum(axis=2) == 1
+    fit_count = np.zeros(shape, dtype=int)
+    fit_hits = np.zeros(shape, dtype=int)
+    test_fold = np.zeros(shape, dtype=int)
+    test_hit = np.zeros(shape, dtype=bool)
+    folds = []
+    for fold in range(1, 6):
+        row = {"fold": fold}
+        with np.load(OUT / f"fold{fold}-A.npz") as data:
+            np.testing.assert_array_equal(data["test_ids"], reference_ids[fold])
+            archive = HERE / "evidence/cpu-plan/v32-K_star-1234-cpu" / f"fold_{fold}.npz"
+            with np.load(archive) as original:
+                np.testing.assert_array_equal(data["test_scores"], original["score_pos"])
+            fit_ids = set(map(tuple, data["fit_ids"]))
+            assert len(fit_ids) == len(data["fit_ids"]) == 6284
+            assert fit_ids.isdisjoint(map(tuple, reference_ids[fold]))
+            for phase in ("fit", "test"):
+                coords = tuple(data[f"{phase}_ids"].T)
+                y = scalar[coords]
+                np.testing.assert_array_equal(y, data[f"{phase}_y"])
+                scores = data[f"{phase}_scores"][:, 1:]
+                assert np.all(y > 0) and np.isfinite(scores).all()
+                hits = scores.argmax(axis=1) + 1 == y
+                if phase == "fit":
+                    fit_count[coords] += 1
+                    fit_hits[coords] += hits
+                else:
+                    assert not test_fold[coords].any()
+                    test_fold[coords] = fold
+                    test_hit[coords] = hits
+                target = singleton[coords] & (y == TARGET + 1)
+                row[phase] = dict(single_target=int(target.sum()), hits=int(hits[target].sum()))
+        folds.append(row)
+
+    used = test_fold > 0
+    assert used.sum() == 7855 and np.array_equal(fit_count, 4 * used)
+    tables = {}
+    for index, name in enumerate(RELEASE_TYPES, 1):
+        mask = used & singleton & (scalar == index)
+        counts = np.zeros((2, 5), dtype=int)
+        np.add.at(counts, (test_hit[mask].astype(int), fit_hits[mask]), 1)
+        assert counts.sum() == mask.sum() and counts[1].sum() == test_hit[mask].sum()
+        assert counts.sum(axis=0) @ np.arange(5) == fit_hits[mask].sum()
+        tables[name] = counts.tolist()
+
+    caps_target, caps_all = [], []
+    perfect_choice = test_hit | (fit_hits > 0)
+    for row in folds:
+        mask = test_fold == row["fold"]
+        support = int((mask & (scalar == TARGET + 1)).sum())
+        missed = int((mask & singleton & (scalar == TARGET + 1) & ~perfect_choice).sum())
+        caps_target.append(1 - Fraction(missed, 5 * support))
+        terms = []
+        for index in range(1, 6):
+            group = mask & (scalar == index)
+            terms.append(Fraction(int(perfect_choice[group].sum()), int(group.sum())))
+        caps_all.append(sum(terms) / 5)
+        row.update(target_support=support, single_target_missed_by_all=missed,
+                   best_available_macro_recall=float(caps_all[-1]))
+    target_cap, all_cap = sum(caps_target)/5, sum(caps_all)/5
+    assert all_cap <= target_cap
+    return dict(folds=folds, singleton_counts_by_test_hit_then_fit_hits=tables,
+                optimistic_single_target_only=dict(value=float(target_cap), fraction=str(target_cap)),
+                best_available_top1_all_ids=dict(value=float(all_cap), fraction=str(all_cap)))
+
+
 def inspect():
     tensor = np.load(HERE.parent / "v3.2_spld_paper/Y_multilabel.npy").astype(bool)
     tensor = tensor[..., [SOURCE_TYPES.index(name) for name in RELEASE_TYPES]]
@@ -84,6 +154,12 @@ def inspect():
         assert np.all(values[:,TARGET,None] != np.delete(values,TARGET,axis=1))
         ranks = 1+(values > values[:,TARGET,None]).sum(axis=1)
         report["K_star"]["fold1_fit_single_target_ranks"] = np.bincount(ranks, minlength=6)[1:].tolist()
+    paired = paired_fit_history(tensor, reference_ids)
+    for row, original in zip(paired["folds"], report["K_star"]["folds"]):
+        assert row["target_support"] == original["target_support"]
+        assert row["test"]["hits"] == original["singleton_ranks"][0]
+        assert row["test"]["single_target"] == sum(original["singleton_ranks"])
+    report["K_star"]["paired_fit_history"] = paired
     return report
 
 
