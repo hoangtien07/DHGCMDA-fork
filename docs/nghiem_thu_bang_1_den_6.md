@@ -1213,3 +1213,24 @@ Chỉ thay các cạnh liên kết miRNA–bệnh ở đầu vào HGT cuối. Tr
 | F1 gốc → sau đổi | 0,55145 → 0,49679–0,50825 | 0,33712 → 0,29764–0,30232 |
 
 Mỗi chỉ số trong bảng là trung bình đều của năm fold. Khoảng là min–max của ba lượt đổi. Macro-recall giảm trong từng fold ở cả ba lượt trên cả hai phiên bản. Do đó các cạnh nối đúng cặp cung cấp thông tin mà chỉ giữ bậc nút theo mã loại chưa bảo toàn được ở bước suy luận. Cả hai đồ thị gốc chứa cặp test, vì vậy kết quả còn gồm tác động của thông tin cặp test đã đi vào đồ thị. Phép kiểm này chưa định lượng đóng góp của HGT khi huấn luyện lại hoặc khả năng dự đoán trên cặp mới. Riêng v3.2, macro-recall gốc vẫn thấp hơn mức 0,9421 công bố tới 0,50994. Hướng kiểm kế tiếp là tách cấu hình bốn và tám head trên cùng fold, giữ các thành phần còn lại cố định và ghi cả kích thước ẩn thực tế do release tự căn theo số head. [Mã kiểm](../paper_repro/check_hgt_neighbors.py) · [Kết quả từng fold v2.0](../paper_repro/evidence/type-graph/v20-degree-swaps.json) · [Kết quả từng fold v3.2](../paper_repro/evidence/type-graph/v32-degree-swaps.json)
+
+### Bảng 3 · Bốn head HGT trong mô tả kiến trúc
+
+**Đối chiếu v2.0 trước khi chạy.** Hai log `def1` và `head4` đã ghi đủ năm fold × 650 epoch từ mã phát hành. Cả hai đều in kích thước ẩn [256, 256]. Trung bình Top-1 P/R/F1 từ log lần lượt là 0,51194/0,60290/0,55334 ở tám head và 0,51866/0,61171/0,56112 ở bốn head. F1 tăng ở hai fold, giảm ở ba fold. Chênh trung bình +0,00779 và F1 bốn head còn cách ô 0,5970 của Bảng 3 khoảng 0,03588. Đây là hai lượt lịch sử cùng môi trường của bộ log đó. [Log tám head](../faithful_repro/round1_upstream/logs/def1.log) · [Log bốn head](../faithful_repro/round1_upstream/logs/head4.log)
+
+**Phép kiểm v3.2.** Chọn trước fold 1 và 2 của K*, seed 1234, cùng bộ dữ liệu chuẩn. Mỗi fold bắt đầu từ trạng thái ngẫu nhiên ngay trước khi dựng mô hình tám head đối chứng. Tạo thử mô hình tám head rồi so khớp toàn bộ tensor khởi tạo và trạng thái PyTorch với bản lưu, khôi phục trạng thái trước dựng mô hình rồi tạo bản bốn head theo đúng constructor. Kiểm hash tất cả đầu vào fold, huấn luyện đủ 650 bước AdamW và chấm cùng bộ ID ở bước cuối. Hai nhánh có hai tầng HGTConv thật, cùng 256 kênh mỗi tầng. Chuyển 8 → 4 head làm bề rộng mỗi head tăng 32 → 64 và thay đổi số tham số lẫn chuỗi số ngẫu nhiên tiêu thụ khi khởi tạo. Vì vậy hiệu đo được bao gồm các hệ quả này của lựa chọn kiến trúc. Fold 2 dùng trạng thái ngẫu nhiên tại ranh giới fold từ nhánh tám head để ghép cặp.
+
+Đếm tham số trên mô hình v3.2 cho **2.347.461 ở tám head và 2.478.501 ở bốn head**. Trong mỗi tầng, các tensor trọng số `k_rel` và `v_rel` đổi kích thước từ [32, 32, 32] thành [16, 64, 64], còn hệ số quan hệ `p_rel` có bốn thay vì tám phần tử mỗi loại cạnh. Hai tầng cộng lại tăng 131.040 tham số.
+
+Chấm Top-1 trên năm kênh loại bằng cùng hàm của bản port, lấy trung bình recall trên các lớp hiện diện trong từng fold. Với R₁, R₂ thực đo, cận trên cho trung bình đều năm fold của thiết kế ghép cặp này là (R₁ + R₂ + 3)/5. So với 0,84205, đầu dưới thuận lợi khi áp dụng dung sai tuyệt đối 0,1 và tính cả biên làm tròn của 0,9421. Quy tắc này cho phép dừng phép thử giả thuyết về recall nếu ba fold hoàn hảo cũng chưa đủ. [Mã phép kiểm](../paper_repro/check_v32_hgt_heads.py)
+
+| Fold HMDD v3.2 | Số head | P | Macro-recall | F1 |
+|---|---:|---:|---:|---:|
+| 1 | 8 | 0,32845 | 0,47487 | 0,38832 |
+| 1 | 4 | 0,32718 | 0,42939 | 0,37138 |
+| 2 | 8 | 0,21897 | 0,39413 | 0,28153 |
+| 2 | 4 | 0,21770 | 0,39269 | 0,28011 |
+
+Trên 3.142 ID dương riêng biệt, đổi số head làm 350/1.571 và 464/1.571 ID đổi loại dự đoán. Mỗi fold mất ròng hai lần trúng. Macro-recall giảm 0,04548 ở fold 1 và 0,00144 ở fold 2 vì các lần trúng chuyển giữa các loại có support khác nhau. Chẳng hạn ở fold 1, lớp tissue tăng từ 224 lên 252 lần trúng trên 685 cặp, trong khi lớp epigenetics giảm từ 23 xuống 19 trên 29 cặp. Đã đối chiếu lại ID và nhãn với kho Git của K*, kiểm SHA-256 từng mảng và tính lại ma trận nhầm lẫn, macro-recall cùng F1 từ điểm thô.
+
+**Quyết định.** Recall bốn head trung bình hai fold là **0,41104**. Ngay cả khi cả ba fold còn lại đạt 1, trung bình năm fold tối đa **0,76442**, thấp hơn biên 0,84205 tới **0,07763**. Dừng phép thử số head trên cấu hình K* ghép cặp này. Cận dùng đúng hai fold, trạng thái khởi tạo và scorer nêu trên. Giao thức tác giả và kết quả nếu huấn luyện liên tiếp năm fold bốn head với chuỗi ngẫu nhiên riêng vẫn chưa xác định. [Số liệu fold 1](../paper_repro/evidence/type-graph/fold1-four-heads.json) · [Điểm theo ID fold 1](../paper_repro/evidence/type-graph/fold1-four-heads.npz) · [Số liệu fold 2](../paper_repro/evidence/type-graph/fold2-four-heads.json) · [Điểm theo ID fold 2](../paper_repro/evidence/type-graph/fold2-four-heads.npz)
