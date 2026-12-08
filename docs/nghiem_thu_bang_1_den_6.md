@@ -1478,3 +1478,21 @@ Hai cột đầu xét riêng recall. Mốc 0,84205 là biên dưới sau dung sa
 **Khi xét cả P/R/F1.** Trên năm fold đã lưu, riêng biên dưới của P đã đòi bỏ ít nhất 3.280 cặp K* và 3.022 cặp T*. Tìm được tập con K* bỏ 4.721 cặp, đạt 0,69179/0,89289/0,77907, và tập con T* bỏ 4.089 cặp, đạt 0,69162/0,87752/0,77182. Cả hai bộ ba lọt dung sai. Số cặp phải bỏ tối thiểu để ba chỉ số cùng lọt dung sai vì vậy nằm trong [3.280, 4.721] cho K* và [3.022, 4.089] cho T*.
 
 **Quyết định.** Hai chuỗi đủ năm fold có 1.890 cặp đa nhãn và 5.965 cặp đơn nhãn. Mọi quy tắc chỉ xử lý sai khác bằng cách loại cặp đa nhãn đều thiếu ít nhất 2.400 lượt loại cặp đơn nhãn ở K* hoặc 2.102 ở T* để recall vào dung sai. Đây là điều kiện có thể đối chiếu nếu tìm thấy số cặp tác giả thực sự chấm. Chọn cặp sau khi xem đáp án chỉ cho biết giới hạn toán học của những dự đoán hiện có. [Mã kiểm](../paper_repro/check_v32_recall_coverage.py) · [Số đếm và chứng cứ tại hai phía của từng mốc](../paper_repro/evidence/table3-v32/recall-coverage.json)
+
+### Bảng 3 v3.2 · Vừa chọn nhãn tham chiếu, vừa lọc cặp đa nhãn
+
+Giữ nguyên các điểm đã huấn luyện. Chấm năm loại hoặc lấy bốn trong năm kênh rồi tính lại argmax trên bốn kênh đó. Giữ mọi cặp ban đầu có đúng một nhãn thuộc phạm vi đang chấm. Cặp ban đầu đa nhãn được phép bỏ, kể cả khi nó chỉ còn một nhãn trong phạm vi bốn loại. So sánh hai cách xử lý những cặp này.
+
+- **Chọn riêng từng ID sau khi biết đáp án.** Nếu loại dự đoán là một nhãn thật, gán nhãn tham chiếu bằng loại dự đoán rồi giữ cặp. Bỏ các cặp đa nhãn còn lại. Cách này đồng thời thu hết TP có thể có cho từng lớp và chỉ còn FN bắt buộc trên cặp đơn nhãn. Cận recall đạt được trên các fold đã chấm.
+- **Dùng cùng quy tắc cho cùng bộ nhãn gốc.** Trong mỗi fold, hai cặp có cùng bộ nhãn gốc phải cùng bị loại hoặc cùng được gán một nhãn thật. Để chặn recall của từng lớp, cho lớp đó tự chọn các nhóm có lợi nhất, kể cả khi nhóm ấy cũng được tính có lợi cho lớp khác. Cận trung bình có thể cao hơn mọi giá trị đạt được bởi một quy tắc nhất quán. Phép kiểm độc lập đã vét cạn các tập nhóm cho 350 tổ hợp fold, lớp và cách chọn kênh.
+
+| Nguồn điểm | 5 loại, chọn riêng ID | 5 loại, cùng quy tắc cho cùng bộ nhãn | 4 loại, chọn riêng ID, tốt nhất trong 5 cách bỏ kênh | 4 loại, cùng quy tắc cho cùng bộ nhãn, tốt nhất trong 5 cách |
+|---|---:|---:|---:|---:|
+| K* đã lưu, 5 fold | 0,53029 | 0,45967 | 0,65554 | 0,57081 |
+| T* đã lưu, 5 fold | 0,55563 | 0,48309 | 0,67879 | 0,59369 |
+| K* sinh lại, 2 fold | 0,79739 | 0,77352 | 0,84546 | 0,81605 |
+| T* sinh lại, 2 fold | 0,80838 | 0,78136 | 0,85477 | 0,82275 |
+
+Mọi ô đều là recall hoặc cận recall trên năm fold. Hai hàng cuối cấp recall bằng 1 cho ba fold chưa chạy. Với năm loại và nhãn tham chiếu tùy chọn riêng từng ID, để đạt biên 0,84205 còn phải bỏ tối thiểu 2.400 cặp đơn nhãn ở K* đã lưu và 2.082 ở T* đã lưu (hai fold sinh lại lần lượt cần 142 và 80). Mã đã dựng lại tập cặp đạt từng mốc. Với bốn loại, cả bốn nguồn điểm đều thuận lợi nhất khi bỏ `target`. Theo thứ tự bốn loại của release v2.0, bỏ `tissue` và giữ `target` cho cận chọn riêng ID lần lượt 0,59667, 0,61217, 0,82577 và 0,83072.
+
+**Quyết định.** Hai chuỗi đủ năm fold vẫn dưới biên dung sai ngay khi biết đáp án và được chọn cách bỏ kênh thuận lợi nhất. Trên hai fold sinh lại, chỉ trường hợp bỏ `target` và cho xử lý từng ID riêng còn có cận vượt 0,84205. Ngay cả nếu đạt cực đại trên hai fold đó, trung bình recall của ba fold còn lại phải đạt ít nhất 0,99432 ở K* hoặc 0,97880 ở T*. Khi việc chọn nhãn và lọc cặp chỉ phụ thuộc bộ nhãn gốc trong từng fold, cả hai cận đều đã dưới biên. Những phép thử này chưa xác định tập loại, mẫu số hoặc scorer của tác giả. [Mã kiểm](../paper_repro/check_v32_label_set_filter.py) · [Cận và số đếm cho từng cách bỏ kênh](../paper_repro/evidence/table3-v32/label-set-filter.json)
