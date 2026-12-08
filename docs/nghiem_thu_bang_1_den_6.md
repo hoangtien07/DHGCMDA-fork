@@ -1513,3 +1513,42 @@ Xét đúng 8.735 cặp dương của tensor SPLD, giữ đầy đủ nhãn th�
 | Đối chứng tần suất toàn cục | 0,45568 | 0,34510 | 0,37683 | 0/3 |
 
 **Quyết định.** Khép cách chấm theo từng cặp trên tensor và trọng số đã nêu cho Bảng 3. Với Hình 4a, dung sai 0,1 chấp nhận cả hai đối chứng và loại mô hình đồ thị đã chọn ở cả ba seed. Sự gần nhau về trị số của một đối chứng vì thế chưa đủ để xác nhận tái hiện DHGCMDA. Lượt này giữ nguyên dự đoán ngoài fit, kiểm đủ từng ID mỗi seed, dựng lại hai ví dụ toán học trên ID thật và đối chiếu điểm từng fold với `precision_recall_fscore_support(average="samples")`. Định nghĩa chấm trong lần công bố vẫn chưa xác định. [Mã kiểm](../paper_repro/evidence/figure4/check_samplewise_v32.py) · [Số liệu theo fold và các cận](../paper_repro/evidence/figure4/samplewise-v32.json)
+
+### Hình 4a v3.2 · So sánh hai view với một view bằng cùng mã R4
+
+Trang 17 mô tả `w/o DV` là dùng siêu đồ thị một view. Hình 4a v3.2 ghi P/R/F1 của mô hình đủ là 0,6005/0,5253/0,5678 và của mô hình một view là 0,5392/0,4713/0,5099. Hiệu một view trừ hai view là −0,0613/−0,0540/−0,0579. Phép đối chiếu dưới đây dùng đúng hai cấu hình `none` và `no_dv` của cùng bản R4. Trong kho `outer-refit`, hai cấu hình `dynamic` và `static` thay đổi lịch cập nhật đồ thị nhưng đều giữ hai view.
+
+**Thành phần thực sự bị bỏ.** Với tensor v3.2 đang dùng, view thứ nhất của cả miRNA và bệnh là GIP tính từ liên kết fit. Trong `no_dv`, mỗi loại nút chỉ dùng bộ mã hóa của view thứ nhất, bỏ phép phối hợp hai view và loss đối chiếu nội bộ giữa chúng. Hai ma trận tương đồng thứ hai vẫn xác định cạnh tương đồng ban đầu của HGT và là hai ma trận đích cho loss tái tạo. Vì vậy so sánh này đo tác động chung của thay đổi kiến trúc và loss trong R4. Bài báo chưa cung cấp mã ablation để xác nhận hai đường truyền thông tin đó trong lượt công bố. [Mô tả và Hình 4, trang 17–18](https://pmc-oa-opendata.s3.amazonaws.com/PMC13169815.1/PMC13169815.1.pdf#page=17)
+
+**Kiểm trực tiếp trên fold 0.** Giữ 6.289 cặp fit, 699 cặp validation và 1.747 cặp test của seed 1234. Hoán vị đồng thời hai trục của từng ma trận tương đồng thứ hai, giữ nguyên phân bố giá trị. Dùng cùng trọng số ban đầu, cùng sáu bước huấn luyện và cùng lịch cập nhật đồ thị sau bước 5. Bảng đếm số ID test đổi loại Top-1 so với R4 một view gốc ở cùng thời điểm.
+
+| Phép can thiệp trong R4 một view | Trước fit | Sau bước 1 | Sau bước 5 | Sau bước 6 |
+|---|---:|---:|---:|---:|
+| Đặt đầu vào và ma trận lan truyền của nhánh siêu đồ thị thứ hai bằng 0 | 0 | 0 | 0 | 0 |
+| Chỉ hoán vị nguồn tạo cạnh HGT ban đầu | 166 | 149 | 5 | 9 |
+| Chỉ hoán vị nguồn cho đích tái tạo, giữ cạnh HGT ban đầu | 0 | 23 | 123 | 142 |
+| Hoán vị cả hai nguồn | 166 | 156 | 127 | 144 |
+
+Đặt nhánh siêu đồ thị thứ hai bằng 0 giữ nguyên từng byte của trọng số và điểm loại tại cả bốn thời điểm. Đổi riêng cạnh HGT giữ nguyên số cạnh, thay 12.410/13.412 cạnh có hướng giữa các miRNA và 818/832 cạnh giữa các bệnh. Sau lần cập nhật đầu tiên, tập cạnh HGT của can thiệp này trở lại trùng tập cạnh của lượt đối chứng. Hai quỹ đạo học vẫn cho dự đoán khác nhau. [Mã truy vết](../paper_repro/evidence/figure4/trace_v32_single_view.py) · [Hash, cạnh và điểm từng bước](../paper_repro/evidence/figure4/v32-single-view.json)
+
+**Kết quả hai mô hình trên năm fold.** Huấn luyện lại cả hai cấu hình trên máy này, seed 1234, K=13. Mỗi cấu hình được xét tối đa 650 bước, đo F1 validation mỗi 10 bước và dừng sau 10 lần đo liên tiếp không vượt mức tốt nhất. Mỗi cặp test có đúng một dự đoán ngoài fit, tổng 8.735/8.735 cặp với cùng ID ở hai cấu hình. Bảng lấy trung bình đều theo fold. Scorer R4 lấy P bằng tỷ lệ chọn trúng một nhãn thật, R là macro-recall theo loại, F1 là điều hòa P/R từng fold. Scorer theo cặp giữ nguyên mọi dự đoán và dùng số nhãn thật trên từng cặp làm mẫu số recall.
+
+| Nguồn và scorer | Hai view P/R/F1 | Một view P/R/F1 | Hiệu một view trừ hai view |
+|---|---|---|---|
+| Hình 4a v3.2 | 0,6005 / 0,5253 / 0,5678 | 0,5392 / 0,4713 / 0,5099 | −0,0613 / −0,0540 / −0,0579 |
+| R4, scorer đi kèm | 0,31757 / 0,25315 / 0,27294 | 0,25037 / 0,26512 / 0,25648 | −0,06720 / +0,01198 / −0,01646 |
+| R4, scorer theo từng cặp | 0,31757 / 0,25077 / 0,26965 | 0,25037 / 0,19932 / 0,21355 | −0,06720 / −0,05145 / −0,05610 |
+
+Với scorer theo từng cặp, ba độ giảm lệch các hiệu công bố lần lượt 0,00590/0,00255/0,00180. Điểm tuyệt đối của cả hai cấu hình vẫn cách xa số của hình. Với scorer R4, recall tăng vì lấy trung bình đều theo loại. Số dự đoán đúng tăng 188 ở genetics, 16 ở epigenetics, 334 ở circulation, giảm 787 ở target và 338 ở tissue. Hiệu recall theo năm loại lần lượt +0,15911, +0,04011, +0,14410, −0,19575 và −0,08768.
+
+| Fold | Bước được chọn, hai/một view | Hiệu F1 theo scorer R4 | Hiệu F1 chấm theo cặp | Số cặp từ sai thành đúng / từ đúng thành sai |
+|---|---:|---:|---:|---:|
+| 0 | 30 / 540 | +0,03885 | +0,02106 | 262 / 253 |
+| 1 | 50 / 50 | −0,02086 | −0,04106 | 136 / 207 |
+| 2 | 110 / 10 | −0,01380 | −0,01068 | 149 / 153 |
+| 3 | 520 / 290 | −0,03363 | −0,03807 | 114 / 180 |
+| 4 | 10 / 80 | −0,05284 | −0,21175 | 276 / 731 |
+
+**Giới hạn của kết quả.** Hai cấu hình đổi dự đoán trên 4.790 ID. Bỏ view làm mất ròng 587 lượt trúng, trong đó 455 lượt (77,5%) đến từ fold 4. Trên bốn fold còn lại, hiệu F1 chấm theo cặp là −0,01719. Log hai view cũ cho F1 0,28818, lượt chạy lại trên máy này cho 0,27294. Phép ghép cặp dùng hai lượt mới và cùng quy tắc chọn checkpoint. Chưa xác định nguyên nhân chênh lệch giữa log cũ và lượt mới.
+
+**Quyết định.** Ghi nhận đã quan sát được chiều và gần đúng độ lớn của hiệu ứng `w/o DV` theo một scorer ở một seed. Với độ nhạy theo fold và theo scorer đã đo, bằng chứng này chưa đủ để xác nhận đã tái hiện Hình 4a hoặc xác định cách tác giả tính recall. [Mã huấn luyện và chấm](../paper_repro/evidence/figure4/compare_v32_single_view.py) · [Kết quả, số đếm theo lớp và checkpoint theo fold](../paper_repro/evidence/figure4/v32-single-view-cv/summary.json)
