@@ -9,6 +9,10 @@ Chạy tuần tự theo thứ tự fold của bộ nạp, seed mô hình 1234, s
 ```powershell
 .venv/Scripts/python -B paper_repro/run_v32_source_order_native.py
 .venv/Scripts/python -B paper_repro/run_v32_source_order_native.py --score-only
+.venv/Scripts/python -B paper_repro/run_v32_source_order_native.py --profile T_star
+.venv/Scripts/python -B paper_repro/run_v32_source_order_native.py --profile T_star --score-only
 ```
 
 Phép chấm bổ sung so hai mô hình trên giao của các ID test cùng số fold, với cùng nhãn CSV. Phép chấm thuận lợi nhất cho mỗi cặp dùng bất kỳ nhãn thật nào sau khi xem dự đoán. Giữ mọi lượt trúng có thể, rồi xét đủ 120 thứ tự ưu tiên khi phân bổ các dự đoán sai vào lớp thật. Với TP cố định, tổng TP/(TP+FN) là hàm lồi theo vector FN. Miền phân bổ là tổng các đơn hình ứng với các tập nhãn thật của cặp sai. Mỗi đỉnh có thể đạt bằng cách chọn lớp đứng đầu trong cùng một thứ tự ưu tiên cho mỗi tập nhãn. Vì từng lớp đều có các cặp đơn nhãn, các mẫu số luôn dương. Cách tính này cho biết việc thay cách chấm sau huấn luyện có thể thay đổi quyết định dừng hay không.
+
+Tệp hiệu chuẩn đã chọn T* cho Bảng 3 theo C2 v2.0. Trước khi có kết quả cuối fold 1 K*, bổ sung lượt T* với cùng ID, loader, seed mô hình, 650 bước/fold và quy tắc dừng. Trọng số loss tồn tại bằng 0,1 ở T* và 0,3 ở K*. Trọng số loss loại bằng 0,7 ở cả hai.

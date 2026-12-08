@@ -1,4 +1,5 @@
-"""Run K* with regenerated CSV folds, class counts and five-type port."""
+"""Run the locked profiles with regenerated CSV folds, class counts and five-type port."""
+import argparse
 from contextlib import chdir
 import json
 from pathlib import Path
@@ -26,7 +27,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def run(scratch):
+def run(scratch, profile, folder):
     _, source = labels()
     counts = np.bincount(source.ravel())[1:].tolist()
     audit = read(GRAPH_OUT / "native-loader.json")
@@ -54,7 +55,7 @@ def run(scratch):
         else:
             assert h == files[name]
     write_json(data / "manifest.json", manifest)
-    original_config = read(ARCHIVE / "v32-K_star-1234-cpu/config.json")
+    original_config = read(ARCHIVE / f"v32-{profile}-1234-cpu/config.json")
     expected_weights = np.array(weights["normalized"], dtype=np.float32)
     rows = []
     train = run_v20.train_full_fold
@@ -90,6 +91,7 @@ def run(scratch):
             nonlocal calls
             if calls == 0:
                 np.testing.assert_allclose(self.class_weights.numpy(), expected_weights, atol=2e-7, rtol=0)
+                assert (self.exist_weight, self.type_weight) == (config["exist_weight"], config["type_weight"])
             assert torch.equal(indices, fold[2][0]) and torch.equal(matrix, fold[4])
             calls += 1
             return native_loss(self, indices, scores, matrix)
@@ -103,10 +105,10 @@ def run(scratch):
         measured = metrics(y, scores)
         check = v32_runs.top1_five_types(y, scores)
         np.testing.assert_allclose([measured[k] for k in TARGET], [check["top1_"+k] for k in TARGET], atol=1e-15, rtol=0)
-        temporary = OUT / f"fold{number}.tmp.npz"
+        temporary = folder / f"fold{number}.tmp.npz"
         np.savez_compressed(temporary, fit_pos=fold[2][0], test_pos=test, test_neg=fold[3][1],
                             truth_pos=y, truth_neg=yn, score_pos=scores, score_neg=neg)
-        archive = OUT / f"fold{number}.npz"
+        archive = folder / f"fold{number}.npz"
         temporary.replace(archive)
         rows.append(dict(fold=number, steps=steps, metrics=measured, prediction_sha256=prep.sha(archive),
                          initial_state_differences_vs_K_star=diff, test_ids_sha256=digest(test)))
@@ -117,14 +119,14 @@ def run(scratch):
                       association_csv_sha256=files[prep.ASSOCIATIONS], generated_code_sha256={k:hashes[k] for k in changed},
                       input_manifest=config["input_manifest"], effective_weights=expected_weights.tolist(),
                       class_counts=counts, remaining=5-number, folds=rows, five_fold_bounds=bounds, excluded=excluded)
-        write_json(OUT / "summary.tmp", result)
-        (OUT / "summary.tmp").replace(OUT / "summary.json")
+        write_json(folder / "summary.tmp", result)
+        (folder / "summary.tmp").replace(folder / "summary.json")
         if excluded or number == 5:
             raise Decided
         return predictions, steps
 
-    OUT.mkdir(exist_ok=True)
-    sys.argv = ["run_v20.py","v32","--profile","K_star","--seed","1234","--device","cpu"]
+    folder.mkdir(parents=True, exist_ok=True)
+    sys.argv = ["run_v20.py","v32","--profile",profile,"--seed","1234","--device","cpu"]
     with chdir(scratch), patch.object(run_v20, "RUNS", scratch), patch.object(run_v20, "train_full_fold", checked_train), patch.multiple(
             v32_runs, PORT=port, DATA=data, RUNS=ARCHIVE):
         try:
@@ -134,11 +136,12 @@ def run(scratch):
     raise RuntimeError("Training returned without a five-fold decision")
 
 
-def compare():
+def compare(folder, profile):
     from itertools import permutations
     from check_r4_scalar_choices import enumerate_choices
 
-    summary = read(OUT / "summary.json")
+    summary = read(folder / "summary.json")
+    assert summary["input_manifest"]["profile"] == profile
     graph_run = read(GRAPH_OUT / "summary.json")
     audit = read(GRAPH_OUT / "native-loader.json")
     tensor_path = prep.ROOT / prep.DATASET / "Y_multilabel.npy"
@@ -150,7 +153,7 @@ def compare():
     report, seen = [], set()
     for row in summary["folds"]:
         number = row["fold"]
-        path = OUT / f"fold{number}.npz"
+        path = folder / f"fold{number}.npz"
         assert prep.sha(path) == row["prediction_sha256"]
         with np.load(path) as data:
             ids, scores = data["test_pos"], data["score_pos"]
@@ -170,7 +173,7 @@ def compare():
         best = metrics(best_y, scores)
         assert best["recall"] == oracle.max() and best["precision"] == hit.mean()
         entry = dict(fold=number, favorable_scalar=best, priority_for_misses=(order+1).tolist())
-        if number <= len(graph_run["paired_source_truth"]):
+        if profile == "K_star" and number <= len(graph_run["paired_source_truth"]):
             control = GRAPH_OUT / path.name
             assert prep.sha(control) == read(control.with_suffix(".json"))["prediction_file_sha256"]
             with np.load(control) as old:
@@ -184,17 +187,26 @@ def compare():
             entry["shared_test"] = dict(fixed=metrics(y[b],old_scores), regenerated=metrics(y[b],scores[b]),
                                         gained=int(((before!=y[b]) & (after==y[b])).sum()),
                                         lost=int(((before==y[b]) & (after!=y[b])).sum()))
+        if profile == "T_star" and (OUT / path.name).is_file():
+            with np.load(OUT / path.name) as k, np.load(path) as t:
+                for key in ("fit_pos", "test_pos", "test_neg", "truth_pos", "truth_neg"):
+                    np.testing.assert_array_equal(k[key], t[key])
+                before = k["score_pos"][:,1:].argmax(1)+1
+                after = pred+1
+                entry["paired_K_to_T"] = dict(changed=int((before!=after).sum()),
+                        gained=int(((before!=y) & (after==y)).sum()), lost=int(((before==y) & (after!=y)).sum()))
         report.append(entry)
     cap = {k: (summary["remaining"] + sum(e["favorable_scalar"][k] for e in report))/5 for k in TARGET}
-    write_json(OUT / "comparison.json", dict(folds=report, perfect_remaining_upper_with_favorable_scalar=cap))
+    write_json(folder / "comparison.json", dict(folds=report, perfect_remaining_upper_with_favorable_scalar=cap))
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--score-only"]:
-        compare()
-    elif not sys.argv[1:]:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=("K_star", "T_star"), default="K_star")
+    parser.add_argument("--score-only", action="store_true")
+    args = parser.parse_args()
+    folder = OUT if args.profile == "K_star" else OUT / args.profile
+    if not args.score_only:
         with TemporaryDirectory(dir=prep.HERE / "runs") as tmp:
-            run(Path(tmp))
-        compare()
-    else:
-        raise SystemExit("Usage: run_v32_source_order_native.py [--score-only]")
+            run(Path(tmp), args.profile, folder)
+    compare(folder, args.profile)
