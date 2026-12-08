@@ -67,12 +67,7 @@ def attainable(supports):
                 constructed_misses_by_fold_class=misses.tolist(), constructed_mean_prf=list(map(float, means)))
 
 
-def audit(scratch):
-    sys.path.insert(0, str(PORT))
-    from prepareData import prepare_data
-    from trainData import Dataset
-
-    original, source = labels()
+def write_source_data(scratch):
     packed = HERE / "data/standard"
     destination = scratch / DATASET
     destination.mkdir()
@@ -82,6 +77,16 @@ def audit(scratch):
     mapped = rows + 1
     mapped[:, 2] = np.array([RELEASE_TYPES.index(c) + 1 for c in SOURCE_TYPES])[rows[:, 2]]
     np.savetxt(destination / ASSOCIATIONS, mapped, delimiter=",", fmt="%d")
+
+
+def audit(scratch):
+    sys.path.insert(0, str(PORT))
+    from prepareData import prepare_data
+    from trainData import Dataset
+
+    original, source = labels()
+    packed = HERE / "data/standard"
+    write_source_data(scratch)
     datasets = []
     states = {}
     native_shuffle = np.random.shuffle
