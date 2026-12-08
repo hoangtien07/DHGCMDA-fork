@@ -1177,3 +1177,23 @@ Gọi A và B là tổng số đúng trong nhóm ba fold có 300 cặp và nhóm
 **Điều kiện kiểm tra được nếu có điểm từng fold.** Ký hiệu d = (P−R)/(P+R) trong mỗi fold, lấy trọng số tỉ lệ P+R. Từ H(P,R) = (P+R)(1−d²)/2 suy ra phương sai có trọng số của d bằng 2 × [H(P̄,R̄) − F̄] / (P̄+R̄). Khi tính cả biên làm tròn, ba ô công bố đòi hỏi độ lệch chuẩn có trọng số ít nhất **0,134545**. C1 đủ cặp cho **0,021046**. Bốn lượt fork seed 0/1/42/1234 đã ghi đủ ba trung bình trong log, tương ứng **0,03431 / 0,00898 / 0,05395 / 0,03352** theo cùng giả thiết về scorer. Các lượt này chỉ dùng làm mốc so sánh mô tả. Độ phân tán cần thiết chưa xác định được độ phân tán thực của tác giả.
 
 Các số TP giả định được tìm sau khi biết đích công bố. Đã dựng dự đoán bốn loại cho từng ID, gọi trực tiếp hàm Top-1 phát hành, kiểm công thức gộp bằng phân số và tính lại từ nhãn bằng scikit-learn. Kết quả chứng minh khả năng đồng thời của ba ô trên phân hoạch đủ cặp; chưa có căn cứ gán ma trận nhầm lẫn này cho lần công bố. [TP theo lớp và số liệu từng fold](../paper_repro/evidence/table3-v20-coverage/joint-feasibility.json) · [Mã kiểm](../paper_repro/check_v20_table3_feasibility.py)
+
+### Bảng 3 v2.0 · Sai khác còn lại có thể do làm tròn điểm trước khi lấy Top-1 không?
+
+Trên 1.498 cặp của C1 đủ năm fold, dùng bốn xác suất loại ở đầu ra, bỏ kênh tồn tại. Giữ nhãn scalar cuối CSV, ID và cách tính trung bình đều qua năm fold. Thử làm tròn từng xác suất đến số chữ số thập phân nêu dưới đây rồi mới gọi scorer gốc. Cột cuối cho phép biết nhãn thật và tùy chọn bất kỳ lớp đồng hạng đầu nào cho từng cặp.
+
+| Số chữ số thập phân giữ lại | Cặp hòa hạng đầu | P theo scorer phát hành | P cao nhất nếu phá hòa thuận lợi |
+|---|---:|---:|---:|
+| Điểm gốc | 0 | 0,514045 | 0,514045 |
+| 4 | 0 | 0,514045 | 0,514045 |
+| 3 | 1 | 0,514045 | 0,514713 |
+| 2 | 7 | 0,514045 | 0,516713 |
+| 1 | 57 | 0,507378 | 0,528060 |
+
+**Mức chênh tối thiểu nếu chỉ yêu cầu P khớp.** Gọi g là chênh lệch giữa xác suất cao nhất của một cặp và xác suất gốc của loại được chọn cho cặp đó. Cho tự chọn một loại với g ≤ δ trên từng cặp. Để P trung bình làm tròn đúng thành 0,5842, δ nhỏ nhất là **0,2969203591**. Với cùng δ, một cách chọn có P/R/F1 là 0,584152 / 0,653167 / 0,616520. Ngay trước mốc này, hai fold 299 cặp chỉ có thể đúng tối đa 188 + 178 = 366 cặp; tới mốc này có thể đúng 189 + 178 = 367. Nhánh tổng 875 lần trúng cần ít nhất 367 lần trúng ở hai fold đó, còn nhánh 876 đòi nhiều nhất 112, dưới cả số trúng bắt buộc ở đây. Vì thế ngưỡng này dành cho việc làm tròn **đúng ô P**; vượt đơn thuần giá trị P công bố là một bài toán khác.
+
+**Mức chênh cần thiết để cả ba ô khớp.** Khi cố định cùng nhãn và scorer, ít nhất một cặp phải chuyển sang loại có xác suất thấp hơn hạng đầu **ít nhất 0,7953346223** (giá trị gốc 0,7953346222639084). Đây là cận dưới. Một cách chọn cụ thể dùng các số TP đã dựng ở phép kiểm trước đạt đủ ba ô với δ = 0,992253. Các lựa chọn sử dụng nhãn thật và chỉ dùng để kiểm khả năng số học. Khoảng giữa hai cận chưa xác định được ngưỡng tối ưu đồng thời.
+
+Cách kiểm cận dưới dùng đặc tính F1 của release. Trong fold j, đặt pⱼ là tỷ lệ trúng, rⱼ là macro-recall và H là trung bình điều hòa. Với D = (P̄−R̄)/(P̄+R̄), hiệu H(P̄,R̄)−F̄ bằng trung bình của [(pⱼ−rⱼ)−D(pⱼ+rⱼ)]²/[2(pⱼ+rⱼ)], quy ước 0 khi cả hai bằng 0. Ba ô đã in đòi hiệu này ít nhất 0,011027996 sau khi nới biên làm tròn. Ở mỗi δ, đếm theo lớp số ID bắt buộc đúng và số ID có thể đúng. Các TP nằm trong tích bốn khoảng đếm. Vì biểu thức bình phương chia cho hàm tuyến tính dương là hàm lồi của pⱼ,rⱼ khi giữ D, chỉ cần kiểm 16 đỉnh mỗi fold để chặn trên. Với mỗi đỉnh, kiểm hai đầu mút D do biên làm tròn cho phép. Tổng hợp các cực đại độc lập làm cận thuận lợi hơn cho giả thuyết. Ngay dưới δ = 0,7953346222639084, cận trên cho hiệu chỉ đạt 0,010976484. Đã kiểm lại các cực trị theo lớp và hai phía của ngưỡng P bằng phép đếm riêng. [Mã kiểm](../paper_repro/check_v20_score_margins.py) · [Số từng fold và các ngưỡng](../paper_repro/evidence/table3-v20-coverage/score-margins.json)
+
+C1 vẫn đạt dung sai 0,1 ở cả ba chỉ số khi dùng điểm gốc. Phép kiểm loại sai khác do làm tròn hoặc phá hòa đã xét như lời giải thích cho **khớp bốn chữ số** của Bảng 3 trên các điểm đó. Nó chưa cho biết tác giả dùng những điểm hay phân hoạch nào.
