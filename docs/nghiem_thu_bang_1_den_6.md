@@ -1324,3 +1324,22 @@ Hai cột tỷ lệ dùng trung bình đều năm fold. Cột xếp đúng dùng
 **Tác động lên Top-1.** Với trọng số nút đều, khôi phục tương tác làm 80 cặp target từ sai thành đúng và 1 cặp từ đúng thành sai. Với trọng số theo tần suất fit, các số tương ứng là 69 và 3. Macro-recall đủ năm loại tăng trên từng fold ở cả hai cách tính trung bình.
 
 **Tác động lên xếp hạng trong cùng bệnh.** Với trọng số nút đều, giá trị trung bình của phần thắng thêm là 0,09028, phần thắng bị mất là 0,08852, hiệu ròng +0,00176. Với trọng số theo tần suất fit, hai phần là 0,07479 và 0,07613, hiệu ròng −0,00134. Mỗi cặp target có trọng số bằng nhau trong fold, điểm hòa tính ½. Tương tác đủ sức đảo nhiều so sánh theo cả hai chiều và giúp một số cặp vượt lên hạng nhất giữa năm loại. Mức tăng ròng về khả năng phân biệt target giữa hai cặp cùng bệnh đổi dấu theo cách chọn mốc trung bình. Chưa thể quy nguyên nhân của recall thấp cho HGT, cho dữ liệu đầu vào hoặc cho toàn bộ quá trình huấn luyện từ phép tách này. [Mã kiểm](../paper_repro/check_v32_decoder_terms.py) · [Số liệu từng fold và từng lớp](../paper_repro/evidence/v32-optimizer/decoder-terms.json)
+
+### K* v3.2 · Đổi hàng xóm liên kết riêng ở từng tầng HGT
+
+Trên năm checkpoint cuối của K* tám head + AdamW, dùng lại ba đồ thị thay thế với seed 1234/1235/1236. Mỗi miRNA và mỗi bệnh giữ nguyên số cạnh liên kết theo từng loại scalar. Các cạnh tương đồng, đặc trưng đầu vào, trọng số và nhãn chấm giữ nguyên. Tầng 1 và tầng 2 lần lượt nhận cạnh gốc hoặc cạnh thay thế. Khi chỉ đổi ở một tầng, đã dựng lại theo hai chiều: bắt đầu với đồ thị gốc và thay tầng đang xét, rồi bắt đầu với đồ thị đã đổi và khôi phục tầng kia. Điểm dương lẫn điểm âm khớp từng phần tử. Khi đổi cả hai tầng, cả 15 bộ điểm dương/âm khớp hash của phép kiểm đồ thị trước. [Mã kiểm](../paper_repro/check_v32_hgt_layer_swaps.py)
+
+| Vị trí nhận cạnh thay thế | Số cặp đổi Top-1 / 7.855 | Macro-recall năm loại | Số cặp target đoán đúng / 2.339 | Xác suất xếp đúng target trong cùng bệnh |
+|---|---:|---:|---:|---:|
+| Đồ thị gốc | 0 | 0,43216 | 87 | 0,52427 |
+| Chỉ tầng 1 | 1.007–1.082 | 0,41656 | 73–83 | 0,52856 |
+| Chỉ tầng 2 | 1.819–1.898 | 0,40739 | 82–84 | 0,51920 |
+| Cả hai tầng | 2.082–2.189 | 0,39368 | 72–75 | 0,51936 |
+| Chỉ tầng 2, chiều miRNA → bệnh | 839–914 | 0,42132 | 89–96 | 0,52288 |
+| Chỉ tầng 2, chiều bệnh → miRNA | 1.404–1.445 | 0,41993 | 79–83 | 0,52247 |
+
+Hai cột đếm là min–max của tổng theo năm fold ở mỗi seed hoán đổi. Hai tỷ lệ là trung bình đều của năm fold và ba seed hoán đổi trên cùng các trọng số đã huấn luyện. Chỉ số trong cùng bệnh dùng 1.507 ID target đơn nhãn đủ đối chứng và 9.460 so sánh. Đã tính lại độc lập cả macro-recall và số thắng/hòa từ Top-1 và điểm target đã lưu cho 80 trường hợp, gồm năm mốc gốc và 75 lượt thay cạnh.
+
+**Tầng nhạy nhất phụ thuộc vào chỉ số.** Đổi riêng tầng 2 làm nhiều cặp đổi Top-1 hơn đổi riêng tầng 1 trong 15/15 phép so cùng fold và seed. Macro-recall cũng thấp hơn tầng 1 ở 10/15 phép so. Với tầng 2, lớp genetics giảm recall 0,07187, đóng góp 0,01437 vào mức giảm macro-recall 0,02478. Lớp target chỉ giảm recall 0,00184. Chỉ số xếp target trong cùng bệnh của tầng 2 tăng ở hai fold và giảm ở ba fold sau khi lấy trung bình ba lượt đổi trong từng fold.
+
+**Tách hai chiều ở tầng 2.** Phép kiểm bổ sung chỉ đổi cạnh đi vào một loại nút ở tầng cuối. Đã xác minh vector của đầu kia tại bộ dự đoán giữ nguyên từng phần tử. Ghép hai vector đã thay độc lập tái tạo chính xác toàn bộ điểm dương của nhánh đổi hai chiều. Đổi thông tin bệnh → miRNA làm recall lớp genetics giảm 0,05884, còn chiều miRNA → bệnh giảm 0,01896. Toàn bộ năm loại cho chênh macro-recall giữa hai chiều nhỏ và đổi dấu theo fold. Với target, cả hai chiều riêng cho xác suất xếp trong cùng bệnh gần 0,523. Phép can thiệp cho biết các dự đoán ở bước suy luận nhạy ra sao với danh tính hàng xóm. Đồ thị gốc chứa ID test, và phép thử dùng một seed huấn luyện. Các số này chưa xác định nguyên nhân của recall target thấp hoặc giao thức Bảng 3 của tác giả. [Kết quả theo lớp, fold và seed](../paper_repro/evidence/type-graph/v32-layer-swaps.json) · [Top-1 và điểm target theo ID](../paper_repro/evidence/type-graph/v32-layer-swaps.npz)
