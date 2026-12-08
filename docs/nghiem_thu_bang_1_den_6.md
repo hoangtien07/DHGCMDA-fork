@@ -1496,3 +1496,20 @@ Giữ nguyên các điểm đã huấn luyện. Chấm năm loại hoặc lấy 
 Mọi ô đều là recall hoặc cận recall trên năm fold. Hai hàng cuối cấp recall bằng 1 cho ba fold chưa chạy. Với năm loại và nhãn tham chiếu tùy chọn riêng từng ID, để đạt biên 0,84205 còn phải bỏ tối thiểu 2.400 cặp đơn nhãn ở K* đã lưu và 2.082 ở T* đã lưu (hai fold sinh lại lần lượt cần 142 và 80). Mã đã dựng lại tập cặp đạt từng mốc. Với bốn loại, cả bốn nguồn điểm đều thuận lợi nhất khi bỏ `target`. Theo thứ tự bốn loại của release v2.0, bỏ `tissue` và giữ `target` cho cận chọn riêng ID lần lượt 0,59667, 0,61217, 0,82577 và 0,83072.
 
 **Quyết định.** Hai chuỗi đủ năm fold vẫn dưới biên dung sai ngay khi biết đáp án và được chọn cách bỏ kênh thuận lợi nhất. Trên hai fold sinh lại, chỉ trường hợp bỏ `target` và cho xử lý từng ID riêng còn có cận vượt 0,84205. Ngay cả nếu đạt cực đại trên hai fold đó, trung bình recall của ba fold còn lại phải đạt ít nhất 0,99432 ở K* hoặc 0,97880 ở T*. Khi việc chọn nhãn và lọc cặp chỉ phụ thuộc bộ nhãn gốc trong từng fold, cả hai cận đều đã dưới biên. Những phép thử này chưa xác định tập loại, mẫu số hoặc scorer của tác giả. [Mã kiểm](../paper_repro/check_v32_label_set_filter.py) · [Cận và số đếm cho từng cách bỏ kênh](../paper_repro/evidence/table3-v32/label-set-filter.json)
+
+### Hình 4a và Bảng 3 v3.2 · Chấm P, R, F1 riêng từng cặp rồi lấy trung bình
+
+Xét đúng 8.735 cặp dương của tensor SPLD, giữ đầy đủ nhãn thật và buộc chọn một loại trong năm loại cho mỗi cặp. Gọi L là số nhãn thật của cặp. Một dự đoán trúng đóng góp lần lượt 1, 1/L và 2/(1+L) cho P, R, F1 của cặp. Một dự đoán trượt đóng góp ba số 0. Mỗi cặp có trọng số bằng nhau, cũng là cách lấy trung bình qua năm fold bằng cỡ. Có 6.625, 1.434, 473, 179 và 24 cặp mang lần lượt một đến năm nhãn. Trên nhóm cuối mọi lựa chọn đều trúng.
+
+**Bảng 3.** Với một lượt dự đoán trên toàn bộ 8.735 ID, sai lệch tuyệt đối nhỏ nhất có thể đạt đồng thời cho ba chỉ số (lấy độ lệch lớn nhất trong ba cột) là **0,11199170**. Để chứng minh, duyệt mọi tổng số cặp trúng. Khi số trúng đã cố định, P cũng cố định. Sau 24 cặp buộc trúng, phân bổ số trúng cho cặp ít nhãn trước cho recall lớn nhất. Cận từ hai cột P/R đạt được cả với cột F1 bằng cách dự đoán trúng 6.625/1.243/0/0/24 cặp theo năm nhóm. Bộ ba tương ứng là 0,90349/0,83014/0,85423. Riêng khi buộc P nằm trong dung sai 0,1 của 0,7915, đã nới làm tròn, R tối đa là **0,82413**, dưới biên yêu cầu 0,84205.
+
+**Hình 4a.** Trên một cặp dự đoán trúng, P + 2R − 3F1 bằng (L−1)(L−2)/[L(L+1)], luôn không âm. Mỗi cặp mang đủ năm nhãn đóng góp 0,4 cho hiệu này. Thay các số in vào và cho ba cột tự dịch chuyển tối đa cùng một mức cho thấy mỗi hàng trong sáu hàng của hình phải lệch ít nhất một cột từ 0,00816 trở lên, vượt sai số làm tròn 0,00005. Riêng hàng DHGCMDA 0,6005/0,5253/0,5678 có độ lệch tối thiểu nằm giữa 0,00889983 và 0,00890722. Cận trên có dự đoán minh họa dựng từ 4.024/1.275/0/0/24 cặp trúng, dùng đáp án test. Đây là phép kiểm tính khả thi của công thức.
+
+| Dự đoán đã lưu, trung bình ba seed × năm fold | P theo cặp | R theo cặp | F1 theo cặp | Cả ba cột trong dung sai 0,1 của Hình 4a ở từng seed |
+|---|---:|---:|---:|---|
+| DHGCMDA clean-multilabel đã chọn bằng validation | 0,48094 | 0,39614 | 0,42064 | 0/3 |
+| Logistic | 0,65362 | 0,53556 | 0,56976 | 3/3 |
+| Đối chứng tần suất theo thực thể | 0,61534 | 0,50133 | 0,53427 | 3/3 |
+| Đối chứng tần suất toàn cục | 0,45568 | 0,34510 | 0,37683 | 0/3 |
+
+**Quyết định.** Khép cách chấm theo từng cặp trên tensor và trọng số đã nêu cho Bảng 3. Với Hình 4a, dung sai 0,1 chấp nhận cả hai đối chứng và loại mô hình đồ thị đã chọn ở cả ba seed. Sự gần nhau về trị số của một đối chứng vì thế chưa đủ để xác nhận tái hiện DHGCMDA. Lượt này giữ nguyên dự đoán ngoài fit, kiểm đủ từng ID mỗi seed, dựng lại hai ví dụ toán học trên ID thật và đối chiếu điểm từng fold với `precision_recall_fscore_support(average="samples")`. Định nghĩa chấm trong lần công bố vẫn chưa xác định. [Mã kiểm](../paper_repro/evidence/figure4/check_samplewise_v32.py) · [Số liệu theo fold và các cận](../paper_repro/evidence/figure4/samplewise-v32.json)
