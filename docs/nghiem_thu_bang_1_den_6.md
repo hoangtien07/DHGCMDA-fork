@@ -1552,3 +1552,24 @@ Với scorer theo từng cặp, ba độ giảm lệch các hiệu công bố l�
 **Giới hạn của kết quả.** Hai cấu hình đổi dự đoán trên 4.790 ID. Bỏ view làm mất ròng 587 lượt trúng, trong đó 455 lượt (77,5%) đến từ fold 4. Trên bốn fold còn lại, hiệu F1 chấm theo cặp là −0,01719. Log hai view cũ cho F1 0,28818, lượt chạy lại trên máy này cho 0,27294. Phép ghép cặp dùng hai lượt mới và cùng quy tắc chọn checkpoint. Chưa xác định nguyên nhân chênh lệch giữa log cũ và lượt mới.
 
 **Quyết định.** Ghi nhận đã quan sát được chiều và gần đúng độ lớn của hiệu ứng `w/o DV` theo một scorer ở một seed. Với độ nhạy theo fold và theo scorer đã đo, bằng chứng này chưa đủ để xác nhận đã tái hiện Hình 4a hoặc xác định cách tác giả tính recall. [Mã huấn luyện và chấm](../paper_repro/evidence/figure4/compare_v32_single_view.py) · [Kết quả, số đếm theo lớp và checkpoint theo fold](../paper_repro/evidence/figure4/v32-single-view-cv/summary.json)
+
+### Hình 4a v3.2 · Kiểm lại mức giảm khi bỏ view trên hai seed bổ sung
+
+Kết quả ở seed 1234 gợi ý rằng hiệu F1 theo từng cặp có thể gần hiệu −0,0579 của hình. Để kiểm mức độ lặp lại, chọn trước cả hai seed còn lại trong kho log R4 (1 và 2), chạy lại cả hai cấu hình trên đủ năm fold của mỗi seed. Ngoài seed và đường dẫn lưu kết quả, cấu hình từ ba log trùng nhau. Đổi seed làm thay đổi cả phân hoạch, khởi tạo và lấy mẫu khi huấn luyện. Mỗi seed chấm đúng 8.735 ID ngoài fit. Mỗi ID có dự đoán của cả hai cấu hình. Các seed dùng chung quần thể cặp, vì vậy số lượt chấm cộng dồn không phải số cặp sinh học phân biệt.
+
+Giữ hai định nghĩa P/R/F1 của phép kiểm ban đầu. Hiệu luôn là điểm một view trừ điểm hai view. Để đánh giá ảnh hưởng của fold lên F1 theo cặp, lần lượt bỏ từng fold khỏi phép tính trung bình, giữ nguyên các mô hình đã huấn luyện. Chấm độc lập từ xác suất đã lưu bằng scorer theo mẫu và macro-recall của scikit-learn, dựng lại phân hoạch từ seed và ghép ID qua cả ba seed. Có thể chạy lại bằng `python -B paper_repro/evidence/figure4/compare_v32_single_view.py --seed 1`, thay bằng seed 2, rồi chạy `python -B paper_repro/evidence/figure4/check_v32_single_view_seeds.py`.
+
+| Nguồn | Hiệu P/R/F1 theo cặp | Hiệu F1 bằng scorer R4 | Số fold có F1 theo cặp giảm |
+|---|---|---:|---:|
+| Hình 4a | −0,06130 / −0,05400 / −0,05790 | Chưa xác định scorer | Chưa có số từng fold |
+| Seed 1234 ban đầu | −0,06720 / −0,05145 / −0,05610 | −0,01646 | 4/5 |
+| Seed 1 | −0,01717 / −0,01460 / −0,01540 | −0,00651 | 4/5 |
+| Seed 2 | +0,02862 / +0,02359 / +0,02510 | +0,01435 | 1/5 |
+| Trung bình hai seed bổ sung | +0,00572 / +0,00450 / +0,00485 | +0,00392 | 5/10 |
+| Trung bình cả ba seed | −0,01858 / −0,01415 / −0,01547 | −0,00287 | 9/15 |
+
+Seed 2 đảo chiều cả ba chỉ số theo cặp. Lần lượt bỏ một fold vẫn cho hiệu F1 dương ở seed này, từ +0,01313 đến +0,03808. Cùng phép kiểm cho khoảng −0,04300 đến +0,00150 ở seed 1 và −0,07539 đến −0,01719 ở seed 1234. Đây là độ nhạy theo fold, không phải khoảng tin cậy. Với scorer R4, macro-recall tăng ở cả ba seed, lần lượt +0,01198, +0,00339 và +0,00295 theo thứ tự trong bảng, trong khi Hình 4a báo giảm.
+
+Quần thể ID được giữ nguyên qua ba seed. Trong 8.735 cặp, có 979 cặp mà bỏ view làm chuyển từ sai thành đúng ở ít nhất một seed và từ đúng thành sai ở seed khác. Riêng trên các cặp chỉ có một nhãn thật, số trúng của mô hình một view trừ mô hình hai view lần lượt là −341, −108 và +171. Sự đảo chiều vì thế xuất hiện cả ở nhóm có nhãn tham chiếu duy nhất.
+
+**Quyết định.** Hiệu F1 gần −0,0579 ở seed 1234 là một kết quả quan sát được, nhưng độ lớn và cả chiều tác động chưa lặp lại ổn định trên hai seed kiểm thêm. Hai seed mới cho hiệu trung bình gần 0. Nếu áp dung sai tuyệt đối 0,1 trực tiếp cho các hiệu P/R/F1 của hình, ngay cả hai mô hình có điểm bằng nhau cũng thỏa cả ba cột. Vì vậy giữ kết luận tái hiện một phần và không dùng riêng độ gần của hiệu ablation để nghiệm thu Hình 4a. Dữ liệu hiện tại chưa tách riêng ảnh hưởng của cách chia fold khỏi ảnh hưởng của khởi tạo và lấy mẫu khi fit. [Seed 1](../paper_repro/evidence/figure4/v32-single-view-cv/seed1/summary.json) · [Seed 2](../paper_repro/evidence/figure4/v32-single-view-cv/seed2/summary.json) · [Đối chiếu ba seed theo cùng ID](../paper_repro/evidence/figure4/v32-single-view-cv/across-seeds.json)

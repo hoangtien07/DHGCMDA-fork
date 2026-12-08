@@ -1,4 +1,4 @@
-"""Five paired R4 CV-type folds at seed 1234, with validation-selected checkpoints."""
+"""Five paired R4 CV-type folds, with validation-selected checkpoints."""
 import argparse
 import hashlib
 import json
@@ -18,15 +18,16 @@ sys.path.insert(0,str(R4/"code"))
 import faithful_r4 as r4
 
 
-def run(only_fold):
-    OUT.mkdir(exist_ok=True)
+def run(only_fold, seed):
+    output = OUT if seed==1234 else OUT/f"seed{seed}"
+    output.mkdir(parents=True,exist_ok=True)
     source = R4/"code/faithful_r4.py"
     data_path = R4/"data/v3.2_ref_MDAv3.2-3.npz"
-    old_path = R4/"results_r4/v3.2_ref_MDAv3.2-3_type_none_s1234.json"
+    old_path = R4/"results_r4"/f"v3.2_ref_MDAv3.2-3_type_none_s{seed}.json"
     hashes = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (source,data_path,old_path)}
     old = json.loads(old_path.read_bytes())
     a = SimpleNamespace(**old["args"])
-    assert (a.seed,a.folds,a.epochs,a.early_stop,a.patience,a.eval_every)==(1234,5,650,1,10,10)
+    assert (a.seed,a.folds,a.epochs,a.early_stop,a.patience,a.eval_every)==(seed,5,650,1,10,10)
     with np.load(data_path, allow_pickle=True) as z:
         data = {k:z[k] for k in z.files}
     torch.set_num_threads(a.threads)
@@ -46,7 +47,7 @@ def run(only_fold):
         assert len(np.unique(np.vstack([fold["train"],fold["val"],ids]),axis=0))==8735
         for arm in ("none","no_dv"):
             a.ablation = arm
-            file = OUT/f"fold{i}-{arm}.npz"
+            file = output/f"fold{i}-{arm}.npz"
             if not file.exists():
                 last = {}
                 original = r4.top1
@@ -100,11 +101,13 @@ def run(only_fold):
               "means":{k:np.mean([f[k] for f in paired],axis=0).tolist()
                        for k in ("full","single","delta_single_minus_full","sample_full",
                                  "sample_single","sample_delta","archived_full")}}
-    (OUT/"summary.json").write_bytes((json.dumps(report,indent=2)+"\n").encode())
+    (output/"summary.json").write_bytes((json.dumps(report,indent=2)+"\n").encode())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fold", type=int, choices=range(5), help="Run one fold and save both predictions")
+    parser.add_argument("--seed", type=int, choices=(1,2,1234), default=1234)
+    options = parser.parse_args()
     with threadpool_limits(limits=1):
-        run(parser.parse_args().fold)
+        run(options.fold, options.seed)
