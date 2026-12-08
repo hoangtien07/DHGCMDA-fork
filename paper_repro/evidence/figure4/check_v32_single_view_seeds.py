@@ -13,8 +13,11 @@ OUT = Path(__file__).resolve().parent / "v32-single-view-cv"
 R4 = OUT.parents[3] / "faithful_repro"
 
 
-def verify_seed(seed, labels):
+def verify_seed(seed, labels, fit_seed=None):
     folder = OUT if seed == 1234 else OUT / f"seed{seed}"
+    fit_seed = seed if fit_seed is None else fit_seed
+    if fit_seed != seed:
+        folder = OUT / f"split{seed}-fit{fit_seed}"
     results = json.loads((folder / "summary.json").read_bytes())
     pairs = np.argwhere(labels.any(2))
     np.random.default_rng(seed).shuffle(pairs)
@@ -28,7 +31,8 @@ def verify_seed(seed, labels):
         stored = results["folds"][fold]
         for arm, field in (("none","full"),("no_dv","single")):
             with np.load(folder / f"fold{fold}-{arm}.npz") as data:
-                assert str(data["arm"]) == arm and int(data["seed"]) == seed
+                assert str(data["arm"]) == arm and int(data["seed"]) == fit_seed
+                assert int(data["split_seed"] if "split_seed" in data else data["seed"]) == seed
                 assert json.loads(str(data["hashes"])) == results["sha256"]
                 np.testing.assert_array_equal(ids, data["test"])
                 np.testing.assert_array_equal(truth, data["truth"])

@@ -18,8 +18,12 @@ sys.path.insert(0,str(R4/"code"))
 import faithful_r4 as r4
 
 
-def run(only_fold, seed):
+def run(only_fold, seed, fit_seed=None):
+    if fit_seed is None:
+        fit_seed = seed
     output = OUT if seed==1234 else OUT/f"seed{seed}"
+    if fit_seed != seed:
+        output = OUT/f"split{seed}-fit{fit_seed}"
     output.mkdir(parents=True,exist_ok=True)
     source = R4/"code/faithful_r4.py"
     data_path = R4/"data/v3.2_ref_MDAv3.2-3.npz"
@@ -32,6 +36,7 @@ def run(only_fold, seed):
         data = {k:z[k] for k in z.files}
     torch.set_num_threads(a.threads)
     folds = r4.make_splits(data["Y"],a,np.random.default_rng(a.seed))
+    a.seed = fit_seed
     ids = np.vstack([f["test"] for f in folds])
     np.testing.assert_array_equal(np.unique(ids,axis=0),np.argwhere(data["Y"].any(axis=2)))
     assert len(ids)==8735
@@ -62,10 +67,12 @@ def run(only_fold, seed):
                                            [original(truth,last["p"])[k] for k in keys],rtol=0,atol=0)
                 tmp = file.with_suffix(f".{os.getpid()}.tmp.npz")
                 np.savez_compressed(tmp, test=ids, truth=truth, probabilities=last["p"], arm=arm,
-                                    seed=a.seed, hashes=json.dumps(hashes), epoch=result["best_epoch"])
+                                    seed=fit_seed, split_seed=seed, hashes=json.dumps(hashes),
+                                    epoch=result["best_epoch"])
                 tmp.replace(file)
             with np.load(file) as z:
                 assert str(z["arm"])==arm and int(z["seed"])==a.seed and json.loads(str(z["hashes"]))==hashes
+                assert int(z["split_seed"] if "split_seed" in z else z["seed"]) == seed
                 np.testing.assert_array_equal(z["test"],ids)
                 np.testing.assert_array_equal(z["truth"],truth)
                 p = z["probabilities"]
@@ -101,6 +108,9 @@ def run(only_fold, seed):
               "means":{k:np.mean([f[k] for f in paired],axis=0).tolist()
                        for k in ("full","single","delta_single_minus_full","sample_full",
                                  "sample_single","sample_delta","archived_full")}}
+    if fit_seed != seed:
+        report.update(split_seed=seed, fit_seed=fit_seed)
+        report["archived_full_note"] = "Historical comparator uses the split seed for both split and fit."
     (output/"summary.json").write_bytes((json.dumps(report,indent=2)+"\n").encode())
 
 
@@ -108,6 +118,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fold", type=int, choices=range(5), help="Run one fold and save both predictions")
     parser.add_argument("--seed", type=int, choices=(1,2,1234), default=1234)
+    parser.add_argument("--fit-seed", type=int, choices=(1,2,1234), help="Override the training seed only")
     options = parser.parse_args()
     with threadpool_limits(limits=1):
-        run(options.fold, options.seed)
+        run(options.fold, options.seed, options.fit_seed)
