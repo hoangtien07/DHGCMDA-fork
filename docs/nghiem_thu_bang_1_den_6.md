@@ -1992,3 +1992,29 @@ Che đầu vào làm F1 scalar của fork giảm **0,03200**. Có 93/268 cặp �
 Ưu tiên phép chạy round 2 trên đúng 1.072 cặp fit và 268 cặp test của fold fork này. Cố định trước mốc 650 epoch để đối chiếu fork; nếu đo thêm tác động chọn checkpoint bằng validation, dùng riêng các cặp dự trữ ngoài fit và test, giữ cùng một quỹ đạo học. So tiếp trên cả hai cách chấm đã khóa trước khi nhân rộng.
 
 Để tái chạy fold đầu, dùng `replay_v20_fork_anchor.py` lần lượt với đối số trống và `--fit-only` từ môi trường dự án. Chạy tuần tự vì chạy đồng thời hai tiến trình 14 luồng đã gặp lỗi cấp phát bộ nhớ. Lệnh `compare_v20_fork_round2.py` chấm lại từ các tệp đã lưu, không huấn luyện. [Mã lấy điểm](../paper_repro/evidence/figure4/replay_v20_fork_anchor.py) · [Mã ghép và chấm](../paper_repro/evidence/figure4/compare_v20_fork_round2.py)
+
+### Hình 4a v2.0 · Huấn luyện round 2 trên phân hoạch của fold đầu fork
+
+Lần trước, dự đoán round 2 cho 268 ID đến từ năm mô hình có tập fit khác nhau. Lần này một mô hình round 2 dùng đúng danh sách 1.072 ID dương fit và 268 ID test đã lưu của fork, giữ nguyên thứ tự test. Dùng round 2 đầy đủ, Haswell, một luồng, seed 1234 như lượt fold 0 trước. Lượt fork đối chiếu đã dùng seed 1. Kiểm ở forward đầu xác nhận bốn view chứa đúng ma trận nhị phân của 1.072 cặp fit, view GIP miRNA được tính từ ma trận này, và cạnh miRNA–bệnh ban đầu đúng bằng các cặp fit. Nhãn mục tiêu round 2 giữ tất cả các loại thật. Loss tồn tại loại ID validation/test khỏi pool lấy mẫu âm; loss đối chiếu liên view theo mã round 2 vẫn xử lý các ô ngoài fit như các ô 0.
+
+**Chọn epoch.** Đại lượng chính là F1 trên 268 cặp ở epoch 650 đã khóa. Để đo riêng tác động của quy tắc chọn checkpoint trên cùng quỹ đạo, dùng toàn bộ 158 cặp có loại nằm ngoài cả fit và test làm validation. Support đa nhãn theo bốn mã loại của validation là 46/22/32/73. Chấm F1 đa nhãn validation mỗi 10 epoch, giữ kỷ lục đầu tiên khi hòa và áp dụng quy tắc dừng sau 10 lần liên tiếp không cải thiện. Trainer tiếp tục tới 650 để lấy cả hai mốc từ một lần học; lựa chọn checkpoint phụ chỉ đọc chuỗi F1 validation cho tới thời điểm quy tắc gốc sẽ dừng. Điểm test được chấm theo cùng hai bộ nhãn đã khóa với fork. Trong đối chứng fork đã che, GIP vẫn có 5.004 liên kết nền và fit; trong round 2, GIP chỉ dùng 1.072 cặp fit.
+
+Trước khi đọc điểm test, thêm một lượt trên chính phân hoạch này với seed 1, là giá trị fork đã dùng. Seed 1234 vẫn là phép so chính nối với round 2 trước đó. Đổi seed trong round 2 tác động cả khởi tạo, các phép lấy mẫu ngẫu nhiên khi học và mẫu âm của loss tồn tại. Cùng số seed giữa hai trainer không bảo đảm trùng trọng số ban đầu hay trùng ID âm.
+
+| Cùng 268 ID test | Epoch | F1 theo nhãn cuối CSV | F1 khi giữ mọi loại thật | F1 trên 233 cặp đơn nhãn |
+|---|---:|---:|---:|---:|
+| Fork đã che, seed 1 | 650 | 0,52660 | 0,53666 | 0,55854 |
+| Round 2, seed 1234, mốc cố định | 650 | 0,43030 | 0,43579 | 0,45393 |
+| Round 2, seed 1234, validation chọn | 100 | 0,38831 | 0,39636 | 0,39945 |
+| Round 2, seed 1, mốc cố định | 650 | 0,45077 | 0,45771 | 0,48052 |
+| Round 2, seed 1, validation chọn | 110 | 0,36598 | 0,37110 | 0,36926 |
+
+Ở seed 1234, F1 scalar ở epoch 650 cao hơn mốc round 2 ghép từ năm mô hình trước (0,41379) một lượng 0,01651. Khoảng cách fork đã che trừ round 2 giảm từ 0,11282 còn 0,09631. Đây là tác động gộp của việc đồng nhất tập fit dương và mốc chấm so với lượt trước. Khi dùng seed 1 cho round 2, khoảng cách còn 0,07584. Hai sai lệch F1 tới fork đều dưới 0,1 trên fold này. Riêng so F1 round 2 tại 650 với F1 0,5970 tổng hợp trong Hình 4a, sai lệch số học là 0,16670 và 0,14623; phép so một fold với trung bình công bố chưa xác định sai lệch trung bình năm fold.
+
+**Thời điểm dừng.** Trên cùng quỹ đạo, so mốc 650 với quy tắc validation cho F1 scalar cao hơn 0,04199 ở seed 1234 và 0,08479 ở seed 1. Quy tắc gốc sẽ dừng ở epoch 200 và 210. Ở seed 1, F1 validation tại 650 lên 0,43011, cao hơn kỷ lục 0,40919 trong phần quỹ đạo trước khi dừng. Ở seed 1234, F1 validation tại 650 là 0,39266, thấp hơn kỷ lục trước khi dừng 0,40009. Điểm cuối trên test cao hơn ở cả hai lượt, nhưng chưa đủ để đổi quy tắc chọn checkpoint cho fold khác.
+
+**Khoảng cách theo loại.** Trên nhãn cuối CSV, support của bốn mã là 65/31/55/117. Ở epoch 650, fork đã che trúng 41/14/43/38, round 2 seed 1234 trúng 44/15/22/29 và round 2 seed 1 trúng 43/16/28/27. Chênh lệch số trúng tập trung ở mã 3 và 4 trong cả hai lượt. Đã kiểm độc lập toàn bộ 130 điểm validation, hai thời điểm dừng, hai checkpoint được chọn và từng bộ P/R/F1 test bằng tỷ lệ trúng và macro-recall của scikit-learn. [Mã chạy](../paper_repro/evidence/figure4/run_v20_round2_fork_split.py) · [Số liệu seed 1234](../paper_repro/evidence/figure4/fork-round2/round2-fork-split.json) · [Số liệu seed 1](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1.json)
+
+**Quyết định.** Trên fold đầu, đồng nhất tập fit dương và epoch chấm thu hẹp một phần khoảng cách, song fork đã che vẫn cao hơn trong cả ba cách chấm tại epoch 650 ở cả hai seed. Chưa thể quy phần còn lại cho kiến trúc. Đối chứng tiếp theo có thể giữ split, đồ thị, GIP, seed 1 và epoch 650 của round 2, chỉ thay cách mã hóa loại trong 1.072 cặp fit sang loại cuối CSV. Phải ghi riêng việc trọng số lớp của round 2 được tính lại nếu thay số nhãn, hoặc giữ trọng số cũ để cô lập riêng tác động thay nhãn mục tiêu. Nên kiểm yếu tố này trước khi thay thêm nguồn GIP hoặc mở rộng năm fold.
+
+Từ gốc repo, đặt `OPENBLAS_CORETYPE=Haswell` và `OPENBLAS_NUM_THREADS=1` trước khi gọi Python của dự án. Chạy `paper_repro/evidence/figure4/run_v20_round2_fork_split.py` cho phép so chính hoặc thêm `--seed 1` cho đối chứng. Các tệp NPZ cùng tên với JSON chứa ID fit/validation/test, xác suất validation và xác suất test ở hai checkpoint đã quy định.
