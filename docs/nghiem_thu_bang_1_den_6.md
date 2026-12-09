@@ -1932,3 +1932,30 @@ Kiểm độc lập từng ô bằng số siêu cạnh chứa đồng thời hai
 **Quyết định.** Trên fold 0 của mô hình đầy đủ, riêng phép tính số thực tại một lần dựng lại đồ thị đã đủ để thay đổi dự đoán ở các epoch sau. Phép thử dừng ở validation epoch 50 nên chưa xác định tác động riêng của lần cập nhật này lên checkpoint cuối hoặc hiệu F1 test khi bỏ HGT. Ưu tiên tiếp theo là định lượng độ ổn định của hiệu ứng bỏ HGT trên cả năm fold v2.0 với cùng quy tắc chọn checkpoint và môi trường tính toán đã khóa. Việc tiếp tục tìm nhân BLAS theo độ gần số công bố sẽ không phân biệt được môi trường của tác giả.
 
 Chạy từ gốc repo bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/check_v20_refresh_neighbors.py`.
+
+### Hình 4a v2.0 · Hiệu ứng bỏ HGT qua năm fold khi khóa nhân Haswell
+
+Chọn trước nhân Haswell và giữ cùng cấu hình round 2 như phép chạy fold 0. So mô hình đầy đủ với nhánh bỏ hai block HGT và giữ lớp chiếu. Không thay đổi siêu tham số giữa các fold. Giao thức CV-type v2.0 dùng seed phân hoạch 1234 và seed huấn luyện 1234 cộng chỉ số fold. Validation chọn checkpoint riêng cho mỗi mô hình theo Top-1 F1, xét mỗi 10 epoch, patience 10, tối đa 650 epoch. Tái dùng hai kết quả Haswell của fold 0 và chạy hai cấu hình cho mỗi fold 1–4.
+
+Đại lượng đối chiếu chính là trung bình đều của năm hiệu F1 test ghép cặp (bỏ HGT trừ đầy đủ). Kiểm thêm số fold có F1 giảm, độ nhạy khi lần lượt bỏ từng fold khỏi trung bình và sai lệch tuyệt đối của P/R/F1 từng hàng so với Hình 4a. Ngưỡng sai số tuyệt đối của từng chỉ số là 0,1 như các lượt trước. Hình chỉ cung cấp số tổng hợp, nên số fold cùng chiều được tính so với chiều của hiệu công bố.
+
+| Fold | Cặp test | Epoch đầy đủ / bỏ HGT | F1 đầy đủ | F1 bỏ HGT | Hiệu F1 |
+|---|---:|---:|---:|---:|---:|
+| 0 | 300 | 320 / 260 | 0,40524 | 0,39725 | −0,00799 |
+| 1 | 300 | 230 / 330 | 0,37010 | 0,40955 | +0,03945 |
+| 2 | 300 | 240 / 290 | 0,41108 | 0,42988 | +0,01880 |
+| 3 | 299 | 250 / 300 | 0,41302 | 0,35704 | −0,05599 |
+| 4 | 299 | 90 / 390 | 0,36559 | 0,37215 | +0,00657 |
+| Trung bình đều | 1.498 ID phân biệt | | 0,39301 | 0,39317 | +0,00017 |
+
+**Độ ổn định.** Bỏ HGT làm giảm F1 ở 2/5 fold. Khi lần lượt loại một fold, hiệu trung bình bốn fold còn lại chạy từ −0,00965 tới +0,01421. Đây là kiểm độ nhạy trên một phân hoạch. Ở bốn fold 1–4 có xác suất theo ID, hai mô hình chọn khác loại cho 423/1.198 cặp. Khi bỏ HGT, 120 cặp từ sai thành trúng và 125 cặp từ trúng thành sai. Fold 0 tái dùng kết quả trước nên chỉ kiểm lại được điểm từ số trúng và support theo loại. Với tám lượt mới, đã kiểm ID, xác suất, histogram dự đoán, recall theo loại và epoch tốt nhất trên đường validation. Hợp năm fold test đúng bằng 1.498 cặp có nhãn, mỗi ID xuất hiện một lần.
+
+| Nguồn | Đầy đủ P / R / F1 | Bỏ HGT P / R / F1 | Hiệu F1 |
+|---|---|---|---:|
+| Hình 4a v2.0 | 0,56420 / 0,63410 / 0,59700 | 0,51870 / 0,58120 / 0,54830 | −0,04870 |
+| Round 2 lịch sử | 0,40918 / 0,40984 / 0,40911 | 0,37451 / 0,37160 / 0,37284 | −0,03627 |
+| Round 2 cục bộ Haswell | 0,39052 / 0,39647 / 0,39301 | 0,38714 / 0,39945 / 0,39317 | +0,00017 |
+
+**Quyết định.** Phép chạy Haswell cho hiệu trung bình gần 0, khác chiều với −0,04870 trong hình. Hiệu lịch sử cùng chiều với hình và giữ dấu âm khi lần lượt bỏ từng fold. Chưa biết môi trường lịch sử tới mức đủ để quy chênh lệch trung bình giữa hai lượt cho riêng BLAS. Cả sáu số P/R/F1 của hai hàng Haswell đều lệch hơn 0,1 so với hình. Riêng hàng đầy đủ thiếu 0,20399 F1. Thay đổi thao tác chỉ có ở nhánh bỏ HGT không thể thu hẹp khoảng cách của hàng đầy đủ. Ưu tiên quay lại đối chiếu mô hình đầy đủ của fork và round 2 trên các cặp có thể ghép đúng ID, cùng nhãn và cùng hàm chấm, trước khi mở rộng ablation hoặc đổi seed. [Bảng kiểm và kết quả từng fold](../paper_repro/evidence/figure4/haswell-paired/summary.json) · [Đối chiếu hai triển khai và giao thức](nghiem_thu_hinh_2_den_4.md)
+
+Từ gốc repo, chạy `paper_repro/evidence/figure4/run_v20_haswell_fold.py FOLD MODE` bằng Python của dự án, với `OPENBLAS_CORETYPE=Haswell` và `OPENBLAS_NUM_THREADS=1` trước khi khởi động Python. FOLD nhận 1–4, MODE nhận `none` hoặc `no_hgt`. Chạy `paper_repro/evidence/figure4/summarize_v20_haswell.py` để kiểm và gộp cả năm fold, bao gồm fold 0 đã lưu.
