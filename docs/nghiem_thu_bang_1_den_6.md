@@ -2084,3 +2084,33 @@ Cả ba sai lệch tuyệt đối đều dưới dung sai 0,1 đã nêu cho nghi
 **Phạm vi kết luận.** Đạt mức xấp xỉ định lượng cho hàng mô hình đầy đủ v2.0 dưới giao thức fork đã che. Fold, đặc trưng và scorer đúng phiên bản của lượt tác giả vẫn chưa được xác nhận. Log fork lịch sử ghi F1 0,59094 với đầu vào gốc. Chênh lệch 0,06491 so với lượt đã che gồm cả khác biệt giữa hai lần chạy. Đối chứng trực tiếp có giá trị tiếp theo là đo fork đầu vào gốc trên cùng năm fold cục bộ, ghép cùng ID, nhãn và mốc 650 rồi tính hiệu F1 và số dự đoán đổi đúng/sai từng fold. Mục đích là định lượng tác động gộp của che ma trận loại và tính lại GIP. Điểm từ lượt đầu vào gốc có nhãn test xuất hiện trong đặc trưng nút.
 
 Để chấm lại từ điểm đã lưu, dùng `.venv/Scripts/python -B paper_repro/evidence/figure4/score_v20_masked_fork.py`. Chạy `replay_v20_fork_anchor.py --fit-only --all-folds` để tiếp tục từ fold gần nhất có đủ điểm, chỉ số và trạng thái ngẫu nhiên. [Kết quả và số trúng từng loại](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-five-folds.json) · [Mã chấm](../paper_repro/evidence/figure4/score_v20_masked_fork.py) · [Mã chạy](../paper_repro/evidence/figure4/replay_v20_fork_anchor.py)
+
+### Hình 4a v2.0 · Đối chứng đầu vào gốc và đầu vào đã che trên cùng 1.340 cặp
+
+Giữ fork `07fd964`, K=7, seed 1, epoch 650, đúng ID và thứ tự fit/test trong từng fold. Chấm theo loại cuối CSV. Ở đầu vào gốc, ma trận loại có 1.498 cặp và nguồn GIP có 5.430 liên kết. Che đầu vào giữ 1.072 cặp có loại và 5.004 liên kết nguồn GIP trong mỗi fold. Can thiệp này đồng thời thay đặc trưng nút, đồ thị khởi tạo và các cặp dương/âm cho loss đối sánh liên view.
+
+Đo theo hai cách. Trước hết chạy mỗi cấu hình theo đúng chuỗi trạng thái ngẫu nhiên riêng của năm fold. Sau đó, ở fold có trạng thái đầu khác nhau, chạy thêm mô hình đầu vào gốc từ trạng thái Python, NumPy và PyTorch đã lưu ngay trước khi khởi tạo mô hình của lượt che. Fold 1 dùng chung seed và cùng đường khởi tạo nên tái sử dụng chính lượt gốc. Phép so thứ hai cố định cả khởi tạo từng fold; bên trong fold, việc đổi tập cặp âm của loss đối sánh vẫn tác động đến phép lấy mẫu. Mọi kết quả dùng trung bình đều qua năm fold và cùng scorer.
+
+| Fold | F1 gốc tuần tự | F1 gốc khởi tạo chung | F1 đã che | Hiệu F1 khi che ở khởi tạo chung | Số đổi dự đoán | Sai → đúng | Đúng → sai |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0,55860 | 0,55860 | 0,52660 | −0,03200 | 93 | 27 | 37 |
+| 2 | 0,56379 | 0,54900 | 0,51033 | −0,03867 | 71 | 21 | 28 |
+| 3 | 0,57381 | 0,56924 | 0,52614 | −0,04310 | 70 | 23 | 30 |
+| 4 | 0,59578 | 0,56424 | 0,54772 | −0,01651 | 85 | 31 | 31 |
+| 5 | 0,57334 | 0,58770 | 0,51938 | −0,06832 | 81 | 21 | 38 |
+| Trung bình F1 hoặc tổng số cặp | 0,57306 | 0,56576 | 0,52604 | −0,03972 | 400 | 123 | 164 |
+
+| Mốc so sánh | Top-1 P | Top-1 R | Top-1 F1 |
+|---|---:|---:|---:|
+| Hình 4a, v2.0 đầy đủ | 0,56420 | 0,63410 | 0,59700 |
+| Fork cục bộ, đầu vào gốc tuần tự | 0,54552 | 0,60382 | 0,57306 |
+| Fork cục bộ, đầu vào gốc khởi tạo chung với lượt che | 0,53209 | 0,60456 | 0,56576 |
+| Fork cục bộ, đã che | 0,50149 | 0,55316 | 0,52604 |
+
+**Kiểm theo ID.** Trong 1.340 cặp test phân biệt, giá trị tại vị trí của từng cặp trong đặc trưng nút ngay trước forward đầu khớp chính xác nhãn loại ở cả hai lượt đầu vào gốc và bằng 0 ở lượt đã che. Chấm lại riêng bốn cột điểm loại trên cùng ID khớp P/R/F1 của từng fold tới 10⁻¹⁴. Khi chạy tuần tự, che đầu vào đổi 402 dự đoán, 111 cặp chuyển sang đúng và 170 cặp chuyển sang sai, F1 giảm trung bình 0,04703. Giữa hai chuỗi tuần tự, trạng thái cuối của NumPy và Python khớp ở mọi fold, còn PyTorch khác ở mọi fold. Bốn lượt đối chứng bổ sung khôi phục trạng thái cuối fold trước của nhánh đã che.
+
+**Khi khởi tạo chung từng fold.** Số trúng giảm ròng 41 cặp (713 xuống 672). Số trúng của mã 1–4 lần lượt từ 224/92/187/210 thành 201/78/181/212 trên support 329/139/264/608. Riêng fold 4 cùng trúng 139/268 nhưng macro-recall giảm từ 0,61860 xuống 0,58024. F1 giảm ở cả năm fold. Chênh lệch này đo tác động gộp của thay ma trận loại và nguồn GIP trên phân hoạch cục bộ và một seed.
+
+**Diễn giải.** Đầu vào gốc tuần tự thấp hơn F1 Hình 4a 0,02394 và thấp hơn log fork lịch sử 0,01788. Đầu vào đã che thấp hơn hình 0,07096. Cả hai mức lệch đều dưới dung sai 0,1 của nghiên cứu, dù quy trình gốc đưa nhãn test vào đặc trưng. Độ gần con số công bố vì thế chưa xác nhận cách tác giả giữ kín nhãn hoặc chia fold. Đối chứng tiếp theo có thể giữ ma trận loại đã che, phục hồi riêng GIP gốc 5.430 liên kết và dùng đúng trạng thái khởi tạo từng fold ở trên. So nhánh đó với hai đầu mút sẽ tách được hai chênh lệch dọc theo trình tự can thiệp này.
+
+Từ thư mục gốc, dùng Python của dự án chạy `paper_repro/evidence/figure4/replay_v20_fork_anchor.py --all-folds`, sau đó thêm `--matched-starts` cho đối chứng. Chấm từ các tệp điểm bằng `paper_repro/evidence/figure4/score_v20_masked_fork.py --paired` và `--matched-starts`. [Số liệu chạy tuần tự](../paper_repro/evidence/figure4/fork-round2/fork-original-vs-masked-five-folds.json) · [Số liệu khởi tạo chung](../paper_repro/evidence/figure4/fork-round2/fork-matched-start-vs-masked-five-folds.json)
