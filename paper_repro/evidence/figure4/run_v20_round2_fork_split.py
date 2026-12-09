@@ -1,5 +1,6 @@
 """Round 2 on the first fork split, at epoch 650 and with validation-only selection."""
 import argparse
+import hashlib
 import json
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -11,7 +12,64 @@ from threadpoolctl import threadpool_info
 from compare_v20_fork_round2 import OUT, HISTORY, prf, trainer
 
 
-def run(seed):
+def run_scalar_target(data, fold, cfg, scalar, log):
+    """Change only the tensor used as the type-loss target, after constructing the fit graph."""
+    train = tuple(fold["train"].T)
+    multi = np.zeros_like(data["Y"])
+    multi[train] = data["Y"][train]
+    single = np.zeros_like(multi)
+    single[train] = np.eye(4, dtype=multi.dtype)[scalar[train]-1]
+    assert np.all(single <= multi) and np.array_equal(single.any(2),multi.any(2))
+    as_tensor = torch.tensor
+    forward = trainer.DHGCMDA.forward
+    audit = {}
+
+    class AtFirstForward(Exception):
+        pass
+
+    def execute(probe):
+        weights, targets, initial = [], [], {}
+        def tensor(a, *args, **kwargs):
+            if isinstance(a,np.ndarray) and a.shape == multi.shape:
+                np.testing.assert_array_equal(a, multi)
+                a = multi if probe else single
+                targets.append(a[train].sum(0).astype(int).tolist())
+            if isinstance(a,np.ndarray) and a.shape == (4,) and kwargs.get("dtype") == torch.float32:
+                weights.append(a.astype(np.float32).tolist())
+            return as_tensor(a, *args, **kwargs)
+
+        def first(model,x,g,edges):
+            for group, tensors in (("features",x),("graphs",g),("edges",edges),("parameters",model.state_dict())):
+                h = hashlib.sha256()
+                for t in tensors.values():
+                    h.update(t.detach().contiguous().numpy().tobytes())
+                initial[group] = h.hexdigest()
+            initial["torch_rng"] = hashlib.sha256(torch.get_rng_state().numpy().tobytes()).hexdigest()
+            assert len(weights) == len(targets) == 1
+            if probe:
+                audit.update(initial=initial, weights=weights[0], multilabel_counts=targets[0])
+                raise AtFirstForward
+            assert initial == audit["initial"] and weights[0] == audit["weights"]
+            audit.update(scalar_counts=targets[0],
+                         changed_fit_pairs=int((multi[train].sum(1)>1).sum()))
+            return forward(model,x,g,edges)
+
+        def observe(model,x,g,edges):
+            return forward(model,x,g,edges) if initial else first(model,x,g,edges)
+
+        trainer.seed_all(cfg.seed)
+        with patch.object(torch,"tensor",tensor), patch.object(trainer.DHGCMDA,"forward",observe):
+            return trainer.run_fold(data,fold,cfg,torch.device("cpu"),log)
+
+    try:
+        execute(True)
+    except AtFirstForward:
+        pass
+    result = execute(False)
+    return result, audit
+
+
+def run(seed, scalar_fit=False):
     anchor = OUT.parent / "v20-direct-hgt/haswell-none.json"
     cfg = SimpleNamespace(**json.loads(anchor.read_bytes())["args"])
     libs = [lib for lib in threadpool_info() if lib["internal_api"] == "openblas"]
@@ -21,6 +79,8 @@ def run(seed):
     patience = cfg.patience
     cfg.seed = seed
     filename = "round2-fork-split" if seed == 1234 else f"round2-fork-split-seed{seed}"
+    if scalar_fit:
+        filename += "-scalar-fit"
     cfg.patience = cfg.epochs // cfg.eval_every + 1  # Continue training past the ordinary stopping time.
     torch.set_num_threads(cfg.threads)
     trainer.seed_all(cfg.seed)
@@ -76,8 +136,14 @@ def run(seed):
             np.testing.assert_array_equal(p,test_scores[-1])
         return metrics
 
+    audit = None
+    def log(msg):
+        print(msg,flush=True)
     with patch.object(trainer.DHGCMDA,"forward",capture), patch.object(trainer,"top1",record):
-        result = trainer.run_fold(data,fold,cfg,torch.device("cpu"),lambda msg: print(msg,flush=True))
+        if scalar_fit:
+            result, audit = run_scalar_target(data,fold,cfg,scalar,log)
+        else:
+            result = trainer.run_fold(data,fold,cfg,torch.device("cpu"),log)
     assert len(curve) == 65 and len(test_scores) == len(val_scores) == 66 and guard
     global_best = int(np.argmax(curve))
     assert result["best_epoch"] == (global_best+1)*cfg.eval_every
@@ -95,6 +161,8 @@ def run(seed):
     np.savez_compressed(OUT/f"{filename}.npz", **raw)
     report = {"seed":cfg.seed, "kernel":"Haswell", "epochs":epochs, "val_best_before_stop":curve[selected],
               "val_at_650":curve[fixed], "reserve_support":data["Y"][tuple(val.T)].sum(0).astype(int).tolist()}
+    if audit is not None:
+        report["fit_target_check"] = audit
     with np.load(OUT/"joined-fold1.npz") as ds:
         scalar_truth = np.eye(4,dtype=bool)[ds["scalar_code"]-1]
         multi = ds["all_types"]
@@ -107,7 +175,35 @@ def run(seed):
     print(json.dumps(report,indent=2))
 
 
+def compare_targets(seed):
+    base = "round2-fork-split" if seed == 1234 else f"round2-fork-split-seed{seed}"
+    path = OUT/f"{base}-scalar-fit.json"
+    report = json.loads(path.read_bytes())
+    paired = {}
+    with (np.load(OUT/f"{base}.npz") as multi, np.load(OUT/f"{base}-scalar-fit.npz") as scalar,
+          np.load(OUT/"joined-fold1.npz") as joined):
+        for split in ("fit","val","test"):
+            np.testing.assert_array_equal(multi[split],scalar[split])
+        np.testing.assert_array_equal(scalar["test"], joined["ids_zero_based"])
+        truth = joined["scalar_code"]
+        for phase in ("fixed","selected"):
+            old, new = (z[phase].argmax(1)+1 for z in (multi,scalar))
+            gains = (new==truth) & (old!=truth)
+            losses = (new!=truth) & (old==truth)
+            paired[phase] = {
+                "changed_top1": int((new!=old).sum()), "gained_hits": int(gains.sum()), "lost_hits": int(losses.sum()),
+                "multilabel_fit_hits_by_class": np.bincount(truth[old==truth],minlength=5)[1:].tolist(),
+                "scalar_fit_hits_by_class": np.bincount(truth[new==truth],minlength=5)[1:].tolist(),
+            }
+    report["paired_test"] = paired
+    path.write_bytes((json.dumps(report,indent=2)+"\n").encode())
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, choices=(1234, 1), default=1234)
-    run(parser.parse_args().seed)
+    parser.add_argument("--scalar-fit", action="store_true", help="Use the last CSV type at fit, keeping multilabel weights.")
+    args = parser.parse_args()
+    run(args.seed, args.scalar_fit)
+    if args.scalar_fit:
+        compare_targets(args.seed)

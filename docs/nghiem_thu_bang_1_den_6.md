@@ -2018,3 +2018,23 @@ Trước khi đọc điểm test, thêm một lượt trên chính phân hoạch
 **Quyết định.** Trên fold đầu, đồng nhất tập fit dương và epoch chấm thu hẹp một phần khoảng cách, song fork đã che vẫn cao hơn trong cả ba cách chấm tại epoch 650 ở cả hai seed. Chưa thể quy phần còn lại cho kiến trúc. Đối chứng tiếp theo có thể giữ split, đồ thị, GIP, seed 1 và epoch 650 của round 2, chỉ thay cách mã hóa loại trong 1.072 cặp fit sang loại cuối CSV. Phải ghi riêng việc trọng số lớp của round 2 được tính lại nếu thay số nhãn, hoặc giữ trọng số cũ để cô lập riêng tác động thay nhãn mục tiêu. Nên kiểm yếu tố này trước khi thay thêm nguồn GIP hoặc mở rộng năm fold.
 
 Từ gốc repo, đặt `OPENBLAS_CORETYPE=Haswell` và `OPENBLAS_NUM_THREADS=1` trước khi gọi Python của dự án. Chạy `paper_repro/evidence/figure4/run_v20_round2_fork_split.py` cho phép so chính hoặc thêm `--seed 1` cho đối chứng. Các tệp NPZ cùng tên với JSON chứa ID fit/validation/test, xác suất validation và xác suất test ở hai checkpoint đã quy định.
+
+### Hình 4a v2.0 · Chỉ đổi nhãn huấn luyện của round 2 trên fold đầu fork
+
+Giữ cấu hình round 2 Haswell, seed 1, cùng 1.072 cặp fit, 158 cặp validation và 268 cặp test. Mốc chính vẫn là epoch 650. Thay tensor nhãn dùng trong loss phân loại của 1.072 cặp fit bằng one-hot của loại cuối CSV. Tensor đa nhãn gốc tiếp tục được dùng để tính trọng số lớp; nhãn validation và test giữ nguyên. So với lượt round 2 đa nhãn cùng seed, cùng phân hoạch đã lưu.
+
+Trong phần fit, 960 cặp có một loại, 96 cặp có hai và 16 cặp có ba. Can thiệp thay mục tiêu của 112 cặp, bỏ 128 nhãn dương phụ. Số nhãn loại 1–4 lần lượt từ 318/135/256/491 thành 264/108/209/491. Kiểm ngay trước forward đầu xác nhận cùng trọng số lớp (0,76287 / 1,79530 / 0,94733 / 0,49450), cùng hash đặc trưng, bốn ma trận lan truyền, các cạnh HGT, tham số ban đầu và trạng thái RNG PyTorch giữa đối chứng đa nhãn và lượt scalar. Cả hai dùng cùng quy tắc cập nhật đồ thị sau đó. Round 2 cộng các hạng loss loại trong từng cặp rồi lấy trung bình theo cặp. Bỏ nhãn phụ do đó thay cả thông tin mục tiêu và tổng đóng góp loss của cặp đa nhãn, ngay cả khi giữ nguyên trọng số lớp.
+
+| Huấn luyện, seed 1, epoch 650 | F1 theo loại cuối CSV | F1 khi giữ mọi loại thật | F1 trên 233 cặp đơn nhãn |
+|---|---:|---:|---:|
+| Round 2, đa nhãn | 0,45077 | 0,45771 | 0,48052 |
+| Round 2, loại cuối CSV, cùng trọng số lớp | 0,46334 | 0,47090 | 0,49228 |
+| Fork đã che | 0,52660 | 0,53666 | 0,55854 |
+
+**Kết quả tại mốc đã chốt.** Đổi mục tiêu làm F1 scalar tăng 0,01258 và thu hẹp khoảng cách tới fork đã che từ 0,07584 xuống 0,06326. Precision tăng từ 0,42537 lên 0,45149, macro-recall giảm từ 0,47938 xuống 0,47583. Trong 268 ID, 76 đổi dự đoán, 31 từ sai thành đúng và 24 từ đúng thành sai theo loại cuối CSV. Số trúng của mã 1–4 từ 43/16/28/27 thành 39/12/33/37. Fork đã che trúng 41/14/43/38; phần thiếu lớn nhất của lượt scalar còn ở mã 3 (33 so với 43 trên 55 cặp).
+
+**Checkpoint validation.** Quy tắc gốc chọn epoch 90 cho nhãn scalar, epoch 110 cho đa nhãn. F1 test scalar tại hai checkpoint riêng lần lượt là 0,44077 và 0,36598. Chênh lệch 0,07480 ở đây bao gồm cả thay đổi thời điểm chọn checkpoint. Phép so chính vẫn dùng epoch 650 chung. Đã tính lại độc lập các đường F1 validation từ xác suất trên 158 ID, kiểm hai epoch được chọn và chấm lại ba cách đọc nhãn test bằng scikit-learn.
+
+**Quyết định.** Trên fold này, cách mã hóa nhãn huấn luyện giải thích được một phần chênh lệch với fork đã che. Mức tăng F1 xuất hiện cùng sự đánh đổi recall giữa các lớp; chưa đủ bằng chứng để suy rộng sang các fold khác hoặc kết luận đã tái hiện Hình 4a. Đối chứng tiếp theo là giữ nhãn scalar, trọng số lớp, split, seed 1 và epoch 650 vừa kiểm, chỉ thay nguồn GIP miRNA từ 1.072 cặp fit sang đúng 5.004 liên kết của fork đã che. Kiểm lại ma trận GIP và việc loại các ID test khỏi nguồn trước khi chạy.
+
+Từ gốc repo, dùng môi trường và cờ của lượt trước, thêm `--seed 1 --scalar-fit` khi chạy `paper_repro/evidence/figure4/run_v20_round2_fork_split.py`. [Kết quả ghép và trọng số thực tế](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit.json) · [Xác suất và ID](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit.npz)
