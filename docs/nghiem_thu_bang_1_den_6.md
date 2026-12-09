@@ -2038,3 +2038,24 @@ Trong phần fit, 960 cặp có một loại, 96 cặp có hai và 16 cặp có 
 **Quyết định.** Trên fold này, cách mã hóa nhãn huấn luyện giải thích được một phần chênh lệch với fork đã che. Mức tăng F1 xuất hiện cùng sự đánh đổi recall giữa các lớp; chưa đủ bằng chứng để suy rộng sang các fold khác hoặc kết luận đã tái hiện Hình 4a. Đối chứng tiếp theo là giữ nhãn scalar, trọng số lớp, split, seed 1 và epoch 650 vừa kiểm, chỉ thay nguồn GIP miRNA từ 1.072 cặp fit sang đúng 5.004 liên kết của fork đã che. Kiểm lại ma trận GIP và việc loại các ID test khỏi nguồn trước khi chạy.
 
 Từ gốc repo, dùng môi trường và cờ của lượt trước, thêm `--seed 1 --scalar-fit` khi chạy `paper_repro/evidence/figure4/run_v20_round2_fork_split.py`. [Kết quả ghép và trọng số thực tế](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit.json) · [Xác suất và ID](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit.npz)
+
+### Hình 4a v2.0 · Tách nguồn liên kết và cách tính GIP miRNA trên fold 1
+
+Giữ seed 1, epoch 650, mục tiêu loại cuối CSV và trọng số lớp của round 2. Lấy GIP ngay tại forward đầu của fork đã che, dựng lại tập nguồn từ CSV ở commit `07fd964` và tính lại kernel bằng khoảng cách Euclid bình phương. Cả mặt nạ và kernel float32 khớp từng phần tử. Trong 5.430 liên kết ban đầu, 426 liên kết bị che gồm 268 test và 158 validation. Còn 1.072 liên kết fit đã có loại và 3.932 liên kết chỉ biết tồn tại. Trong 10.720 cặp dùng làm mẫu âm cho loss tồn tại của round 2, có 219 cặp thuộc 3.932 liên kết này. Hai lượt mới dùng cùng mẫu âm với lượt trước.
+
+Trên cùng 1.072 liên kết, cách tính GIP của fork và round 2 lệch tối đa 2,98 × 10⁻⁸ nhưng làm đổi 2.101 phần tử của ma trận lan truyền KNN đầu tiên cho view m1. Vì vậy chạy thêm đối chứng 1.072 liên kết theo phép tính float64 của fork, ép float32 khi đưa vào mô hình. Trước forward, đã kiểm ba view còn lại cùng đồ thị tương ứng, cạnh HGT, trọng số lớp, nhãn huấn luyện, tham số khởi tạo và trạng thái RNG.
+
+| Lượt chạy ở epoch 650 | F1 loại cuối CSV | F1 giữ mọi loại thật | F1 trên 233 cặp đơn nhãn | Trúng từng mã 1/2/3/4 |
+|---|---:|---:|---:|---|
+| Round 2, GIP 1.072 liên kết, cách tính round 2 | 0,46334 | 0,47090 | 0,49228 | 39/12/33/37 |
+| Round 2, GIP 1.072 liên kết, cách tính fork | 0,46291 | 0,46469 | 0,48341 | 42/14/23/43 |
+| Round 2, GIP 5.004 liên kết, cách tính fork | 0,46546 | 0,47027 | 0,48559 | 38/13/23/51 |
+| Fork đã che, GIP 5.004 liên kết | 0,52660 | 0,53666 | 0,55854 | 41/14/43/38 |
+
+**So nguồn tại cùng cách tính.** Thêm 3.932 liên kết làm F1 scalar tăng 0,00255 tại mốc chính. Trong 268 cặp test, 50 cặp đổi dự đoán, 21 cặp từ sai thành đúng và 18 cặp từ đúng thành sai. Mã 3 vẫn trúng 23/55 ở cả hai lượt. Nếu so trực tiếp với round 2 ban đầu thì thay cả nguồn và cách tính cho chênh lệch +0,00212. So với fork đã che, khoảng cách F1 còn 0,06114 ngay cả khi dùng đúng ma trận GIP. Riêng thay cách tính trên 1.072 liên kết làm đổi 70 dự đoán dù F1 scalar chỉ giảm 0,00043.
+
+Quy tắc validation chọn epoch 90/180/90 cho ba lượt round 2 theo thứ tự bảng; F1 test scalar tại ba checkpoint là 0,44077/0,41636/0,42332. Đã chấm độc lập 65 điểm validation của từng lượt và cả hai checkpoint test từ xác suất lưu theo ID. Các chênh lệch trên chỉ đo ở một fold và một seed.
+
+**Quyết định.** Bước tiếp theo là đo fork đã che ở bốn fold còn lại của cùng phân hoạch, giữ K=7, seed và quy trình khởi tạo của lượt fork gốc, epoch 650, thứ tự fold và cách chấm đã khóa. Báo từng fold và trung bình năm fold để đối chiếu với F1 0,5970 trong Hình 4a; ghi rõ năm fold fork phủ 1.340 ID khác nhau và cùng để riêng 158 ID. Kết quả đó sẽ cho biết khoảng cách tới hình công bố trên phân hoạch này trước khi cân nhắc thêm đối chứng round 2.
+
+Tái chạy bằng `replay_v20_fork_anchor.py --fit-only --capture-gip`, sau đó dùng `run_v20_round2_fork_split.py --seed 1 --scalar-fit` với từng cờ `--fit-gip-f64` và `--fork-gip` trong môi trường Haswell một luồng đã ghi ở trên. [GIP và mặt nạ](../paper_repro/evidence/figure4/fork-round2/fork-fit-gip.npz) · [Đối chứng 1.072](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit-fit-gip-f64.json) · [Nguồn 5.004](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit-fork-gip.json)

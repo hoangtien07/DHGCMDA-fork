@@ -15,7 +15,7 @@ OUT = Path(__file__).resolve().parent / "fork-round2"
 SOURCE = "07fd9648d4e1bd3ef454322de09b02c0087e0e6b"
 
 
-def capture(fit_only):
+def capture(fit_only, capture_gip=False):
     sys.path.insert(0, str(Path.cwd()))
     import main_experiments_hetero1 as fork
     import numpy as np
@@ -80,6 +80,10 @@ def capture(fit_only):
             adjacency[i,j] = True
             np.testing.assert_array_equal(adjacency, scalar > 0)
             hook.remove()
+            if capture_gip:
+                np.savez_compressed(OUT/"fork-fit-gip.npz", source=background.astype(bool),
+                                    gip=data[9].cpu().numpy())
+                raise FoldComplete
         hook = model.register_forward_pre_hook(first_input)
         y, zero, p, pzero = original_train(model, data, opt, args)
         saved.update(test=test, fit=data[2][0].cpu().numpy(), labels=y.cpu().numpy(), scores=p.cpu().numpy())
@@ -112,8 +116,13 @@ if __name__ == "__main__":
     fit_only = "--fit-only" in sys.argv
     if fit_only:
         sys.argv.remove("--fit-only")
+    capture_gip = "--capture-gip" in sys.argv
+    if capture_gip:
+        sys.argv.remove("--capture-gip")
+        if not fit_only:
+            raise SystemExit("--capture-gip requires --fit-only")
     if sys.argv[1:]:
-        capture(fit_only)
+        capture(fit_only, capture_gip)
     else:
         archive = subprocess.check_output(["git", "archive", "--format=zip", SOURCE,
                                            "*.py", "v2.0_495m383D"], cwd=ROOT)
@@ -121,6 +130,6 @@ if __name__ == "__main__":
             with zipfile.ZipFile(io.BytesIO(archive)) as z:
                 z.extractall(tmp)
             subprocess.run([sys.executable, "-B", "-u", __file__, "--device", "cpu", "--seed", "1", "--K_neigs", "7",
-                            *(["--fit-only"] if fit_only else [])],
+                            *(["--fit-only"] if fit_only else []), *(["--capture-gip"] if capture_gip else [])],
                            cwd=tmp, env=dict(os.environ, PYTHONIOENCODING="utf-8", DHGCMDA_N_THREADS="14"),
                            check=True)
