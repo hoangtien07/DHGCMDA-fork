@@ -1,0 +1,171 @@
+{
+  "fold": 0,
+  "seed": 1234,
+  "train_runtime": "Haswell",
+  "intervention_epoch": 5,
+  "validation_epochs": [
+    10,
+    20,
+    30,
+    40,
+    50
+  ],
+  "nodes": {
+    "miRNA": {
+      "changed_neighbor_sets": 0,
+      "graph_sha256": {
+        "Haswell-Haswell": "aba6f8160cb73212e379424241b0bb4dbc73c8dcd78b645871950aca7d0ba3c6",
+        "Haswell-Prescott": "f4c088da2511081543dc5ceeb39cfb7aa2a6466f96bf89f96b761d59b03dcca7",
+        "Prescott-Haswell": "aba6f8160cb73212e379424241b0bb4dbc73c8dcd78b645871950aca7d0ba3c6",
+        "Prescott-Prescott": "f4c088da2511081543dc5ceeb39cfb7aa2a6466f96bf89f96b761d59b03dcca7"
+      },
+      "fixed_ids": {
+        "Haswell": {
+          "different_cells": 1825,
+          "max_abs": 3.725290298461914e-08
+        },
+        "Prescott": {
+          "different_cells": 1825,
+          "max_abs": 3.725290298461914e-08
+        }
+      },
+      "fixed_arithmetic": {
+        "Haswell": {
+          "different_cells": 0,
+          "max_abs": 0.0
+        },
+        "Prescott": {
+          "different_cells": 0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "disease": {
+      "changed_neighbor_sets": 0,
+      "graph_sha256": {
+        "Haswell-Haswell": "d229cab3fb579b5dc6879dfdb564ac5afd08f32b28e733b8dc5ce0d31a4e4ca3",
+        "Haswell-Prescott": "08e860be5ef8f37288c35434f3bf0fc5226495c76bc61e8f9773b2d2b40f1f42",
+        "Prescott-Haswell": "d229cab3fb579b5dc6879dfdb564ac5afd08f32b28e733b8dc5ce0d31a4e4ca3",
+        "Prescott-Prescott": "08e860be5ef8f37288c35434f3bf0fc5226495c76bc61e8f9773b2d2b40f1f42"
+      },
+      "fixed_ids": {
+        "Haswell": {
+          "different_cells": 1240,
+          "max_abs": 2.2351741790771484e-08
+        },
+        "Prescott": {
+          "different_cells": 1240,
+          "max_abs": 2.2351741790771484e-08
+        }
+      },
+      "fixed_arithmetic": {
+        "Haswell": {
+          "different_cells": 0,
+          "max_abs": 0.0
+        },
+        "Prescott": {
+          "different_cells": 0,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  "validation": {
+    "Haswell-Haswell": {
+      "graph_source": "Haswell-Haswell",
+      "f1": [
+        0.32954545454545453,
+        0.32954545454545453,
+        0.2556578858591408,
+        0.32487168816756834,
+        0.35219015026216705
+      ],
+      "changed_calls_vs_native": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "max_probability_delta_vs_native": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Haswell-Prescott": {
+      "graph_source": "Haswell-Prescott",
+      "f1": [
+        0.32954545454545453,
+        0.32954545454545453,
+        0.25367811994538897,
+        0.3310851390675777,
+        0.3554821949719282
+      ],
+      "changed_calls_vs_native": [
+        0,
+        0,
+        6,
+        7,
+        9
+      ],
+      "max_probability_delta_vs_native": [
+        2.6285648345947266e-05,
+        0.0018395185470581055,
+        0.0031585395336151123,
+        0.007009327411651611,
+        0.009709864854812622
+      ]
+    },
+    "Prescott-Haswell": {
+      "graph_source": "Haswell-Haswell",
+      "f1": [
+        0.32954545454545453,
+        0.32954545454545453,
+        0.2556578858591408,
+        0.32487168816756834,
+        0.35219015026216705
+      ],
+      "changed_calls_vs_native": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "max_probability_delta_vs_native": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Prescott-Prescott": {
+      "graph_source": "Haswell-Prescott",
+      "f1": [
+        0.32954545454545453,
+        0.32954545454545453,
+        0.25367811994538897,
+        0.3310851390675777,
+        0.3554821949719282
+      ],
+      "changed_calls_vs_native": [
+        0,
+        0,
+        6,
+        7,
+        9
+      ],
+      "max_probability_delta_vs_native": [
+        2.6285648345947266e-05,
+        0.0018395185470581055,
+        0.0031585395336151123,
+        0.007009327411651611,
+        0.009709864854812622
+      ]
+    }
+  }
+}

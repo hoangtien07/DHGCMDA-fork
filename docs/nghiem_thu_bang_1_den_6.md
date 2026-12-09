@@ -1905,3 +1905,30 @@ Cả hai cấu hình Haswell đều trúng 119/300 ID test. Số trúng theo b�
 **Quyết định.** Đã xác định một nguyên nhân đủ để đổi dấu hiệu ứng bỏ HGT trên fold 0 của triển khai cục bộ. Loss đầu tiên đã khác trước khi có validation; quy tắc dừng sớm phản ánh hai quỹ đạo học khác nhau. Haswell thu hẹp đáng kể sai số khởi tạo trên nhiều fold, nhưng vẫn chọn checkpoint khác lịch sử và cho hiệu F1 một fold nhỏ hơn về độ lớn. Còn thiếu bằng chứng để xác định môi trường lịch sử hoặc suy ra hiệu ứng trung bình của tác giả. Đối chứng tiếp theo có thể giữ cố định danh sách ID láng giềng tại lần cập nhật epoch 5 rồi đổi riêng phép tính ma trận lan truyền để phân biệt tác động của chọn cạnh và làm tròn số.
 
 Để chạy lại từ gốc repo, dùng Python trong môi trường dự án. Chạy `check_v20_checkpoint_path.py` hai lần trong tiến trình mới với `OPENBLAS_NUM_THREADS=1` và lần lượt `OPENBLAS_CORETYPE=Prescott`, `OPENBLAS_CORETYPE=Haswell`. Chạy `check_v20_blas_graph.py` để đổi chéo trong bốn tiến trình độc lập. Hai lượt dài dùng `faithful_repro/code/faithful_round2.py --data_dir faithful_repro/data --threads 1 --only_fold 0` dưới Haswell, thêm `--ablation none` hoặc `--ablation no_hgt` và chọn đường dẫn JSON bằng `--out`.
+
+### Hình 4a v2.0 · Giữ nguyên ID láng giềng ở lần cập nhật epoch 5
+
+Dùng mô hình đầy đủ, fold 0, seed 1234. Chọn khởi tạo Haswell vì lượt trước đã lưu cả hash đầu vào lần dựng lại đồ thị và quỹ đạo validation đến epoch 50. Lấy hai ma trận đặc trưng mà trainer thực sự dùng ở epoch 5. Cho Prescott và Haswell chọn 14 ID cho mỗi siêu cạnh, gồm cả nút trung tâm. Với từng danh sách ID, dùng lại hàm round 2 để tính ma trận lan truyền bằng từng nhân BLAS. Hash của đầu vào và của hai ma trận đầu ra chạy theo cách gốc của từng nhân đều khớp lượt kiểm trước.
+
+| Phía đồ thị | Số hàng đổi tập 14 ID | Số ô ma trận lan truyền khác khi giữ ID và đổi nhân BLAS | Sai lệch tuyệt đối lớn nhất |
+|---|---:|---:|---:|
+| miRNA | 0/495 | 1.825/245.025 | 3,73 × 10⁻⁸ |
+| Bệnh | 0/383 | 1.240/146.689 | 2,24 × 10⁻⁸ |
+
+Kiểm độc lập từng ô bằng số siêu cạnh chứa đồng thời hai nút, chia cho 14 lần căn bậc hai tích bậc hai nút. Cả bốn cách kết hợp đều nằm trong dung sai tương đối 2 × 10⁻⁶ và tuyệt đối 10⁻¹⁰ với kết quả tham chiếu. Ở lần cập nhật này, sai khác giữa hai nhân xuất hiện khi tính số thực trên cùng incidence. Kết quả ở thời điểm khởi tạo trước huấn luyện khác ở chỗ có chín hàng đổi cả tập láng giềng.
+
+**Ảnh hưởng đến dự đoán.** Cấp hai bộ ma trận khác nhau vào đúng epoch 5 của hai lượt huấn luyện. Cả hai lượt dùng Haswell cho mọi bước còn lại, kể cả dựng lại đồ thị từ epoch 10; giữ nguyên seed, split và cấu hình. Bốn tổ hợp chọn ID × tính ma trận chỉ tạo hai bộ ma trận phân biệt từng byte, nên chạy tiếp hai quỹ đạo. Đối chứng Haswell khớp cả năm điểm validation của lượt đã lưu trước đó.
+
+| Epoch | F1 validation, ma trận Haswell | F1 validation, ma trận Prescott | Cặp đổi Top-1 / 120 |
+|---:|---:|---:|---:|
+| 10 | 0,32955 | 0,32955 | 0 |
+| 20 | 0,32955 | 0,32955 | 0 |
+| 30 | 0,25566 | 0,25368 | 6 |
+| 40 | 0,32487 | 0,33109 | 7 |
+| 50 | 0,35219 | 0,35548 | 9 |
+
+Ở epoch 10, sai lệch xác suất loại lớn nhất đã là 0,0000263 dù toàn bộ Top-1 còn giống nhau. Đến epoch 50 giá trị này là 0,00971. Hai lượt đều đoán trúng 45/120 cặp ở epoch 50, nhưng phân bố số trúng theo loại khác nhau nên F1 lệch 0,00329. Kiểm riêng tệp xác suất đã lưu theo ID, nhãn và số trúng mỗi loại khôi phục cả năm điểm của từng quỹ đạo. [Số liệu và hash](../paper_repro/evidence/figure4/v20-direct-hgt/refresh-neighbors.json) · [ID láng giềng và dự đoán validation](../paper_repro/evidence/figure4/v20-direct-hgt/refresh-neighbors.npz) · [Mã chạy](../paper_repro/evidence/figure4/check_v20_refresh_neighbors.py)
+
+**Quyết định.** Trên fold 0 của mô hình đầy đủ, riêng phép tính số thực tại một lần dựng lại đồ thị đã đủ để thay đổi dự đoán ở các epoch sau. Phép thử dừng ở validation epoch 50 nên chưa xác định tác động riêng của lần cập nhật này lên checkpoint cuối hoặc hiệu F1 test khi bỏ HGT. Ưu tiên tiếp theo là định lượng độ ổn định của hiệu ứng bỏ HGT trên cả năm fold v2.0 với cùng quy tắc chọn checkpoint và môi trường tính toán đã khóa. Việc tiếp tục tìm nhân BLAS theo độ gần số công bố sẽ không phân biệt được môi trường của tác giả.
+
+Chạy từ gốc repo bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/check_v20_refresh_neighbors.py`.
