@@ -2059,3 +2059,28 @@ Quy tắc validation chọn epoch 90/180/90 cho ba lượt round 2 theo thứ t�
 **Quyết định.** Bước tiếp theo là đo fork đã che ở bốn fold còn lại của cùng phân hoạch, giữ K=7, seed và quy trình khởi tạo của lượt fork gốc, epoch 650, thứ tự fold và cách chấm đã khóa. Báo từng fold và trung bình năm fold để đối chiếu với F1 0,5970 trong Hình 4a; ghi rõ năm fold fork phủ 1.340 ID khác nhau và cùng để riêng 158 ID. Kết quả đó sẽ cho biết khoảng cách tới hình công bố trên phân hoạch này trước khi cân nhắc thêm đối chứng round 2.
 
 Tái chạy bằng `replay_v20_fork_anchor.py --fit-only --capture-gip`, sau đó dùng `run_v20_round2_fork_split.py --seed 1 --scalar-fit` với từng cờ `--fit-gip-f64` và `--fork-gip` trong môi trường Haswell một luồng đã ghi ở trên. [GIP và mặt nạ](../paper_repro/evidence/figure4/fork-round2/fork-fit-gip.npz) · [Đối chứng 1.072](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit-fit-gip-f64.json) · [Nguồn 5.004](../paper_repro/evidence/figure4/fork-round2/round2-fork-split-seed1-scalar-fit-fork-gip.json)
+
+### Hình 4a v2.0 · Đo mô hình đầy đủ của fork sau khi che, trên cả năm fold
+
+Phép đo chính dùng fork `07fd964`, K=7, seed 1, bốn attention head, 14 luồng CPU và epoch 650 đã chốt. Hàm chính khởi tạo mô hình mới cho mỗi fold, dùng tiếp trạng thái ngẫu nhiên từ fold trước. Lần chạy liên tục tái tạo đúng fold 1 cũ, hoàn tất fold 2 rồi dừng đầu fold 3 do lỗi truy cập bộ nhớ ở `c10.dll`. Windows ghi nhận thiếu bộ nhớ ảo cùng thời điểm. Khi phục hồi, mỗi fold chạy trong một tiến trình riêng, lưu trạng thái Python, NumPy và PyTorch ngay sau chấm điểm rồi khôi phục trước khi dựng mô hình fold kế tiếp. Toàn bộ ma trận điểm 268 × 5, ID, nhãn và P/R/F1 của cả hai fold đầu khớp từng phần tử với lần chạy liên tục. Các thành phần loss epoch đầu của fold 3 khớp log trước sự cố tới bốn chữ số thập phân.
+
+Năm tập test cùng kích thước 268 và rời nhau. Dựng lại thứ tự shuffle bằng seed 1 khớp cả năm danh sách test. Loader chia 1.498 cặp có loại thành các khối 149, lấy 9 khối đầu (1.341 cặp) rồi dùng 5 × 268 cặp để chạy CV. Trong 158 ID nằm ngoài CV, 149 thuộc tập test độc lập do loader định nghĩa, 8 dư ở lần chia đầu và 1 dư ở lần chia sau. Tổng support của loại 1/2/3/4 trên 1.340 ID test là 329/139/264/608.
+
+Mỗi fold dùng 1.072 cặp có loại để fit. Mặt nạ tác động lên ma trận loại dùng trong đặc trưng và cạnh HGT, đồng thời loại các liên kết có loại ngoài fit khỏi nguồn GIP miRNA. GIP giữ 5.004 liên kết gồm 1.072 liên kết fit và 3.932 liên kết nền. Các view tương đồng lưu sẵn khác và trọng số lớp dùng quy tắc của fork. Đại lượng chính là trung bình đều P/R/F1 của năm fold. Trong mỗi fold, P là tỷ lệ trúng loại cuối CSV, R là trung bình recall của bốn loại và F1 là trung bình điều hòa của P và R.
+
+| Fold | Số trúng / test | Top-1 P | Top-1 R | Top-1 F1 |
+|---|---:|---:|---:|---:|
+| 1 | 136 / 268 | 0,50746 | 0,54725 | 0,52660 |
+| 2 | 130 / 268 | 0,48507 | 0,53836 | 0,51033 |
+| 3 | 135 / 268 | 0,50373 | 0,55063 | 0,52614 |
+| 4 | 139 / 268 | 0,51866 | 0,58024 | 0,54772 |
+| 5 | 132 / 268 | 0,49254 | 0,54932 | 0,51938 |
+| Trung bình đều | 672 / 1.340 | 0,50149 | 0,55316 | 0,52604 |
+| Hình 4a, mô hình đầy đủ | | 0,56420 | 0,63410 | 0,59700 |
+| Chênh lệch trung bình so với hình | | −0,06271 | −0,08094 | −0,07096 |
+
+Cả ba sai lệch tuyệt đối đều dưới dung sai 0,1 đã nêu cho nghiên cứu. F1 của fold đầu cao hơn trung bình năm fold 0,00057. Scorer độc lập dựng ma trận nhầm lẫn từ bốn cột điểm loại, xác nhận không có ID test trùng và khôi phục cả 15 chỉ số mà fork trả về trong sai số số học 10⁻¹⁴. Trong 608 mẫu của mã 4, chỉ 212 mẫu được đoán đúng. Số tương ứng cho ba mã còn lại là 201/329, 78/139 và 181/264. Hình 4a thiếu số trúng và support theo loại để quy chênh lệch với bài cho riêng một mã.
+
+**Phạm vi kết luận.** Đạt mức xấp xỉ định lượng cho hàng mô hình đầy đủ v2.0 dưới giao thức fork đã che. Fold, đặc trưng và scorer đúng phiên bản của lượt tác giả vẫn chưa được xác nhận. Log fork lịch sử ghi F1 0,59094 với đầu vào gốc. Chênh lệch 0,06491 so với lượt đã che gồm cả khác biệt giữa hai lần chạy. Đối chứng trực tiếp có giá trị tiếp theo là đo fork đầu vào gốc trên cùng năm fold cục bộ, ghép cùng ID, nhãn và mốc 650 rồi tính hiệu F1 và số dự đoán đổi đúng/sai từng fold. Mục đích là định lượng tác động gộp của che ma trận loại và tính lại GIP. Điểm từ lượt đầu vào gốc có nhãn test xuất hiện trong đặc trưng nút.
+
+Để chấm lại từ điểm đã lưu, dùng `.venv/Scripts/python -B paper_repro/evidence/figure4/score_v20_masked_fork.py`. Chạy `replay_v20_fork_anchor.py --fit-only --all-folds` để tiếp tục từ fold gần nhất có đủ điểm, chỉ số và trạng thái ngẫu nhiên. [Kết quả và số trúng từng loại](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-five-folds.json) · [Mã chấm](../paper_repro/evidence/figure4/score_v20_masked_fork.py) · [Mã chạy](../paper_repro/evidence/figure4/replay_v20_fork_anchor.py)
