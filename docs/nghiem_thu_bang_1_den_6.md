@@ -1875,3 +1875,33 @@ Trên 1.498 cặp có nhãn, hai cách bỏ HGT khớp Top-1 khi khởi tạo, s
 Tại epoch 50, gộp phép chiếu cho F1 cao hơn giữ phép chiếu 0,02229. Từ epoch 50 đến checkpoint 460, đường giữ phép chiếu tăng 0,09081. Vì thế chênh lệch gộp trừ giữ phép chiếu đổi thành −0,06852 khi mỗi mô hình dùng checkpoint riêng. Epoch 50 được chọn cho phép kiểm chung sau khi quan sát kết quả validation. Khi chạy lại đúng 50 epoch, xác suất test của đường gộp khớp từng bit với checkpoint 50 được chọn ban đầu. Phép chấm độc lập từ ID, hit và macro-recall xác nhận cả năm tệp dự đoán của pilot.
 
 **Diễn giải.** Hình 4a cho mức giảm F1 trung bình 0,04870 khi bỏ HGT. Trên fold 0 cục bộ, hai cách bỏ đều cho F1 giảm nếu cùng chấm ở epoch 50; dấu khác nhau khi cho validation chọn riêng checkpoint. Trong archive round 2, chính fold 0 cho F1 đầy đủ 0,39574 ở epoch 300 và F1 bỏ HGT giữ phép chiếu 0,32656 ở epoch 50 (hiệu −0,06918). Lượt cục bộ chưa tái lập các checkpoint lịch sử đó. Do đó chưa thể quy việc khác dấu giữa các báo cáo cho riêng lớp chiếu, hoặc coi mức giảm một fold là tái hiện trung bình của tác giả. Hướng truy nguyên có giá trị tiếp theo là đối chiếu quỹ đạo validation của đúng mã, dữ liệu và môi trường lịch sử trước khi nhân rộng so sánh giữa hai cách tham số hóa. [Bảng kết quả và sai số sau bước học đầu](../paper_repro/evidence/figure4/v20-direct-hgt/summary.json)
+
+
+### Hình 4a v2.0 · Vì sao cùng quy tắc dừng sớm lại chọn checkpoint khác?
+
+Đối chiếu hai log độc lập round 2 với quỹ đạo cục bộ, fold 0, seed 1234. Cả hai cấu hình chấm 120 cặp validation mỗi 10 epoch, lưu trạng thái khi F1 cao hơn kỷ lục và dừng sau 10 lần liên tiếp không vượt kỷ lục. Trong log lịch sử, mô hình đầy đủ chọn epoch 300 rồi dừng ở 400; nhánh bỏ HGT giữ lớp chiếu chọn 50 rồi dừng ở 150. Trong pilot cục bộ, mô hình đầy đủ lập kỷ lục cuối ở 50 rồi dừng ở 150. Nhánh bỏ HGT lại vượt kỷ lục epoch 50 ở epoch 140, kịp tiếp tục, rồi chọn 460 và dừng ở 560. Chạy lại vòng huấn luyện gốc đến epoch 50, bỏ các phép chụp dự đoán của pilot, khớp chính xác cả năm điểm validation của từng nhánh trên cấu hình OpenBLAS Prescott. Log cũ lưu điểm validation tốt nhất và thời điểm dừng; các điểm validation trung gian của lịch sử vẫn thiếu. [Mã và phép kiểm quy tắc dừng](../paper_repro/evidence/figure4/check_v20_checkpoint_path.py) · [Quỹ đạo Prescott](../paper_repro/evidence/figure4/v20-direct-hgt/checkpoint-path-prescott.json)
+
+**Khác biệt xuất hiện ngay ở lần tính loss đầu tiên.** Giữ dữ liệu, seed, số thread, mã mô hình và optimizer, đổi nhân tính toán OpenBLAS giữa Prescott và Haswell trong hai tiến trình riêng. Kiểm cả năm fold của mô hình đầy đủ, bỏ HGT và bỏ AVF. Bảng ghi sai số tuyệt đối trung bình của loss tái dựng so với số in trong log ở epoch 1. Hai nhánh đầy đủ và bỏ HGT có cùng giá trị tái dựng ban đầu trên từng fold.
+
+| Cấu hình | Prescott | Haswell | Sai số lớn nhất với Haswell |
+|---|---:|---:|---:|
+| Đầy đủ hoặc bỏ HGT | 20,27 | 0,29 | 1,39 |
+| Bỏ AVF | 777,76 | 33,68 | 168,35 |
+
+Riêng fold 0 đầy đủ, Prescott cho loss tái dựng 13.772,83; Haswell và log cũ cùng in 13.771,80. Loss tổng Haswell vẫn là 13.788,7285 so với 13.788,7305 trong log. Ở fold 4 bỏ AVF, Haswell còn lệch 168,35. So sánh ở độ chính xác log chỉ cho biết nhân nào gần hơn trên máy hiện tại. Môi trường máy lịch sử chưa được xác định tới mức nhân BLAS. [Kết quả Haswell từng fold và từng thành phần loss](../paper_repro/evidence/figure4/v20-direct-hgt/checkpoint-path-haswell.json)
+
+**Đổi chéo đồ thị.** Trên fold 0 đầy đủ, bốn ma trận đặc trưng đầu vào bằng nhau từng phần tử giữa hai cấu hình. Số hàng nhận tập láng giềng KNN khác nhau lần lượt là 2/495 và 0/495 cho hai view miRNA, 1/383 và 6/383 cho hai view bệnh. Lấy bốn ma trận lan truyền do Haswell dựng đưa vào lượt Prescott, rồi làm ngược lại. Trong cả hai lần, toàn bộ sáu số loss ở bước đầu đi theo bộ ma trận được đưa vào, đúng tới độ chính xác log. Phép can thiệp khoanh được chênh lệch loss giữa hai lượt cục bộ vào bốn ma trận ban đầu. Chưa có ma trận của máy lịch sử để thực hiện phép đổi chéo với máy đó. [Mã đổi chéo](../paper_repro/evidence/figure4/check_v20_blas_graph.py) · [Kết quả và hash](../paper_repro/evidence/figure4/v20-direct-hgt/blas-graph-swap.json)
+
+Khi giữ cùng bộ ma trận ban đầu và để mỗi nhân BLAS tự dựng lại đồ thị ở epoch 5, hash đầu vào của phép dựng đồ thị giống nhau cho cả miRNA và bệnh. Hash đầu ra đã khác nhau ở cả hai phía. Ở epoch 10, đầu vào của hai lượt cũng đã khác nhau, dù cả bốn lượt vẫn cho cùng F1 validation 0,32955. Tới epoch 50, mô hình đầy đủ trên Haswell có 17.496 cạnh miRNA và 1.946 cạnh bệnh so với 15.740 và 1.534 trong log cũ. Như vậy, ngay cả kết quả gần khớp ở lần tính loss đầu tiên cũng chưa đủ để khẳng định quỹ đạo huấn luyện khớp.
+
+| Fold 0, chọn bằng validation | Epoch đầy đủ / bỏ HGT giữ lớp chiếu | F1 test đầy đủ | F1 test bỏ HGT | Hiệu bỏ HGT trừ đầy đủ |
+|---|---|---:|---:|---:|
+| Round 2 lưu trong repo | 300 / 50 | 0,39574 | 0,32656 | −0,06918 |
+| Pilot cục bộ, đối chiếu Prescott | 50 / 460 | 0,35321 | 0,40446 | +0,05125 |
+| Chạy đến dừng sớm với Haswell | 320 / 260 | 0,40524 | 0,39725 | −0,00799 |
+
+Cả hai cấu hình Haswell đều trúng 119/300 ID test. Số trúng theo bốn loại là 54/24/26/15 ở mô hình đầy đủ và 53/21/23/22 khi bỏ HGT. Phân bố này làm macro-recall đổi từ 0,41419 sang 0,39783 dù precision bằng nhau. Đã tính lại cả sáu bộ P/R/F1 trong bảng từ số trúng, support theo loại và 300 ID. [Lượt đầy đủ](../paper_repro/evidence/figure4/v20-direct-hgt/haswell-none.json) · [Lượt bỏ HGT](../paper_repro/evidence/figure4/v20-direct-hgt/haswell-no_hgt.json)
+
+**Quyết định.** Đã xác định một nguyên nhân đủ để đổi dấu hiệu ứng bỏ HGT trên fold 0 của triển khai cục bộ. Loss đầu tiên đã khác trước khi có validation; quy tắc dừng sớm phản ánh hai quỹ đạo học khác nhau. Haswell thu hẹp đáng kể sai số khởi tạo trên nhiều fold, nhưng vẫn chọn checkpoint khác lịch sử và cho hiệu F1 một fold nhỏ hơn về độ lớn. Còn thiếu bằng chứng để xác định môi trường lịch sử hoặc suy ra hiệu ứng trung bình của tác giả. Đối chứng tiếp theo có thể giữ cố định danh sách ID láng giềng tại lần cập nhật epoch 5 rồi đổi riêng phép tính ma trận lan truyền để phân biệt tác động của chọn cạnh và làm tròn số.
+
+Để chạy lại từ gốc repo, dùng Python trong môi trường dự án. Chạy `check_v20_checkpoint_path.py` hai lần trong tiến trình mới với `OPENBLAS_NUM_THREADS=1` và lần lượt `OPENBLAS_CORETYPE=Prescott`, `OPENBLAS_CORETYPE=Haswell`. Chạy `check_v20_blas_graph.py` để đổi chéo trong bốn tiến trình độc lập. Hai lượt dài dùng `faithful_repro/code/faithful_round2.py --data_dir faithful_repro/data --threads 1 --only_fold 0` dưới Haswell, thêm `--ablation none` hoặc `--ablation no_hgt` và chọn đường dẫn JSON bằng `--out`.
