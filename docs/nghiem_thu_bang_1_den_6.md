@@ -1959,3 +1959,36 @@ Chọn trước nhân Haswell và giữ cùng cấu hình round 2 như phép ch�
 **Quyết định.** Phép chạy Haswell cho hiệu trung bình gần 0, khác chiều với −0,04870 trong hình. Hiệu lịch sử cùng chiều với hình và giữ dấu âm khi lần lượt bỏ từng fold. Chưa biết môi trường lịch sử tới mức đủ để quy chênh lệch trung bình giữa hai lượt cho riêng BLAS. Cả sáu số P/R/F1 của hai hàng Haswell đều lệch hơn 0,1 so với hình. Riêng hàng đầy đủ thiếu 0,20399 F1. Thay đổi thao tác chỉ có ở nhánh bỏ HGT không thể thu hẹp khoảng cách của hàng đầy đủ. Ưu tiên quay lại đối chiếu mô hình đầy đủ của fork và round 2 trên các cặp có thể ghép đúng ID, cùng nhãn và cùng hàm chấm, trước khi mở rộng ablation hoặc đổi seed. [Bảng kiểm và kết quả từng fold](../paper_repro/evidence/figure4/haswell-paired/summary.json) · [Đối chiếu hai triển khai và giao thức](nghiem_thu_hinh_2_den_4.md)
 
 Từ gốc repo, chạy `paper_repro/evidence/figure4/run_v20_haswell_fold.py FOLD MODE` bằng Python của dự án, với `OPENBLAS_CORETYPE=Haswell` và `OPENBLAS_NUM_THREADS=1` trước khi khởi động Python. FOLD nhận 1–4, MODE nhận `none` hoặc `no_hgt`. Chạy `paper_repro/evidence/figure4/summarize_v20_haswell.py` để kiểm và gộp cả năm fold, bao gồm fold 0 đã lưu.
+
+### Hình 4a v2.0 · Ghép dự đoán mô hình đầy đủ của fork và round 2 theo ID
+
+Chuẩn hóa ID bằng hai cột số nguyên miRNA và bệnh trong CSV v2.0. Dựng lại tensor bốn loại từ từng bộ ba và ma trận scalar lấy loại ở dòng cuối của mỗi cặp. Hai cách dựng lần lượt khớp toàn bộ tensor round 2 và ma trận thực tế do loader fork tại `07fd964` trả về. ID gốc bắt đầu từ 1; các tệp dự đoán dùng tọa độ bắt đầu từ 0. Chạy lại riêng fold 0 Haswell để lưu xác suất bị thiếu. Epoch 320, histogram dự đoán, recall từng loại và P/R/F1 khớp kết quả fold 0 đã lưu.
+
+**Phạm vi ghép.** Năm fold round 2 cho đúng một bộ điểm ngoài fit và ngoài validation trên mỗi cặp trong 1.498 cặp. Loader fork seed 1 dựng lại năm tập test, mỗi tập 268 ID phân biệt và tách khỏi 1.072 ID dương fit của fold đó. Với mỗi ID test fork, lấy dự đoán của chính fold round 2 đã giữ ID đó làm test. Không cần hai mô hình dùng cùng số thứ tự fold. Riêng 268 cặp của fold đầu fork phân bố vào các fold round 2 số 0–4 lần lượt là 46, 69, 59, 48 và 46. Cặp test chung vẫn có thể được dự đoán bởi hai mô hình có dữ liệu fit và quy tắc chọn checkpoint khác nhau.
+
+| Dự đoán round 2 Haswell | Precision | Macro-recall | F1 |
+|---|---:|---:|---:|
+| 1.498 ID, mọi loại thật, năm fold gốc | 0,39052 | 0,39647 | 0,39301 |
+| 1.340 ID test dựng lại của fork, mọi loại thật, gộp theo năm fold fork | 0,40075 | 0,40175 | 0,40079 |
+| Cùng 1.340 ID và fold fork, mỗi cặp lấy loại cuối CSV | 0,36045 | 0,42260 | 0,38868 |
+| Log fork lịch sử K=7, seed 1, loại cuối CSV | 0,56269 | 0,62235 | 0,59094 |
+
+Khi chỉ đổi từ nhãn đa loại sang nhãn scalar trên cùng dự đoán và cùng 1.340 ID, F1 giảm 0,01211. F1 round 2 sau khi đồng nhất cách chấm vẫn thấp hơn log fork 0,20226. Cache split và dự đoán từng ID của **lần chạy lịch sử** chưa được xác minh. Hàng cuối là mốc theo log; phép so từng cặp bên dưới dùng lượt chạy lại có lưu ID.
+
+**Can thiệp fold đầu.** Chọn trước fold đầu tiên của fork. Hai lượt cục bộ dùng cùng mã mô hình, seed 1, K=7, bốn attention head, 14 luồng CPU, 650 epoch và cùng 1.072 cặp dương fit. Lượt gốc dùng ma trận loại đầy đủ. Ở đối chứng, chỉ giữ loại của 1.072 cặp fit khi tạo đặc trưng, siêu đồ thị và cạnh HGT. Tính lại view GIP trên nền 5.430 liên kết nhị phân sau khi bỏ 426 cặp có loại ngoài fit, giữ 5.004 liên kết, gồm 3.932 liên kết nền chưa gán loại. Trước bước học đầu tiên, kiểm trực tiếp hai phần đặc trưng chứa ma trận loại, phần đặc trưng GIP và cạnh HGT miRNA–bệnh. Việc che ma trận loại và tính lại GIP là một can thiệp gộp. Các view tương đồng lưu sẵn khác và trọng số lớp hằng số vẫn theo fork.
+
+Ở fold đầu, bản fork nguyên gốc cho F1 scalar cục bộ 0,55860 so với 0,5724 in trong log của chính fold đó. Loss đầu tiên cũng khác (20,2388 so với 20,2349). Các tệp mới xác định lượt tái chạy cục bộ. Toàn bộ 268 mã loại thật có mặt trong đặc trưng nút ở bước forward đầu của lượt gốc. Vì vậy, tính rời nhau của ID fit/test trong loss giám sát chưa đủ để coi mốc lịch sử 0,59094 là kết quả đánh giá khi loại của cặp test được giữ kín.
+
+| Cùng 268 ID của fold đầu fork | F1, loại cuối CSV | F1, mọi loại thật | F1 trên 233 cặp chỉ có một loại |
+|---|---:|---:|---:|
+| Round 2 Haswell, điểm ngoài fit của từng ID | 0,41379 | 0,41716 | 0,44064 |
+| Fork chạy lại với đầu vào gốc | 0,55860 | 0,57428 | 0,57866 |
+| Fork chỉ đưa các loại thuộc tập fit vào đặc trưng và tính lại GIP | 0,52660 | 0,53666 | 0,55854 |
+
+Che đầu vào làm F1 scalar của fork giảm **0,03200**. Có 93/268 cặp đổi dự đoán, 37 từ đúng thành sai và 27 từ sai thành đúng. Trong phép so giữa fork đã che và round 2, có 72 cặp cả hai đoán đúng, 64 chỉ fork đúng, 31 chỉ round 2 đúng và 101 cả hai đều sai. Kiểm độc lập bằng tỷ lệ trúng từng ID và macro-recall của scikit-learn khôi phục cả sáu bộ P/R/F1 theo hai cách đọc nhãn. Dự đoán, tọa độ ID, nhãn và fold nguồn round 2 đều đã lưu. [Số liệu từng phép so](../paper_repro/evidence/figure4/fork-round2/comparison.json) · [Dự đoán ghép theo ID](../paper_repro/evidence/figure4/fork-round2/joined-fold1.npz)
+
+**Quyết định.** Trên fold đầu, khi giữ cùng ID và cùng scorer scalar, chênh lệch fork trừ round 2 là +0,14481 ở đầu vào gốc và còn +0,11282 sau can thiệp. Riêng nhóm 233 cặp đơn nhãn vẫn còn +0,11790, nên cách xử lý 35 cặp đa nhãn không giải thích hết khoảng cách. Không thể diễn giải phần còn lại thành lợi ích kiến trúc. Điểm round 2 đến từ năm mô hình có fit và validation riêng, fork dùng một tập fit và epoch 650 cố định. GIP, loss, cách dựng đồ thị và một số đầu vào cũng còn khác nhau. Kết quả một fold chưa xác định mức giảm do che cho toàn bộ năm fold fork hay cho lượt công bố.
+
+Ưu tiên phép chạy round 2 trên đúng 1.072 cặp fit và 268 cặp test của fold fork này. Cố định trước mốc 650 epoch để đối chiếu fork; nếu đo thêm tác động chọn checkpoint bằng validation, dùng riêng các cặp dự trữ ngoài fit và test, giữ cùng một quỹ đạo học. So tiếp trên cả hai cách chấm đã khóa trước khi nhân rộng.
+
+Để tái chạy fold đầu, dùng `replay_v20_fork_anchor.py` lần lượt với đối số trống và `--fit-only` từ môi trường dự án. Chạy tuần tự vì chạy đồng thời hai tiến trình 14 luồng đã gặp lỗi cấp phát bộ nhớ. Lệnh `compare_v20_fork_round2.py` chấm lại từ các tệp đã lưu, không huấn luyện. [Mã lấy điểm](../paper_repro/evidence/figure4/replay_v20_fork_anchor.py) · [Mã ghép và chấm](../paper_repro/evidence/figure4/compare_v20_fork_round2.py)

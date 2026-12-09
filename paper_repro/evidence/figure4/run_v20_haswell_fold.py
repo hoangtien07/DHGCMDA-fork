@@ -45,6 +45,10 @@ def run(fold_id, mode):
         result = trainer.run_fold(data, fold, cfg, torch.device("cpu"), lambda line: print(line, flush=True))
     assert len(predictions) == 1 and result["best_epoch"] == (np.argmax(curve)+1)*cfg.eval_every
     assert result["best_val"] == max(curve)
+    if fold_id == 0:
+        prior = reference["folds"][0]
+        for key in ("top1_precision", "top1_recall", "top1_f1", "per_type_recall", "pred_hist", "best_epoch", "best_val"):
+            assert result[key] == prior[key], key
     result.update(fold=fold_id, ablation=mode)
     PAIRED.mkdir(exist_ok=True)
     base = PAIRED / f"fold{fold_id}-{mode}"
@@ -55,7 +59,7 @@ def run(fold_id, mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("fold", type=int, choices=range(1, 5))
+    parser.add_argument("fold", type=int, choices=range(5))
     parser.add_argument("mode", choices=("none", "no_hgt"))
     args = parser.parse_args()
     run(args.fold, args.mode)
