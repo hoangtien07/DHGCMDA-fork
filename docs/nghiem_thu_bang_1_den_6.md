@@ -2137,3 +2137,32 @@ Che ma trận loại khi giữ GIP gốc làm F1 giảm ở cả năm fold. Tron
 **Phạm vi và bước tiếp.** Kết luận trên áp dụng cho fork v2.0, một seed và trình tự che loại trước, che GIP sau. Để đo tương tác giữa hai thay đổi, cấu hình còn thiếu là giữ ma trận loại gốc và chỉ che nguồn GIP, dùng lại đúng năm trạng thái khởi tạo. So đủ bốn cấu hình sẽ cho biết tác động của GIP thay đổi bao nhiêu khi nhãn loại xuất hiện trong đầu vào. F1 tham chiếu cho điều kiện đã che cả hai vẫn là 0,52604, thấp hơn Hình 4a 0,07096.
 
 Tái chấm bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/score_v20_fork_gip.py`. Lệnh huấn luyện dùng `replay_v20_fork_anchor.py --fit-only --all-folds --original-gip`. [Điểm từng fold, số cặp đổi dự đoán và dấu kiểm GIP](../paper_repro/evidence/figure4/fork-round2/fork-gip-decomposition-five-folds.json)
+
+### Hình 4a v2.0 · Tương tác giữa che ma trận loại và che nguồn GIP
+
+Đo cấu hình thứ tư theo kế hoạch ở lượt trước. Đặc trưng nút và cạnh miRNA–bệnh dùng ma trận loại đủ 1.498 cặp. Riêng GIP miRNA được tính lại từ 5.004 liên kết, đã bỏ 268 cặp test và 158 cặp ngoài CV của fold. Giữ cùng trạng thái khởi tạo, seed 1, K=7, bốn head và epoch 650 với ba cấu hình đã chấm. Mỗi fold vẫn fit trên 1.072 ID dương và chấm 268 ID test theo mã loại cuối CSV.
+
+Quy ước chiều hiệu là F1 sau khi che trừ F1 trước khi che. Tương tác bằng hiệu do che GIP khi loại đã che trừ hiệu do che GIP khi loại còn hiện. Đại lượng này cũng bằng hiệu do che loại ở GIP đã che trừ hiệu do che loại ở GIP gốc. Các hiệu được tính trên cùng fold trước khi lấy trung bình đều năm fold.
+
+| Fold | F1 loại gốc, GIP đã che | Δ che GIP khi loại còn hiện | Δ che GIP khi loại đã che | Tương tác |
+|---|---:|---:|---:|---:|
+| 1 | 0,55503 | −0,00357 | −0,02823 | −0,02466 |
+| 2 | 0,54631 | −0,00269 | +0,01458 | +0,01727 |
+| 3 | 0,58961 | +0,02037 | +0,00137 | −0,01900 |
+| 4 | 0,57884 | +0,01460 | −0,00836 | −0,02296 |
+| 5 | 0,56946 | −0,01824 | −0,00459 | +0,01366 |
+| Trung bình | 0,56785 | +0,00209 | −0,00505 | −0,00714 |
+
+| F1 trung bình năm fold | GIP gốc | GIP đã che | Δ khi che GIP |
+|---|---:|---:|---:|
+| Ma trận loại gốc | 0,56576 | 0,56785 | +0,00209 |
+| Ma trận loại đã che | 0,53108 | 0,52604 | −0,00505 |
+| Δ khi che loại | −0,03467 | −0,04181 | |
+
+Che ma trận loại làm giảm F1 ở cả năm fold với cả hai nguồn GIP. Khi mã loại còn hiện, che GIP làm 101 cặp đổi dự đoán, gồm 33 cặp chuyển sang đúng và 32 cặp chuyển sang sai. Khi mã loại đã che, số tương ứng là 160, 49 và 55. Tương tác trung bình là −0,00714, với ba fold âm và hai fold dương. Tỷ lệ 87% ở lượt trước mô tả thứ tự che loại trước. Đảo thứ tự cho +0,00209 ở bước che GIP rồi −0,04181 ở bước che loại. Cả hai trình tự đều kết thúc ở chênh lệch tổng −0,03972.
+
+Đã tính lại GIP từng fold độc lập từ CSV của fork bằng bình phương khoảng cách Euclid. Mặt nạ loại đúng 426 cặp có loại ngoài fit và hash kernel float32 khớp ma trận dùng trong mô hình. Toàn bộ 1.340 mã loại test xuất hiện trong đặc trưng của cấu hình mới như thiết kế. Đã chấm lại đủ bốn cấu hình bằng ID và kiểm tương tác từng fold. Trạng thái ngẫu nhiên cuối fold khớp giữa hai nguồn GIP khi giữ nguyên ma trận loại ở cả hai điều kiện.
+
+**Quyết định.** Khép phép tách hai nguồn thông tin trên phân hoạch này. Mốc v2.0 khi che cả hai vẫn là F1 0,52604, thấp hơn 0,07096 so với mô hình đầy đủ ở Hình 4a. Ưu tiên tiếp theo là kiểm ablation HGT trên chính năm fold fork đã che. Cố định trước cách bỏ HGT theo mã fork, so với hàng đầy đủ vừa đo, báo từng fold và đối chiếu hướng thay đổi với mức −0,04870 trong hình. Đây là câu hỏi khác với việc hai điểm F1 tuyệt đối có cùng nằm trong dung sai 0,1.
+
+Chạy cấu hình thứ tư bằng `replay_v20_fork_anchor.py --all-folds --mask-gip-only`, chấm bằng `score_v20_fork_gip.py --factorial` trong `paper_repro/evidence/figure4`. [Toàn bộ số liệu và các phép so theo ID](../paper_repro/evidence/figure4/fork-round2/fork-gip-factorial-five-folds.json)
