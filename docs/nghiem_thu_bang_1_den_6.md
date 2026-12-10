@@ -2334,3 +2334,20 @@ Tắt CL làm số trúng tăng từ 766 lên 821. Theo mã scalar 1–4, số t
 Hai mức F1 chính cách Hình 4a lần lượt 0,05200 và 0,00802. Dù đạt dung sai tuyệt đối 0,1, chiều tác động của CL vẫn ngược mức −0,02380 của hình. Chốt rằng việc mở rộng phân hoạch này lên đủ cặp chưa giải thích được chiều tác động. Giới hạn vẫn là một phân hoạch mở rộng và một seed huấn luyện, với mã và quy ước nhãn của fork. Giữ bộ điểm này làm đối chứng cho các phép so có giả thuyết mới.
 
 Lệnh chạy trong `paper_repro/evidence/figure4` là `replay_v20_fork_anchor.py --fit-only --all-folds --train-seed 1234 --expanded` cho nhánh đầy đủ, thêm `--no-cl` cho nhánh tắt CL. Chấm bằng `score_v20_cl_expanded.py`. [Điểm theo fold, theo tập ID và theo nhánh](../paper_repro/evidence/figure4/fork-round2/cl-expanded-five-folds.json)
+
+### Hình 4a v2.0 · Cách chọn nhãn tham chiếu có giải thích được hiệu ứng CL?
+
+Giữ cố định hai tập điểm vừa huấn luyện trên đủ 1.498 ID và năm fold, mỗi cặp lấy loại có điểm cao nhất. Có 1.337 cặp đơn nhãn và 161 cặp đa nhãn. Chỉ thay nhãn dùng để chấm. Cả hai nhánh luôn dùng chung một nhãn thuộc tập nhãn thật của từng ID. Trong từng fold, P là tỷ lệ dự đoán đúng, R là recall trung bình đều của bốn loại, F1 là trung bình điều hòa của P và R. Hiệu là điểm tắt CL trừ điểm đầy đủ, sau đó lấy trung bình đều năm fold.
+
+| Cách chọn một nhãn thật | Hiệu P | Hiệu F1 |
+|---|---:|---:|
+| Nhãn cuối CSV đã khóa | +0,03670 | +0,02017 |
+| Toàn bộ 24 thứ tự ưu tiên bốn loại | +0,02468 đến +0,03937 | +0,01213 đến +0,02361 |
+| Mọi quy tắc cố định chọn cùng một nhãn cho cùng tập nhãn thật (1.728 quy tắc) | +0,02401 đến +0,04070 | +0,00967 đến +0,02793 |
+| Hình 4a, hiệu từ hai số công bố | −0,02210 | −0,02380 |
+
+Cho phép chọn riêng theo từng ID sau khi biết dự đoán, mỗi ID đóng góp −1, 0 hoặc +1 vào chênh lệch số trúng. Lấy min/max trên các nhãn thật rồi cộng theo fold cho cận đạt được. Kể cả ở cực tiểu, nhánh tắt CL vẫn trúng nhiều hơn 30 cặp trên toàn bộ test và hiệu P trung bình năm fold ít nhất là 3581/448500, xấp xỉ +0,00798. Chọn nhãn để đạt cực tiểu P rồi xử lý hòa bằng mã nhỏ nhất cho hiệu F1 −0,00318. Đây là ví dụ có thể đảo dấu khi dùng nhãn được chọn dựa vào hai dự đoán.
+
+Để kiểm riêng độ lớn F1, với mỗi lớp giữ bắt buộc các ID đơn nhãn và nới lỏng cho lớp đó tự chọn các ID đa nhãn có chứa nó. Với từng số lượng ID được thêm, sắp đóng góp đúng/sai để tính cận recall của mỗi nhánh và cận chênh lệch recall giữa hai nhánh. Trên đoạn nối hai điểm (P,R), chặn hai đạo hàm riêng của hàm 2PR/(P+R) rồi nhân với các khoảng chênh lệch P,R của fold. Cộng bằng phân số chính xác cho **cận dưới bảo thủ −0,017462** (làm tròn ra ngoài). Mức giảm nhỏ nhất về độ lớn phù hợp với hai thanh F1 công bố, sau khi nới sai số làm tròn, là 0,02370. Do đó việc đổi nhãn khi chấm riêng nó không thể tái tạo mức giảm F1 của hình từ các điểm này. Chênh lệch R của hình vẫn nằm trong cận ngoài, chưa đủ để kết luận riêng ô R. Đã kiểm độc lập 1.728 quy tắc qua histogram dự đoán theo tập nhãn và vét cạn mọi cách gán nhãn trên 40 ví dụ nhỏ để kiểm các cận.
+
+Khép giả thuyết đổi nhãn tham chiếu ở Hình 4a cho bộ điểm và scorer này. Thay nhãn khi huấn luyện, thay scorer hoặc thay phân hoạch sẽ tạo câu hỏi khác. Đối chứng tiếp theo có thể chuyển sang Hình 4b v2.0: kiểm hiện vật của CV bộ ba cho hai nhánh, cách chọn mẫu âm và ngưỡng F1 trước khi tính hiệu; điểm theo cặp ở đây không cung cấp trực tiếp các số đó. [Kết quả và cận chính xác](../paper_repro/evidence/figure4/fork-round2/cl-expanded-label-choice.json) · [Mã kiểm](../paper_repro/evidence/figure4/check_v20_cl_reference.py)
