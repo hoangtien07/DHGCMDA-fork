@@ -1,5 +1,6 @@
 """Capture predictions and input exposure for the K=7 seed=1 fork."""
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,7 @@ def end_rng_equal(fold):
         return {key: np.array_equal(a[key], b[key]) for key in ("python_rng", "numpy_rng", "torch_rng")}
 
 
-def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False):
+def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False):
     sys.path.insert(0, str(Path.cwd()))
     import main_experiments_hetero1 as fork
     import numpy as np
@@ -41,6 +42,8 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False):
     index = fold_index or 1
     prefix = "fork-fit-only" if fit_only else "fork"
     rng_source = prefix
+    if original_gip:
+        prefix = "fork-fit-original-gip"
     if matched_starts:
         prefix, rng_source = "fork-matched-start", "fork-fit-only"
 
@@ -88,10 +91,17 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False):
             background = np.zeros(original.shape, np.float64)
             background[rows[:,0]-1, rows[:,1]-1] = rows[:,2] > 0
             np.testing.assert_allclose(gip(background).numpy(), data[9].cpu().numpy(), atol=1e-7, rtol=0)
-            background[(original.numpy()>0) & (data[4].numpy()==0)] = 0
-            assert not background[tuple(test.T)].any()
-            data[9] = gip(background)
-            saved["gip_source_pairs_after_mask"] = int(background.sum())
+            if original_gip:
+                assert background.sum() == 5430 and background[original.numpy()>0].all()
+                assert (data[4].numpy()>0).sum() == 1072
+                saved["gip_source_pairs"] = int(background.sum())
+                saved["gip_test_pairs"] = int(background[tuple(test.T)].sum())
+                saved["gip_sha256"] = hashlib.sha256(data[9].cpu().numpy().tobytes()).hexdigest()
+            else:
+                background[(original.numpy()>0) & (data[4].numpy()==0)] = 0
+                assert not background[tuple(test.T)].any()
+                data[9] = gip(background)
+                saved["gip_source_pairs_after_mask"] = int(background.sum())
         scalar = data[4].cpu().numpy()
         def first_input(module, inputs):
             np.testing.assert_array_equal(inputs[0][:, :scalar.shape[1]].detach().cpu().numpy(), scalar)
@@ -135,7 +145,7 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False):
             np.savez_compressed(OUT/f"{name}.npz", **saved)
             (OUT/f"{name}.json").write_text(json.dumps(top1, indent=2)+"\n", encoding="utf-8")
         if fold_index:
-            if fit_only:
+            if fit_only and not original_gip:
                 assert saved["gip_source_pairs_after_mask"] == 5004
             algorithm, keys, pos, has_gauss, cached = np.random.get_state()
             path = OUT/f"{name}-rng.npz"
@@ -160,6 +170,11 @@ if __name__ == "__main__":
     if fit_only:
         sys.argv.remove("--fit-only")
     all_folds = "--all-folds" in sys.argv
+    original_gip = "--original-gip" in sys.argv
+    if original_gip:
+        sys.argv.remove("--original-gip")
+        if not (fit_only and all_folds):
+            raise SystemExit("--original-gip requires --fit-only --all-folds")
     matched_starts = "--matched-starts" in sys.argv
     if matched_starts:
         sys.argv.remove("--matched-starts")
@@ -175,7 +190,7 @@ if __name__ == "__main__":
         if not fit_only:
             raise SystemExit("--capture-gip requires --fit-only")
     if sys.argv[1:]:
-        capture(fit_only, capture_gip, int(os.environ["DHGCMDA_FORK_FOLD"]) if all_folds else None, matched_starts)
+        capture(fit_only, capture_gip, int(os.environ["DHGCMDA_FORK_FOLD"]) if all_folds else None, matched_starts, original_gip)
     else:
         archive = subprocess.check_output(["git", "archive", "--format=zip", SOURCE,
                                            "*.py", "v2.0_495m383D"], cwd=ROOT)
@@ -184,12 +199,15 @@ if __name__ == "__main__":
                 z.extractall(tmp)
             command = [sys.executable, "-B", "-u", __file__, "--device", "cpu", "--seed", "1", "--K_neigs", "7",
                        *(["--fit-only"] if fit_only else []), *(["--capture-gip"] if capture_gip else []),
-                       *(["--all-folds"] if all_folds else []), *(["--matched-starts"] if matched_starts else [])]
+                       *(["--all-folds"] if all_folds else []), *(["--matched-starts"] if matched_starts else []),
+                       *(["--original-gip"] if original_gip else [])]
             env = dict(os.environ, PYTHONIOENCODING="utf-8", DHGCMDA_N_THREADS="14")
             for index in range(1, 6 if all_folds else 2):
                 if all_folds:
                     env["DHGCMDA_FORK_FOLD"] = str(index)
                     prefix = "fork-fit-only" if fit_only else "fork"
+                    if original_gip:
+                        prefix = "fork-fit-original-gip"
                     if matched_starts:
                         if index == 1 or all(end_rng_equal(index-1).values()):
                             continue

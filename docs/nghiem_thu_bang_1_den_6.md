@@ -2114,3 +2114,26 @@ Giữ fork `07fd964`, K=7, seed 1, epoch 650, đúng ID và thứ tự fit/test 
 **Diễn giải.** Đầu vào gốc tuần tự thấp hơn F1 Hình 4a 0,02394 và thấp hơn log fork lịch sử 0,01788. Đầu vào đã che thấp hơn hình 0,07096. Cả hai mức lệch đều dưới dung sai 0,1 của nghiên cứu, dù quy trình gốc đưa nhãn test vào đặc trưng. Độ gần con số công bố vì thế chưa xác nhận cách tác giả giữ kín nhãn hoặc chia fold. Đối chứng tiếp theo có thể giữ ma trận loại đã che, phục hồi riêng GIP gốc 5.430 liên kết và dùng đúng trạng thái khởi tạo từng fold ở trên. So nhánh đó với hai đầu mút sẽ tách được hai chênh lệch dọc theo trình tự can thiệp này.
 
 Từ thư mục gốc, dùng Python của dự án chạy `paper_repro/evidence/figure4/replay_v20_fork_anchor.py --all-folds`, sau đó thêm `--matched-starts` cho đối chứng. Chấm từ các tệp điểm bằng `paper_repro/evidence/figure4/score_v20_masked_fork.py --paired` và `--matched-starts`. [Số liệu chạy tuần tự](../paper_repro/evidence/figure4/fork-round2/fork-original-vs-masked-five-folds.json) · [Số liệu khởi tạo chung](../paper_repro/evidence/figure4/fork-round2/fork-matched-start-vs-masked-five-folds.json)
+
+### Hình 4a v2.0 · Phục hồi riêng GIP gốc khi đã che ma trận loại
+
+Giữ K=7, seed 1, 650 epoch và trạng thái khởi tạo từng fold của đối chứng đã che. Mỗi fold dùng 1.072 cặp fit, 268 cặp test và cùng 158 cặp ngoài CV. Nhánh mới chỉ giữ loại của các cặp fit trong đặc trưng nút và khi dựng cạnh miRNA–bệnh. Thay riêng view GIP miRNA bằng ma trận `M_GSM.txt` của fork ở commit `07fd964`. Nguồn GIP này chứa 5.430 liên kết, trong đó có 268 cặp test và 158 cặp ngoài CV của từng fold. Chúng có thông tin tồn tại trong nguồn GIP dù mã loại trực tiếp đã được che. Nhánh đã che cả hai đầu vào dùng GIP tính lại trên 5.004 liên kết sau khi loại đúng 426 cặp này.
+
+Đối chiếu trên cùng ID theo thứ tự can thiệp đã ghi ở lượt trước. Từ đầu vào gốc, bước thứ nhất che ma trận loại trong khi giữ GIP gốc. Bước thứ hai thay GIP gốc bằng GIP đã che trong khi giữ nguyên ma trận loại đã che. Mỗi hiệu F1 là trung bình đều qua năm fold; tổng hai hiệu khôi phục đúng chênh lệch giữa hai đầu mút.
+
+| Fold | F1 đầu vào gốc | F1 che loại, GIP gốc | F1 che cả hai | Δ F1 che loại ở GIP gốc | Δ F1 che GIP sau khi đã che loại |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0,55860 | 0,55484 | 0,52660 | −0,00376 | −0,02823 |
+| 2 | 0,54900 | 0,49575 | 0,51033 | −0,05325 | +0,01458 |
+| 3 | 0,56924 | 0,52476 | 0,52614 | −0,04447 | +0,00137 |
+| 4 | 0,56424 | 0,55609 | 0,54772 | −0,00815 | −0,00836 |
+| 5 | 0,58770 | 0,52397 | 0,51938 | −0,06374 | −0,00459 |
+| Trung bình | 0,56576 | 0,53108 | 0,52604 | −0,03467 | −0,00505 |
+
+Che ma trận loại khi giữ GIP gốc làm F1 giảm ở cả năm fold. Trong 392 cặp đổi dự đoán, 122 cặp chuyển sang đúng và 157 cặp chuyển sang sai. Sau đó che thêm 426 liên kết khỏi nguồn GIP làm F1 giảm ở ba fold và tăng ở hai fold. Có 160 cặp đổi dự đoán ở bước này, 49 chuyển sang đúng và 55 chuyển sang sai. Số trúng lần lượt là 713, 678 và 672 trên 1.340 cặp. Trên thứ tự can thiệp đã khóa, bước che ma trận loại chiếm khoảng 87% mức giảm F1 0,03972. Bước này thay cả đặc trưng nút, cạnh đồ thị và mặt nạ dùng trong loss đối sánh.
+
+Đã kiểm ma trận GIP gốc tại forward bằng cách đối chiếu với ma trận float32 đọc từ tệp ở commit nguồn. Đã ghép và chấm lại độc lập 1.340 ID từ ba bộ dự đoán, kiểm P/R/F1 và các chuyển đổi đúng/sai từng fold. Hai cấu hình đã che loại có trạng thái Python, NumPy và PyTorch cuối fold khớp nhau ở cả năm fold.
+
+**Phạm vi và bước tiếp.** Kết luận trên áp dụng cho fork v2.0, một seed và trình tự che loại trước, che GIP sau. Để đo tương tác giữa hai thay đổi, cấu hình còn thiếu là giữ ma trận loại gốc và chỉ che nguồn GIP, dùng lại đúng năm trạng thái khởi tạo. So đủ bốn cấu hình sẽ cho biết tác động của GIP thay đổi bao nhiêu khi nhãn loại xuất hiện trong đầu vào. F1 tham chiếu cho điều kiện đã che cả hai vẫn là 0,52604, thấp hơn Hình 4a 0,07096.
+
+Tái chấm bằng `.venv/Scripts/python -B paper_repro/evidence/figure4/score_v20_fork_gip.py`. Lệnh huấn luyện dùng `replay_v20_fork_anchor.py --fit-only --all-folds --original-gip`. [Điểm từng fold, số cặp đổi dự đoán và dấu kiểm GIP](../paper_repro/evidence/figure4/fork-round2/fork-gip-decomposition-five-folds.json)
