@@ -2258,3 +2258,31 @@ Phép thử dùng seed huấn luyện 1234 đã chọn ở mục trước. Mã c
 Ở seed 1234, F1 đầy đủ cách số trong hình 0,08729 và F1 tắt CL cách 0,02705. Cả hai nằm trong dung sai tuyệt đối 0,1. Hiệu trung bình dương ở cả seed 1 (+0,02340) và seed 1234 (+0,03644), trái chiều với −0,02380 trong hình. Hai seed dùng chung một phân hoạch. Kết quả cho thấy đổi seed huấn luyện sang 1234 chưa giải thích được sai khác về chiều tác động. Tác động trên từng fold còn biến động.
 
 Ưu tiên tiếp theo là kiểm nghĩa của thao tác bỏ hai mô-đun CL trong Hình 4a. Trên cùng một batch, khởi tạo và trạng thái ngẫu nhiên, đối chiếu nhánh tắt loss hiện tại với phép bỏ tính các hạng đối sánh nhưng giữ đủ hai embedding trước hợp nhất. Ghi nhận tensor đầu tiên sai khác và gradient của tham số dùng chung trước khi quyết định chạy thêm năm fold. Nhánh `no_cl_rebuild` của fork gán embedding của view thứ hai bằng embedding của view đầu, nên thay đồng thời cả thông tin đưa vào bước hợp nhất. [Kết quả và hash theo fold](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-cl-seed1234-five-folds.json)
+
+### Hình 4a v2.0 · Bỏ tính loss CL ở bước AdamW đầu
+
+Fork `07fd964`, fold 1 đã che, seed chia 1, seed huấn luyện 1234. Dùng cùng 1.072 cặp dương fit, 268 cặp dương test và khớp hash tham số đầu với lượt 650 epoch đã lưu. Nhánh tham chiếu dùng `no_cl` gốc. Hai nhánh đối chứng giữ cả bốn encoder và toàn bộ tham số trong L2, bỏ các phép chiếu và tính loss đối sánh nội view, bỏ gọi loss liên view. Một nhánh để luồng ngẫu nhiên chạy tự nhiên, nhánh còn lại đặt trạng thái PyTorch CPU bằng trạng thái nhánh gốc ngay trước decoder miRNA. Chỉ quan sát một bước cập nhật thật của trainer.
+
+| So với nhánh tắt loss gốc | Bỏ tính CL | Bỏ tính CL và đồng bộ ngẫu nhiên |
+|---|---:|---:|
+| Sai khác tuyệt đối lớn nhất ở bốn embedding và hai đầu ra hợp nhất | 0 | 0 |
+| Sai khác tại dropout đầu tiên của decoder | 0,886112 | 0 |
+| Sai khác lớn nhất ở logits loại sau chia nhiệt độ | 0,581845 | 0 |
+| Tensor gradient khác trước khi cắt chuẩn | 71/80 | 0/80 |
+| Tensor tham số khác sau AdamW | 68/80 | 0/80 |
+
+Một lần `randperm(188513)` đưa bộ sinh số ngẫu nhiên từ trạng thái sau hợp nhất đến đúng trạng thái trước decoder của nhánh gốc. Hai lớp đầu của decoder (tuyến tính, ReLU) vẫn khớp trong nhánh tự nhiên. Điểm rẽ đầu tiên quan sát được trên đường dùng chung là dropout sau đó. Đồng bộ lại cho sai khác tối đa bằng 0 ở cả đầu ra dự đoán, tái dựng, gradient và tham số sau bước cập nhật. Hai lượt chạy độc lập sinh cùng hash JSON. Phép thử giải thích sai khác của bước đầu giữa hai cách tắt CL; dấu hiệu ứng F1 sau 650 epoch và giao thức của tác giả vẫn là những câu hỏi riêng. Có thể khép phép thử một batch tại đây. [Số liệu ba nhánh](../paper_repro/evidence/figure4/fork-round2/cl-first-step.json) · [Mã chạy](../paper_repro/evidence/figure4/check_v20_cl_first_step.py)
+
+### Bảng 3 v3.2 · Chấm cùng dự đoán TDRC bằng các định nghĩa recall
+
+Đã tìm được đủ ID, năm điểm theo loại và nhãn đa loại cho toàn bộ 8.735 cặp dương trong phép chạy TDRC cục bộ, seed 42. Kiểm hash điểm và phân hoạch, hash nhãn theo hợp đồng dữ liệu và thứ tự cột dùng khi sinh điểm. Có 4.152 dự đoán trúng một nhãn thật, không có hòa ở vị trí cao nhất. Gọi lại mã `CV_type` của TDRC với đúng năm danh sách test và các điểm ngoài tập fit đã lưu. Bước này dùng đầu ra từ lượt chạy cục bộ; không có liên kết đã xác minh với phân hoạch hay tensor điểm của bài.
+
+| Chỉ số, trung bình đều năm fold | Trên cùng điểm TDRC | Hàng TDRC của Bảng 3 |
+|---|---:|---:|
+| Precision, số trúng chia số cặp | 0,47533 | 0,4926 |
+| Recall của mã TDRC, số trúng chia tổng số nhãn thật trong fold | 0,35343 | 0,3671 |
+| F1 tự tính bằng trung bình điều hòa P và R trong fold | 0,40541 | 0,4207 |
+
+Mã CV theo cặp của TDRC chỉ trả P và R. Giữ nguyên năm dự đoán ngoài tập fit (một tập dự đoán mỗi fold), recall trung bình theo từng cặp là 0,36721; tính recall riêng cho từng loại rồi trung bình đều cho 0,22845. Chỉ thay mẫu số đã tạo ra hai cách đọc rất khác nhau, trong đó một số tình cờ gần ô recall công bố. Chưa thể nhận diện scorer tác giả từ độ gần đó. Theo công thức gốc của TDRC, mỗi cặp có ít nhất một nhãn và do đó R ≤ P trong từng fold lẫn trung bình cùng trọng số. Riêng hàng DHGCMDA v3.2 có R = 0,9421 > P = 0,7915, nên quy tắc này không thể sinh ra đồng thời hai ô của hàng đó. Phạm vi loại trừ chỉ áp dụng khi cùng cặp, cùng dự đoán Top-1, cùng cách gộp.
+
+Ưu tiên tiếp theo là đối chiếu hàng SPLDHyperAWNTF trên các fold có đủ điểm đã lưu. Evaluator SPLD trả đồng thời recall theo tổng nhãn và recall trung bình theo cặp. Kiểm xem hai định nghĩa cùng phù hợp được bao nhiêu ô P/R/F1 với một cách gộp cố định; tiếp tục giữ riêng kết quả của từng phương pháp. [Kết quả từng fold và hash](../paper_repro/evidence/table3-v32/tdrc-frozen-scorers.json) · [Mã chấm](../paper_repro/check_tdrc_table3_scores.py)

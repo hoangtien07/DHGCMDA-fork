@@ -1,0 +1,119 @@
+{
+  "fork": "07fd9648d4e1bd3ef454322de09b02c0087e0e6b",
+  "split_seed": 1,
+  "training_seed": 1234,
+  "fold": 1,
+  "fit": 1072,
+  "test": 268,
+  "initial_sha256": "5f7a18c9a7c0357684f815cc3534b294dced87f7593964df22485116d5f3a8ed",
+  "matched_inter_randperm_length": 188513,
+  "arms": {
+    "native": {
+      "calls": {
+        "projections": 4,
+        "inter": 1,
+        "type_logits": 1
+      },
+      "rng_matches_native": {
+        "forward_start": true,
+        "after_fusion": true,
+        "before_decoder": true,
+        "decoder_entry": true,
+        "forward_end": true
+      },
+      "max_abs_tensor_delta": {},
+      "grad": {
+        "tensors": 80,
+        "changed": 0,
+        "max_abs": 0
+      },
+      "param": {
+        "tensors": 80,
+        "changed": 0,
+        "max_abs": 0
+      }
+    },
+    "natural": {
+      "calls": {
+        "projections": 0,
+        "inter": 0,
+        "type_logits": 1
+      },
+      "rng_matches_native": {
+        "forward_start": true,
+        "after_fusion": true,
+        "before_decoder": false,
+        "decoder_entry": false,
+        "forward_end": false
+      },
+      "max_abs_tensor_delta": {
+        "mi_view1": 0.0,
+        "mi_view2": 0.0,
+        "dis_view1": 0.0,
+        "dis_view2": 0.0,
+        "mi_fused": 0.0,
+        "dis_fused": 0.0,
+        "decoder_layer_0_Linear": 0.0,
+        "decoder_layer_1_ReLU": 0.0,
+        "decoder_layer_2_Dropout": 0.8861123323440552,
+        "decoder_layer_3_Linear": 0.16541588306427002,
+        "decoder_layer_4_ReLU": 0.12213706970214844,
+        "type_logits_after_temperature": 0.5818449854850769,
+        "scores": 0.9896607398986816,
+        "mi_recon": 0.19252276420593262,
+        "dis_recon": 0.08520454168319702
+      },
+      "grad": {
+        "tensors": 80,
+        "changed": 71,
+        "max_abs": 0.03899029269814491
+      },
+      "param": {
+        "tensors": 80,
+        "changed": 68,
+        "max_abs": 0.00020003318786621094
+      }
+    },
+    "synced": {
+      "calls": {
+        "projections": 0,
+        "inter": 0,
+        "type_logits": 1
+      },
+      "rng_matches_native": {
+        "forward_start": true,
+        "after_fusion": true,
+        "before_decoder": false,
+        "decoder_entry": true,
+        "forward_end": true
+      },
+      "max_abs_tensor_delta": {
+        "mi_view1": 0.0,
+        "mi_view2": 0.0,
+        "dis_view1": 0.0,
+        "dis_view2": 0.0,
+        "mi_fused": 0.0,
+        "dis_fused": 0.0,
+        "decoder_layer_0_Linear": 0.0,
+        "decoder_layer_1_ReLU": 0.0,
+        "decoder_layer_2_Dropout": 0.0,
+        "decoder_layer_3_Linear": 0.0,
+        "decoder_layer_4_ReLU": 0.0,
+        "type_logits_after_temperature": 0.0,
+        "scores": 0.0,
+        "mi_recon": 0.0,
+        "dis_recon": 0.0
+      },
+      "grad": {
+        "tensors": 80,
+        "changed": 0,
+        "max_abs": 0.0
+      },
+      "param": {
+        "tensors": 80,
+        "changed": 0,
+        "max_abs": 0.0
+      }
+    }
+  }
+}
