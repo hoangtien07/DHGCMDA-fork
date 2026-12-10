@@ -24,7 +24,7 @@ def end_rng_equal(fold):
         return {key: np.array_equal(a[key], b[key]) for key in ("python_rng", "numpy_rng", "torch_rng")}
 
 
-def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False, mask_gip_only=False, no_hgt=False):
+def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False, mask_gip_only=False, no_hgt=False, direct_fusion=False):
     sys.path.insert(0, str(Path.cwd()))
     import main_experiments_hetero1 as fork
     import numpy as np
@@ -45,7 +45,7 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
     prefix = "fork-fit-only" if fit_only else "fork"
     rng_source = prefix
     if no_hgt:
-        prefix = "fork-fit-only-no-hgt"
+        prefix = "fork-fit-only-direct-fusion" if direct_fusion else "fork-fit-only-no-hgt"
     if original_gip:
         prefix = "fork-fit-original-gip"
     if matched_starts:
@@ -131,23 +131,35 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
         hook = model.register_forward_pre_hook(first_input)
         if no_hgt:
             assert model.ablation_mode == "no_hgt" and len(model.hgt_layers) > 0
-            calls = dict(hgt=0, predictor_train=0, predictor_eval=0, directly_from_transforms=0)
-            transformed = {}
+            source_key = "directly_from_fusion" if direct_fusion else "directly_from_transforms"
+            calls = dict(hgt=0, predictor_train=0, predictor_eval=0)
+            calls[source_key] = 0
+            source_tensors = {}
             def hgt_call(module, inputs):
                 calls["hgt"] += 1
             def predictor_call(module, inputs):
                 calls["predictor_train" if module.training else "predictor_eval"] += 1
-                if all(x.data_ptr() == transformed.get(key) for key,x in zip(("miRNA","disease"),inputs,strict=True)):
-                    calls["directly_from_transforms"] += 1
-                transformed.clear()
+                if all(x is source_tensors.get(key) for key,x in zip(("miRNA","disease"),inputs,strict=True)):
+                    calls[source_key] += 1
+                source_tensors.clear()
             for layer in model.hgt_layers:
                 layer.register_forward_pre_hook(hgt_call)
-            for key, layer in model.node_transformers.items():
-                layer.register_forward_hook(lambda m, x, y, k=key: transformed.update({k:y.data_ptr()}))
+            if direct_fusion:
+                # Replace after construction so the shared modules retain the same initialization.
+                for key in model.node_transformers:
+                    layer = model.node_transformers[key]
+                    assert isinstance(layer, fork.torch.nn.Linear) and layer.in_features == layer.out_features
+                    model.node_transformers[key] = fork.torch.nn.Identity()
+                sources = {"miRNA":model.AM_mi, "disease":model.AM_dis}
+            else:
+                sources = model.node_transformers
+            for key, layer in sources.items():
+                layer.register_forward_hook(lambda m, x, y, k=key: source_tensors.update({k:y}))
             model.association_predictor.register_forward_pre_hook(predictor_call)
         y, zero, p, pzero = original_train(model, data, opt, args)
         if no_hgt:
             assert calls["hgt"] == 0 and calls["predictor_train"] == args.epoch and calls["predictor_eval"] >= 1
+            assert calls[source_key] == calls["predictor_train"] + calls["predictor_eval"]
             saved.update(calls)
         saved.update(test=test, fit=data[2][0].cpu().numpy(), labels=y.cpu().numpy(), scores=p.cpu().numpy())
         np.testing.assert_array_equal(np.zeros_like(saved["labels"]) if fit_only else saved["labels"],
@@ -201,6 +213,11 @@ if __name__ == "__main__":
         sys.argv.remove("--fit-only")
     all_folds = "--all-folds" in sys.argv
     no_hgt = "--no-hgt" in sys.argv
+    direct_fusion = "--direct-fusion" in sys.argv
+    if direct_fusion:
+        sys.argv.remove("--direct-fusion")
+        if not no_hgt:
+            raise SystemExit("--direct-fusion requires --no-hgt")
     if no_hgt:
         sys.argv.remove("--no-hgt")
         if not (fit_only and all_folds) or "--original-gip" in sys.argv:
@@ -231,7 +248,7 @@ if __name__ == "__main__":
             raise SystemExit("--capture-gip requires --fit-only")
     if sys.argv[1:]:
         capture(fit_only, capture_gip, int(os.environ["DHGCMDA_FORK_FOLD"]) if all_folds else None,
-                matched_starts, original_gip, mask_gip_only, no_hgt)
+                matched_starts, original_gip, mask_gip_only, no_hgt, direct_fusion)
     else:
         archive = subprocess.check_output(["git", "archive", "--format=zip", SOURCE,
                                            "*.py", "v2.0_495m383D"], cwd=ROOT)
@@ -242,14 +259,14 @@ if __name__ == "__main__":
                        *(["--fit-only"] if fit_only else []), *(["--capture-gip"] if capture_gip else []),
                        *(["--all-folds"] if all_folds else []), *(["--matched-starts"] if matched_starts else []),
                        *(["--original-gip"] if original_gip else []), *(["--mask-gip-only"] if mask_gip_only else []),
-                       *(["--no-hgt"] if no_hgt else [])]
+                       *(["--no-hgt"] if no_hgt else []), *(["--direct-fusion"] if direct_fusion else [])]
             env = dict(os.environ, PYTHONIOENCODING="utf-8", DHGCMDA_N_THREADS="14")
             for index in range(1, 6 if all_folds else 2):
                 if all_folds:
                     env["DHGCMDA_FORK_FOLD"] = str(index)
                     prefix = "fork-fit-only" if fit_only else "fork"
                     if no_hgt:
-                        prefix = "fork-fit-only-no-hgt"
+                        prefix = "fork-fit-only-direct-fusion" if direct_fusion else "fork-fit-only-no-hgt"
                     if original_gip:
                         prefix = "fork-fit-original-gip"
                     if mask_gip_only:

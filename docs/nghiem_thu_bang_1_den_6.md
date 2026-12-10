@@ -2189,3 +2189,28 @@ Trên 1.340 ID test riêng biệt, số trúng tăng từ 672 lên 711. Thay đ�
 **Ưu tiên tiếp theo.** Bài mô tả việc đưa embedding hợp nhất trực tiếp vào bộ dự đoán. Trong fork, hai phép affine theo loại nút vẫn hoạt động ở nhánh vừa đo. Kiểm riêng cách đọc trực tiếp này trên cùng phân hoạch: cho embedding hợp nhất đi thẳng vào predictor, xác nhận tensor tại đầu vào, giữ seed, mốc epoch và scorer. Đối chiếu cả với mô hình đầy đủ và với nhánh giữ phép affine. Phép thử trước trên round 2 có trainer và quy tắc chọn checkpoint khác. [Mô tả ablation trong bài](../_pdf_text/p29.txt) · [Mã forward fork](https://github.com/hoangtien07/DHGCMDA-fork/blob/07fd964/hetero_model.py#L875)
 
 Chạy bằng `replay_v20_fork_anchor.py --fit-only --all-folds --no-hgt` và chấm bằng `score_v20_masked_hgt.py` trong `paper_repro/evidence/figure4`. [Điểm từng fold, số đếm theo loại và kiểm tra forward](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-hgt-five-folds.json)
+
+### Hình 4a v2.0 · Đưa đầu ra hợp nhất trực tiếp vào predictor của fork đã che
+
+Theo mô tả ablation trong bài, thử bỏ cả HGT và hai phép biến đổi tuyến tính theo loại nút nằm sau bước hợp nhất. Nhánh mới xuất phát từ chế độ `no_hgt` ở commit `07fd964`. Sau khi mô hình đã khởi tạo, thay hai lớp tuyến tính 256→256 bằng hàm đồng nhất. Cách này giữ khởi tạo của các lớp dùng chung và loại 131.584 tham số của hai lớp khỏi đường dự đoán và hạng L2 của mô hình. Giữ dòng khởi tạo của từng fold đầy đủ, seed 1, K=7, epoch 650 và cùng đầu vào đã che như phép so trước. Việc bỏ hai lớp làm thay đổi hàm dự đoán ngay từ đầu, cũng như quỹ đạo học sau đó.
+
+So chính là F1 của đường trực tiếp trừ mô hình đầy đủ; mốc trong hình là −0,04870. So phụ là đường trực tiếp trừ nhánh bỏ HGT còn giữ hai lớp tuyến tính, trên đúng các ID của từng fold. Dùng bộ đếm để kiểm số lượt gọi HGT và đối chiếu đối tượng tensor của từng đầu ra hợp nhất miRNA và bệnh với hai đầu vào của predictor.
+
+| Fold | F1 đầy đủ | F1 bỏ HGT, giữ phép tuyến tính | F1 bỏ HGT, trực tiếp | Trực tiếp trừ đầy đủ | Trực tiếp trừ giữ tuyến tính |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0,52660 | 0,57990 | 0,64437 | +0,11777 | +0,06447 |
+| 2 | 0,51033 | 0,54452 | 0,53253 | +0,02220 | −0,01200 |
+| 3 | 0,52614 | 0,57568 | 0,55398 | +0,02784 | −0,02170 |
+| 4 | 0,54772 | 0,51276 | 0,52999 | −0,01774 | +0,01723 |
+| 5 | 0,51938 | 0,57232 | 0,57358 | +0,05420 | +0,00126 |
+| Trung bình | 0,52604 | 0,55704 | 0,56689 | +0,04086 | +0,00986 |
+
+So với mô hình đầy đủ, đường trực tiếp tăng F1 ở 4/5 fold. Lần lượt bỏ một fold cho hiệu trung bình bốn fold còn lại từ +0,02163 tới +0,05550. Trong 458 cặp đổi dự đoán, 181 cặp chuyển sang đúng và 145 cặp chuyển sang sai. F1 trực tiếp cao hơn mốc bỏ HGT của Hình 4a 0,01859. Hiệu bỏ HGT lại lệch +0,08956 so với mức giảm −0,04870 trong hình.
+
+So với nhánh bỏ HGT giữ hai lớp tuyến tính, đường trực tiếp đổi dự đoán trên 263 cặp, với 85 cặp chuyển sang đúng và 88 cặp chuyển sang sai. Top‑1 precision giảm 0,00224, macro-recall tăng 0,02553 và F1 trung bình tăng 0,00986. Số trúng của bốn mã loại thay đổi −11/+20/+4/−16; tổng số trúng là 708 so với 711. Riêng bỏ fold 1 khỏi so sánh làm hiệu F1 trung bình của đường trực tiếp so với nhánh giữ tuyến tính chuyển thành −0,00380. Khác biệt nhỏ giữa hai cách bỏ HGT phụ thuộc fold.
+
+Đã kiểm đường trực tiếp trên từng fold. Cả 650 lần huấn luyện và một lần test đều chuyển đúng hai đối tượng tensor sau hợp nhất vào predictor, số lượt gọi HGT bằng 0. Chấm lại độc lập từ xác suất sắp theo ID khớp cả ba nhánh trên 1.340 cặp.
+
+**Quyết định.** Với một seed, đầu vào đã che và các fold của fork, cả hai cách đọc ablation HGT đều cho hiệu trung bình ngược chiều Hình 4a. Việc giữ hai lớp tuyến tính chưa giải thích được sự đảo chiều. Khép giả thuyết này trên cấu hình đã đo. Ưu tiên kiểm ablation học đối sánh (CL) trên cùng năm fold: giữ bộ mã hóa, đặt đóng góp của cả loss nội view và liên view vào tổng loss bằng 0, xác nhận bằng giá trị trong lúc học rồi so với mức giảm F1 0,0238 của hình. Đây là phép thử tái hiện một hàng khác của Hình 4a.
+
+Chạy bằng `replay_v20_fork_anchor.py --fit-only --all-folds --no-hgt --direct-fusion` và chấm bằng `score_v20_masked_hgt.py --direct-fusion` trong `paper_repro/evidence/figure4`. [Kết quả từng fold, số trúng từng loại và kiểm tensor](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-direct-fusion-five-folds.json)
