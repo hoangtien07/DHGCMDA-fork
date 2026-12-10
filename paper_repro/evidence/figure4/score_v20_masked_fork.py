@@ -8,7 +8,7 @@ from sklearn.metrics import confusion_matrix
 from replay_v20_fork_anchor import OUT, end_rng_equal
 
 
-def score_types(scores, y, path):
+def score_types(scores, y, path=None):
     assert scores.shape == (len(y), 4) and np.isfinite(scores).all() and (scores >= 0).all()
     np.testing.assert_allclose(scores.sum(1), 1, atol=3e-7, rtol=0)
     pred = scores.argmax(1)+1
@@ -16,9 +16,10 @@ def score_types(scores, y, path):
     hits, support = cm.diagonal(), cm.sum(1)
     precision, recall = hits.sum()/cm.sum(), (hits/support).mean()
     prf = [precision, recall, 2*precision*recall/(precision+recall)]
-    native = json.loads(path.with_suffix(".json").read_bytes())
-    np.testing.assert_allclose(prf, [native[f"top1_{k}"] for k in ("precision","recall","f1")],
-                               rtol=0, atol=1e-14)
+    if path is not None:
+        native = json.loads(path.with_suffix(".json").read_bytes())
+        np.testing.assert_allclose(prf, [native[f"top1_{k}"] for k in ("precision","recall","f1")],
+                                   rtol=0, atol=1e-14)
     return pred, dict(support=support.tolist(), hits=hits.tolist(), prf=prf)
 
 

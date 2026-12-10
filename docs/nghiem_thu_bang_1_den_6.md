@@ -2314,3 +2314,23 @@ Fork K=7 dùng AdamW, nhãn scalar và chấm tại epoch 650. Trong các hiện
 Giả sử các dự đoán trên 1.340 ID cũ giữ nguyên. Với từng nhánh, xét hai đầu mút khi tất cả cặp mới đều sai hoặc tất cả đều đúng. Precision và macro-recall cùng tăng theo số trúng của từng lớp nên hai đầu mút cũng cho min/max F1. Với hiệu tắt CL trừ đầy đủ, cho hai nhánh lần lượt nhận hai đầu mút đối nhau trong từng fold. Trung bình năm fold cho [−0,08502; +0,12677] ở seed 1 và [−0,07381; +0,13800] ở seed 1234. Đã dựng dự đoán và tính lại bằng ma trận nhầm lẫn ở đủ 20 đầu mút từng fold × seed. Đây là cận cực trị cho dự đoán chưa biết dưới phân hoạch vừa khóa. Chúng không phải khoảng tin cậy hay cận cho kết quả sau huấn luyện mới.
 
 **Quyết định.** Dùng lại kết quả round 2 cho câu hỏi của round 2. Để trả lời riêng cho fork đã che trên đủ 1.498 ID, cần chạy hai nhánh với cùng dữ liệu đã mở rộng. Chọn trước seed huấn luyện 1234 và giữ trạng thái khởi tạo của từng fold đối chiếu với lượt fork cũ. Giữ K=7, epoch 650 và scorer cũ; tính lại ma trận loại và GIP từ mặt nạ mới trong từng fold. Khi có điểm, chấm cùng checkpoint trên cả tập test mở rộng và riêng 268 ID cũ mỗi fold. Hai phép chấm này cho phép tách ảnh hưởng của việc thêm ID vào tập chấm khỏi thay đổi dự đoán trên các ID cũ sau khi mở rộng fit. [Danh sách ID bổ sung và kết quả kiểm kê](../paper_repro/evidence/figure4/fork-round2/cl-coverage-inventory.json) · [Mã kiểm](../paper_repro/evidence/figure4/check_v20_cl_coverage.py)
+
+
+### Hình 4a v2.0 · Đối chứng fork K=7 trên đủ 1.498 cặp
+
+Chạy hai nhánh trên phân hoạch mở rộng đã khóa, seed huấn luyện 1234, commit fork `07fd964`, epoch 650. Trong từng fold, khởi tạo của cả hai nhánh khớp SHA-256 của lượt đầy đủ trước đây. Các danh sách cặp âm của loader được giữ lại, số mẫu âm dùng để fit vẫn bằng 10 lần số cặp dương nên tăng từ 10.720 lên 11.980 hoặc 11.990. Giữ trọng số lớp ghi trong fork, vốn dùng số đếm toàn bộ 1.498 nhãn scalar. Ma trận loại ở đầu vào và cạnh HGT đã được kiểm ở lần forward đầu. GIP sau che dùng 5.130 liên kết ở ba fold đầu và 5.131 ở hai fold cuối. Nhánh tắt CL giữ các encoder và cho hai hạng CL bằng 0 trong cả 3.250 bước. Đã chấm độc lập theo ID đủ 30 bộ P/R/F1 của hai nhánh trên ba tập con trong năm fold.
+
+| Tập fit và tập chấm | Số ID test phân biệt | F1 đầy đủ | F1 tắt CL | Hiệu F1 |
+|---|---:|---:|---:|---:|
+| Fit cũ, test cũ | 1.340 | 0,50971 | 0,54615 | +0,03644 |
+| Fit mở rộng, chỉ chấm ID cũ | 1.340 | 0,54716 | 0,56368 | +0,01651 |
+| Fit mở rộng, chấm toàn bộ | 1.498 | 0,54500 | 0,56518 | +0,02017 |
+| Fit mở rộng, chỉ chấm ID bổ sung | 158 | 0,52952 | 0,57579 | +0,04627 |
+
+Trên cả 1.498 ID, hiệu F1 từng fold là +0,02734 / −0,00437 / +0,06156 / +0,00224 / +0,01411. Bỏ lần lượt từng fold cho hiệu trung bình còn lại từ +0,00983 đến +0,02631. Chấm trên ID cũ, việc huấn luyện lại làm hiệu giảm 0,01992. Với cùng hai mô hình vừa huấn luyện, bổ sung ID vào tập chấm làm hiệu tăng 0,00366. Đây là hai phép so theo trình tự đã khóa. Huấn luyện lại thay đồng thời ví dụ fit, ma trận đầu vào dẫn xuất và số mẫu âm. Các hiệu trên chưa xác định đóng góp riêng của từng thay đổi.
+
+Tắt CL làm số trúng tăng từ 766 lên 821. Theo mã scalar 1–4, số trúng lần lượt đổi +10/−16/−3/+64 trên support 367/157/293/681. Precision tăng từ 0,51137 lên 0,54807; recall trung bình theo lớp chỉ tăng từ 0,58344 lên 0,58401. Kiểm bổ sung sau kết quả bằng scorer round 2, giữ mọi nhãn thật của cặp và giữ nguyên dự đoán, cho F1 0,54872 và 0,56870 (hiệu +0,01998).
+
+Hai mức F1 chính cách Hình 4a lần lượt 0,05200 và 0,00802. Dù đạt dung sai tuyệt đối 0,1, chiều tác động của CL vẫn ngược mức −0,02380 của hình. Chốt rằng việc mở rộng phân hoạch này lên đủ cặp chưa giải thích được chiều tác động. Giới hạn vẫn là một phân hoạch mở rộng và một seed huấn luyện, với mã và quy ước nhãn của fork. Giữ bộ điểm này làm đối chứng cho các phép so có giả thuyết mới.
+
+Lệnh chạy trong `paper_repro/evidence/figure4` là `replay_v20_fork_anchor.py --fit-only --all-folds --train-seed 1234 --expanded` cho nhánh đầy đủ, thêm `--no-cl` cho nhánh tắt CL. Chấm bằng `score_v20_cl_expanded.py`. [Điểm theo fold, theo tập ID và theo nhánh](../paper_repro/evidence/figure4/fork-round2/cl-expanded-five-folds.json)

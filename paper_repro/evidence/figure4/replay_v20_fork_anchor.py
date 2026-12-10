@@ -24,7 +24,17 @@ def end_rng_equal(fold):
         return {key: np.array_equal(a[key], b[key]) for key in ("python_rng", "numpy_rng", "torch_rng")}
 
 
-def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False, mask_gip_only=False, no_hgt=False, direct_fusion=False, train_seed=None):
+def expanded_ids(splits, index):
+    import numpy as np
+    added = json.loads((OUT/"cl-coverage-inventory.json").read_bytes())["extension"]["added_test_ids"]
+    fit = np.concatenate([splits[f"train{index}"], *(pairs for i, pairs in enumerate(added, 1) if i != index)])
+    test = np.concatenate([splits[f"test{index}"], added[index-1]])
+    np.testing.assert_array_equal(np.unique(np.concatenate([fit, test]), axis=0), np.argwhere(splits["scalar"] > 0))
+    assert len(fit) + len(test) == 1498
+    return fit, test
+
+
+def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False, mask_gip_only=False, no_hgt=False, direct_fusion=False, train_seed=None, expanded=False):
     sys.path.insert(0, str(Path.cwd()))
     import main_experiments_hetero1 as fork
     import numpy as np
@@ -57,6 +67,8 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
     if train_seed is not None:
         prefix += f"-seed{train_seed}"
         rng_source = f"fork-fit-only-seed{train_seed}"
+    if expanded:
+        prefix += "-1498"
 
     def prepare(args):
         ds = original_prepare(args)
@@ -89,6 +101,15 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
         return ds
 
     def train(model, data, opt, args):
+        if expanded:
+            with np.load(OUT/"fork-splits.npz") as splits:
+                fit, test = expanded_ids(splits, index)
+                for slot, part, ids in ((2, "train", fit), (3, "test", test)):
+                    np.testing.assert_array_equal(data[slot][0].numpy(), splits[f"{part}{index}"])
+                    assert not splits["scalar"][tuple(data[slot][1].numpy().T)].any()
+            data = list(data)
+            data[2] = [fork.torch.as_tensor(fit), data[2][1]]
+            data[3] = [fork.torch.as_tensor(test), data[3][1]]
         test = data[3][0].cpu().numpy()
         if train_seed is not None:
             digest = hashlib.sha256()
@@ -96,6 +117,9 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
                 digest.update(parameter.detach().cpu().numpy().tobytes())
             saved["initial_parameters_sha256"] = digest.hexdigest()
             saved["training_seed"] = train_seed
+            if expanded:
+                with np.load(OUT/f"{rng_source}-fold{index}.npz") as old:
+                    assert digest.hexdigest() == old["initial_parameters_sha256"].item()
         if fit_only or mask_gip_only:
             data = list(data)
             original = data[4]
@@ -123,6 +147,8 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
                 assert not background[tuple(test.T)].any()
                 data[9] = gip(background)
                 saved["gip_source_pairs_after_mask"] = int(background.sum())
+                if expanded:
+                    assert background.sum() == 5430-len(test) and (fit_types > 0).sum() == len(fit)
                 if mask_gip_only:
                     assert background.sum() == 5004 and (data[4].numpy()>0).sum() == 1498
                     saved["gip_sha256"] = hashlib.sha256(data[9].numpy().tobytes()).hexdigest()
@@ -193,7 +219,7 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
         saved.update(test=test, fit=data[2][0].cpu().numpy(), labels=y.cpu().numpy(), scores=p.cpu().numpy())
         np.testing.assert_array_equal(np.zeros_like(saved["labels"]) if fit_only else saved["labels"],
                                       saved["visible_in_first_forward"])
-        assert saved["scores"].shape == (268, 5)
+        assert saved["scores"].shape == (len(test) if expanded else 268, 5)
         return y, zero, p, pzero
 
     class FoldComplete(Exception):
@@ -205,8 +231,11 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
         top1 = metrics[2]
         name = f"{prefix}-fold{index}"
         with np.load(OUT/"fork-splits.npz") as splits:
-            np.testing.assert_array_equal(saved["test"], splits[f"test{index}"])
-            np.testing.assert_array_equal(saved["fit"], splits[f"train{index}"])
+            fit, test = expanded_ids(splits, index) if expanded else (splits[f"train{index}"], splits[f"test{index}"])
+            np.testing.assert_array_equal(saved["test"], test)
+            np.testing.assert_array_equal(saved["fit"], fit)
+            if expanded:
+                np.testing.assert_array_equal(saved["labels"], splits["scalar"][tuple(test.T)])
         if fold_index and (OUT/f"{name}.npz").exists() and (OUT/f"{name}.json").exists():
             with np.load(OUT/f"{name}.npz") as old:
                 for key, value in saved.items():
@@ -217,7 +246,7 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
             (OUT/f"{name}.json").write_text(json.dumps(top1, indent=2)+"\n", encoding="utf-8")
         if fold_index:
             if fit_only and not original_gip:
-                assert saved["gip_source_pairs_after_mask"] == 5004
+                assert saved["gip_source_pairs_after_mask"] == (5430-len(test) if expanded else 5004)
             algorithm, keys, pos, has_gauss, cached = np.random.get_state()
             path = OUT/f"{name}-rng.npz"
             pending = path.with_suffix(".tmp.npz")
@@ -287,9 +316,14 @@ if __name__ == "__main__":
         del sys.argv[pos:pos+2]
         if not (all_folds and fit_only) or no_hgt or original_gip:
             raise SystemExit("--train-seed requires masked full/no_cl five-fold runs")
+    expanded = "--expanded" in sys.argv
+    if expanded:
+        sys.argv.remove("--expanded")
+        if train_seed != 1234:
+            raise SystemExit("--expanded requires --fit-only --all-folds --train-seed 1234")
     if sys.argv[1:]:
         capture(fit_only, capture_gip, int(os.environ["DHGCMDA_FORK_FOLD"]) if all_folds else None,
-                matched_starts, original_gip, mask_gip_only, no_hgt, direct_fusion, train_seed)
+                matched_starts, original_gip, mask_gip_only, no_hgt, direct_fusion, train_seed, expanded)
     else:
         archive = subprocess.check_output(["git", "archive", "--format=zip", SOURCE,
                                            "*.py", "v2.0_495m383D"], cwd=ROOT)
@@ -302,6 +336,7 @@ if __name__ == "__main__":
                        *(["--original-gip"] if original_gip else []), *(["--mask-gip-only"] if mask_gip_only else []),
                        *(["--no-hgt"] if no_hgt else []), *(["--direct-fusion"] if direct_fusion else []),
                        *(["--train-seed", str(train_seed)] if train_seed is not None else []),
+                       *(["--expanded"] if expanded else []),
                        *(["--ablation", "no_cl"] if no_cl else [])]
             env = dict(os.environ, PYTHONIOENCODING="utf-8", DHGCMDA_N_THREADS="14")
             for index in range(1, 6 if all_folds else 2):
@@ -312,6 +347,8 @@ if __name__ == "__main__":
                         prefix = "fork-fit-only-no-cl"
                     if train_seed is not None:
                         prefix += f"-seed{train_seed}"
+                    if expanded:
+                        prefix += "-1498"
                     if no_hgt:
                         prefix = "fork-fit-only-direct-fusion" if direct_fusion else "fork-fit-only-no-hgt"
                     if original_gip:
