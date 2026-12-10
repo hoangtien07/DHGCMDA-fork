@@ -24,7 +24,7 @@ def end_rng_equal(fold):
         return {key: np.array_equal(a[key], b[key]) for key in ("python_rng", "numpy_rng", "torch_rng")}
 
 
-def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False, mask_gip_only=False, no_hgt=False, direct_fusion=False):
+def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, original_gip=False, mask_gip_only=False, no_hgt=False, direct_fusion=False, train_seed=None):
     sys.path.insert(0, str(Path.cwd()))
     import main_experiments_hetero1 as fork
     import numpy as np
@@ -54,6 +54,9 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
         prefix, rng_source = "fork-matched-start", "fork-fit-only"
     if mask_gip_only:
         prefix, rng_source = "fork-original-types-fit-gip", "fork-fit-only"
+    if train_seed is not None:
+        prefix += f"-seed{train_seed}"
+        rng_source = f"fork-fit-only-seed{train_seed}"
 
     def prepare(args):
         ds = original_prepare(args)
@@ -73,6 +76,8 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
             np.savez_compressed(path, **arrays)
         if fold_index:
             ds["md"] = [ds["md"][index-1]]
+            if index == 1 and train_seed is not None:
+                fork.seed_torch(train_seed)
             if index > 1:
                 with np.load(OUT/f"{rng_source}-fold{index-1}-rng.npz") as state:
                     fork.torch.set_rng_state(fork.torch.from_numpy(state["torch_rng"]))
@@ -85,6 +90,12 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
 
     def train(model, data, opt, args):
         test = data[3][0].cpu().numpy()
+        if train_seed is not None:
+            digest = hashlib.sha256()
+            for parameter in model.parameters():
+                digest.update(parameter.detach().cpu().numpy().tobytes())
+            saved["initial_parameters_sha256"] = digest.hexdigest()
+            saved["training_seed"] = train_seed
         if fit_only or mask_gip_only:
             data = list(data)
             original = data[4]
@@ -269,9 +280,16 @@ if __name__ == "__main__":
         sys.argv.remove("--capture-gip")
         if not fit_only:
             raise SystemExit("--capture-gip requires --fit-only")
+    train_seed = None
+    if "--train-seed" in sys.argv:
+        pos = sys.argv.index("--train-seed")
+        train_seed = int(sys.argv[pos+1])
+        del sys.argv[pos:pos+2]
+        if not (all_folds and fit_only) or no_hgt or original_gip:
+            raise SystemExit("--train-seed requires masked full/no_cl five-fold runs")
     if sys.argv[1:]:
         capture(fit_only, capture_gip, int(os.environ["DHGCMDA_FORK_FOLD"]) if all_folds else None,
-                matched_starts, original_gip, mask_gip_only, no_hgt, direct_fusion)
+                matched_starts, original_gip, mask_gip_only, no_hgt, direct_fusion, train_seed)
     else:
         archive = subprocess.check_output(["git", "archive", "--format=zip", SOURCE,
                                            "*.py", "v2.0_495m383D"], cwd=ROOT)
@@ -283,6 +301,7 @@ if __name__ == "__main__":
                        *(["--all-folds"] if all_folds else []), *(["--matched-starts"] if matched_starts else []),
                        *(["--original-gip"] if original_gip else []), *(["--mask-gip-only"] if mask_gip_only else []),
                        *(["--no-hgt"] if no_hgt else []), *(["--direct-fusion"] if direct_fusion else []),
+                       *(["--train-seed", str(train_seed)] if train_seed is not None else []),
                        *(["--ablation", "no_cl"] if no_cl else [])]
             env = dict(os.environ, PYTHONIOENCODING="utf-8", DHGCMDA_N_THREADS="14")
             for index in range(1, 6 if all_folds else 2):
@@ -291,6 +310,8 @@ if __name__ == "__main__":
                     prefix = "fork-fit-only" if fit_only else "fork"
                     if no_cl:
                         prefix = "fork-fit-only-no-cl"
+                    if train_seed is not None:
+                        prefix += f"-seed{train_seed}"
                     if no_hgt:
                         prefix = "fork-fit-only-direct-fusion" if direct_fusion else "fork-fit-only-no-hgt"
                     if original_gip:

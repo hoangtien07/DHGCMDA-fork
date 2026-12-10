@@ -2237,3 +2237,24 @@ Top‑1 precision tăng từ 0,50149 lên 0,53358 và macro-recall tăng từ 0,
 **Ưu tiên tiếp theo.** Kiểm độ nhạy theo seed huấn luyện trước khi diễn giải thêm cơ chế. Chọn trước seed 1234, giữ nguyên năm danh sách fit/test của seed chia dữ liệu 1 và chạy cả hai nhánh đầy đủ/tắt CL từ cùng trạng thái trước khởi tạo trong mỗi fold. So hiệu F1 ghép cặp với +0,02340 ở seed 1 và −0,02380 của bài. Tách seed huấn luyện khỏi seed chia dữ liệu để chỉ thay một yếu tố.
 
 Chạy bằng `replay_v20_fork_anchor.py --fit-only --all-folds --no-cl` và chấm bằng `score_v20_masked_cl.py` trong `paper_repro/evidence/figure4`. [Điểm, số trúng theo loại và kiểm loss từng fold](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-cl-five-folds.json)
+
+### Hình 4a v2.0 · Đổi seed huấn luyện và giữ nguyên năm fold
+
+Phép thử dùng seed huấn luyện 1234 đã chọn ở mục trước. Mã chuẩn bị dữ liệu vẫn dùng seed 1 và đối chiếu danh sách cặp dương fit/test theo đúng thứ tự với phân hoạch đã lưu. Sau bước chia dữ liệu ở fold 1, đặt seed 1234 cho Python, NumPy và PyTorch. Từ fold 2, cả hai nhánh cùng lấy trạng thái của ba bộ sinh số ngẫu nhiên ở cuối fold trước của mô hình đầy đủ. So sánh SHA-256 của toàn bộ tham số ngay trước bước huấn luyện đầu tiên của hai nhánh ở từng fold. Seed huấn luyện chi phối cả khởi tạo và các thao tác ngẫu nhiên khi huấn luyện, gồm lấy mẫu cặp âm. Hiệu F1 được tính bằng F1 tắt CL trừ F1 đầy đủ trên từng fold, rồi lấy trung bình đều năm hiệu.
+
+Để chạy, dùng `replay_v20_fork_anchor.py --fit-only --all-folds --train-seed 1234` lần lượt cho nhánh đầy đủ và nhánh thêm `--no-cl`. Dùng `score_v20_masked_cl.py --train-seed 1234` để chấm từ điểm đã lưu.
+
+| Fold, seed 1234 | F1 đầy đủ | F1 tắt CL | Hiệu F1 |
+|---|---:|---:|---:|
+| 1 | 0,48895 | 0,60261 | +0,11367 |
+| 2 | 0,53558 | 0,50641 | −0,02916 |
+| 3 | 0,50719 | 0,56860 | +0,06141 |
+| 4 | 0,52430 | 0,58832 | +0,06402 |
+| 5 | 0,49255 | 0,46480 | −0,02775 |
+| Trung bình | 0,50971 | 0,54615 | +0,03644 |
+
+Đã chấm lại hai nhánh từ điểm từng ID và đối chiếu với scorer của fork trên đủ mười lượt. Hash tham số khởi tạo khớp trong từng cặp nhánh ở cả năm fold. Trên 1.340 cặp test riêng biệt, tắt CL làm 173 cặp chuyển từ sai sang đúng và 108 cặp chuyển từ đúng sang sai, số trúng tăng từ 646 lên 711. Macro-recall tăng từ 0,54129 lên 0,56315. Khi lần lượt bỏ từng fold khỏi phép tính, hiệu F1 trung bình còn từ +0,01713 đến +0,05284.
+
+Ở seed 1234, F1 đầy đủ cách số trong hình 0,08729 và F1 tắt CL cách 0,02705. Cả hai nằm trong dung sai tuyệt đối 0,1. Hiệu trung bình dương ở cả seed 1 (+0,02340) và seed 1234 (+0,03644), trái chiều với −0,02380 trong hình. Hai seed dùng chung một phân hoạch. Kết quả cho thấy đổi seed huấn luyện sang 1234 chưa giải thích được sai khác về chiều tác động. Tác động trên từng fold còn biến động.
+
+Ưu tiên tiếp theo là kiểm nghĩa của thao tác bỏ hai mô-đun CL trong Hình 4a. Trên cùng một batch, khởi tạo và trạng thái ngẫu nhiên, đối chiếu nhánh tắt loss hiện tại với phép bỏ tính các hạng đối sánh nhưng giữ đủ hai embedding trước hợp nhất. Ghi nhận tensor đầu tiên sai khác và gradient của tham số dùng chung trước khi quyết định chạy thêm năm fold. Nhánh `no_cl_rebuild` của fork gán embedding của view thứ hai bằng embedding của view đầu, nên thay đồng thời cả thông tin đưa vào bước hợp nhất. [Kết quả và hash theo fold](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-cl-seed1234-five-folds.json)
