@@ -2286,3 +2286,19 @@ Một lần `randperm(188513)` đưa bộ sinh số ngẫu nhiên từ trạng t
 Mã CV theo cặp của TDRC chỉ trả P và R. Giữ nguyên năm dự đoán ngoài tập fit (một tập dự đoán mỗi fold), recall trung bình theo từng cặp là 0,36721; tính recall riêng cho từng loại rồi trung bình đều cho 0,22845. Chỉ thay mẫu số đã tạo ra hai cách đọc rất khác nhau, trong đó một số tình cờ gần ô recall công bố. Chưa thể nhận diện scorer tác giả từ độ gần đó. Theo công thức gốc của TDRC, mỗi cặp có ít nhất một nhãn và do đó R ≤ P trong từng fold lẫn trung bình cùng trọng số. Riêng hàng DHGCMDA v3.2 có R = 0,9421 > P = 0,7915, nên quy tắc này không thể sinh ra đồng thời hai ô của hàng đó. Phạm vi loại trừ chỉ áp dụng khi cùng cặp, cùng dự đoán Top-1, cùng cách gộp.
 
 Ưu tiên tiếp theo là đối chiếu hàng SPLDHyperAWNTF trên các fold có đủ điểm đã lưu. Evaluator SPLD trả đồng thời recall theo tổng nhãn và recall trung bình theo cặp. Kiểm xem hai định nghĩa cùng phù hợp được bao nhiêu ô P/R/F1 với một cách gộp cố định; tiếp tục giữ riêng kết quả của từng phương pháp. [Kết quả từng fold và hash](../paper_repro/evidence/table3-v32/tdrc-frozen-scorers.json) · [Mã chấm](../paper_repro/check_tdrc_table3_scores.py)
+
+### Bảng 3 v3.2 · Chạy evaluator SPLD trên cả 15 fold có điểm theo ID
+
+Mỗi phân hoạch phủ đủ 8.735 cặp dương, mang tổng cộng 11.748 nhãn thật. Đã đưa ID và điểm ngoài tập fit vào vòng `CV_type` phục hồi của SPLD theo thứ tự kênh gốc. Thay bước chia fold và huấn luyện bằng ID và điểm đã lưu. Trên cả 15 fold không có hòa ở điểm cao nhất. Đối chiếu độc lập với dữ liệu của các lượt CPU gốc theo ID cho cùng số liệu từng fold. Phép chấm xác nhận lại các trung bình precision, micro-recall và F1 micro đã ghi ở báo cáo trước; phần kiểm thêm là đầu ra gốc theo từng phân hoạch và so hai cách tính F1 trên cùng dự đoán.
+
+| Seed | Cặp trúng | Precision | R theo tổng nhãn | F1 từ R theo tổng nhãn | R theo từng cặp | F1 từ R theo từng cặp |
+|---|---:|---:|---:|---:|---:|---:|
+| 1234 | 5.307 | 0,60756 | 0,45181 | 0,51820 | 0,49428 | 0,54506 |
+| 42 | 5.410 | 0,61935 | 0,46047 | 0,52821 | 0,50400 | 0,55574 |
+| 2025 | 5.345 | 0,61191 | 0,45497 | 0,52189 | 0,49812 | 0,54917 |
+
+Mã SPLD trả ba đại lượng: precision, số trúng chia tổng nhãn thật, và trung bình trên các cặp của số trúng chia số nhãn thật của cặp. Hai cột F1 do phép kiểm tính thêm, lấy trung bình điều hòa của precision và recall trong từng fold rồi lấy trung bình đều các fold. Mốc SPLD công bố trong Bảng 3 là 0,6219 / 0,4624 / 0,5304. Với cả ba seed, cả hai cách đọc đều đưa 3/3 ô vào dung sai 0,1; cách dùng tổng nhãn gần hơn ở cả R và F1 trong từng seed.
+
+Nếu thay bằng cộng số đếm trên cả 8.735 cặp trước khi chia, chỉ có 5.432 lần trúng cho đồng thời ba số làm tròn đúng: 5.432/8.735, 5.432/11.748 và 10.864/20.483. Các điểm quan sát được thiếu lần lượt 125, 22 và 87 lần trúng so với con số điều kiện này. Dấu vân tay số học chỉ ra một giao thức khả dĩ cho hàng SPLD; không chứng minh tác giả dùng nó. Cả hai recall SPLD đều nhỏ hơn hoặc bằng precision trên một fold vì mỗi cặp dương có ít nhất một nhãn. Bất đẳng thức giữ sau trung bình cùng trọng số. Vì vậy cả hai đều không thể cho hàng DHGCMDA với 0,9421 > 0,7915 theo cùng cách chấm.
+
+Khép phép đối chứng SPLD trên ba bộ điểm này. Đối với Bảng 3 v3.2, ưu tiên hiện vật phân biệt mẫu số hoặc có số đếm theo lớp của chính DHGCMDA. Đối với Hình 4a v2.0, bước có thể thực hiện độc lập là kiểm kê các lượt phủ đủ 1.498 cặp xem có hai nhánh đầy đủ/tắt CL dùng cùng trainer, mặt nạ và scorer hay chưa, trước khi quyết định huấn luyện thêm. [Kết quả 15 fold](../paper_repro/evidence/table3-v32/spld-frozen-scorers.json) · [Mã chấm](../paper_repro/check_spld_table3_scores.py)
