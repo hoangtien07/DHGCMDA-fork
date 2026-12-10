@@ -2166,3 +2166,26 @@ Che ma trận loại làm giảm F1 ở cả năm fold với cả hai nguồn GI
 **Quyết định.** Khép phép tách hai nguồn thông tin trên phân hoạch này. Mốc v2.0 khi che cả hai vẫn là F1 0,52604, thấp hơn 0,07096 so với mô hình đầy đủ ở Hình 4a. Ưu tiên tiếp theo là kiểm ablation HGT trên chính năm fold fork đã che. Cố định trước cách bỏ HGT theo mã fork, so với hàng đầy đủ vừa đo, báo từng fold và đối chiếu hướng thay đổi với mức −0,04870 trong hình. Đây là câu hỏi khác với việc hai điểm F1 tuyệt đối có cùng nằm trong dung sai 0,1.
 
 Chạy cấu hình thứ tư bằng `replay_v20_fork_anchor.py --all-folds --mask-gip-only`, chấm bằng `score_v20_fork_gip.py --factorial` trong `paper_repro/evidence/figure4`. [Toàn bộ số liệu và các phép so theo ID](../paper_repro/evidence/figure4/fork-round2/fork-gip-factorial-five-folds.json)
+
+### Hình 4a v2.0 · Bỏ HGT trên năm fold fork đã che đầu vào
+
+Đại lượng chính đã chốt là F1 khi bỏ HGT trừ F1 mô hình đầy đủ trên cùng fold, rồi lấy trung bình đều năm fold. Hình 4a cho 0,54830 − 0,59700 = −0,04870. Giữ seed 1, K=7, bốn head, 650 epoch, quy tắc chấm loại cuối CSV và trạng thái ngẫu nhiên trước khởi tạo của mô hình đầy đủ ở từng fold. Mỗi lượt fit trên 1.072 cặp có loại. Nguồn GIP chỉ giữ 5.004 liên kết. Ma trận loại trong đặc trưng nút và đồ thị ban đầu chỉ dùng loại thuộc tập fit.
+
+Dùng chế độ `no_hgt` của fork ở `07fd964`, cùng định nghĩa với log ablation fork lịch sử. Chế độ này giữ hai phép biến đổi nút sau bước hợp nhất view rồi chuyển đầu ra của chúng vào bộ dự đoán. Đã gắn bộ đếm lên các tầng HGT và đầu vào bộ dự đoán để kiểm đường truyền thực tế khi huấn luyện và chấm. Hai nhánh có thể tiêu thụ số ngẫu nhiên khác nhau sau khi bắt đầu huấn luyện.
+
+| Fold | F1 đầy đủ | F1 bỏ HGT | Hiệu F1 | Đổi dự đoán | Sai → đúng | Đúng → sai |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 0,52660 | 0,57990 | +0,05330 | 101 | 43 | 30 |
+| 2 | 0,51033 | 0,54452 | +0,03419 | 77 | 35 | 25 |
+| 3 | 0,52614 | 0,57568 | +0,04954 | 90 | 35 | 25 |
+| 4 | 0,54772 | 0,51276 | −0,03497 | 90 | 28 | 38 |
+| 5 | 0,51938 | 0,57232 | +0,05294 | 91 | 37 | 21 |
+| Trung bình F1 hoặc tổng cặp | 0,52604 | 0,55704 | +0,03100 | 449 | 178 | 139 |
+
+Trên 1.340 ID test riêng biệt, số trúng tăng từ 672 lên 711. Thay đổi số trúng của mã 1–4 là +58/+4/−17/−6. Khi bỏ HGT, Top‑1 precision tăng từ 0,50149 lên 0,53060, macro-recall tăng từ 0,55316 lên 0,58642. Tính lại P/R/F1 độc lập từ điểm theo ID khớp cả hai nhánh trên cả năm fold. Mỗi fold bỏ HGT ghi nhận 0 lượt gọi tầng HGT. Cả 650 lượt huấn luyện và một lượt test đều đưa trực tiếp hai tensor đầu ra của các phép biến đổi nút vào predictor. Lần lượt bỏ từng fold ra khỏi phép tổng hợp cho hiệu F1 trung bình từ +0,02543 đến +0,04749.
+
+**Đối chiếu kết luận.** F1 bỏ HGT 0,55704 chỉ cao hơn mốc 0,54830 của hình 0,00874. Tuy nhiên, bỏ HGT làm F1 fork tăng trung bình 0,03100, trong khi bài ghi giảm 0,04870, chênh nhau 0,07970. Hướng thay đổi ở fork đã che giống log fork lịch sử (+0,0557); chỉ fold 4 của lượt hiện tại cho hiệu âm. Với định nghĩa ablation này, hai mức F1 tuyệt đối đạt dung sai 0,1, còn chiều tác động của HGT trong hình chưa tái hiện được. Kết luận giới hạn ở một seed và một phân hoạch của fork.
+
+**Ưu tiên tiếp theo.** Bài mô tả việc đưa embedding hợp nhất trực tiếp vào bộ dự đoán. Trong fork, hai phép affine theo loại nút vẫn hoạt động ở nhánh vừa đo. Kiểm riêng cách đọc trực tiếp này trên cùng phân hoạch: cho embedding hợp nhất đi thẳng vào predictor, xác nhận tensor tại đầu vào, giữ seed, mốc epoch và scorer. Đối chiếu cả với mô hình đầy đủ và với nhánh giữ phép affine. Phép thử trước trên round 2 có trainer và quy tắc chọn checkpoint khác. [Mô tả ablation trong bài](../_pdf_text/p29.txt) · [Mã forward fork](https://github.com/hoangtien07/DHGCMDA-fork/blob/07fd964/hetero_model.py#L875)
+
+Chạy bằng `replay_v20_fork_anchor.py --fit-only --all-folds --no-hgt` và chấm bằng `score_v20_masked_hgt.py` trong `paper_repro/evidence/figure4`. [Điểm từng fold, số đếm theo loại và kiểm tra forward](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-hgt-five-folds.json)
