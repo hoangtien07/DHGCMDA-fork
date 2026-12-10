@@ -44,6 +44,8 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
     index = fold_index or 1
     prefix = "fork-fit-only" if fit_only else "fork"
     rng_source = prefix
+    if args.ablation == "no_cl":
+        prefix = "fork-fit-only-no-cl"
     if no_hgt:
         prefix = "fork-fit-only-direct-fusion" if direct_fusion else "fork-fit-only-no-hgt"
     if original_gip:
@@ -129,6 +131,19 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
                                     gip=data[9].cpu().numpy())
                 raise FoldComplete
         hook = model.register_forward_pre_hook(first_input)
+        if args.ablation == "no_cl":
+            assert model.ablation_mode == "no_cl" and model.enable_inter_view_cl
+            audit = dict(zero_cl_forwards=0, cl_leaf_backward_calls=0)
+            def check_backward(grad):
+                assert grad.item() == 1.0
+                audit["cl_leaf_backward_calls"] += 1
+            def check_cl(module, inputs, result):
+                if module.training:
+                    for loss in result[1:3]:
+                        assert loss.is_leaf and loss.requires_grad and loss.item() == 0.0
+                        loss.register_hook(check_backward)
+                    audit["zero_cl_forwards"] += 1
+            model.register_forward_hook(check_cl)
         if no_hgt:
             assert model.ablation_mode == "no_hgt" and len(model.hgt_layers) > 0
             source_key = "directly_from_fusion" if direct_fusion else "directly_from_transforms"
@@ -157,6 +172,9 @@ def capture(fit_only, capture_gip=False, fold_index=None, matched_starts=False, 
                 layer.register_forward_hook(lambda m, x, y, k=key: source_tensors.update({k:y}))
             model.association_predictor.register_forward_pre_hook(predictor_call)
         y, zero, p, pzero = original_train(model, data, opt, args)
+        if args.ablation == "no_cl":
+            assert audit == dict(zero_cl_forwards=args.epoch, cl_leaf_backward_calls=2*args.epoch)
+            saved.update(audit)
         if no_hgt:
             assert calls["hgt"] == 0 and calls["predictor_train"] == args.epoch and calls["predictor_eval"] >= 1
             assert calls[source_key] == calls["predictor_train"] + calls["predictor_eval"]
@@ -213,6 +231,11 @@ if __name__ == "__main__":
         sys.argv.remove("--fit-only")
     all_folds = "--all-folds" in sys.argv
     no_hgt = "--no-hgt" in sys.argv
+    no_cl = "--no-cl" in sys.argv
+    if no_cl:
+        sys.argv.remove("--no-cl")
+        if not (fit_only and all_folds) or no_hgt or "--original-gip" in sys.argv:
+            raise SystemExit("--no-cl requires --fit-only --all-folds and masked GIP")
     direct_fusion = "--direct-fusion" in sys.argv
     if direct_fusion:
         sys.argv.remove("--direct-fusion")
@@ -259,12 +282,15 @@ if __name__ == "__main__":
                        *(["--fit-only"] if fit_only else []), *(["--capture-gip"] if capture_gip else []),
                        *(["--all-folds"] if all_folds else []), *(["--matched-starts"] if matched_starts else []),
                        *(["--original-gip"] if original_gip else []), *(["--mask-gip-only"] if mask_gip_only else []),
-                       *(["--no-hgt"] if no_hgt else []), *(["--direct-fusion"] if direct_fusion else [])]
+                       *(["--no-hgt"] if no_hgt else []), *(["--direct-fusion"] if direct_fusion else []),
+                       *(["--ablation", "no_cl"] if no_cl else [])]
             env = dict(os.environ, PYTHONIOENCODING="utf-8", DHGCMDA_N_THREADS="14")
             for index in range(1, 6 if all_folds else 2):
                 if all_folds:
                     env["DHGCMDA_FORK_FOLD"] = str(index)
                     prefix = "fork-fit-only" if fit_only else "fork"
+                    if no_cl:
+                        prefix = "fork-fit-only-no-cl"
                     if no_hgt:
                         prefix = "fork-fit-only-direct-fusion" if direct_fusion else "fork-fit-only-no-hgt"
                     if original_gip:

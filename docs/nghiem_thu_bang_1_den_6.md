@@ -2214,3 +2214,26 @@ So với nhánh bỏ HGT giữ hai lớp tuyến tính, đường trực tiếp 
 **Quyết định.** Với một seed, đầu vào đã che và các fold của fork, cả hai cách đọc ablation HGT đều cho hiệu trung bình ngược chiều Hình 4a. Việc giữ hai lớp tuyến tính chưa giải thích được sự đảo chiều. Khép giả thuyết này trên cấu hình đã đo. Ưu tiên kiểm ablation học đối sánh (CL) trên cùng năm fold: giữ bộ mã hóa, đặt đóng góp của cả loss nội view và liên view vào tổng loss bằng 0, xác nhận bằng giá trị trong lúc học rồi so với mức giảm F1 0,0238 của hình. Đây là phép thử tái hiện một hàng khác của Hình 4a.
 
 Chạy bằng `replay_v20_fork_anchor.py --fit-only --all-folds --no-hgt --direct-fusion` và chấm bằng `score_v20_masked_hgt.py --direct-fusion` trong `paper_repro/evidence/figure4`. [Kết quả từng fold, số trúng từng loại và kiểm tensor](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-direct-fusion-five-folds.json)
+
+### Hình 4a v2.0 · Tắt đóng góp của loss đối sánh trên năm fold đã che
+
+Đại lượng chính đã khóa là Top‑1 F1 của nhánh bỏ CL trừ mô hình đầy đủ, chấm theo loại cuối CSV ở epoch 650 rồi lấy trung bình đều năm fold. Hình 4a cho hiệu 0,5732 − 0,5970 = −0,0238. Dùng fork ở `07fd964`, seed 1, K=7, bốn head, 14 luồng CPU và cùng trạng thái ngẫu nhiên trước khởi tạo như mô hình đầy đủ của từng fold. Các mã loại ngoài fit đã che trong đặc trưng và cạnh miRNA–bệnh. Nguồn GIP chỉ dùng 5.004 liên kết sau khi loại 426 cặp có loại ngoài fit.
+
+Ở chế độ `no_cl`, fork vẫn chạy bộ mã hóa và tính các biểu thức đối sánh nội view, liên view. Ngay trước khi trả kết quả forward, fork thay cả hai hạng CL tổng hợp (phía miRNA và phía bệnh) bằng hai tensor vô hướng độc lập có giá trị 0. Phép đo kiểm giá trị và việc hai tensor này không nối về tham số mô hình, đồng thời kiểm chúng được cộng vào đúng tổng loss có gọi backward. Loss dự đoán, tái dựng và L2 vẫn hoạt động. Bài báo mô tả bỏ hai mô-đun đối sánh; phép thử ở đây đo việc tắt đóng góp huấn luyện của chúng theo mã fork. [Mô tả trong bài](../_pdf_text/p29.txt)
+
+| Fold | F1 đầy đủ | F1 tắt loss CL | Hiệu F1 | Đổi dự đoán | Sai → đúng | Đúng → sai |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 0,52660 | 0,58831 | +0,06171 | 90 | 42 | 21 |
+| 2 | 0,51033 | 0,52335 | +0,01302 | 72 | 27 | 20 |
+| 3 | 0,52614 | 0,56413 | +0,03800 | 64 | 28 | 16 |
+| 4 | 0,54772 | 0,51155 | −0,03617 | 78 | 23 | 32 |
+| 5 | 0,51938 | 0,55985 | +0,04047 | 65 | 28 | 16 |
+| Trung bình F1 hoặc tổng số cặp | 0,52604 | 0,54944 | +0,02340 | 369 | 148 | 105 |
+
+Top‑1 precision tăng từ 0,50149 lên 0,53358 và macro-recall tăng từ 0,55316 lên 0,56661. Số trúng theo mã 1–4 thay đổi +6/−5/−4/+46, tổng số trúng tăng từ 672 lên 715. Quá trình backward đã đi qua hai tensor CL bằng 0 ở đủ 3.250 bước huấn luyện trên năm fold. Đã chấm lại độc lập hai nhánh từ xác suất theo ID của 1.340 cặp và tính lại số cặp đổi đúng/sai. Khi lần lượt bỏ một fold, hiệu F1 trung bình trên bốn fold còn lại từ +0,01383 đến +0,03830.
+
+**Diễn giải.** F1 của nhánh tắt CL thấp hơn mốc 0,57320 của hình một lượng 0,02376. Tuy nhiên, F1 tăng ở 4/5 fold, cho hiệu trung bình +0,02340 so với −0,02380 của tác giả, chênh hai hiệu là +0,04720. Với seed và phân hoạch này, fork đạt dung sai 0,1 ở hai điểm F1 tuyệt đối nhưng chưa tái hiện chiều tác động của CL. Điều kiện đã che đầu vào, cách tắt loss của fork và thiếu danh sách fold của tác giả giới hạn kết luận.
+
+**Ưu tiên tiếp theo.** Kiểm độ nhạy theo seed huấn luyện trước khi diễn giải thêm cơ chế. Chọn trước seed 1234, giữ nguyên năm danh sách fit/test của seed chia dữ liệu 1 và chạy cả hai nhánh đầy đủ/tắt CL từ cùng trạng thái trước khởi tạo trong mỗi fold. So hiệu F1 ghép cặp với +0,02340 ở seed 1 và −0,02380 của bài. Tách seed huấn luyện khỏi seed chia dữ liệu để chỉ thay một yếu tố.
+
+Chạy bằng `replay_v20_fork_anchor.py --fit-only --all-folds --no-cl` và chấm bằng `score_v20_masked_cl.py` trong `paper_repro/evidence/figure4`. [Điểm, số trúng theo loại và kiểm loss từng fold](../paper_repro/evidence/figure4/fork-round2/fork-fit-only-cl-five-folds.json)
