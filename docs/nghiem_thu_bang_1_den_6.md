@@ -2367,3 +2367,21 @@ Cả ba hiệu trung bình cùng chiều với hình. Cả sáu mức điểm c�
 Kết luận chỉ áp dụng cho một phân hoạch và một cấu hình seed của triển khai R4 thích nghi. Ở v2.0, dấu hiệu ứng trung bình của CL trong đối chứng bộ ba phù hợp với Hình 4b, nhưng độ lớn chưa được tái hiện. Đối chứng theo cặp ở Hình 4a phía trên vẫn cho dấu ngược. Ưu tiên tiếp theo cho Hình 4b là giữ toàn bộ ID và mẫu âm hiện tại, đổi riêng seed khởi tạo và quá trình huấn luyện thành 42 cộng chỉ số fold cho cả hai nhánh. Chấm đủ năm fold theo cùng quy tắc để kiểm dấu và độ lớn có ổn định qua hai lần khởi tạo hay không.
 
 Có thể chấm lại bằng `.venv/Scripts/python -B paper_repro/score_figure4b_v20_cl.py`. Để dựng điểm tắt CL, đặt `OPENBLAS_NUM_THREADS=1` và `MKL_NUM_THREADS=1` rồi chạy `paper_repro/replay_r4_v32_fold.py --dataset v2.0 --fold N --no-cl` bằng cùng Python với N từ 0 đến 4. [Điểm, ngưỡng và hiệu theo fold](../paper_repro/evidence/table4-v20/fig4b-cl-paired.json) · [Hình công bố](https://pmc-oa-opendata.s3.amazonaws.com/PMC13169815.1/12859_2026_6436_Fig4_HTML.jpg)
+
+### Hình 4b v2.0 · Đổi riêng seed huấn luyện
+
+Đã chạy đủ hai nhánh × năm fold, đổi seed huấn luyện từ `1234 + fold` sang `42 + fold`. Giữ seed 1234 để lập phân hoạch và chọn các cặp âm cho loss tồn tại. Đã đối chiếu từng ID train, validation, test và thứ tự toàn bộ mẫu âm validation/test với lượt trước. Mỗi lượt phủ 1.679 bộ ba dương trên cùng năm fold. Giữ nguyên cách chọn epoch bằng AUPR validation, cách đặt ngưỡng F1 trên validation và cách gộp mười lượt âm trong mỗi fold. Đã kiểm thêm cả 110 bộ điểm test của seed mới (gồm draw0) bằng cách đếm cặp thắng/hòa cho AUC, tích phân hình thang theo các nhóm đồng điểm cho AUPR và đếm TP/FP cho F1. Sai khác với trình chấm nằm trong 1e−12.
+
+| Chỉ số | Đầy đủ, seed 42 | Tắt CL, seed 42 | Hiệu seed 42 | Hiệu seed 1234 | Hiệu Hình 4b |
+|---|---:|---:|---:|---:|---:|
+| AUPR | 0,91290 | 0,92107 | +0,00817 | −0,00314 | −0,01230 |
+| AUC | 0,91769 | 0,92685 | +0,00916 | −0,00388 | −0,01270 |
+| F1 với ngưỡng validation | 0,84155 | 0,85374 | +0,01219 | −0,00043 | −0,01550 |
+
+Hiệu là tắt CL trừ đầy đủ. Với seed 42, AUPR và AUC tăng ở cả năm fold, F1 tăng ở ba fold. Từng chỉ số đổi dấu trên bốn trong năm fold khi chuyển seed. Dùng riêng draw0 vẫn cho ba hiệu dương. Dùng max-F1 trên từng lượt test cho hiệu +0,00933 tại seed 42 và −0,00352 tại seed 1234. Cả sáu mức điểm của seed 42 vẫn trong dung sai 0,1, sai khác lớn nhất 0,08625 ở F1 nhánh đầy đủ. Hai seed dùng cùng một phân hoạch nên chỉ cho biết độ nhạy với ngẫu nhiên huấn luyện trên phân hoạch này. Chiều tác động CL trong Hình 4b chưa tái hiện ổn định.
+
+**Kiểm cơ chế.** Trên fold 0, seed 42, hai nhánh cho tensor điểm tồn tại và loại khớp từng phần tử ở lần forward đầu. Hash trạng thái RNG sau forward giống nhau (`5e8491a7…`). Nhánh đầy đủ gọi `torch.randperm(188477)` trong inter-loss. Từ trạng thái chung, tái thực hiện riêng phép hoán vị đó cho đúng trạng thái đầu epoch 2 của nhánh đầy đủ (`5cb266f3…`). Nhánh tắt CL giữ trạng thái `5e8491a7…`. Đã xác định nguồn làm lệch chuỗi sinh dropout, còn đóng góp của nó vào độ lệch điểm cuối chưa đo được.
+
+**Quyết định tiếp theo.** Ưu tiên đối chứng tắt CL có đồng bộ chuỗi số ngẫu nhiên với nhánh đầy đủ ở cả hai seed. Giữ gradient CL bằng 0, thực hiện cùng bước tiêu thụ RNG mỗi epoch, kiểm trạng thái trước dropout rồi so điểm với cả hai nhánh đã lưu. Có thể tái sử dụng toàn bộ điểm của nhánh đầy đủ. Ghi riêng đây là phép chẩn đoán trên R4 thích nghi.
+
+Dựng lượt mới bằng `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed 42`, thêm `--no-cl` cho nhánh tắt CL và dùng biến môi trường như lượt trước. Chấm bằng `score_figure4b_v20_cl.py --train-seed 42`. [Từng fold ở seed 42](../paper_repro/evidence/table4-v20/fig4b-cl-paired-train42.json) · [Từng fold ở seed 1234](../paper_repro/evidence/table4-v20/fig4b-cl-paired.json)

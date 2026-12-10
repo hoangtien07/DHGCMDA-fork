@@ -21,6 +21,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fold", type=int, choices=range(5), default=0)
 parser.add_argument("--dataset", choices=("v2.0", "v3.2"), default="v3.2")
 parser.add_argument("--no-cl", action="store_true", help="Pair the native R4 no_cl arm with the saved full run")
+parser.add_argument("--train-seed", type=int, default=1234, help="Base seed for model fitting only, plus fold index")
 options = parser.parse_args()
 fold_index = options.fold
 version, dataset = {"v2.0": ("v20", "v2.0"), "v3.2": ("v32", "v3.2_ref_MDAv3.2-3")}[options.dataset]
@@ -40,7 +41,7 @@ torch.set_num_threads(args.threads)
 r4.seed_all(args.seed)
 fold = r4.make_splits(data["Y"], args, np.random.default_rng(args.seed))[fold_index]
 stem = f"r4-fold{fold_index}-seed1234"
-if options.no_cl:
+if options.no_cl or options.train_seed != args.seed:
     reference = out / (stem + ".npz")
     meta = read_json(reference.with_suffix(".json"))
     for name, file in (("input", input_path), ("code", Path(r4.__file__)), ("scores", reference),
@@ -51,8 +52,11 @@ if options.no_cl:
     with np.load(reference) as full:
         for name, ids in fold.items():
             np.testing.assert_array_equal(ids, full[name])
+if options.train_seed != args.seed:
+    stem += f"-train{options.train_seed}"
+if options.no_cl:
     stem += "-no-cl"
-r4.seed_all(args.seed + fold_index)
+r4.seed_all(options.train_seed + fold_index)
 original_binary = r4.binary
 validation, tests = [], []
 
@@ -93,6 +97,9 @@ assert saved["fold"] == fold_index
 path = out / (stem + ".npz")
 np.savez_compressed(path, **fold, best_val_scores=val_score, test_scores=np.stack(tests))
 arm_metadata = dict(ablation="no_cl", historical_reference_ablation="none") if options.no_cl else {}
+if options.train_seed != args.seed:
+    arm_metadata.update(split_seed=args.seed, training_seed=options.train_seed + fold_index,
+                        fit_negative_seed=args.seed, ablation=args.ablation)
 write_json(path.with_suffix(".json"), dict(
     **arm_metadata,
     numpy=np.__version__, torch=torch.__version__, pyg=torch_geometric.__version__,
