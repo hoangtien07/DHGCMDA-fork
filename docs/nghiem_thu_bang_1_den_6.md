@@ -2403,3 +2403,23 @@ Mỗi hiệu là trung bình mười lượt âm 1:1 trong fold rồi trung bìn
 **Câu hỏi kế tiếp** là ảnh hưởng của việc chọn epoch riêng cho từng nhánh. Epoch có AUPR validation cao nhất của nhánh đầy đủ và nhánh đồng bộ khác nhau ở 8/10 tổ hợp. Đề xuất chốt mốc chung bằng epoch sớm hơn trong hai epoch đã chọn của mỗi tổ hợp, giữ ngưỡng F1 chọn trên validation riêng từng nhánh ở đúng mốc đó. Hai tổ hợp đã trùng mốc dùng ngay điểm hiện có. Tám tổ hợp còn lại chỉ cần dựng điểm cho nhánh thiếu tại mốc chung. Đây là kiểm tra tác động của thời điểm dừng trên R4.
 
 Lệnh dựng cho từng seed S ∈ {1234, 42}, fold N từ 0 đến 4 là `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed S --no-cl --match-dropout` trong môi trường như trên. Chấm ba nhánh bằng `score_figure4b_v20_cl.py --train-seed S --match-dropout`. [Seed 1234](../paper_repro/evidence/table4-v20/fig4b-cl-paired-matched.json) · [Seed 42](../paper_repro/evidence/table4-v20/fig4b-cl-paired-train42-matched.json) · [Phép kiểm dropout](../paper_repro/r4_dropout_control.py)
+
+### Hình 4b v2.0 · Hai nhánh ở cùng epoch
+
+Trong từng tổ hợp fold–seed, lấy epoch sớm hơn giữa hai mốc có AUPR validation cao nhất của nhánh đầy đủ và nhánh tắt CL đã đồng bộ dropout. Theo thứ tự fold 0 đến 4, mốc chung là **70, 220, 70, 140, 70** cho seed 1234 và **130, 90, 70, 110, 80** cho seed 42. Dùng lại 12 bộ điểm và dựng tám bộ còn thiếu. Ở lượt dựng, validation chỉ chấm tại mốc chung để R4 phục hồi đúng trọng số và đồ thị của epoch đó. Trên một fixture dùng R4, chấm mỗi 10 epoch chọn epoch 10 cho cả hai nhánh. Chấm một lần tại epoch 20 lấy đúng điểm validation của epoch 20, với cùng chuỗi dropout ở cả 20 epoch. Ngưỡng F1 vẫn lấy riêng trên validation của từng nhánh.
+
+| Hiệu tắt CL trừ đầy đủ | Hình 4b | Seed 1234, epoch riêng | Seed 1234, epoch chung | Seed 42, epoch riêng | Seed 42, epoch chung |
+|---|---:|---:|---:|---:|---:|
+| AUPR | −0,01230 | −0,00141 | +0,00065 | +0,00865 | +0,00111 |
+| AUC | −0,01270 | −0,00154 | +0,00093 | +0,00621 | +0,00052 |
+| F1, ngưỡng validation | −0,01550 | −0,00291 | −0,00009 | +0,00414 | +0,00576 |
+
+Ở cùng epoch, hiệu AUPR và AUC trung bình của hai seed đều dương và dưới 0,00112. Quy tắc chọn epoch riêng góp phần tạo chênh lệch giữa hai seed ở hai chỉ số xếp hạng. F1 của seed 1234 gần như bằng nhau, F1 của seed 42 tăng ở cả năm fold khi tắt CL. Các số là trung bình mười lượt âm ghép cặp trong fold rồi trung bình đều năm fold. Hai seed dùng chung 1.679 bộ ba dương và cùng phân hoạch.
+
+**Kiểm bổ sung từ điểm lưu.** Có 264 bộ ba dương test thuộc cặp miRNA–bệnh đã có loại khác trong fit và 1.415 thuộc cặp chưa xuất hiện trong fit. Cho từng bộ ba dương so với toàn bộ mẫu âm của chính lượt đó, tính một điểm cho mỗi lần thắng và nửa điểm cho lần hòa. Riêng trên nhóm 1.415, hiệu AUC trung bình năm fold còn +0,00080 và +0,00065 lần lượt theo seed 1234 và 42. Việc các cặp đã gặp có mặt trong test chưa giải thích được dấu dương của AUC.
+
+Nếu cho chọn tùy ý một trong 11 lượt âm đã lưu của mỗi fold, dùng cùng lượt cho cả hai nhánh, hiệu nhỏ nhất có thể đạt là **−0,00481/−0,00214/−0,00862** (AUPR/AUC/F1) ở seed 1234 và **−0,00547/−0,00320/−0,00341** ở seed 42. Các cực trị tính riêng cho từng chỉ số. Đã tính lại trực tiếp từ điểm và kiểm đủ 161.051 tổ hợp mỗi seed. Cả ba mức giảm công bố đều nằm ngoài khoảng đạt được bằng cách chọn lại trong 11 lượt này. Phép loại trừ có phạm vi là các checkpoint, scorer và lượt âm đã xét.
+
+**Quyết định.** Khép phép kiểm đồng bộ dropout và epoch trên phân hoạch này. Chưa tái hiện được lợi ích CL về xếp hạng và F1 trong Hình 4b theo giao thức R4 thích nghi. Câu hỏi tiếp theo có thể kiểm trực tiếp là liệu định nghĩa quần thể âm có làm đổi hiệu AUC. Dùng tensor điểm ở đúng mốc chung, đối chiếu hai tập ứng viên là bộ ba chưa ghi nhận loại và bộ ba thuộc cặp chưa có loại nào. Với cùng tập dương test, tính AUC trên toàn bộ mỗi tập ứng viên cho hai nhánh. Cần xác minh tensor khớp điểm đã lưu trước khi diễn giải. Các cặp âm từng dùng để fit cần được nhận diện khi xác định quần thể đánh giá.
+
+Để dựng phần thiếu, chạy `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed S --common-epoch` với S ∈ {1234, 42} và N từ 0 đến 4. Lệnh tự xác định nhánh, mốc chung và bỏ qua hai tổ hợp đã có đủ điểm. Chấm bằng `score_figure4b_v20_common_epoch.py`. [Điểm, ngưỡng, nguồn checkpoint và cận từng fold](../paper_repro/evidence/table4-v20/fig4b-cl-common-epoch.json) · [Mã chấm](../paper_repro/score_figure4b_v20_common_epoch.py)

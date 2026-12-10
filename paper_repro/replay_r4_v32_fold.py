@@ -23,10 +23,13 @@ parser.add_argument("--fold", type=int, choices=range(5), default=0)
 parser.add_argument("--dataset", choices=("v2.0", "v3.2"), default="v3.2")
 parser.add_argument("--no-cl", action="store_true", help="Pair the native R4 no_cl arm with the saved full run")
 parser.add_argument("--match-dropout", action="store_true", help="In no_cl, match and verify every full-arm dropout call")
+parser.add_argument("--common-epoch", action="store_true", help="Replay the missing arm at the earlier archived validation winner")
 parser.add_argument("--train-seed", type=int, default=1234, help="Base seed for model fitting only, plus fold index")
 options = parser.parse_args()
 if options.match_dropout and not options.no_cl:
     parser.error("--match-dropout requires --no-cl")
+if options.common_epoch and (options.no_cl or options.match_dropout or options.dataset != "v2.0"):
+    parser.error("--common-epoch selects the arm automatically and requires --dataset v2.0")
 fold_index = options.fold
 version, dataset = {"v2.0": ("v20", "v2.0"), "v3.2": ("v32", "v3.2_ref_MDAv3.2-3")}[options.dataset]
 out = HERE / "evidence" / f"table4-{version}"
@@ -35,6 +38,20 @@ log_path = HISTORY / "results_r4" / f"{dataset}_triplet_none_s1234.json"
 historical = read_json(log_path)
 args = SimpleNamespace(**historical["args"])
 assert args.data == dataset and args.protocol == "triplet" and args.seed == 1234
+if options.common_epoch:
+    seed_suffix = "" if options.train_seed == args.seed else f"-train{options.train_seed}"
+    arm_stem = f"r4-fold{fold_index}-seed1234{seed_suffix}"
+    source_epochs = [read_json(out / (arm_stem + suffix + ".json"))["selected_epoch"]
+                     for suffix in ("", "-no-cl-matched")]
+    target = min(source_epochs)
+    assert 0 < target <= args.epochs and target % args.eval_every == 0
+    if source_epochs[0] == source_epochs[1]:
+        print(f"Both archives already contain epoch {target}")
+        sys.exit(0)
+    options.no_cl = options.match_dropout = source_epochs[1] > target
+    # No optimizer or RNG updates occur during validation. A single candidate makes
+    # native R4 restore exactly this epoch's weights and graphs for all test draws.
+    args.epochs = args.eval_every = target
 if options.no_cl:
     assert args.ablation == "none"
     args.ablation = "no_cl"
@@ -45,7 +62,7 @@ torch.set_num_threads(args.threads)
 r4.seed_all(args.seed)
 fold = r4.make_splits(data["Y"], args, np.random.default_rng(args.seed))[fold_index]
 stem = f"r4-fold{fold_index}-seed1234"
-if options.no_cl or options.train_seed != args.seed:
+if options.no_cl or options.train_seed != args.seed or options.common_epoch:
     reference = out / (stem + ".npz")
     meta = read_json(reference.with_suffix(".json"))
     for name, file in (("input", input_path), ("code", Path(r4.__file__)), ("scores", reference),
@@ -68,6 +85,8 @@ if options.match_dropout:
     stem += "-matched"
     perm_length = int(np.prod(data["Y"].shape[:2])) - len(np.unique(fold["train"][:, :2], axis=0))
     trace = trace_training(r4, consume_permutation=perm_length)
+if options.common_epoch:
+    stem += f"-common{target}"
 r4.seed_all(options.train_seed + fold_index)
 original_binary = r4.binary
 validation, tests = [], []
@@ -108,7 +127,14 @@ saved = historical["folds"][fold_index]
 assert saved["fold"] == fold_index
 path = out / (stem + ".npz")
 arm_metadata = dict(ablation="no_cl", historical_reference_ablation="none") if options.no_cl else {}
-if options.match_dropout:
+if options.common_epoch:
+    assert len(validation) == 1 and run["best_epoch"] == target
+    arm_metadata.update(common_epoch=target, source_epochs=source_epochs,
+                        training_seed=options.train_seed + fold_index, ablation=args.ablation)
+    if options.match_dropout:
+        assert len(observed) == target
+        arm_metadata.update(permutation_length=perm_length, matched_dropout_epochs=len(observed))
+elif options.match_dropout:
     full_meta = read_json(full_path.with_suffix(".json"))
     assert digest(full_path) == full_meta["scores_sha256"]
     print(f"Checking full-arm RNG across {len(observed)} training epochs", flush=True)
