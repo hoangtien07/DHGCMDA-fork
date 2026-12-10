@@ -2385,3 +2385,21 @@ Hiệu là tắt CL trừ đầy đủ. Với seed 42, AUPR và AUC tăng ở c�
 **Quyết định tiếp theo.** Ưu tiên đối chứng tắt CL có đồng bộ chuỗi số ngẫu nhiên với nhánh đầy đủ ở cả hai seed. Giữ gradient CL bằng 0, thực hiện cùng bước tiêu thụ RNG mỗi epoch, kiểm trạng thái trước dropout rồi so điểm với cả hai nhánh đã lưu. Có thể tái sử dụng toàn bộ điểm của nhánh đầy đủ. Ghi riêng đây là phép chẩn đoán trên R4 thích nghi.
 
 Dựng lượt mới bằng `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed 42`, thêm `--no-cl` cho nhánh tắt CL và dùng biến môi trường như lượt trước. Chấm bằng `score_figure4b_v20_cl.py --train-seed 42`. [Từng fold ở seed 42](../paper_repro/evidence/table4-v20/fig4b-cl-paired-train42.json) · [Từng fold ở seed 1234](../paper_repro/evidence/table4-v20/fig4b-cl-paired.json)
+
+### Hình 4b v2.0 · Tắt CL và đồng bộ dropout
+
+Giữ các hệ số CL bằng 0. Sau mỗi forward huấn luyện của nhánh tắt CL, thực hiện đúng một phép hoán vị CPU với cùng số phần tử như phép lấy mẫu trong inter-loss của nhánh đầy đủ. Scorer tiếp tục dùng các điểm nhánh đầy đủ đã lưu. Để kiểm chuỗi dropout, chạy lại nhánh đầy đủ đến đúng số epoch đã huấn luyện của nhánh chẩn đoán. So từng epoch theo chuỗi có thứ tự gồm tên module, kích thước và kiểu tensor, xác suất dropout cùng trạng thái bộ sinh số ngẫu nhiên ngay trước mỗi lần gọi. Cả **12.540 lần gọi trên 2.090 epoch** khớp ở 10/10 tổ hợp fold–seed. Ở 8 tổ hợp, lượt kiểm đi qua epoch được chọn của nhánh đầy đủ và tái tạo đúng từng phần tử của vector điểm validation đã lưu. Ở fold 3 và 4 của seed 42, lượt kiểm kết thúc trước epoch đó.
+
+| Hiệu tắt CL trừ đầy đủ | Hình 4b | Seed 1234, gốc | Seed 1234, đồng bộ | Seed 42, gốc | Seed 42, đồng bộ |
+|---|---:|---:|---:|---:|---:|
+| AUPR | −0,01230 | −0,00314 | −0,00141 | +0,00817 | +0,00865 |
+| AUC | −0,01270 | −0,00388 | −0,00154 | +0,00916 | +0,00621 |
+| F1, ngưỡng validation | −0,01550 | −0,00043 | −0,00291 | +0,01219 | +0,00414 |
+
+Mỗi hiệu là trung bình mười lượt âm 1:1 trong fold rồi trung bình đều năm fold. Cả hai seed dùng cùng phân hoạch với 1.679 bộ ba dương. Khi đồng bộ, ở seed 42 AUPR tăng trong cả năm fold, AUC và F1 tăng ở bốn fold. Ở seed 1234 từng chỉ số giảm ở ba fold. Riêng F1 tại seed 42, việc đổi chuỗi dropout trong nhánh tắt CL dịch hiệu xuống 0,00805. Đối với cả hai seed, dấu của ba hiệu trung bình vẫn giữ nguyên khi dùng riêng lượt âm đầu tiên. Dùng max-F1 trên từng lượt test cho hiệu F1 −0,00405 và +0,00617. Đã chấm kiểm độc lập AUC, AUPR và F1 theo ngưỡng validation trên cả 110 bộ điểm test của nhánh đồng bộ, sai khác tối đa trong dung sai 1e−12.
+
+**Quyết định.** Lệch chuỗi dropout có ảnh hưởng đến độ lớn, nhưng đồng bộ chuỗi này vẫn để hai seed cho chiều tác động trái nhau trên cả ba chỉ số. Phép tái hiện độc lập R4 chưa xác nhận được lợi ích CL công bố ở Hình 4b. Kết quả giới hạn ở hai seed và một phân hoạch. Tạm khép giả thuyết rằng riêng lệch chuỗi dropout đủ giải thích kết quả đảo dấu.
+
+**Câu hỏi kế tiếp** là ảnh hưởng của việc chọn epoch riêng cho từng nhánh. Epoch có AUPR validation cao nhất của nhánh đầy đủ và nhánh đồng bộ khác nhau ở 8/10 tổ hợp. Đề xuất chốt mốc chung bằng epoch sớm hơn trong hai epoch đã chọn của mỗi tổ hợp, giữ ngưỡng F1 chọn trên validation riêng từng nhánh ở đúng mốc đó. Hai tổ hợp đã trùng mốc dùng ngay điểm hiện có. Tám tổ hợp còn lại chỉ cần dựng điểm cho nhánh thiếu tại mốc chung. Đây là kiểm tra tác động của thời điểm dừng trên R4.
+
+Lệnh dựng cho từng seed S ∈ {1234, 42}, fold N từ 0 đến 4 là `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed S --no-cl --match-dropout` trong môi trường như trên. Chấm ba nhánh bằng `score_figure4b_v20_cl.py --train-seed S --match-dropout`. [Seed 1234](../paper_repro/evidence/table4-v20/fig4b-cl-paired-matched.json) · [Seed 42](../paper_repro/evidence/table4-v20/fig4b-cl-paired-train42-matched.json) · [Phép kiểm dropout](../paper_repro/r4_dropout_control.py)

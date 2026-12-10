@@ -1,5 +1,6 @@
 """Replay one archived R4 fold at seed 1234, capturing scores at the metric boundary."""
 import argparse
+from contextlib import nullcontext
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -21,8 +22,11 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fold", type=int, choices=range(5), default=0)
 parser.add_argument("--dataset", choices=("v2.0", "v3.2"), default="v3.2")
 parser.add_argument("--no-cl", action="store_true", help="Pair the native R4 no_cl arm with the saved full run")
+parser.add_argument("--match-dropout", action="store_true", help="In no_cl, match and verify every full-arm dropout call")
 parser.add_argument("--train-seed", type=int, default=1234, help="Base seed for model fitting only, plus fold index")
 options = parser.parse_args()
+if options.match_dropout and not options.no_cl:
+    parser.error("--match-dropout requires --no-cl")
 fold_index = options.fold
 version, dataset = {"v2.0": ("v20", "v2.0"), "v3.2": ("v32", "v3.2_ref_MDAv3.2-3")}[options.dataset]
 out = HERE / "evidence" / f"table4-{version}"
@@ -54,8 +58,16 @@ if options.no_cl or options.train_seed != args.seed:
             np.testing.assert_array_equal(ids, full[name])
 if options.train_seed != args.seed:
     stem += f"-train{options.train_seed}"
+full_path = out / (stem + ".npz")
 if options.no_cl:
     stem += "-no-cl"
+trace = nullcontext()
+if options.match_dropout:
+    from r4_dropout_control import trace_training, verify_full_stream
+
+    stem += "-matched"
+    perm_length = int(np.prod(data["Y"].shape[:2])) - len(np.unique(fold["train"][:, :2], axis=0))
+    trace = trace_training(r4, consume_permutation=perm_length)
 r4.seed_all(options.train_seed + fold_index)
 original_binary = r4.binary
 validation, tests = [], []
@@ -74,7 +86,7 @@ def capture(y, score):
     return metrics
 
 
-with patch.object(r4, "binary", capture):
+with trace as observed, patch.object(r4, "binary", capture):
     run = r4.run_fold(data, fold, args, torch.device("cpu"), print)
 best_index = int(np.argmax([aupr for aupr, _ in validation]))
 assert (best_index + 1) * args.eval_every == run["best_epoch"]
@@ -95,11 +107,19 @@ for name in ("aupr", "auc", "f1"):
 saved = historical["folds"][fold_index]
 assert saved["fold"] == fold_index
 path = out / (stem + ".npz")
-np.savez_compressed(path, **fold, best_val_scores=val_score, test_scores=np.stack(tests))
 arm_metadata = dict(ablation="no_cl", historical_reference_ablation="none") if options.no_cl else {}
+if options.match_dropout:
+    full_meta = read_json(full_path.with_suffix(".json"))
+    assert digest(full_path) == full_meta["scores_sha256"]
+    print(f"Checking full-arm RNG across {len(observed)} training epochs", flush=True)
+    with np.load(full_path) as full:
+        check = verify_full_stream(r4, data, fold, args, options.train_seed + fold_index, observed,
+                                   full["best_val_scores"], full_meta["selected_epoch"])
+    arm_metadata.update(dropout_control=check, permutation_length=perm_length)
 if options.train_seed != args.seed:
     arm_metadata.update(split_seed=args.seed, training_seed=options.train_seed + fold_index,
                         fit_negative_seed=args.seed, ablation=args.ablation)
+np.savez_compressed(path, **fold, best_val_scores=val_score, test_scores=np.stack(tests))
 write_json(path.with_suffix(".json"), dict(
     **arm_metadata,
     numpy=np.__version__, torch=torch.__version__, pyg=torch_geometric.__version__,

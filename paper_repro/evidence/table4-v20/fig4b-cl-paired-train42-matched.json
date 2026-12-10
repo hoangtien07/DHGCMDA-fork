@@ -1,0 +1,535 @@
+{
+  "matched_delta_minus_figure": {
+    "auc": 0.018913074420010688,
+    "aupr": 0.020953207485311376,
+    "f1_val_threshold": 0.0196446706748989
+  },
+  "split_seed": 1234,
+  "training_seed": "42 + fold index",
+  "positive_triplets": 1679,
+  "draws_per_fold": 10,
+  "figure4b": {
+    "full": {
+      "auc": 0.9669,
+      "aupr": 0.9738,
+      "f1_val_threshold": 0.9278
+    },
+    "no_cl": {
+      "auc": 0.9542,
+      "aupr": 0.9615,
+      "f1_val_threshold": 0.9123
+    }
+  },
+  "figure_delta": {
+    "auc": -0.012699999999999934,
+    "aupr": -0.012299999999999978,
+    "f1_val_threshold": -0.015499999999999958
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "positives": 336,
+      "selected_epochs": {
+        "full": 130,
+        "no_cl": 160,
+        "matched": 140
+      },
+      "thresholds": {
+        "full": 0.07655620574951172,
+        "no_cl": 0.059788208454847336,
+        "matched": 0.03764420375227928
+      },
+      "full": {
+        "aupr": 0.9134413912379136,
+        "auc": 0.9204121492346939,
+        "f1": 0.8652559800221231,
+        "f1_val_threshold": 0.8600971507044841,
+        "f1_val_no_overlap": 0.8600971507044841
+      },
+      "no_cl": {
+        "aupr": 0.9170005301561955,
+        "auc": 0.9262037627551021,
+        "f1": 0.8699063856633213,
+        "f1_val_threshold": 0.8594811461518468,
+        "f1_val_no_overlap": 0.8594811461518468
+      },
+      "delta": {
+        "aupr": 0.0035591389182819677,
+        "auc": 0.005791613520408134,
+        "f1": 0.00465040564119823,
+        "f1_val_threshold": -0.0006160045526373281,
+        "f1_val_no_overlap": -0.0006160045526373281
+      },
+      "validation_threshold_test_counts": {
+        "full": {
+          "tp_per_draw": 295.0,
+          "fp_per_draw": 55.0
+        },
+        "no_cl": {
+          "tp_per_draw": 299.0,
+          "fp_per_draw": 60.8
+        },
+        "matched": {
+          "tp_per_draw": 320.0,
+          "fp_per_draw": 118.9
+        }
+      },
+      "draw0_delta": {
+        "aupr": 0.008821639819509453,
+        "auc": 0.00837053571428581,
+        "f1": 0.005041414780017295,
+        "f1_val_threshold": 0.004108458256929959
+      },
+      "matched": {
+        "aupr": 0.9137706225524763,
+        "auc": 0.9223736890589569,
+        "f1": 0.856091203755995,
+        "f1_val_threshold": 0.8259670822293949,
+        "f1_val_no_overlap": 0.8259670822293949
+      },
+      "dropout_control": {
+        "epochs": 240,
+        "dropout_calls": 1440,
+        "trace_sha256": "edb95ab505b8a9e8f3904b9bd6615185fc4bd5ae660d47bafbdea019e16ae491",
+        "archived_full_val_scores_matched": true
+      },
+      "matched_minus_full": {
+        "aupr": 0.0003292313145627501,
+        "auc": 0.001961539824262948,
+        "f1": -0.009164776266128105,
+        "f1_val_threshold": -0.03413006847508926,
+        "f1_val_no_overlap": -0.03413006847508926
+      },
+      "matched_minus_native": {
+        "aupr": -0.0032299076037192176,
+        "auc": -0.0038300736961451864,
+        "f1": -0.013815181907326335,
+        "f1_val_threshold": -0.03351406392245193,
+        "f1_val_no_overlap": -0.03351406392245193
+      },
+      "matched_minus_full_draw0": {
+        "aupr": 0.0003661168400040937,
+        "auc": 0.00310905612244905,
+        "f1": -0.011048648222758306,
+        "f1_val_threshold": -0.02438658718726805
+      }
+    },
+    {
+      "fold": 1,
+      "positives": 336,
+      "selected_epochs": {
+        "full": 180,
+        "no_cl": 130,
+        "matched": 90
+      },
+      "thresholds": {
+        "full": 0.06926445662975311,
+        "no_cl": 0.06965867429971695,
+        "matched": 0.08975943177938461
+      },
+      "full": {
+        "aupr": 0.9228930377623842,
+        "auc": 0.9306600765306123,
+        "f1": 0.866285220691025,
+        "f1_val_threshold": 0.8567444550600257,
+        "f1_val_no_overlap": 0.8567444550600257
+      },
+      "no_cl": {
+        "aupr": 0.9248400833943347,
+        "auc": 0.9343936011904763,
+        "f1": 0.8820122656680398,
+        "f1_val_threshold": 0.8757276078918439,
+        "f1_val_no_overlap": 0.8757276078918439
+      },
+      "delta": {
+        "aupr": 0.0019470456319504725,
+        "auc": 0.003733524659863985,
+        "f1": 0.015727044977014826,
+        "f1_val_threshold": 0.018983152831818173,
+        "f1_val_no_overlap": 0.018983152831818173
+      },
+      "validation_threshold_test_counts": {
+        "full": {
+          "tp_per_draw": 292.0,
+          "fp_per_draw": 53.7
+        },
+        "no_cl": {
+          "tp_per_draw": 299.0,
+          "fp_per_draw": 47.9
+        },
+        "matched": {
+          "tp_per_draw": 285.0,
+          "fp_per_draw": 37.0
+        }
+      },
+      "draw0_delta": {
+        "aupr": 0.005218830629387883,
+        "auc": 0.004650297619047672,
+        "f1": 0.010486573049909742,
+        "f1_val_threshold": 0.015369783776339352
+      },
+      "matched": {
+        "aupr": 0.9260013139975543,
+        "auc": 0.9281232284580497,
+        "f1": 0.8742369287026566,
+        "f1_val_threshold": 0.8663278702792233,
+        "f1_val_no_overlap": 0.8663278702792233
+      },
+      "dropout_control": {
+        "epochs": 190,
+        "dropout_calls": 1140,
+        "trace_sha256": "6d7ac94153bfdcfaf6ead8ef3cc752edbd164420a5e101ed19c0a961591025f5",
+        "archived_full_val_scores_matched": true
+      },
+      "matched_minus_full": {
+        "aupr": 0.003108276235170071,
+        "auc": -0.002536848072562603,
+        "f1": 0.007951708011631586,
+        "f1_val_threshold": 0.009583415219197589,
+        "f1_val_no_overlap": 0.009583415219197589
+      },
+      "matched_minus_native": {
+        "aupr": 0.0011612306032195985,
+        "auc": -0.006270372732426588,
+        "f1": -0.007775336965383239,
+        "f1_val_threshold": -0.009399737612620584,
+        "f1_val_no_overlap": -0.009399737612620584
+      },
+      "matched_minus_full_draw0": {
+        "aupr": -0.003782608673715049,
+        "auc": -0.004889455782312924,
+        "f1": 0.0036436531503959424,
+        "f1_val_threshold": 0.007173762261782901
+      }
+    },
+    {
+      "fold": 2,
+      "positives": 336,
+      "selected_epochs": {
+        "full": 70,
+        "no_cl": 120,
+        "matched": 70
+      },
+      "thresholds": {
+        "full": 0.08296854048967361,
+        "no_cl": 0.06898542493581772,
+        "matched": 0.0828440859913826
+      },
+      "full": {
+        "aupr": 0.9155238727455334,
+        "auc": 0.9080113555839004,
+        "f1": 0.8360080125717039,
+        "f1_val_threshold": 0.8147840293945456,
+        "f1_val_no_overlap": 0.8147840293945456
+      },
+      "no_cl": {
+        "aupr": 0.918285598832,
+        "auc": 0.9185201424319729,
+        "f1": 0.8430730209083448,
+        "f1_val_threshold": 0.8379727664766241,
+        "f1_val_no_overlap": 0.8379727664766241
+      },
+      "delta": {
+        "aupr": 0.0027617260864666315,
+        "auc": 0.010508786848072438,
+        "f1": 0.007065008336640921,
+        "f1_val_threshold": 0.02318873708207847,
+        "f1_val_no_overlap": 0.02318873708207847
+      },
+      "validation_threshold_test_counts": {
+        "full": {
+          "tp_per_draw": 260.0,
+          "fp_per_draw": 42.3
+        },
+        "no_cl": {
+          "tp_per_draw": 278.0,
+          "fp_per_draw": 49.6
+        },
+        "matched": {
+          "tp_per_draw": 267.0,
+          "fp_per_draw": 36.5
+        }
+      },
+      "draw0_delta": {
+        "aupr": 0.007773598197312825,
+        "auc": 0.012108489229024966,
+        "f1": 0.009868160476857457,
+        "f1_val_threshold": 0.014645560386885248
+      },
+      "matched": {
+        "aupr": 0.9216823277706215,
+        "auc": 0.9142808425453515,
+        "f1": 0.846660248058213,
+        "f1_val_threshold": 0.8351274169855669,
+        "f1_val_no_overlap": 0.8351274169855669
+      },
+      "dropout_control": {
+        "epochs": 170,
+        "dropout_calls": 1020,
+        "trace_sha256": "4df41ca789eb81ae0b0e8e2515408f05203a615249a75baba72df0d6bc033c9c",
+        "archived_full_val_scores_matched": true
+      },
+      "matched_minus_full": {
+        "aupr": 0.006158455025088161,
+        "auc": 0.006269486961451021,
+        "f1": 0.010652235486509176,
+        "f1_val_threshold": 0.020343387591021278,
+        "f1_val_no_overlap": 0.020343387591021278
+      },
+      "matched_minus_native": {
+        "aupr": 0.0033967289386215294,
+        "auc": -0.004239299886621417,
+        "f1": 0.003587227149868255,
+        "f1_val_threshold": -0.002845349491057192,
+        "f1_val_no_overlap": -0.002845349491057192
+      },
+      "matched_minus_full_draw0": {
+        "aupr": 0.007473830931085557,
+        "auc": 0.0074050453514740155,
+        "f1": 0.014105030018656484,
+        "f1_val_threshold": 0.012884048484967825
+      }
+    },
+    {
+      "fold": 3,
+      "positives": 336,
+      "selected_epochs": {
+        "full": 290,
+        "no_cl": 120,
+        "matched": 110
+      },
+      "thresholds": {
+        "full": 0.04845350235700607,
+        "no_cl": 0.046323832124471664,
+        "matched": 0.062155865132808685
+      },
+      "full": {
+        "aupr": 0.9112262503514543,
+        "auc": 0.9192119295634921,
+        "f1": 0.8525410534105877,
+        "f1_val_threshold": 0.8414704459669118,
+        "f1_val_no_overlap": 0.8414704459669118
+      },
+      "no_cl": {
+        "aupr": 0.9168559767028635,
+        "auc": 0.9232993197278914,
+        "f1": 0.8536330916312505,
+        "f1_val_threshold": 0.8346067054535421,
+        "f1_val_no_overlap": 0.8346067054535421
+      },
+      "delta": {
+        "aupr": 0.005629726351409126,
+        "auc": 0.004087390164399296,
+        "f1": 0.0010920382206627277,
+        "f1_val_threshold": -0.006863740513369687,
+        "f1_val_no_overlap": -0.006863740513369687
+      },
+      "validation_threshold_test_counts": {
+        "full": {
+          "tp_per_draw": 299.0,
+          "fp_per_draw": 75.7
+        },
+        "no_cl": {
+          "tp_per_draw": 319.0,
+          "fp_per_draw": 109.5
+        },
+        "matched": {
+          "tp_per_draw": 284.0,
+          "fp_per_draw": 54.9
+        }
+      },
+      "draw0_delta": {
+        "aupr": 0.023375735192816216,
+        "auc": 0.01298540249433111,
+        "f1": 0.00921914816294489,
+        "f1_val_threshold": 0.0035574078956397415
+      },
+      "matched": {
+        "aupr": 0.919301985673209,
+        "auc": 0.9249016794217688,
+        "f1": 0.8550485415712725,
+        "f1_val_threshold": 0.8416933633408922,
+        "f1_val_no_overlap": 0.8416933633408922
+      },
+      "dropout_control": {
+        "epochs": 210,
+        "dropout_calls": 1260,
+        "trace_sha256": "21c56b2adf52d959fb3d85e7fe5e1a342e9be5eda2521914d69acd6457bef464",
+        "archived_full_val_scores_matched": false
+      },
+      "matched_minus_full": {
+        "aupr": 0.008075735321754651,
+        "auc": 0.005689749858276749,
+        "f1": 0.002507488160684801,
+        "f1_val_threshold": 0.00022291737398039135,
+        "f1_val_no_overlap": 0.00022291737398039135
+      },
+      "matched_minus_native": {
+        "aupr": 0.0024460089703455257,
+        "auc": 0.0016023596938774531,
+        "f1": 0.0014154499400220732,
+        "f1_val_threshold": 0.0070866578873500785,
+        "f1_val_no_overlap": 0.0070866578873500785
+      },
+      "matched_minus_full_draw0": {
+        "aupr": 0.030493789357119327,
+        "auc": 0.014562074829931992,
+        "f1": 0.007808479992394313,
+        "f1_val_threshold": 0.008269452796396903
+      }
+    },
+    {
+      "fold": 4,
+      "positives": 335,
+      "selected_epochs": {
+        "full": 320,
+        "no_cl": 80,
+        "matched": 80
+      },
+      "thresholds": {
+        "full": 0.04707413911819458,
+        "no_cl": 0.06680580973625183,
+        "matched": 0.05264497175812721
+      },
+      "full": {
+        "aupr": 0.9014177807719375,
+        "auc": 0.9101568278012921,
+        "f1": 0.8450798027776079,
+        "f1_val_threshold": 0.8346498564412087,
+        "f1_val_no_overlap": 0.8346498564412087
+      },
+      "no_cl": {
+        "aupr": 0.9283859384031462,
+        "auc": 0.9318552016039205,
+        "f1": 0.8632119863146954,
+        "f1_val_threshold": 0.8609213785578402,
+        "f1_val_no_overlap": 0.8609213785578402
+      },
+      "delta": {
+        "aupr": 0.026968157631208745,
+        "auc": 0.0216983738026284,
+        "f1": 0.018132183537087565,
+        "f1_val_threshold": 0.02627152211663153,
+        "f1_val_no_overlap": 0.02627152211663153
+      },
+      "validation_threshold_test_counts": {
+        "full": {
+          "tp_per_draw": 288.0,
+          "fp_per_draw": 67.2
+        },
+        "no_cl": {
+          "tp_per_draw": 308.0,
+          "fp_per_draw": 72.6
+        },
+        "matched": {
+          "tp_per_draw": 305.0,
+          "fp_per_draw": 69.9
+        }
+      },
+      "draw0_delta": {
+        "aupr": 0.02433069114979791,
+        "auc": 0.015629316106037128,
+        "f1": 0.0023391812890530828,
+        "f1_val_threshold": 0.009213160645629936
+      },
+      "matched": {
+        "aupr": 0.9270121203019188,
+        "auc": 0.9298382713299178,
+        "f1": 0.8639882327804524,
+        "f1_val_threshold": 0.8593535581065934,
+        "f1_val_no_overlap": 0.8593535581065934
+      },
+      "dropout_control": {
+        "epochs": 180,
+        "dropout_calls": 1080,
+        "trace_sha256": "8405f01e293d2c25e5af760ad7be2b36a15c7cabd3e193fea0e1fb8fb7881d40",
+        "archived_full_val_scores_matched": false
+      },
+      "matched_minus_full": {
+        "aupr": 0.025594339529981358,
+        "auc": 0.019681443528625664,
+        "f1": 0.01890843000284459,
+        "f1_val_threshold": 0.024703701665384714,
+        "f1_val_no_overlap": 0.024703701665384714
+      },
+      "matched_minus_native": {
+        "aupr": -0.0013738181012273865,
+        "auc": -0.0020169302740027373,
+        "f1": 0.0007762464657570245,
+        "f1_val_threshold": -0.0015678204512468152,
+        "f1_val_no_overlap": -0.0015678204512468152
+      },
+      "matched_minus_full_draw0": {
+        "aupr": 0.022492235741877864,
+        "auc": 0.014666963689017654,
+        "f1": 0.008783929731948859,
+        "f1_val_threshold": 0.018413341533118688
+      }
+    }
+  ],
+  "mean": {
+    "full": {
+      "aupr": 0.9129004665738446,
+      "auc": 0.917690467742798,
+      "f1": 0.8530340138946096,
+      "f1_val_threshold": 0.841549187513435,
+      "f1_val_no_overlap": 0.841549187513435
+    },
+    "no_cl": {
+      "aupr": 0.921073625497708,
+      "auc": 0.9268544055418726,
+      "f1": 0.8623673500371304,
+      "f1_val_threshold": 0.8537419209063394,
+      "f1_val_no_overlap": 0.8537419209063394
+    },
+    "delta": {
+      "aupr": 0.008173158923863388,
+      "auc": 0.009163937799074451,
+      "f1": 0.009333336142520854,
+      "f1_val_threshold": 0.01219273339290423,
+      "f1_val_no_overlap": 0.01219273339290423
+    },
+    "draw0_delta": {
+      "aupr": 0.013904098997764857,
+      "auc": 0.010748808232545337,
+      "f1": 0.0073908955517564935,
+      "f1_val_threshold": 0.009378874192284847
+    },
+    "matched": {
+      "aupr": 0.921553674059156,
+      "auc": 0.9239035421628088,
+      "f1": 0.859205030973718,
+      "f1_val_threshold": 0.8456938581883342,
+      "f1_val_no_overlap": 0.8456938581883342
+    },
+    "matched_minus_full": {
+      "aupr": 0.008653207485311398,
+      "auc": 0.006213074420010756,
+      "f1": 0.00617101707910841,
+      "f1_val_threshold": 0.004144670674898943,
+      "f1_val_no_overlap": 0.004144670674898943
+    },
+    "matched_minus_native": {
+      "aupr": 0.0004800485614480099,
+      "auc": -0.002950863379063695,
+      "f1": -0.0031623190634124444,
+      "f1_val_threshold": -0.008048062718005289,
+      "f1_val_no_overlap": -0.008048062718005289
+    },
+    "matched_minus_full_draw0": {
+      "aupr": 0.011408672839274358,
+      "auc": 0.006970736842111957,
+      "f1": 0.004658488934127458,
+      "f1_val_threshold": 0.004470803577799653
+    }
+  },
+  "f1_rules": {
+    "f1_val_threshold": "threshold of maximum validation F1, separately in each arm and fold",
+    "f1": "test maximum for each draw; sensitivity analysis"
+  },
+  "delta_minus_figure": {
+    "auc": 0.021863937799074383,
+    "aupr": 0.020473158923863366,
+    "f1_val_threshold": 0.02769273339290419
+  }
+}
