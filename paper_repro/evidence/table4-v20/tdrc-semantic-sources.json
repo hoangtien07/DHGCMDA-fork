@@ -1,0 +1,431 @@
+{
+  "zip_sha256": "7cc7b7847dae055b523c1482fe5877d39bdbb954bc721cddd934be5e050860d9",
+  "rar_archive_sha256": "94d6171a94e9f9dc75cfe76fdfad455d2174e2eb49d0045102977249f313ae41",
+  "rar_revision": "358297577556a29a67a1f2bda4ab2ffbfd0e267b",
+  "byte_identical_members": {
+    "semantic_similarity_matrix.txt": "08831c12c6958696b4eb6e65564cb36a10a5e0b88b1ec0d74036b6a6ecd0204a",
+    "Type1_matrix.csv": "39d19b7609308d3a3bb420d17b5fbc660a13300e8b2a5573f4de07aebf116f02",
+    "Type2_matrix.csv": "4c4491a514f22374525e7f9b4d0472f29b30e2314e3ec8d50e4ad59da3ac4d7c",
+    "Type3_matrix.csv": "c807ba558e2797999fa027a78db689598941ca4e1439a876846b8ed76f67b565",
+    "Type4_matrix.csv": "8213b9bf1f5886e76c472b1adf5ab198a01f8a4e30735093347401e8346c9214"
+  },
+  "known_pairs": 12403,
+  "known_zero_pairs": 8849,
+  "tolerance": 1e-09,
+  "sources": {
+    "release": "06f9ba3",
+    "tdrc_v32": "18d165e",
+    "mesh2019_sha256": "e91914166058e0440a697930a04148482f39672f70ec6046ccbec8a8c7785c09"
+  },
+  "candidates": {
+    "tdrc_v32": {
+      "unique_mapped_known": 91,
+      "missing_rows_with_unique_name": [
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "Child Development Disorders, Pervasive"
+      ],
+      "duplicate_candidates": {},
+      "pairs": 4095,
+      "nonzero": 1361,
+      "agree_1e9": 3925,
+      "agree_nonzero_1e9": 1235,
+      "disagree_1e6": 170,
+      "max_abs": 0.6691581430975609,
+      "example": {
+        "names": [
+          "Lung Neoplasms",
+          "Mesothelioma"
+        ],
+        "target": 0.024390243902439025,
+        "candidate": 0.693548387
+      }
+    },
+    "D_SSM1.txt": {
+      "unique_mapped_known": 151,
+      "missing_rows_with_unique_name": [
+        "PRRSV Infection",
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "HIV-1",
+        "Child Development Disorders, Pervasive",
+        "Myocardium",
+        "Fibroblasts",
+        "HCMV Infection",
+        "Myocytes, Cardiac",
+        "Erythropoiesis",
+        "Trophoblasts"
+      ],
+      "duplicate_candidates": {
+        "Osteosarcoma": [
+          301,
+          302
+        ],
+        "Glioblastoma": [
+          144,
+          145
+        ],
+        "Stomach Neoplasms": [
+          363,
+          364
+        ]
+      },
+      "pairs": 11325,
+      "nonzero": 3268,
+      "agree_1e9": 9029,
+      "agree_nonzero_1e9": 1108,
+      "disagree_1e6": 2296,
+      "max_abs": 0.46153846153869227,
+      "example": {
+        "names": [
+          "Liver Cirrhosis",
+          "Liver Diseases"
+        ],
+        "target": 0.6923076923076923,
+        "candidate": 0.230769230769
+      }
+    },
+    "D_SSM2.txt": {
+      "unique_mapped_known": 151,
+      "missing_rows_with_unique_name": [
+        "PRRSV Infection",
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "HIV-1",
+        "Child Development Disorders, Pervasive",
+        "Myocardium",
+        "Fibroblasts",
+        "HCMV Infection",
+        "Myocytes, Cardiac",
+        "Erythropoiesis",
+        "Trophoblasts"
+      ],
+      "duplicate_candidates": {
+        "Osteosarcoma": [
+          301,
+          302
+        ],
+        "Glioblastoma": [
+          144,
+          145
+        ],
+        "Stomach Neoplasms": [
+          363,
+          364
+        ]
+      },
+      "pairs": 11325,
+      "nonzero": 3268,
+      "agree_1e9": 7920,
+      "agree_nonzero_1e9": 0,
+      "disagree_1e6": 3405,
+      "max_abs": 0.508832349399,
+      "example": {
+        "names": [
+          "Pre-Eclampsia",
+          "Hypertension"
+        ],
+        "target": 0.0,
+        "candidate": 0.508832349399
+      }
+    },
+    "meshsnapshot2015_all": {
+      "unique_mapped_known": 152,
+      "missing_rows_with_unique_name": [
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "HIV-1",
+        "Child Development Disorders, Pervasive",
+        "Myocardium",
+        "Fibroblasts",
+        "Myocytes, Cardiac",
+        "Erythropoiesis",
+        "Trophoblasts"
+      ],
+      "duplicate_candidates": {},
+      "pairs": 11476,
+      "nonzero": 3333,
+      "agree_1e9": 11101,
+      "agree_nonzero_1e9": 3012,
+      "disagree_1e6": 375,
+      "max_abs": 0.4023032573324349,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.05825242718446602
+      },
+      "incomplete_paths": {
+        "multiple myeloma": [
+          "C15.378.463.515"
+        ],
+        "fatty liver, alcoholic": [
+          "C25",
+          "C25.775",
+          "C25.775.100",
+          "C25.775.100.087"
+        ]
+      }
+    },
+    "meshsnapshot2015_C": {
+      "unique_mapped_known": 152,
+      "missing_rows_with_unique_name": [],
+      "duplicate_candidates": {},
+      "pairs": 11476,
+      "nonzero": 3333,
+      "agree_1e9": 11101,
+      "agree_nonzero_1e9": 3012,
+      "disagree_1e6": 375,
+      "max_abs": 0.37484139880261513,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.08571428571428572
+      },
+      "incomplete_paths": {
+        "multiple myeloma": [
+          "C15.378.463.515"
+        ],
+        "fatty liver, alcoholic": [
+          "C25",
+          "C25.775",
+          "C25.775.100",
+          "C25.775.100.087"
+        ]
+      }
+    },
+    "mesh2017_all": {
+      "unique_mapped_known": 158,
+      "missing_rows_with_unique_name": [
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "HIV-1",
+        "Child Development Disorders, Pervasive",
+        "Myocardium",
+        "Fibroblasts",
+        "Myocytes, Cardiac",
+        "Erythropoiesis",
+        "Trophoblasts"
+      ],
+      "duplicate_candidates": {},
+      "pairs": 12403,
+      "nonzero": 3554,
+      "agree_1e9": 12283,
+      "agree_nonzero_1e9": 3434,
+      "disagree_1e6": 120,
+      "max_abs": 0.3980556845169009,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.0625
+      },
+      "incomplete_paths": {}
+    },
+    "mesh2017_C": {
+      "unique_mapped_known": 158,
+      "missing_rows_with_unique_name": [],
+      "duplicate_candidates": {},
+      "pairs": 12403,
+      "nonzero": 3554,
+      "agree_1e9": 12283,
+      "agree_nonzero_1e9": 3434,
+      "disagree_1e6": 120,
+      "max_abs": 0.3668056845169009,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.09375
+      },
+      "mismatches_per_name": {
+        "Parkinson Disease": 5,
+        "Diabetes Mellitus, Type 2": 1,
+        "Obesity": 20,
+        "Angina, Unstable": 6,
+        "Muscular Dystrophy, Facioscapulohumeral": 5,
+        "Dementia": 20,
+        "Alzheimer Disease": 20,
+        "Pituitary Neoplasms": 5,
+        "Arrhythmias, Cardiac": 2,
+        "Huntington Disease": 24,
+        "Gout": 3,
+        "Inflammation": 2,
+        "Multiple Sclerosis": 5,
+        "Sepsis": 2,
+        "Cardiomegaly": 2,
+        "Intracranial Aneurysm": 5,
+        "Musculoskeletal Abnormalities": 2,
+        "Muscular Dystrophy, Duchenne": 5,
+        "Cerebral Infarction": 5,
+        "Hyperlipidemias": 1,
+        "Supranuclear Palsy, Progressive": 6,
+        "Cerebral Hemorrhage": 6,
+        "Pain": 27,
+        "Osteoporosis": 1,
+        "Hearing Loss": 6,
+        "Hypoxia-Ischemia, Brain": 5,
+        "Myotonic Dystrophy": 5,
+        "Myocardial Reperfusion Injury": 2,
+        "Polycystic Kidney Diseases": 2,
+        "Heart Defects, Congenital": 2,
+        "Moyamoya Disease": 5,
+        "Tourette Syndrome": 24,
+        "Hypertrophy": 2,
+        "Meningioma": 5,
+        "Atrophy": 2
+      },
+      "incomplete_paths": {},
+      "headings_with_other_branches": [
+        "alzheimer disease",
+        "dementia",
+        "tourette syndrome",
+        "huntington disease",
+        "obesity",
+        "pain"
+      ]
+    },
+    "mesh2017_C_only_headings": {
+      "unique_mapped_known": 152,
+      "missing_rows_with_unique_name": [],
+      "duplicate_candidates": {},
+      "pairs": 11476,
+      "nonzero": 3434,
+      "agree_1e9": 11476,
+      "agree_nonzero_1e9": 3434,
+      "disagree_1e6": 0,
+      "max_abs": 0.0,
+      "example": {
+        "names": [
+          "Breast Neoplasms",
+          "Ovarian Neoplasms"
+        ],
+        "target": 0.1651376146788991,
+        "candidate": 0.1651376146788991
+      }
+    },
+    "mesh2018_all": {
+      "unique_mapped_known": 158,
+      "missing_rows_with_unique_name": [
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "HIV-1",
+        "Child Development Disorders, Pervasive",
+        "Myocardium",
+        "Fibroblasts",
+        "Myocytes, Cardiac",
+        "Erythropoiesis",
+        "Trophoblasts"
+      ],
+      "duplicate_candidates": {},
+      "pairs": 12403,
+      "nonzero": 3554,
+      "agree_1e9": 12089,
+      "agree_nonzero_1e9": 3309,
+      "disagree_1e6": 314,
+      "max_abs": 0.4605556845169009,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.0
+      },
+      "incomplete_paths": {}
+    },
+    "mesh2018_C": {
+      "unique_mapped_known": 158,
+      "missing_rows_with_unique_name": [],
+      "duplicate_candidates": {},
+      "pairs": 12403,
+      "nonzero": 3554,
+      "agree_1e9": 12089,
+      "agree_nonzero_1e9": 3309,
+      "disagree_1e6": 314,
+      "max_abs": 0.4605556845169009,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.0
+      },
+      "incomplete_paths": {}
+    },
+    "mesh2019_all": {
+      "unique_mapped_known": 158,
+      "missing_rows_with_unique_name": [
+        "Anxiety Disorders",
+        "Schizophrenia",
+        "HIV-1",
+        "Child Development Disorders, Pervasive",
+        "Myocardium",
+        "Fibroblasts",
+        "Myocytes, Cardiac",
+        "Erythropoiesis",
+        "Trophoblasts"
+      ],
+      "duplicate_candidates": {},
+      "pairs": 12403,
+      "nonzero": 3554,
+      "agree_1e9": 12063,
+      "agree_nonzero_1e9": 3283,
+      "disagree_1e6": 340,
+      "max_abs": 0.4605556845169009,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.0
+      },
+      "incomplete_paths": {}
+    },
+    "mesh2019_C": {
+      "unique_mapped_known": 158,
+      "missing_rows_with_unique_name": [],
+      "duplicate_candidates": {},
+      "pairs": 12403,
+      "nonzero": 3554,
+      "agree_1e9": 12063,
+      "agree_nonzero_1e9": 3283,
+      "disagree_1e6": 340,
+      "max_abs": 0.4605556845169009,
+      "example": {
+        "names": [
+          "Dementia",
+          "Pain"
+        ],
+        "target": 0.4605556845169009,
+        "candidate": 0.0
+      },
+      "incomplete_paths": {}
+    }
+  },
+  "nmcmda": {
+    "revision": "f6941e3eff73f126eb86cfa294529a25ae639479",
+    "archive_sha256": "d29e3e4ca1295b72ae3ab3d45c1176f88888e246965599ca8ae49e1b749ebd38",
+    "mcd4_disease_shape": [
+      171,
+      171
+    ],
+    "mcd4_circulation_shape": [
+      385,
+      171
+    ],
+    "finite": true,
+    "zero_offdiagonal_pairs": 0
+  }
+}

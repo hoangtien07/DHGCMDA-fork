@@ -2677,3 +2677,24 @@ Mỗi phép so dùng mười lượt 1:1 mỗi fold, lấy trung bình đều. H
 **Quyết định.** Dừng việc đổi hàm chấm trên các điểm TDRC này. Bước đáng làm tiếp là tìm phiên bản ma trận bệnh hoặc quy tắc xử lý 11 tên có nguồn. Kiểm ứng viên trên khối 158 × 158 đã có giá trị và trục tên trước khi điền phần thiếu. Nếu chỉ khôi phục được một phương án độc lập, ghi rõ giả định đó khi diễn giải. Chưa có căn cứ thay đổi mô hình DHGCMDA.
 
 Chạy Python của workspace với OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. Chạy mã kiểm với tham số mặc định để dựng hai phân hoạch, thêm `--distributed-data` để kiểm gói TDRC. [Mã kiểm](../paper_repro/check_tdrc_table4_v20.py) · [Kết quả từng fold](../paper_repro/evidence/table4-v20/tdrc-triplet-v20.json) · [ID và điểm](../paper_repro/evidence/table4-v20/tdrc-triplet-v20-scores.npz)
+
+### TDRC v2.0 · Đối chiếu nguồn ma trận bệnh trước khi xử lý 11 hàng thiếu
+
+Khôi phục RAR từ commit ngày 22/04/2020 của TDRC, trước khi nhóm tác giả thay bằng ZIP ngày 12/09/2021. Ma trận bệnh và cả bốn ma trận liên kết đều khớp từng byte giữa hai bản. Như vậy 3.597 ô NaN đã có trong bản phân phối cũ. Trong gói NMCMDA công khai được kiểm, ma trận bệnh MCD4 là 171 × 171, mọi cặp ngoài đường chéo đều khác 0. TDRC có 8.849 cặp bằng 0 trong khối đã biết. Lấy tập con và đổi thứ tự hàng cột của ma trận MCD4 này không thể khôi phục khối đó. [RAR TDRC năm 2020](https://github.com/BioMedicalBigDataMiningLab/TDRC/blob/358297577556a29a67a1f2bda4ab2ffbfd0e267b/datav2.0.rar) · [Kho NMCMDA được kiểm](https://github.com/ljatynu/NMCMDA/tree/f6941e3eff73f126eb86cfa294529a25ae639479)
+
+Ghép tên bằng cách chuẩn hóa hoa thường, khoảng trắng và dấu phẩy. Chỉ so các tên có đúng một ứng viên, đếm mỗi cặp khác bệnh một lần. Hai ma trận release v2.0 D_SSM1 và D_SSM2 có tên cho cả 11 hàng thiếu. Tuy nhiên chúng lệch lần lượt 2.296 và 3.405 trên 11.325 cặp quan sát ghép được, với sai số trên 10⁻⁶. Ma trận TDRC v3.2 có tên cho ba hàng thiếu và lệch trên 170/4.095 cặp quan sát. Việc ghép tên đơn thuần chưa đủ cơ sở chuyển các giá trị sang phiên bản v2.0.
+
+| Cây MeSH, chỉ dùng vị trí nhánh C và lấy trọng số lớn nhất cho từng đề mục tổ tiên | Tên có điểm ghép được / 158 | Tên thiếu có vị trí C / 11 | Cặp sai trên 10⁻⁶ / số cặp so |
+|---|---:|---:|---:|
+| Bản xuất Ilios lưu năm 2015 | 152 | 0 | 375 / 11.476 |
+| Bản cập nhật MeSH 2017 | 158 | 0 | 120 / 12.403 |
+| MeSH 2018 | 158 | 0 | 314 / 12.403 |
+| MeSH 2019 | 158 | 0 | 340 / 12.403 |
+
+Bản xuất lưu năm 2015 có đường dẫn thiếu tổ tiên nên chỉ chấm các tên đủ đường dẫn. Các bản 2017–2019 đều xác định đúng toàn bộ 158 hàng có điểm và 11 hàng thiếu bằng tiêu chí có tên trong nhánh C. Nếu xét mọi nhánh MeSH, chín trong 11 tên thiếu lại có vị trí. Kết quả xác định mặt nạ quan sát, chưa xác định quy tắc mà tác giả dùng để đưa ma trận có giá trị thiếu vào huấn luyện.
+
+**Khối điểm tái tạo chính xác.** Trước khi so điểm, tách 158 tên trên cây 2017 theo việc chúng chỉ có vị trí ở nhánh C hay còn có vị trí ở nhánh khác. Toàn bộ khối 152 × 152 của nhóm chỉ có vị trí C khớp từng giá trị, kể cả đường chéo và 3.434 cặp có điểm dương ngoài đường chéo. Cả 120 cặp lệch trong phép dựng theo nhánh C đều liên quan đến ít nhất một trong sáu tên Alzheimer Disease, Dementia, Tourette Syndrome, Huntington Disease, Obesity và Pain. Ví dụ, Dementia–Pain là 0,09375 theo phép dựng và 0,46055568 trong bản TDRC. Dùng toàn bộ nhánh ở phiên bản 2017 cũng còn 120 cặp lệch. Khớp trên khối 152 bệnh chưa định danh duy nhất phiên bản cây tác giả hoặc cách xử lý sáu tên này. [Bản cập nhật cây 2017](https://github.com/ilios/ilios/commit/cf0b53c559da6326bef20fe83b8dc61eb6d9d856) · [Cây 2018 dùng đối chiếu](https://github.com/italodovalle/polyphenols/blob/6822ced08fe10e5463a3706eaac1b5bc5caba815/data/mtrees2018.bin)
+
+**Quyết định.** Giữ nguyên 11 hàng thiếu trong dữ liệu gốc. Bước tiếp theo là dùng các cặp giữa từng tên đa nhánh và 152 bệnh đã khớp để kiểm quy tắc đóng góp của tổ tiên ngoài C. Có thể giữ riêng 15 cặp giữa sáu tên làm phép kiểm dự đoán cho một quy tắc chung. Phép kiểm này có số thật để bác bỏ giả thuyết trước khi cân nhắc xử lý các hàng thiếu hoặc fit lại TDRC. Kết luận tái hiện DHGCMDA vẫn ở mức một phần.
+
+Chạy `paper_repro/check_tdrc_v20_semantic_sources.py` với đường dẫn tới RAR TDRC cũ, RAR NMCMDA và thư mục đệm cho cây công khai. [Kết quả và dấu vân tay tệp](../paper_repro/evidence/table4-v20/tdrc-semantic-sources.json) · [Mã kiểm](../paper_repro/check_tdrc_v20_semantic_sources.py)
