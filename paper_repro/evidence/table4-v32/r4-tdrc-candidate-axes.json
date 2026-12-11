@@ -1,0 +1,612 @@
+{
+  "dataset_sha256": "135e20502a73e18c0b0017f880c163fad3bfcc2c35345dae63a9d0515e18321c",
+  "mapping": {
+    "r4_shape": [
+      411,
+      271,
+      5
+    ],
+    "tdrc_shape": [
+      713,
+      447,
+      5
+    ],
+    "tdrc_archive_sha256": "28c31f67666ea2231e161ebf7512de5f5ca6255546e96e694e0bd3567b750d8a",
+    "r4_types": [
+      "genetics",
+      "epigenetics",
+      "circulation",
+      "target",
+      "tissue"
+    ],
+    "tdrc_files_in_r4_order": [
+      "genetic",
+      "epic",
+      "circu",
+      "target",
+      "tissue"
+    ],
+    "r4_positives": 11748,
+    "tdrc_positives": 16341,
+    "shared_positives": 11085,
+    "common_mirnas": 410,
+    "common_diseases": 228,
+    "by_type": {
+      "shared": [
+        1098,
+        397,
+        2257,
+        3847,
+        3486
+      ],
+      "r4_only_on_shared": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tdrc_only_on_shared": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "r4_outside": [
+        57,
+        6,
+        36,
+        150,
+        414
+      ],
+      "tdrc_outside": [
+        483,
+        122,
+        1053,
+        1997,
+        1601
+      ]
+    },
+    "overlap_matrix": [
+      [
+        1098,
+        75,
+        270,
+        483,
+        391
+      ],
+      [
+        75,
+        397,
+        92,
+        198,
+        150
+      ],
+      [
+        270,
+        92,
+        2257,
+        682,
+        604
+      ],
+      [
+        483,
+        198,
+        682,
+        3847,
+        1131
+      ],
+      [
+        391,
+        150,
+        604,
+        1131,
+        3486
+      ]
+    ],
+    "best_alternative_permutation_matches": 9740,
+    "r4_mirnas_without_match": [
+      "hsa-mir-1244"
+    ],
+    "r4_diseases_without_match": [
+      "Stroke, Ischemic",
+      "Squamous Cell Carcinoma, Head and Neck",
+      "Carcinoma, Nasopharyngeal",
+      "Adenocarcinoma, Lung",
+      "Essential Hypertension",
+      "Adenocarcinoma, Colon",
+      "Oral Leukoplakia",
+      "Salivary Gland Neoplasms",
+      "Aortic Aneurysm",
+      "Neuroendocrine Tumors",
+      "Digeorge Syndrome",
+      "Ovarian Disease",
+      "Retinitis Pigmentosa",
+      "Lymphoma, Primary Effusion",
+      "Endotoxemia",
+      "Mycosis Fungoides",
+      "Aortic Aneurysm, Thoracic",
+      "Prolactinoma",
+      "Fibromyalgia",
+      "Cerebral Cavernous Malformations",
+      "Carcinoma, Adenoid Cystic",
+      "Endocrine Gland Neoplasms",
+      "Carcinosarcoma",
+      "Nevus",
+      "Shock, Septic",
+      "Chronic Pancreatitis",
+      "Necrotizing Enterocolitis",
+      "Balkan Nephropathy",
+      "Borna Disease",
+      "Gestational Trophoblastic Disease",
+      "Thymoma",
+      "Sertoli Cell-Only Syndrome",
+      "Peritoneal Neoplasms",
+      "Parathyroid Carcinoma",
+      "Hearing Disorders",
+      "Smoke Inhalation Injury",
+      "Eclampsia",
+      "Nephrosclerosis",
+      "Niemann-Pick Disease, Type C",
+      "Carcinoma, Ehrlich Tumor",
+      "Esophagitis",
+      "HIV-Associated Lipodystrophy",
+      "Osteonecrosis"
+    ]
+  },
+  "scoring": "joint R4; validation-selected epochs; mean of five fold AUCs; half credit for ties",
+  "folds": [
+    {
+      "fold": 0,
+      "positives_original": 2350,
+      "positives_shared": 2198,
+      "fit_seen_mirnas": 409,
+      "fit_seen_diseases": 271,
+      "shared_test_pos_both_seen": 2198,
+      "tensor_sha256": "0aa1b86114b4c14d87aff34c24f3873a0d7662b0f4a45c8cf615d74e6e3af7b3",
+      "archive_sha256": "0cc219c71e54d740dc62fa44556c1958d04236fcf1dd9221463edb552b34437e",
+      "pools": {
+        "all": {
+          "groups": {
+            "full": {
+              "n": 545157,
+              "auc": 0.8841124242889297
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.9955758420994447
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.9735960123238031
+            },
+            "mi1_dis0": {
+              "n": 87488,
+              "auc": 0.9401663737333866
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.8730895291599773
+            }
+          },
+          "delta_common_minus_full": -0.011022895128952381
+        },
+        "exclude_fit_neg_pairs": {
+          "groups": {
+            "full": {
+              "n": 208607,
+              "auc": 0.855125542392336
+            },
+            "mi0_dis0": {
+              "n": 79,
+              "auc": 0.9958650556892917
+            },
+            "mi0_dis1": {
+              "n": 375,
+              "auc": 0.9695650591446769
+            },
+            "mi1_dis0": {
+              "n": 31523,
+              "auc": 0.9303868267596804
+            },
+            "mi1_dis1": {
+              "n": 176630,
+              "auc": 0.8413878154634769
+            }
+          },
+          "delta_common_minus_full": -0.013737726928859106
+        },
+        "both_axes_seen_in_fit": {
+          "groups": {
+            "full": {
+              "n": 542449,
+              "auc": 0.8836483767947751
+            },
+            "mi1_dis0": {
+              "n": 87273,
+              "auc": 0.9400299189806615
+            },
+            "mi1_dis1": {
+              "n": 455176,
+              "auc": 0.8728380829058423
+            }
+          },
+          "delta_common_minus_full": -0.010810293888932843
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "positives_original": 2350,
+      "positives_shared": 2239,
+      "fit_seen_mirnas": 407,
+      "fit_seen_diseases": 269,
+      "shared_test_pos_both_seen": 2231,
+      "tensor_sha256": "de986246378b19f5ff94ede6435eb4724ac839ea5bf4ea3d1fbd9dc23d922063",
+      "archive_sha256": "f79e9d6c78262bb89112bd2b9a52a9ed8d527b69daa3486e0e48c829d11eb761",
+      "pools": {
+        "all": {
+          "groups": {
+            "full": {
+              "n": 545157,
+              "auc": 0.8919998967595225
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.9956756395754113
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.9746946083386224
+            },
+            "mi1_dis0": {
+              "n": 87488,
+              "auc": 0.9369260502985742
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.883131115542628
+            }
+          },
+          "delta_common_minus_full": -0.008868781216894495
+        },
+        "exclude_fit_neg_pairs": {
+          "groups": {
+            "full": {
+              "n": 207657,
+              "auc": 0.8626649944051439
+            },
+            "mi0_dis0": {
+              "n": 84,
+              "auc": 0.9925615176843404
+            },
+            "mi0_dis1": {
+              "n": 395,
+              "auc": 0.9794324998162606
+            },
+            "mi1_dis0": {
+              "n": 31228,
+              "auc": 0.9281281534482545
+            },
+            "mi1_dis1": {
+              "n": 175950,
+              "auc": 0.8507222947564305
+            }
+          },
+          "delta_common_minus_full": -0.011942699648713417
+        },
+        "both_axes_seen_in_fit": {
+          "groups": {
+            "full": {
+              "n": 535680,
+              "auc": 0.8904118499582185
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.9956756395754113
+            },
+            "mi0_dis1": {
+              "n": 1130,
+              "auc": 0.9744730382953832
+            },
+            "mi1_dis0": {
+              "n": 86628,
+              "auc": 0.9363554153191471
+            },
+            "mi1_dis1": {
+              "n": 447708,
+              "auc": 0.8812596463480854
+            }
+          },
+          "delta_common_minus_full": -0.009152203610133136
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "positives_original": 2350,
+      "positives_shared": 2217,
+      "fit_seen_mirnas": 410,
+      "fit_seen_diseases": 270,
+      "shared_test_pos_both_seen": 2213,
+      "tensor_sha256": "d43f2824e545d4b0063366407c35a70b3eb734b1a90e90220674be17380956e2",
+      "archive_sha256": "ed3aa3ecf1654ad45d78a42aa15949a12a8ee1a0a9a347babf95f32a96d98d77",
+      "pools": {
+        "all": {
+          "groups": {
+            "full": {
+              "n": 545157,
+              "auc": 0.8946622415680664
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.992627066128767
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.9716698715666027
+            },
+            "mi1_dis0": {
+              "n": 87488,
+              "auc": 0.940787621438911
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.8855804222003162
+            }
+          },
+          "delta_common_minus_full": -0.00908181936775021
+        },
+        "exclude_fit_neg_pairs": {
+          "groups": {
+            "full": {
+              "n": 207157,
+              "auc": 0.8662949770517948
+            },
+            "mi0_dis0": {
+              "n": 84,
+              "auc": 0.9972667912451402
+            },
+            "mi0_dis1": {
+              "n": 310,
+              "auc": 0.9668892865976981
+            },
+            "mi1_dis0": {
+              "n": 31113,
+              "auc": 0.9318391132090699
+            },
+            "mi1_dis1": {
+              "n": 175650,
+              "auc": 0.8544449310705092
+            }
+          },
+          "delta_common_minus_full": -0.011850045981285584
+        },
+        "both_axes_seen_in_fit": {
+          "groups": {
+            "full": {
+              "n": 541758,
+              "auc": 0.8941030641381947
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.992627066128767
+            },
+            "mi0_dis1": {
+              "n": 1135,
+              "auc": 0.9715450692387022
+            },
+            "mi1_dis0": {
+              "n": 87273,
+              "auc": 0.9406596581682332
+            },
+            "mi1_dis1": {
+              "n": 453136,
+              "auc": 0.884895862673296
+            }
+          },
+          "delta_common_minus_full": -0.009207201464898729
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "positives_original": 2349,
+      "positives_shared": 2220,
+      "fit_seen_mirnas": 411,
+      "fit_seen_diseases": 270,
+      "shared_test_pos_both_seen": 2220,
+      "tensor_sha256": "f59760f064760984b2bda89d939e05610cda89facf89ec9e34965f414c476e16",
+      "archive_sha256": "68881299ce259637f01345d1e1e12a038093a10178c7cacc6db090aa2eb2d2d6",
+      "pools": {
+        "all": {
+          "groups": {
+            "full": {
+              "n": 545157,
+              "auc": 0.8883476277525606
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.9978024753725689
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.9833945787893156
+            },
+            "mi1_dis0": {
+              "n": 87488,
+              "auc": 0.940860911375439
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.8779906177503233
+            }
+          },
+          "delta_common_minus_full": -0.010357010002237321
+        },
+        "exclude_fit_neg_pairs": {
+          "groups": {
+            "full": {
+              "n": 207307,
+              "auc": 0.8591145081996812
+            },
+            "mi0_dis0": {
+              "n": 99,
+              "auc": 0.9977067977067978
+            },
+            "mi0_dis1": {
+              "n": 355,
+              "auc": 0.9853115086917905
+            },
+            "mi1_dis0": {
+              "n": 31318,
+              "auc": 0.9301418419824768
+            },
+            "mi1_dis1": {
+              "n": 175535,
+              "auc": 0.8461088135447948
+            }
+          },
+          "delta_common_minus_full": -0.013005694654886324
+        },
+        "both_axes_seen_in_fit": {
+          "groups": {
+            "full": {
+              "n": 543104,
+              "auc": 0.8879458385718239
+            },
+            "mi0_dis0": {
+              "n": 209,
+              "auc": 0.9978124057071426
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.9833945787893156
+            },
+            "mi1_dis0": {
+              "n": 85440,
+              "auc": 0.9395720430753786
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.8779906177503233
+            }
+          },
+          "delta_common_minus_full": -0.009955220821500577
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "positives_original": 2349,
+      "positives_shared": 2211,
+      "fit_seen_mirnas": 411,
+      "fit_seen_diseases": 271,
+      "shared_test_pos_both_seen": 2211,
+      "tensor_sha256": "d2e90cc09f07dd8314f3d8b1c01f4a4026b846ca96c63d8223b699c5460e7165",
+      "archive_sha256": "9ad016907ad3bdc8ee8445f3d6d80371f52d0a5e72db23b5cb84622d514918f8",
+      "pools": {
+        "all": {
+          "groups": {
+            "full": {
+              "n": 545157,
+              "auc": 0.8825321974331028
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.9451172345578819
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.8908471994096502
+            },
+            "mi1_dis0": {
+              "n": 87488,
+              "auc": 0.9333303411286984
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.8727426873450315
+            }
+          },
+          "delta_common_minus_full": -0.009789510088071385
+        },
+        "exclude_fit_neg_pairs": {
+          "groups": {
+            "full": {
+              "n": 207907,
+              "auc": 0.8528179937165612
+            },
+            "mi0_dis0": {
+              "n": 79,
+              "auc": 0.9704412345636605
+            },
+            "mi0_dis1": {
+              "n": 370,
+              "auc": 0.8947119439656754
+            },
+            "mi1_dis0": {
+              "n": 31603,
+              "auc": 0.922347534033039
+            },
+            "mi1_dis1": {
+              "n": 175855,
+              "auc": 0.840181815841376
+            }
+          },
+          "delta_common_minus_full": -0.012636177875185228
+        },
+        "both_axes_seen_in_fit": {
+          "groups": {
+            "full": {
+              "n": 545157,
+              "auc": 0.8825321974331028
+            },
+            "mi0_dis0": {
+              "n": 214,
+              "auc": 0.9451172345578819
+            },
+            "mi0_dis1": {
+              "n": 1140,
+              "auc": 0.8908471994096502
+            },
+            "mi1_dis0": {
+              "n": 87488,
+              "auc": 0.9333303411286984
+            },
+            "mi1_dis1": {
+              "n": 456315,
+              "auc": 0.8727426873450315
+            }
+          },
+          "delta_common_minus_full": -0.009789510088071385
+        }
+      }
+    }
+  ],
+  "mean": {
+    "all": {
+      "full": 0.8883308775604364,
+      "mi0_dis0": 0.9853596515468148,
+      "mi0_dis1": 0.9588404540855988,
+      "mi1_dis0": 0.9384142595950019,
+      "mi1_dis1": 0.8785068743996552,
+      "delta_common_minus_full": -0.009824003160781159
+    },
+    "exclude_fit_neg_pairs": {
+      "full": 0.8592036031531034,
+      "mi0_dis0": 0.9907682793778461,
+      "mi0_dis1": 0.9591820596432203,
+      "mi1_dis0": 0.9285686938865041,
+      "mi1_dis1": 0.8465691341353174,
+      "delta_common_minus_full": -0.012634469017785931
+    },
+    "both_axes_seen_in_fit": {
+      "full": 0.887728265379223,
+      "mi1_dis0": 0.9379894753344239,
+      "mi1_dis1": 0.8779453794045157,
+      "delta_common_minus_full": -0.009782885974707334
+    }
+  }
+}

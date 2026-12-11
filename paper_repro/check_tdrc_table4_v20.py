@@ -25,10 +25,12 @@ ARCHIVE = TDRC.parents[1] / "results_r5/B7_tdrc_v2.0_triplet_s1234.json"
 def functional(mask, disease):
     # With symmetric nonnegative similarities, each direction uses the best
     # match to each miRNA's training diseases; empty sets contribute zero.
-    assert np.array_equal(disease, disease.T) and disease.min() >= 0 and np.all(disease.diagonal() == 1)
+    assert np.array_equal(disease, disease.T) and np.isfinite(disease).all() and disease.min() >= 0
+    semantic = disease.copy()
+    np.fill_diagonal(semantic, 1)  # GetData applies this only for functional similarity.
     best = np.zeros(mask.shape)
     for i in np.flatnonzero(mask.any(1)):
-        best[i] = disease[mask[i]].max(axis=0)
+        best[i] = semantic[mask[i]].max(axis=0)
     matches = best @ mask.T
     degree = mask.sum(1)
     counts = degree[:, None] + degree

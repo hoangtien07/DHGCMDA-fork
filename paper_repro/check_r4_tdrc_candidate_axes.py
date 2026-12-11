@@ -76,14 +76,18 @@ def run():
         labels = source["Y"].astype(bool)
     assert set(map(tuple, np.argwhere(labels) + 1)) == triplets("")
     retained, eligible, groups, info = populations(labels)
-    args = SimpleNamespace(**read_json(HISTORY)["args"])
+    return dict(release=REVISION, **score_axes(labels, retained, eligible, groups, info, DATA, HISTORY, OUT))
+
+
+def score_axes(labels, retained, eligible, groups, info, data_path, history, out):
+    args = SimpleNamespace(**read_json(history)["args"])
     rows, all_tests = [], []
     for fold in range(5):
-        tensor = OUT / f"r4-fold{fold}-population.npy"
-        archive = OUT / f"r4-fold{fold}-seed1234.npz"
+        tensor = out / f"r4-fold{fold}-population.npy"
+        archive = out / f"r4-fold{fold}-seed1234.npz"
         meta = read_json(tensor.with_suffix(".json"))
         assert digest(tensor) == meta["tensor_sha256"] and digest(archive) == meta["archived_sha256"]
-        assert digest(DATA) == meta["dataset_sha256"]
+        assert digest(data_path) == meta["dataset_sha256"]
         scores = np.load(tensor)
         assert scores.shape == labels.shape and np.isfinite(scores).all()
         with np.load(archive) as z:
@@ -131,7 +135,7 @@ def run():
         common_groups = set.intersection(*(set(v["groups"]) for v in entries))
         means[policy] = {k: float(np.mean([v["groups"][k]["auc"] for v in entries])) for k in sorted(common_groups)}
         means[policy]["delta_common_minus_full"] = float(np.mean([v["delta_common_minus_full"] for v in entries]))
-    return dict(release=REVISION, dataset_sha256=digest(DATA), mapping=info,
+    return dict(dataset_sha256=digest(data_path), mapping=info,
                 scoring="joint R4; validation-selected epochs; mean of five fold AUCs; half credit for ties",
                 folds=rows, mean=means)
 

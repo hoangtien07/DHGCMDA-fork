@@ -1,4 +1,4 @@
-"""Refit the fixed TDRC baseline on the exact positive training triples of each v2 R4 fold."""
+"""Refit the fixed TDRC baseline on the positive training triples of each R4 fold."""
 import contextlib
 import os
 from types import SimpleNamespace
@@ -14,20 +14,20 @@ from figure4b_v20_population import DATA, HISTORY, OUT
 from research_score import binary, digest, mean, read_json, write_json
 
 
-def run():
-    axes = read_json(OUT / "r4-tdrc-candidate-axes.json")
-    assert axes["dataset_sha256"] == digest(DATA)
-    with np.load(DATA) as z:
+def run(data_path=DATA, history=HISTORY, out=OUT, load_populations=populations, baseline=ARCHIVE):
+    axes = read_json(out / "r4-tdrc-candidate-axes.json")
+    assert axes["dataset_sha256"] == digest(data_path)
+    with np.load(data_path) as z:
         labels, disease = z["Y"].astype(bool), z["sim_d2"].astype(float)
-    shared, eligible, groups, _ = populations(labels)
-    args = SimpleNamespace(**read_json(HISTORY)["args"])
-    standard = read_json(ARCHIVE)["tdrc_params"]
+    shared, eligible, groups, _ = load_populations(labels)
+    args = SimpleNamespace(**read_json(history)["args"])
+    standard = read_json(baseline)["tdrc_params"]
     rows, saved = [], {}
     for fold, ref in enumerate(axes["folds"]):
         print(f"fold {fold + 1}/5", flush=True)
-        archive = OUT / f"r4-fold{fold}-seed1234.npz"
+        archive = out / f"r4-fold{fold}-seed1234.npz"
         meta = read_json(archive.with_suffix(".json"))
-        path = OUT / f"r4-fold{fold}-population.npy"
+        path = out / f"r4-fold{fold}-population.npy"
         assert digest(path) == ref["tensor_sha256"] and digest(archive) == ref["archive_sha256"]
         r4 = np.load(path)
         with np.load(archive) as z:
@@ -79,16 +79,16 @@ def run():
                 ("common_protected_seen", common_neg & seen))}
             scores[model] = dict(threshold=threshold, balanced_draw_mean=mean(draw_metrics), population_auc=ranked)
         np.testing.assert_allclose(scores["r4"]["population_auc"]["common_protected"],
-                                   ref["pools"]["exclude_fit_neg_pairs"]["groups"]["mi1_dis1"]["auc"], atol=1e-12)
+                                   ref["pools"]["exclude_fit_neg_pairs"]["groups"]["mi1_dis1"]["auc"], atol=1e-12, rtol=0)
         rows.append(dict(fold=fold, scores=scores, iterations=stats["iterations"], train=len(train),
                          val=len(val), test=len(test), split_archive_sha256=ref["archive_sha256"],
                          common_test=int(subset.sum()), draw_entries_positive_only_in_tdrc=int(
                              (~eligible[tuple(draws.reshape(-1,3).T)]).sum())))
-    path = OUT / "tdrc-r4-fit-scores.npz"
+    path = out / "tdrc-r4-fit-scores.npz"
     np.savez_compressed(path, **saved)
     averages = {model: {key: mean([r["scores"][model][key] for r in rows])
                         for key in ("balanced_draw_mean", "population_auc")} for model in ("r4","tdrc")}
-    return dict(input_sha256=digest(DATA), params=standard, score_archive_sha256=digest(path),
+    return dict(input_sha256=digest(data_path), params=standard, score_archive_sha256=digest(path),
                 score_order="R4 fold archive val then val_neg; test; test_negs, in their saved ID order",
                 scoring="equal fold weight; ten balanced draws per fold; each model's threshold selected on validation",
                 means=averages, folds=rows)
