@@ -32,26 +32,31 @@ def build(seed, row):
         replay(row["fold"], archive.with_suffix(""), path, DATA, HISTORY, common_arm=arm, train_seed=seed)
 
 
-def score_fold(seed, row, labels, args, hashes):
+def negative_pools(ids, labels, args):
     from check_table4_test_draw_mask import sample_pairs
-    from sklearn.metrics import roc_auc_score
-
-    fold = row["fold"]
-    with np.load(OUT / row["score_files"]["full"]) as split:
-        ids = dict(split)
-        _, fit_neg = sample_pairs(ids, labels.shape[:2], args)
+    _, fit_neg = sample_pairs(ids, labels.shape[:2], args)
     protected = np.ones(labels.shape[:2], dtype=bool)
     protected[tuple(fit_neg.T)] = False
     assert protected.sum() + len(fit_neg) == protected.size and not labels[~protected].any()
-    test = ids["test"]
-    n = len(test)
-    assert labels[tuple(test.T)].all()
     typed = labels.any(axis=2, keepdims=True)
     unknown = ~labels
     masks = dict(unknown_triplet=unknown, untyped_pair=unknown & ~typed,
                  unknown_triplet_excluding_fit=unknown & protected[:, :, None],
                  untyped_pair_excluding_fit=unknown & ~typed & protected[:, :, None],
                  unknown_type_on_typed_pair=unknown & typed)
+    return masks, len(fit_neg)
+
+
+def score_fold(seed, row, labels, args, hashes):
+    from sklearn.metrics import roc_auc_score
+
+    fold = row["fold"]
+    with np.load(OUT / row["score_files"]["full"]) as split:
+        ids = dict(split)
+    masks, n_fit = negative_pools(ids, labels, args)
+    test = ids["test"]
+    n = len(test)
+    assert labels[tuple(test.T)].all()
     credits, sources = {}, {}
     for arm, name in row["score_files"].items():
         archive = OUT / name
@@ -100,7 +105,7 @@ def score_fold(seed, row, labels, args, hashes):
         np.testing.assert_allclose(total["delta"], (other["candidates"] * other["delta"]
                                    + typed_only["candidates"] * typed_only["delta"]) / total["candidates"],
                                    rtol=0, atol=1e-12)
-    return dict(fold=fold, common_epoch=row["common_epoch"], n_test=n, fit_negative_pairs=len(fit_neg),
+    return dict(fold=fold, common_epoch=row["common_epoch"], n_test=n, fit_negative_pairs=n_fit,
                 sources=sources, pools=pools)
 
 

@@ -2442,3 +2442,24 @@ Giữ nguyên hai seed, năm fold, tập dương test, quy tắc đồng bộ dr
 **Quyết định.** Với các checkpoint R4 thích nghi này, đổi định nghĩa quần thể âm và đổi tỷ trọng hai nhóm chưa giải thích được mức giảm AUC của Hình 4b. Bước tiếp theo dùng lại các tensor để kiểm AUPR và F1 ở tỷ lệ dương:âm 1:1. Cần phân biệt diện tích dưới đường PR có trọng số ở mức quần thể với trung bình AUPR của các lượt lấy mẫu, và giữ ngưỡng F1 đã khóa trên validation.
 
 Dùng `figure4b_v20_population.py score` để chấm từ tensor. Khi thiếu tensor dùng `build --seed S --fold N` với các biến môi trường CPU như lượt trước. [Kết quả từng fold, số ứng viên, hash tensor và cận](../paper_repro/evidence/table4-v20/fig4b-common-negative-populations.json) · [Mã tính](../paper_repro/figure4b_v20_population.py)
+
+### Hình 4b v2.0 · AUPR và F1 ở tỷ lệ dương–âm 1:1
+
+Dùng 20 tensor của phép kiểm AUC, giữ 1.679 bộ ba dương test, cùng epoch và cùng dropout cho các nhánh so sánh. Xét hai đại lượng. Đại lượng thứ nhất chấm toàn bộ quần thể với tổng trọng số của lớp âm bằng tổng trọng số của lớp dương trong từng fold. Đại lượng thứ hai là kỳ vọng của chỉ số nếu lấy đều, không hoàn lại, đúng một mẫu âm cho mỗi dương. Hai nhánh dùng cùng quần thể và quy tắc rút. F1 dùng ngưỡng validation đã khóa riêng cho mỗi nhánh. Cả hai đại lượng gộp bằng trung bình đều năm fold.
+
+AUPR dùng tích phân hình thang và gộp các điểm hòa. Ở mỗi mức điểm có dương, số âm có điểm cao hơn và số âm có điểm cao hơn hoặc bằng mức đó đều có phân phối siêu bội khi rút 1:1. Lấy kỳ vọng precision ở từng đầu đoạn rồi cộng diện tích cho kỳ vọng AUPR. Với F1, số dương đúng đã cố định ở ngưỡng validation. Lấy kỳ vọng của 2TP/(n + TP + FP) theo phân phối siêu bội của FP, với n là số dương trong fold. Các kỳ vọng được tính trực tiếp từ phân phối hữu hạn.
+
+| Quần thể âm | Seed | Hiệu AUPR có trọng số | Hiệu AUPR kỳ vọng 1:1 | Hiệu F1 có trọng số | Hiệu F1 kỳ vọng 1:1 |
+|---|---:|---:|---:|---:|---:|
+| Mọi bộ ba chưa ghi nhận | 1234 | +0,000216 | +0,000216 | −0,000647 | −0,000652 |
+| Cặp chưa có loại nào | 1234 | +0,000437 | +0,000144 | −0,000637 | −0,000642 |
+| Mọi bộ ba chưa ghi nhận | 42 | +0,000363 | +0,000362 | +0,005236 | +0,005231 |
+| Cặp chưa có loại nào | 42 | +0,000711 | +0,000411 | +0,005317 | +0,005312 |
+
+Hiệu là tắt CL trừ đầy đủ. Hình 4b ghi −0,01230 cho AUPR và −0,01550 cho F1. Trên 756.661 bộ ba chưa ghi nhận ở seed 1234, AUPR kỳ vọng của hai nhánh lần lượt là 0,924146 và 0,924362, F1 là 0,848169 và 0,847517. Sau khi bỏ các cặp đã dùng làm âm khi fit, hiệu AUPR kỳ vọng vẫn dương ở cả hai seed và hai quần thể. Hiệu F1 kỳ vọng nằm trong khoảng −0,000662 đến −0,000651 ở seed 1234 và +0,005253 đến +0,005340 ở seed 42, tính theo các giá trị làm tròn.
+
+Đã đối chiếu chỉ số có trọng số bằng scikit-learn cho từng fold, nhánh và quần thể. Công thức kỳ vọng khớp phép vét cạn trên 28 fixture nhỏ (430 tập con), bao gồm hòa điểm và ngưỡng không dự đoán dương. Khi dùng riêng tập âm draw0 làm toàn bộ quần thể để rút, công thức khôi phục đúng AUPR và F1 draw0 của cả 20 checkpoint trong dung sai 1e−12. Báo cáo AUC trước đó vẫn tái tạo cùng SHA-256 sau khi dùng chung mã lập quần thể âm.
+
+**Quyết định.** Khép giả thuyết rằng đổi giữa hai định nghĩa âm và cân bằng 1:1 đủ để tái hiện hiệu CL công bố trên các checkpoint R4 v2.0 này. Các số kỳ vọng không loại trừ một lượt chọn ID cụ thể. Ghi nhận tái hiện một phần. Hướng ưu tiên tiếp theo là đối chiếu nhánh bỏ HGT trong Hình 4b v2.0, bắt đầu bằng kiểm kê hiện vật CV bộ ba và xác định chính xác đầu vào predictor khi bỏ HGT. Đây là một đối chứng kiến trúc riêng có số công bố để kiểm tra.
+
+Chấm lại bằng `.venv/Scripts/python -B paper_repro/score_figure4b_v20_balanced.py`. [Kết quả hai nhánh theo fold và quần thể](../paper_repro/evidence/table4-v20/fig4b-common-balanced-pr-f1.json) · [Mã tính kỳ vọng](../paper_repro/score_figure4b_v20_balanced.py)
