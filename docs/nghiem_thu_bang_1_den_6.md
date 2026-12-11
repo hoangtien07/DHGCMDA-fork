@@ -2724,3 +2724,23 @@ Bảng đếm số cặp có điểm khớp chính xác. Dựng lại bằng tí
 Đã kiểm hash của điểm lưu và tính lại ba chỉ số từng fold từ nhãn cùng ID của 50 lượt bằng cách đếm TP/FP tại các ngưỡng TDRC. AUC theo ROC chuẩn lệch AUC của evaluator tối đa 0,00000446 trên một lượt. Ba khoảng cách tới bảng đều dưới dung sai thực dụng 0,1. Việc thay NaN bằng 0 là giả định chưa được xác nhận và khoảng cách tới Bảng 4 không đo tác động riêng của giả định đó. Ma trận bệnh của baseline đã được tái tạo đầy đủ ở định dạng phân phối. Mức tái hiện DHGCMDA vẫn là một phần. [Kết quả năm fold](../paper_repro/evidence/table4-v20/tdrc-datav2-zero.json) · [ID và điểm của 50 lượt](../paper_repro/evidence/table4-v20/tdrc-datav2-zero-scores.npz) · [Bảng 4 bản xuất bản](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
 
 **Bước kế tiếp.** Quay lại điểm DHGCMDA đã lưu để kiểm ảnh hưởng của phạm vi cặp ứng viên khi chấm Bảng 4. Dùng các ID miRNA, bệnh và loại ánh xạ duy nhất giữa hai bộ v2.0, công bố số bộ ba giữ lại sau khi kiểm nhãn ở cả hai nguồn. Trên cùng điểm và cùng dương test từng fold, so mẫu âm từ toàn trục release với mẫu âm trong phần trục chung. Phép so này tách hiệu ứng quần thể chấm khỏi thay đổi mô hình và khỏi khác biệt khi dựng ma trận bệnh. Tái chạy đối chứng TDRC bằng `paper_repro/check_tdrc_table4_v20.py --distributed-data-zero` với một luồng BLAS.
+
+### Bảng 4 v2.0 · AUC của R4 khi thu hẹp tập âm sang phần trục chung với TDRC
+
+Đối chiếu tên và nhãn trước khi mở điểm. Trong 324 miRNA và 169 bệnh của TDRC, ghép được duy nhất cả 324 miRNA và 162 bệnh với trục 495 × 383 của release DHGCMDA. Dùng thứ tự loại TDRC 1–4 tương ứng mã release 4, 1, 2, 3 theo phép đối chiếu trước. Ba tên bệnh ánh xạ tới nhiều ID và bốn tên thiếu ánh xạ theo quy tắc chuẩn hóa hiện dùng. Giữ 1.550 bộ ba dương có nhãn ở cả hai nguồn. Trên phần trục chung, chỉ TDRC ghi nhận thêm ba bộ ba, đã loại cả ba khỏi tập âm ở cả hai điều kiện. Bên ngoài phần trục chung còn 129 dương của release và 122 dương của TDRC. Các ô đối chiếu bên ngoài lấy trạng thái chưa ghi nhận theo release.
+
+Dùng mô hình R4 đầy đủ, seed 1234 và điểm tích từ epoch đã chọn theo validation của từng fold. Khớp lại hash năm tensor và điểm test với bản lưu. Mỗi dương chung xuất hiện đúng một lần trong test (307, 317, 299, 308, 319). Giữ nguyên điểm và dương ở mọi phép so. Tính ROC-AUC trên toàn bộ ứng viên âm bằng đếm thứ hạng, hòa tính nửa điểm. Đây cũng là kỳ vọng AUC nếu rút âm đều 1:1. Đối chiếu với roc_auc_score và kiểm phân rã theo kích thước bốn nhóm trục trong từng fold, dung sai tuyệt đối 10⁻¹².
+
+| Điều kiện áp dụng cho âm | Toàn trục release | Chỉ miRNA và bệnh chung | Hiệu chung trừ toàn trục |
+|---|---:|---:|---:|
+| Tất cả bộ ba chưa ghi nhận đủ điều kiện | 0,92687 | 0,83016 | −0,09671 |
+| Loại cặp đã dùng làm âm khi fit | 0,92670 | 0,82976 | −0,09694 |
+| Cả miRNA và bệnh đều từng xuất hiện trong bộ ba dương khi fit | 0,79360 | 0,79524 | +0,00164 |
+
+Ở hàng đầu, số ứng viên giảm từ 756.658 còn 208.399. Cả năm fold đều giảm AUC, mức giảm từ 0,08876 đến 0,10378. Với các âm chỉ có miRNA thuộc phần chung, chỉ có bệnh thuộc phần chung, hoặc cả hai đều nằm ngoài, AUC trung bình lần lượt là 0,95137, 0,96095 và 0,98882. Số tham chiếu của DHGCMDA v2.0 trong Bảng 4 là 0,9669. Khoảng cách tuyệt đối từ kỳ vọng AUC tăng từ 0,04003 lên 0,13674 khi giới hạn vào hai trục chung. Dung sai 0,1 phụ thuộc vào tập ứng viên trong phép so này.
+
+Hàng cuối là kiểm tra bổ sung sau khi xem kết quả chính, chỉ lọc âm và vẫn giữ toàn bộ 1.550 dương. Ở toàn trục, chỉ 22,71–24,28% ứng viên có cả hai đầu từng xuất hiện trong nhãn dương dùng khi fit. Tỷ lệ này trên trục chung là 76,36–82,17%. Khi giới hạn hai tập âm về điều kiện đó, hiệu AUC chỉ còn +0,00164. Điều này cho thấy thành phần ứng viên theo mức độ xuất hiện trong dữ liệu fit có ảnh hưởng lớn đến phép so. Nó chưa xác định cách tác giả rút âm, hoặc tác động nhân quả của việc có một liên kết trong fit.
+
+**Quyết định.** Giữ kết luận tái hiện một phần. Thu hẹp tập âm theo trục TDRC làm kỳ vọng AUC của R4 đi xa số công bố. Bước tiếp theo có thể so R4 và đối chứng TDRC trên cùng bộ ba dương ngoài fit và cùng ID âm đã lưu của TDRC, đồng thời báo cáo các cặp từng được dùng làm âm khi fit R4. Phép so đó trực tiếp kiểm tra thứ hạng hai mô hình trên các ứng viên giống nhau. Cần ghi rõ mỗi mô hình dùng phân hoạch huấn luyện riêng.
+
+Tái chạy bằng `paper_repro/check_r4_tdrc_candidate_axes.py`. [Kết quả, số ID và hash theo fold](../paper_repro/evidence/table4-v20/r4-tdrc-candidate-axes.json) · [Mã kiểm](../paper_repro/check_r4_tdrc_candidate_axes.py)
