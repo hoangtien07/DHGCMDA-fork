@@ -1,0 +1,2011 @@
+{
+  "population_sha256": "945ca425a93e4a7bf22c29f0086d3d17d50d228b62ec7b7900c8d86c87875112",
+  "split_seed": 1234,
+  "within": "Mean over eligible held-out triplets, ties count half, equal fold weights",
+  "pair_auc": "Unique test pairs per fold vs all untyped pairs excluding fit negatives, sum of stored type scores",
+  "crossed_auc": "Mass from first arm times normalized type score from second, rounded to float32; contributions average both swap orders",
+  "seeds": {
+    "1234": {
+      "folds": [
+        {
+          "fold": 0,
+          "epoch": 130,
+          "positive_pairs": 330,
+          "negative_pairs": 177007,
+          "crossed_auc": {
+            "full_full": 0.9294161498388414,
+            "full_direct": 0.9294818567338068,
+            "direct_full": 0.9287131724444848,
+            "direct_direct": 0.9284730584370219
+          },
+          "auc_contributions": {
+            "pair_mass": -0.0008558878455707242,
+            "conditional_type": -8.720355624874943e-05
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 938,
+                "wins": 608,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 98,
+                    "concordance": 0.6530612244897959
+                  },
+                  {
+                    "eligible": 43,
+                    "concordance": 0.7093023255813953
+                  },
+                  {
+                    "eligible": 64,
+                    "concordance": 0.5442708333333333
+                  },
+                  {
+                    "eligible": 131,
+                    "concordance": 0.6399491094147584
+                  }
+                ],
+                "macro_type": 0.6366458732048207,
+                "mean_per_positive": 0.6344246031746031,
+                "mean_per_comparison": 0.6481876332622601
+              },
+              "seen": {
+                "test": 45,
+                "eligible": 45,
+                "comparisons": 80,
+                "wins": 37,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.19230769230769232
+                  },
+                  {
+                    "eligible": 9,
+                    "concordance": 0.7222222222222222
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.3181818181818182
+                  },
+                  {
+                    "eligible": 12,
+                    "concordance": 0.5833333333333334
+                  }
+                ],
+                "macro_type": 0.45401126651126655,
+                "mean_per_positive": 0.43333333333333335,
+                "mean_per_comparison": 0.4625
+              },
+              "unseen": {
+                "test": 291,
+                "eligible": 291,
+                "comparisons": 858,
+                "wins": 571,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 85,
+                    "concordance": 0.7235294117647058
+                  },
+                  {
+                    "eligible": 34,
+                    "concordance": 0.7058823529411764
+                  },
+                  {
+                    "eligible": 53,
+                    "concordance": 0.5911949685534591
+                  },
+                  {
+                    "eligible": 119,
+                    "concordance": 0.6456582633053222
+                  }
+                ],
+                "macro_type": 0.6665662491411658,
+                "mean_per_positive": 0.6655211912943871,
+                "mean_per_comparison": 0.6655011655011654
+              }
+            },
+            "pair_auc": 0.9280039858036775
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 938,
+                "wins": 589,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 98,
+                    "concordance": 0.629251700680272
+                  },
+                  {
+                    "eligible": 43,
+                    "concordance": 0.7558139534883721
+                  },
+                  {
+                    "eligible": 64,
+                    "concordance": 0.49739583333333337
+                  },
+                  {
+                    "eligible": 131,
+                    "concordance": 0.6195928753180661
+                  }
+                ],
+                "macro_type": 0.6255135907050109,
+                "mean_per_positive": 0.6165674603174603,
+                "mean_per_comparison": 0.6279317697228145
+              },
+              "seen": {
+                "test": 45,
+                "eligible": 45,
+                "comparisons": 80,
+                "wins": 37,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.23076923076923078
+                  },
+                  {
+                    "eligible": 9,
+                    "concordance": 0.9444444444444444
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.22727272727272727
+                  },
+                  {
+                    "eligible": 12,
+                    "concordance": 0.5
+                  }
+                ],
+                "macro_type": 0.47562160062160064,
+                "mean_per_positive": 0.4444444444444444,
+                "mean_per_comparison": 0.4625
+              },
+              "unseen": {
+                "test": 291,
+                "eligible": 291,
+                "comparisons": 858,
+                "wins": 552,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 85,
+                    "concordance": 0.6901960784313725
+                  },
+                  {
+                    "eligible": 34,
+                    "concordance": 0.7058823529411765
+                  },
+                  {
+                    "eligible": 53,
+                    "concordance": 0.5534591194968554
+                  },
+                  {
+                    "eligible": 119,
+                    "concordance": 0.6316526610644256
+                  }
+                ],
+                "macro_type": 0.6452975529834575,
+                "mean_per_positive": 0.643184421534937,
+                "mean_per_comparison": 0.6433566433566433
+              }
+            },
+            "pair_auc": 0.9291443875443377
+          }
+        },
+        {
+          "fold": 1,
+          "epoch": 160,
+          "positive_pairs": 331,
+          "negative_pairs": 177027,
+          "crossed_auc": {
+            "full_full": 0.941890201222332,
+            "full_direct": 0.94225450829131,
+            "direct_full": 0.9365217266090966,
+            "direct_direct": 0.9372294916776219
+          },
+          "auc_contributions": {
+            "pair_mass": -0.0051967456134617285,
+            "conditional_type": 0.000536036068751633
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 935,
+                "wins": 568,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 87,
+                    "concordance": 0.7432950191570882
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.5609756097560976
+                  },
+                  {
+                    "eligible": 74,
+                    "concordance": 0.5608108108108107
+                  },
+                  {
+                    "eligible": 134,
+                    "concordance": 0.5447761194029851
+                  }
+                ],
+                "macro_type": 0.6024643897817454,
+                "mean_per_positive": 0.6016865079365079,
+                "mean_per_comparison": 0.6074866310160428
+              },
+              "seen": {
+                "test": 52,
+                "eligible": 52,
+                "comparisons": 95,
+                "wins": 48,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 11,
+                    "concordance": 0.45454545454545453
+                  },
+                  {
+                    "eligible": 5,
+                    "concordance": 0.7
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.5454545454545454
+                  },
+                  {
+                    "eligible": 25,
+                    "concordance": 0.48
+                  }
+                ],
+                "macro_type": 0.5449999999999999,
+                "mean_per_positive": 0.5096153846153846,
+                "mean_per_comparison": 0.5052631578947369
+              },
+              "unseen": {
+                "test": 284,
+                "eligible": 284,
+                "comparisons": 840,
+                "wins": 520,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 76,
+                    "concordance": 0.7850877192982457
+                  },
+                  {
+                    "eligible": 36,
+                    "concordance": 0.5416666666666666
+                  },
+                  {
+                    "eligible": 63,
+                    "concordance": 0.5634920634920635
+                  },
+                  {
+                    "eligible": 109,
+                    "concordance": 0.5596330275229358
+                  }
+                ],
+                "macro_type": 0.6124698692449779,
+                "mean_per_positive": 0.6185446009389671,
+                "mean_per_comparison": 0.6190476190476191
+              }
+            },
+            "pair_auc": 0.9424835803888588
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 935,
+                "wins": 574,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 87,
+                    "concordance": 0.7030651340996168
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.6544715447154471
+                  },
+                  {
+                    "eligible": 74,
+                    "concordance": 0.44594594594594594
+                  },
+                  {
+                    "eligible": 134,
+                    "concordance": 0.6281094527363184
+                  }
+                ],
+                "macro_type": 0.6078980193743321,
+                "mean_per_positive": 0.6106150793650793,
+                "mean_per_comparison": 0.613903743315508
+              },
+              "seen": {
+                "test": 52,
+                "eligible": 52,
+                "comparisons": 95,
+                "wins": 53,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 11,
+                    "concordance": 0.4090909090909091
+                  },
+                  {
+                    "eligible": 5,
+                    "concordance": 0.9
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.45454545454545453
+                  },
+                  {
+                    "eligible": 25,
+                    "concordance": 0.6
+                  }
+                ],
+                "macro_type": 0.5909090909090909,
+                "mean_per_positive": 0.5576923076923077,
+                "mean_per_comparison": 0.5578947368421052
+              },
+              "unseen": {
+                "test": 284,
+                "eligible": 284,
+                "comparisons": 840,
+                "wins": 521,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 76,
+                    "concordance": 0.7456140350877193
+                  },
+                  {
+                    "eligible": 36,
+                    "concordance": 0.6203703703703702
+                  },
+                  {
+                    "eligible": 63,
+                    "concordance": 0.44444444444444436
+                  },
+                  {
+                    "eligible": 109,
+                    "concordance": 0.6345565749235476
+                  }
+                ],
+                "macro_type": 0.6112463562065203,
+                "mean_per_positive": 0.6203051643192488,
+                "mean_per_comparison": 0.6202380952380953
+              }
+            },
+            "pair_auc": 0.9356421333445014
+          }
+        },
+        {
+          "fold": 2,
+          "epoch": 70,
+          "positive_pairs": 327,
+          "negative_pairs": 176937,
+          "crossed_auc": {
+            "full_full": 0.9124103679490974,
+            "full_direct": 0.9137690411128309,
+            "direct_full": 0.8946172464836154,
+            "direct_direct": 0.8942637442819978
+          },
+          "auc_contributions": {
+            "pair_mass": -0.018649209148157486,
+            "conditional_type": 0.0005025854810579711
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 921,
+                "wins": 516,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 81,
+                    "concordance": 0.522633744855967
+                  },
+                  {
+                    "eligible": 33,
+                    "concordance": 0.39898989898989895
+                  },
+                  {
+                    "eligible": 85,
+                    "concordance": 0.5509803921568628
+                  },
+                  {
+                    "eligible": 137,
+                    "concordance": 0.6143552311435523
+                  }
+                ],
+                "macro_type": 0.5217398167865703,
+                "mean_per_positive": 0.5550595238095238,
+                "mean_per_comparison": 0.5602605863192183
+              },
+              "seen": {
+                "test": 59,
+                "eligible": 59,
+                "comparisons": 107,
+                "wins": 50,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.11538461538461539
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.75
+                  },
+                  {
+                    "eligible": 18,
+                    "concordance": 0.6111111111111112
+                  },
+                  {
+                    "eligible": 22,
+                    "concordance": 0.5454545454545454
+                  }
+                ],
+                "macro_type": 0.505487567987568,
+                "mean_per_positive": 0.4915254237288136,
+                "mean_per_comparison": 0.4672897196261682
+              },
+              "unseen": {
+                "test": 277,
+                "eligible": 277,
+                "comparisons": 814,
+                "wins": 466,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 68,
+                    "concordance": 0.6004901960784313
+                  },
+                  {
+                    "eligible": 27,
+                    "concordance": 0.32098765432098764
+                  },
+                  {
+                    "eligible": 67,
+                    "concordance": 0.5348258706467661
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.6275362318840577
+                  }
+                ],
+                "macro_type": 0.5209599882325607,
+                "mean_per_positive": 0.5685920577617328,
+                "mean_per_comparison": 0.5724815724815725
+              }
+            },
+            "pair_auc": 0.914691348441909
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 921,
+                "wins": 492,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 81,
+                    "concordance": 0.48148148148148145
+                  },
+                  {
+                    "eligible": 33,
+                    "concordance": 0.3787878787878788
+                  },
+                  {
+                    "eligible": 85,
+                    "concordance": 0.6215686274509803
+                  },
+                  {
+                    "eligible": 137,
+                    "concordance": 0.5401459854014599
+                  }
+                ],
+                "macro_type": 0.5054959932804501,
+                "mean_per_positive": 0.5307539682539681,
+                "mean_per_comparison": 0.5342019543973942
+              },
+              "seen": {
+                "test": 59,
+                "eligible": 59,
+                "comparisons": 107,
+                "wins": 49,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.07692307692307693
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.75
+                  },
+                  {
+                    "eligible": 18,
+                    "concordance": 0.6111111111111112
+                  },
+                  {
+                    "eligible": 22,
+                    "concordance": 0.5454545454545454
+                  }
+                ],
+                "macro_type": 0.49587218337218336,
+                "mean_per_positive": 0.4830508474576271,
+                "mean_per_comparison": 0.45794392523364486
+              },
+              "unseen": {
+                "test": 277,
+                "eligible": 277,
+                "comparisons": 814,
+                "wins": 443,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 68,
+                    "concordance": 0.5588235294117647
+                  },
+                  {
+                    "eligible": 27,
+                    "concordance": 0.2962962962962963
+                  },
+                  {
+                    "eligible": 67,
+                    "concordance": 0.6243781094527363
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.5391304347826087
+                  }
+                ],
+                "macro_type": 0.5046570924858516,
+                "mean_per_positive": 0.5409145607701563,
+                "mean_per_comparison": 0.5442260442260443
+              }
+            },
+            "pair_auc": 0.8941782592359666
+          }
+        },
+        {
+          "fold": 3,
+          "epoch": 140,
+          "positive_pairs": 326,
+          "negative_pairs": 177007,
+          "crossed_auc": {
+            "full_full": 0.9297202977512051,
+            "full_direct": 0.9298914597673968,
+            "direct_full": 0.9107563689806996,
+            "direct_direct": 0.9132276043965974
+          },
+          "auc_contributions": {
+            "pair_mass": -0.01781389207065248,
+            "conditional_type": 0.0013211987160448024
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 924,
+                "wins": 548,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 84,
+                    "concordance": 0.7202380952380951
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.5691056910569106
+                  },
+                  {
+                    "eligible": 71,
+                    "concordance": 0.5469483568075117
+                  },
+                  {
+                    "eligible": 140,
+                    "concordance": 0.5273809523809524
+                  }
+                ],
+                "macro_type": 0.5909182738708675,
+                "mean_per_positive": 0.5848214285714286,
+                "mean_per_comparison": 0.5930735930735931
+              },
+              "seen": {
+                "test": 51,
+                "eligible": 51,
+                "comparisons": 89,
+                "wins": 42,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.2692307692307692
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.6818181818181818
+                  },
+                  {
+                    "eligible": 10,
+                    "concordance": 0.55
+                  },
+                  {
+                    "eligible": 17,
+                    "concordance": 0.47058823529411764
+                  }
+                ],
+                "macro_type": 0.4929092965857672,
+                "mean_per_positive": 0.4803921568627451,
+                "mean_per_comparison": 0.47191011235955055
+              },
+              "unseen": {
+                "test": 285,
+                "eligible": 285,
+                "comparisons": 835,
+                "wins": 506,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 71,
+                    "concordance": 0.8028169014084507
+                  },
+                  {
+                    "eligible": 30,
+                    "concordance": 0.5277777777777778
+                  },
+                  {
+                    "eligible": 61,
+                    "concordance": 0.5464480874316939
+                  },
+                  {
+                    "eligible": 123,
+                    "concordance": 0.5352303523035231
+                  }
+                ],
+                "macro_type": 0.6030682797303615,
+                "mean_per_positive": 0.6035087719298246,
+                "mean_per_comparison": 0.6059880239520958
+              }
+            },
+            "pair_auc": 0.9311381779258603
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 924,
+                "wins": 534,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 84,
+                    "concordance": 0.632936507936508
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.6219512195121951
+                  },
+                  {
+                    "eligible": 71,
+                    "concordance": 0.5422535211267606
+                  },
+                  {
+                    "eligible": 140,
+                    "concordance": 0.5404761904761904
+                  }
+                ],
+                "macro_type": 0.5844043597629135,
+                "mean_per_positive": 0.5739087301587302,
+                "mean_per_comparison": 0.577922077922078
+              },
+              "seen": {
+                "test": 51,
+                "eligible": 51,
+                "comparisons": 89,
+                "wins": 45,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.23076923076923078
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.6818181818181818
+                  },
+                  {
+                    "eligible": 10,
+                    "concordance": 0.75
+                  },
+                  {
+                    "eligible": 17,
+                    "concordance": 0.5
+                  }
+                ],
+                "macro_type": 0.5406468531468531,
+                "mean_per_positive": 0.5196078431372549,
+                "mean_per_comparison": 0.5056179775280899
+              },
+              "unseen": {
+                "test": 285,
+                "eligible": 285,
+                "comparisons": 835,
+                "wins": 489,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 71,
+                    "concordance": 0.7065727699530516
+                  },
+                  {
+                    "eligible": 30,
+                    "concordance": 0.5999999999999999
+                  },
+                  {
+                    "eligible": 61,
+                    "concordance": 0.5081967213114754
+                  },
+                  {
+                    "eligible": 123,
+                    "concordance": 0.5460704607046071
+                  }
+                ],
+                "macro_type": 0.5902099879922835,
+                "mean_per_positive": 0.5836257309941519,
+                "mean_per_comparison": 0.5856287425149701
+              }
+            },
+            "pair_auc": 0.916591562477114
+          }
+        },
+        {
+          "fold": 4,
+          "epoch": 70,
+          "positive_pairs": 328,
+          "negative_pairs": 176957,
+          "crossed_auc": {
+            "full_full": 0.9315024440122438,
+            "full_direct": 0.9315866536933372,
+            "direct_full": 0.9189553322634504,
+            "direct_direct": 0.919188220445493
+          },
+          "auc_contributions": {
+            "pair_mass": -0.012472772498318796,
+            "conditional_type": 0.00015854893156797
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 335,
+                "eligible": 335,
+                "comparisons": 917,
+                "wins": 525,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 93,
+                    "concordance": 0.6415770609318996
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.5081300813008129
+                  },
+                  {
+                    "eligible": 62,
+                    "concordance": 0.6182795698924731
+                  },
+                  {
+                    "eligible": 139,
+                    "concordance": 0.5227817745803357
+                  }
+                ],
+                "macro_type": 0.5726921216763803,
+                "mean_per_positive": 0.5716417910447761,
+                "mean_per_comparison": 0.5725190839694656
+              },
+              "seen": {
+                "test": 57,
+                "eligible": 57,
+                "comparisons": 102,
+                "wins": 54,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 14,
+                    "concordance": 0.21428571428571427
+                  },
+                  {
+                    "eligible": 13,
+                    "concordance": 0.6538461538461539
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.8333333333333334
+                  },
+                  {
+                    "eligible": 24,
+                    "concordance": 0.6458333333333334
+                  }
+                ],
+                "macro_type": 0.5868246336996338,
+                "mean_per_positive": 0.5614035087719298,
+                "mean_per_comparison": 0.5294117647058824
+              },
+              "unseen": {
+                "test": 278,
+                "eligible": 278,
+                "comparisons": 815,
+                "wins": 471,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 79,
+                    "concordance": 0.7172995780590717
+                  },
+                  {
+                    "eligible": 28,
+                    "concordance": 0.4404761904761904
+                  },
+                  {
+                    "eligible": 56,
+                    "concordance": 0.5952380952380951
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.4971014492753624
+                  }
+                ],
+                "macro_type": 0.5625288282621799,
+                "mean_per_positive": 0.5737410071942446,
+                "mean_per_comparison": 0.5779141104294478
+              }
+            },
+            "pair_auc": 0.9286951360100297
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 335,
+                "eligible": 335,
+                "comparisons": 917,
+                "wins": 517,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 93,
+                    "concordance": 0.596774193548387
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.5121951219512195
+                  },
+                  {
+                    "eligible": 62,
+                    "concordance": 0.6666666666666666
+                  },
+                  {
+                    "eligible": 139,
+                    "concordance": 0.5071942446043165
+                  }
+                ],
+                "macro_type": 0.5707075566926474,
+                "mean_per_positive": 0.5621890547263682,
+                "mean_per_comparison": 0.5637949836423118
+              },
+              "seen": {
+                "test": 57,
+                "eligible": 57,
+                "comparisons": 102,
+                "wins": 53,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 14,
+                    "concordance": 0.25
+                  },
+                  {
+                    "eligible": 13,
+                    "concordance": 0.6153846153846154
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.8333333333333334
+                  },
+                  {
+                    "eligible": 24,
+                    "concordance": 0.625
+                  }
+                ],
+                "macro_type": 0.5809294871794872,
+                "mean_per_positive": 0.5526315789473685,
+                "mean_per_comparison": 0.5196078431372549
+              },
+              "unseen": {
+                "test": 278,
+                "eligible": 278,
+                "comparisons": 815,
+                "wins": 464,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 79,
+                    "concordance": 0.6582278481012658
+                  },
+                  {
+                    "eligible": 28,
+                    "concordance": 0.46428571428571425
+                  },
+                  {
+                    "eligible": 56,
+                    "concordance": 0.6488095238095237
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.4826086956521739
+                  }
+                ],
+                "macro_type": 0.5634829454621694,
+                "mean_per_positive": 0.5641486810551558,
+                "mean_per_comparison": 0.5693251533742332
+              }
+            },
+            "pair_auc": 0.9154473606444559
+          }
+        }
+      ],
+      "mean": {
+        "full": {
+          "all": 0.5895267709073678,
+          "seen": 0.49525396146244133,
+          "unseen": 0.6059815258238312,
+          "macro_type": 0.5848920950640768,
+          "pair_auc": 0.9290024457140671
+        },
+        "direct": {
+          "all": 0.5788068585643213,
+          "seen": 0.5114854043358006,
+          "unseen": 0.59043571173473,
+          "macro_type": 0.5788039039630707,
+          "pair_auc": 0.9182007406492751
+        },
+        "direct_minus_full": {
+          "all": -0.010719912343046478,
+          "seen": 0.01623144287335926,
+          "unseen": -0.015545814089101273,
+          "macro_type": -0.006088191101006113,
+          "pair_auc": -0.010801705064791944
+        },
+        "auc_contributions": {
+          "pair_mass": -0.010997701435232243,
+          "conditional_type": 0.00048623312823472544
+        }
+      }
+    },
+    "42": {
+      "folds": [
+        {
+          "fold": 0,
+          "epoch": 130,
+          "positive_pairs": 330,
+          "negative_pairs": 177007,
+          "crossed_auc": {
+            "full_full": 0.9282450021481526,
+            "full_direct": 0.9279847029691048,
+            "direct_full": 0.92263149416071,
+            "direct_direct": 0.9222288016689948
+          },
+          "auc_contributions": {
+            "pair_mass": -0.00568470464377635,
+            "conditional_type": -0.0003314958353815012
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 938,
+                "wins": 601,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 98,
+                    "concordance": 0.6598639455782314
+                  },
+                  {
+                    "eligible": 43,
+                    "concordance": 0.6666666666666666
+                  },
+                  {
+                    "eligible": 64,
+                    "concordance": 0.5625
+                  },
+                  {
+                    "eligible": 131,
+                    "concordance": 0.6272264631043256
+                  }
+                ],
+                "macro_type": 0.6290642688373058,
+                "mean_per_positive": 0.6294642857142857,
+                "mean_per_comparison": 0.6407249466950959
+              },
+              "seen": {
+                "test": 45,
+                "eligible": 45,
+                "comparisons": 80,
+                "wins": 39,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.15384615384615385
+                  },
+                  {
+                    "eligible": 9,
+                    "concordance": 0.7777777777777778
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.5
+                  },
+                  {
+                    "eligible": 12,
+                    "concordance": 0.5416666666666666
+                  }
+                ],
+                "macro_type": 0.4933226495726496,
+                "mean_per_positive": 0.4666666666666667,
+                "mean_per_comparison": 0.4875
+              },
+              "unseen": {
+                "test": 291,
+                "eligible": 291,
+                "comparisons": 858,
+                "wins": 562,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 85,
+                    "concordance": 0.7372549019607842
+                  },
+                  {
+                    "eligible": 34,
+                    "concordance": 0.6372549019607843
+                  },
+                  {
+                    "eligible": 53,
+                    "concordance": 0.5754716981132075
+                  },
+                  {
+                    "eligible": 119,
+                    "concordance": 0.6358543417366948
+                  }
+                ],
+                "macro_type": 0.6464589609428677,
+                "mean_per_positive": 0.654639175257732,
+                "mean_per_comparison": 0.655011655011655
+              }
+            },
+            "pair_auc": 0.9288503399369071
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 938,
+                "wins": 581,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 98,
+                    "concordance": 0.5935374149659863
+                  },
+                  {
+                    "eligible": 43,
+                    "concordance": 0.6860465116279069
+                  },
+                  {
+                    "eligible": 64,
+                    "concordance": 0.49739583333333337
+                  },
+                  {
+                    "eligible": 131,
+                    "concordance": 0.6475826972010178
+                  }
+                ],
+                "macro_type": 0.6061406142820611,
+                "mean_per_positive": 0.6081349206349207,
+                "mean_per_comparison": 0.6194029850746269
+              },
+              "seen": {
+                "test": 45,
+                "eligible": 45,
+                "comparisons": 80,
+                "wins": 40,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.19230769230769232
+                  },
+                  {
+                    "eligible": 9,
+                    "concordance": 0.8333333333333334
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.3181818181818182
+                  },
+                  {
+                    "eligible": 12,
+                    "concordance": 0.625
+                  }
+                ],
+                "macro_type": 0.492205710955711,
+                "mean_per_positive": 0.4666666666666667,
+                "mean_per_comparison": 0.5
+              },
+              "unseen": {
+                "test": 291,
+                "eligible": 291,
+                "comparisons": 858,
+                "wins": 541,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 85,
+                    "concordance": 0.6549019607843137
+                  },
+                  {
+                    "eligible": 34,
+                    "concordance": 0.6470588235294118
+                  },
+                  {
+                    "eligible": 53,
+                    "concordance": 0.5345911949685535
+                  },
+                  {
+                    "eligible": 119,
+                    "concordance": 0.6498599439775913
+                  }
+                ],
+                "macro_type": 0.6216029808149676,
+                "mean_per_positive": 0.6300114547537228,
+                "mean_per_comparison": 0.6305361305361306
+              }
+            },
+            "pair_auc": 0.9232690506504536
+          }
+        },
+        {
+          "fold": 1,
+          "epoch": 90,
+          "positive_pairs": 331,
+          "negative_pairs": 177027,
+          "crossed_auc": {
+            "full_full": 0.9327690895517153,
+            "full_direct": 0.9339577891265981,
+            "direct_full": 0.9245529338307824,
+            "direct_direct": 0.9255657118957102
+          },
+          "auc_contributions": {
+            "pair_mass": -0.008304116475910395,
+            "conditional_type": 0.0011007388199053003
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 935,
+                "wins": 565,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 87,
+                    "concordance": 0.7337164750957854
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.6463414634146342
+                  },
+                  {
+                    "eligible": 74,
+                    "concordance": 0.4301801801801802
+                  },
+                  {
+                    "eligible": 134,
+                    "concordance": 0.5907960199004975
+                  }
+                ],
+                "macro_type": 0.6002585346477742,
+                "mean_per_positive": 0.5992063492063492,
+                "mean_per_comparison": 0.6042780748663101
+              },
+              "seen": {
+                "test": 52,
+                "eligible": 52,
+                "comparisons": 95,
+                "wins": 55,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 11,
+                    "concordance": 0.4090909090909091
+                  },
+                  {
+                    "eligible": 5,
+                    "concordance": 0.9
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.6363636363636364
+                  },
+                  {
+                    "eligible": 25,
+                    "concordance": 0.54
+                  }
+                ],
+                "macro_type": 0.6213636363636363,
+                "mean_per_positive": 0.5673076923076923,
+                "mean_per_comparison": 0.5789473684210527
+              },
+              "unseen": {
+                "test": 284,
+                "eligible": 284,
+                "comparisons": 840,
+                "wins": 510,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 76,
+                    "concordance": 0.7807017543859649
+                  },
+                  {
+                    "eligible": 36,
+                    "concordance": 0.611111111111111
+                  },
+                  {
+                    "eligible": 63,
+                    "concordance": 0.3941798941798942
+                  },
+                  {
+                    "eligible": 109,
+                    "concordance": 0.6024464831804281
+                  }
+                ],
+                "macro_type": 0.5971098107143495,
+                "mean_per_positive": 0.6050469483568075,
+                "mean_per_comparison": 0.6071428571428571
+              }
+            },
+            "pair_auc": 0.931825128080126
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 935,
+                "wins": 542,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 87,
+                    "concordance": 0.5957854406130269
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.6788617886178862
+                  },
+                  {
+                    "eligible": 74,
+                    "concordance": 0.5405405405405406
+                  },
+                  {
+                    "eligible": 134,
+                    "concordance": 0.5435323383084578
+                  }
+                ],
+                "macro_type": 0.5896800270199778,
+                "mean_per_positive": 0.5729166666666666,
+                "mean_per_comparison": 0.5796791443850268
+              },
+              "seen": {
+                "test": 52,
+                "eligible": 52,
+                "comparisons": 95,
+                "wins": 50,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 11,
+                    "concordance": 0.13636363636363635
+                  },
+                  {
+                    "eligible": 5,
+                    "concordance": 0.9
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.6818181818181818
+                  },
+                  {
+                    "eligible": 25,
+                    "concordance": 0.52
+                  }
+                ],
+                "macro_type": 0.5595454545454546,
+                "mean_per_positive": 0.5096153846153846,
+                "mean_per_comparison": 0.5263157894736842
+              },
+              "unseen": {
+                "test": 284,
+                "eligible": 284,
+                "comparisons": 840,
+                "wins": 492,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 76,
+                    "concordance": 0.662280701754386
+                  },
+                  {
+                    "eligible": 36,
+                    "concordance": 0.6481481481481481
+                  },
+                  {
+                    "eligible": 63,
+                    "concordance": 0.5158730158730159
+                  },
+                  {
+                    "eligible": 109,
+                    "concordance": 0.5489296636085628
+                  }
+                ],
+                "macro_type": 0.5938078823460282,
+                "mean_per_positive": 0.5845070422535211,
+                "mean_per_comparison": 0.5857142857142857
+              }
+            },
+            "pair_auc": 0.921998380194859
+          }
+        },
+        {
+          "fold": 2,
+          "epoch": 70,
+          "positive_pairs": 327,
+          "negative_pairs": 176937,
+          "crossed_auc": {
+            "full_full": 0.908799720414342,
+            "full_direct": 0.9105329678144789,
+            "direct_full": 0.9001870213523675,
+            "direct_direct": 0.9019948135460911
+          },
+          "auc_contributions": {
+            "pair_mass": -0.00857542666518113,
+            "conditional_type": 0.00177051979693027
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 921,
+                "wins": 512,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 81,
+                    "concordance": 0.5761316872427983
+                  },
+                  {
+                    "eligible": 33,
+                    "concordance": 0.4595959595959595
+                  },
+                  {
+                    "eligible": 85,
+                    "concordance": 0.5431372549019607
+                  },
+                  {
+                    "eligible": 137,
+                    "concordance": 0.5535279805352797
+                  }
+                ],
+                "macro_type": 0.5330982205689996,
+                "mean_per_positive": 0.5471230158730158,
+                "mean_per_comparison": 0.5559174809989142
+              },
+              "seen": {
+                "test": 59,
+                "eligible": 59,
+                "comparisons": 107,
+                "wins": 47,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.15384615384615385
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.9166666666666666
+                  },
+                  {
+                    "eligible": 18,
+                    "concordance": 0.5277777777777778
+                  },
+                  {
+                    "eligible": 22,
+                    "concordance": 0.45454545454545453
+                  }
+                ],
+                "macro_type": 0.5132090132090132,
+                "mean_per_positive": 0.4576271186440678,
+                "mean_per_comparison": 0.4392523364485981
+              },
+              "unseen": {
+                "test": 277,
+                "eligible": 277,
+                "comparisons": 814,
+                "wins": 465,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 68,
+                    "concordance": 0.6568627450980393
+                  },
+                  {
+                    "eligible": 27,
+                    "concordance": 0.35802469135802467
+                  },
+                  {
+                    "eligible": 67,
+                    "concordance": 0.5472636815920398
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.5724637681159419
+                  }
+                ],
+                "macro_type": 0.5336537215410114,
+                "mean_per_positive": 0.5661853188929,
+                "mean_per_comparison": 0.5712530712530712
+              }
+            },
+            "pair_auc": 0.9081910648789299
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 921,
+                "wins": 510,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 81,
+                    "concordance": 0.5246913580246914
+                  },
+                  {
+                    "eligible": 33,
+                    "concordance": 0.3787878787878788
+                  },
+                  {
+                    "eligible": 85,
+                    "concordance": 0.6352941176470588
+                  },
+                  {
+                    "eligible": 137,
+                    "concordance": 0.5523114355231142
+                  }
+                ],
+                "macro_type": 0.5227711974956858,
+                "mean_per_positive": 0.5496031746031745,
+                "mean_per_comparison": 0.5537459283387622
+              },
+              "seen": {
+                "test": 59,
+                "eligible": 59,
+                "comparisons": 107,
+                "wins": 51,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.11538461538461539
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.75
+                  },
+                  {
+                    "eligible": 18,
+                    "concordance": 0.6388888888888888
+                  },
+                  {
+                    "eligible": 22,
+                    "concordance": 0.5454545454545454
+                  }
+                ],
+                "macro_type": 0.5124320124320124,
+                "mean_per_positive": 0.5,
+                "mean_per_comparison": 0.4766355140186916
+              },
+              "unseen": {
+                "test": 277,
+                "eligible": 277,
+                "comparisons": 814,
+                "wins": 459,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 68,
+                    "concordance": 0.6029411764705881
+                  },
+                  {
+                    "eligible": 27,
+                    "concordance": 0.2962962962962963
+                  },
+                  {
+                    "eligible": 67,
+                    "concordance": 0.6343283582089553
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.5536231884057972
+                  }
+                ],
+                "macro_type": 0.5217972548454092,
+                "mean_per_positive": 0.5601684717208183,
+                "mean_per_comparison": 0.5638820638820639
+              }
+            },
+            "pair_auc": 0.8992849421913662
+          }
+        },
+        {
+          "fold": 3,
+          "epoch": 150,
+          "positive_pairs": 326,
+          "negative_pairs": 177007,
+          "crossed_auc": {
+            "full_full": 0.9290480310739665,
+            "full_direct": 0.9349886149242954,
+            "direct_full": 0.9125104128919299,
+            "direct_direct": 0.9215717369228331
+          },
+          "auc_contributions": {
+            "pair_mass": -0.01497724809174944,
+            "conditional_type": 0.007500953940616062
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 924,
+                "wins": 515,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 84,
+                    "concordance": 0.6388888888888888
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.6544715447154471
+                  },
+                  {
+                    "eligible": 71,
+                    "concordance": 0.5375586854460094
+                  },
+                  {
+                    "eligible": 140,
+                    "concordance": 0.4714285714285714
+                  }
+                ],
+                "macro_type": 0.5755869226197292,
+                "mean_per_positive": 0.5496031746031746,
+                "mean_per_comparison": 0.5573593073593074
+              },
+              "seen": {
+                "test": 51,
+                "eligible": 51,
+                "comparisons": 89,
+                "wins": 42,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.2692307692307692
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.7272727272727273
+                  },
+                  {
+                    "eligible": 10,
+                    "concordance": 0.55
+                  },
+                  {
+                    "eligible": 17,
+                    "concordance": 0.38235294117647056
+                  }
+                ],
+                "macro_type": 0.48221410941999177,
+                "mean_per_positive": 0.46078431372549017,
+                "mean_per_comparison": 0.47191011235955055
+              },
+              "unseen": {
+                "test": 285,
+                "eligible": 285,
+                "comparisons": 835,
+                "wins": 473,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 71,
+                    "concordance": 0.7065727699530516
+                  },
+                  {
+                    "eligible": 30,
+                    "concordance": 0.6277777777777779
+                  },
+                  {
+                    "eligible": 61,
+                    "concordance": 0.5355191256830601
+                  },
+                  {
+                    "eligible": 123,
+                    "concordance": 0.48373983739837395
+                  }
+                ],
+                "macro_type": 0.5884023777030659,
+                "mean_per_positive": 0.5654970760233918,
+                "mean_per_comparison": 0.5664670658682635
+              }
+            },
+            "pair_auc": 0.9338904953362038
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 336,
+                "eligible": 336,
+                "comparisons": 924,
+                "wins": 543,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 84,
+                    "concordance": 0.6904761904761904
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.7113821138211381
+                  },
+                  {
+                    "eligible": 71,
+                    "concordance": 0.511737089201878
+                  },
+                  {
+                    "eligible": 140,
+                    "concordance": 0.5130952380952379
+                  }
+                ],
+                "macro_type": 0.6066726578986111,
+                "mean_per_positive": 0.5813492063492063,
+                "mean_per_comparison": 0.5876623376623377
+              },
+              "seen": {
+                "test": 51,
+                "eligible": 51,
+                "comparisons": 89,
+                "wins": 45,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 13,
+                    "concordance": 0.3076923076923077
+                  },
+                  {
+                    "eligible": 11,
+                    "concordance": 0.8181818181818182
+                  },
+                  {
+                    "eligible": 10,
+                    "concordance": 0.6
+                  },
+                  {
+                    "eligible": 17,
+                    "concordance": 0.4117647058823529
+                  }
+                ],
+                "macro_type": 0.5344097079391197,
+                "mean_per_positive": 0.5098039215686274,
+                "mean_per_comparison": 0.5056179775280899
+              },
+              "unseen": {
+                "test": 285,
+                "eligible": 285,
+                "comparisons": 835,
+                "wins": 498,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 71,
+                    "concordance": 0.76056338028169
+                  },
+                  {
+                    "eligible": 30,
+                    "concordance": 0.6722222222222222
+                  },
+                  {
+                    "eligible": 61,
+                    "concordance": 0.4972677595628415
+                  },
+                  {
+                    "eligible": 123,
+                    "concordance": 0.52710027100271
+                  }
+                ],
+                "macro_type": 0.6142884082673659,
+                "mean_per_positive": 0.5941520467836257,
+                "mean_per_comparison": 0.5964071856287425
+              }
+            },
+            "pair_auc": 0.9224030462765311
+          }
+        },
+        {
+          "fold": 4,
+          "epoch": 80,
+          "positive_pairs": 328,
+          "negative_pairs": 176957,
+          "crossed_auc": {
+            "full_full": 0.9354347763378558,
+            "full_direct": 0.935404555656029,
+            "direct_full": 0.9146028287165472,
+            "direct_direct": 0.9154942439427274
+          },
+          "auc_contributions": {
+            "pair_mass": -0.020371129667305088,
+            "conditional_type": 0.00043059727217670263
+          },
+          "full": {
+            "within": {
+              "all": {
+                "test": 335,
+                "eligible": 335,
+                "comparisons": 917,
+                "wins": 499,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 93,
+                    "concordance": 0.6272401433691757
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.5406504065040649
+                  },
+                  {
+                    "eligible": 62,
+                    "concordance": 0.5752688172043009
+                  },
+                  {
+                    "eligible": 139,
+                    "concordance": 0.461630695443645
+                  }
+                ],
+                "macro_type": 0.5511975156302966,
+                "mean_per_positive": 0.5383084577114428,
+                "mean_per_comparison": 0.5441657579062159
+              },
+              "seen": {
+                "test": 57,
+                "eligible": 57,
+                "comparisons": 102,
+                "wins": 48,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 14,
+                    "concordance": 0.21428571428571427
+                  },
+                  {
+                    "eligible": 13,
+                    "concordance": 0.6538461538461539
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.6666666666666666
+                  },
+                  {
+                    "eligible": 24,
+                    "concordance": 0.5208333333333334
+                  }
+                ],
+                "macro_type": 0.513907967032967,
+                "mean_per_positive": 0.49122807017543857,
+                "mean_per_comparison": 0.47058823529411764
+              },
+              "unseen": {
+                "test": 278,
+                "eligible": 278,
+                "comparisons": 815,
+                "wins": 451,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 79,
+                    "concordance": 0.70042194092827
+                  },
+                  {
+                    "eligible": 28,
+                    "concordance": 0.48809523809523814
+                  },
+                  {
+                    "eligible": 56,
+                    "concordance": 0.5654761904761905
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.44927536231884063
+                  }
+                ],
+                "macro_type": 0.5508171829546348,
+                "mean_per_positive": 0.5479616306954436,
+                "mean_per_comparison": 0.5533742331288344
+              }
+            },
+            "pair_auc": 0.933298009424089
+          },
+          "direct": {
+            "within": {
+              "all": {
+                "test": 335,
+                "eligible": 335,
+                "comparisons": 917,
+                "wins": 510,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 93,
+                    "concordance": 0.5806451612903226
+                  },
+                  {
+                    "eligible": 41,
+                    "concordance": 0.43902439024390244
+                  },
+                  {
+                    "eligible": 62,
+                    "concordance": 0.6559139784946237
+                  },
+                  {
+                    "eligible": 139,
+                    "concordance": 0.5299760191846522
+                  }
+                ],
+                "macro_type": 0.5513898873033752,
+                "mean_per_positive": 0.5562189054726367,
+                "mean_per_comparison": 0.5561613958560524
+              },
+              "seen": {
+                "test": 57,
+                "eligible": 57,
+                "comparisons": 102,
+                "wins": 52,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 14,
+                    "concordance": 0.21428571428571427
+                  },
+                  {
+                    "eligible": 13,
+                    "concordance": 0.6153846153846154
+                  },
+                  {
+                    "eligible": 6,
+                    "concordance": 0.8333333333333334
+                  },
+                  {
+                    "eligible": 24,
+                    "concordance": 0.6458333333333334
+                  }
+                ],
+                "macro_type": 0.5772092490842491,
+                "mean_per_positive": 0.5526315789473685,
+                "mean_per_comparison": 0.5098039215686274
+              },
+              "unseen": {
+                "test": 278,
+                "eligible": 278,
+                "comparisons": 815,
+                "wins": 458,
+                "ties": 0,
+                "per_type": [
+                  {
+                    "eligible": 79,
+                    "concordance": 0.6455696202531647
+                  },
+                  {
+                    "eligible": 28,
+                    "concordance": 0.35714285714285715
+                  },
+                  {
+                    "eligible": 56,
+                    "concordance": 0.636904761904762
+                  },
+                  {
+                    "eligible": 115,
+                    "concordance": 0.5057971014492754
+                  }
+                ],
+                "macro_type": 0.5363535851875149,
+                "mean_per_positive": 0.5569544364508393,
+                "mean_per_comparison": 0.561963190184049
+              }
+            },
+            "pair_auc": 0.9123315079162815
+          }
+        }
+      ],
+      "mean": {
+        "full": {
+          "all": 0.5727410566216535,
+          "seen": 0.48872277230387107,
+          "unseen": 0.5878660298452549,
+          "macro_type": 0.5778410924608212,
+          "pair_auc": 0.9272110075312512
+        },
+        "direct": {
+          "all": 0.573644574745321,
+          "seen": 0.5077435103596095,
+          "unseen": 0.5851586903925055,
+          "macro_type": 0.5753308767999422,
+          "pair_auc": 0.9158573854458982
+        },
+        "direct_minus_full": {
+          "all": 0.0009035181236675127,
+          "seen": 0.01902073805573845,
+          "unseen": -0.00270733945274948,
+          "macro_type": -0.002510215660878945,
+          "pair_auc": -0.011353622085352955
+        },
+        "auc_contributions": {
+          "pair_mass": -0.011582525108784481,
+          "conditional_type": 0.002094262798849367
+        }
+      }
+    }
+  }
+}

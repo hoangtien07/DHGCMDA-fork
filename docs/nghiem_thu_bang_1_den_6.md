@@ -2539,3 +2539,31 @@ Cho từng fold tự chọn tỷ trọng hai nhóm âm, với cùng tỷ trọng
 **Quyết định.** Phép bỏ HGT trực tiếp trong R4 tái hiện được chiều giảm trên phân hoạch này. Hai định nghĩa âm đã kiểm chưa giải thích được độ giảm công bố ở cả ba chỉ số. Để phân biệt khả năng xếp hạng cặp với khả năng xếp hạng loại, phép kiểm tiếp theo có thể giữ cố định từng cặp miRNA–bệnh test, so thứ hạng loại đã ghi nhận với các loại chưa ghi nhận của chính cặp đó giữa hai nhánh. Điểm tồn tại là thừa số chung trong cặp. Có thể dùng 20 tensor hiện có cho phép chẩn đoán này.
 
 Dùng `figure4b_v20_population.py score --direct-hgt-bypass` để chấm AUC. Nếu thiếu tensor, chạy `build --seed S --fold N --direct-hgt-bypass` từ cùng script với OPENBLAS_NUM_THREADS và MKL_NUM_THREADS bằng 1. Chấm AUPR và F1 bằng `score_figure4b_v20_balanced.py --direct-hgt-bypass`. [AUC, nguồn tensor và cận từng fold](../paper_repro/evidence/table4-v20/fig4b-hgt-common-negative-populations.json) · [AUPR và F1 cân bằng](../paper_repro/evidence/table4-v20/fig4b-hgt-common-balanced-pr-f1.json)
+
+### Hình 4b v2.0 · HGT ảnh hưởng đến thứ hạng cặp hay thứ hạng loại?
+
+Dùng lại 20 tensor ở mốc epoch chung của hai seed. Với mỗi bộ ba dương test, giữ miRNA và bệnh cố định, so điểm loại đã ghi nhận với từng loại chưa ghi nhận trên chính cặp đó. Loại mọi loại đã biết khác khỏi tập đối chiếu. Một lần thắng được một điểm, hòa được nửa điểm. Lấy trung bình trên các loại đối chiếu của từng bộ ba, rồi trên các bộ ba trong fold và cuối cùng trên năm fold. Cả 1.679 bộ ba đủ điều kiện, tạo 4.635 phép so trong mỗi seed. Có 264 bộ ba mà cặp đã xuất hiện với loại khác trong fit và 1.415 bộ ba thuộc cặp chưa xuất hiện trong fit.
+
+| Đại lượng (bỏ HGT trực tiếp trừ đầy đủ) | Seed 1234 | Seed 42 |
+|---|---:|---:|
+| Thứ hạng loại trong cùng cặp, toàn bộ | −0,010720 | +0,000904 |
+| Thứ hạng loại, cặp đã gặp trong fit | +0,016231 | +0,019021 |
+| Thứ hạng loại, cặp chưa gặp trong fit | −0,015546 | −0,002707 |
+| Thứ hạng loại, trung bình đều các loại có mẫu trong fold | −0,006088 | −0,002510 |
+| AUC xếp hạng cặp theo tổng điểm các loại | −0,010802 | −0,011354 |
+
+Thứ hạng loại trên toàn bộ bộ ba đạt 0,589527 ở mô hình đầy đủ và 0,578807 ở nhánh bỏ HGT cho seed 1234. Seed 42 lần lượt đạt 0,572741 và 0,573645. Ở phép chấm AUC theo cặp, mỗi cặp dương test xuất hiện một lần trong mỗi fold. Nhóm đối chiếu gồm mọi cặp chưa có loại trong tensor nhãn, đã loại các cặp âm dùng khi fit. Tổng bốn điểm loại của mỗi cặp xấp xỉ điểm tồn tại do R4 nhân điểm tồn tại với phân bố softmax của bốn loại.
+
+**Đối chiếu trực tiếp trên AUC bộ ba.** Tách tensor của từng nhánh thành tổng điểm của cặp và phân bố loại chuẩn hóa theo tổng đó. Lần lượt thay một thành phần của nhánh đầy đủ bằng thành phần tương ứng của nhánh bỏ HGT, chấm AUC trên đúng bộ ba dương và quần thể âm thuộc cặp chưa có loại đã loại âm fit. Thử cả hai thứ tự thay và lấy trung bình phần thay đổi ứng với từng thành phần. Ghép lại hai thành phần của cùng nhánh khôi phục đúng toàn bộ tensor float32 ban đầu. Đếm độc lập với ROC-AUC cho đủ 40 tổ hợp nhánh, seed và fold khớp trong dung sai 10⁻¹².
+
+| Phần thay đổi AUC bộ ba | Seed 1234 | Seed 42 |
+|---|---:|---:|
+| Thay tổng điểm của cặp | −0,010998 | −0,011583 |
+| Thay phân bố loại trong cặp | +0,000486 | +0,002094 |
+| Hiệu AUC bộ ba quan sát | −0,010511 | −0,009488 |
+
+Hiệu của phần tổng điểm cặp âm ở cả mười tổ hợp seed–fold. Ở cả hai seed, phần phân bố loại bù lại một phần độ giảm trung bình. Đây là phân tích đầu ra ở các checkpoint đã chọn, với cách chia phần tương tác đều theo hai thứ tự. Hai seed dùng chung một phân hoạch. Dấu thay đổi thứ hạng loại còn phụ thuộc nhóm cặp và cách lấy trung bình. Kết quả làm rõ độ giảm trong R4; độ giảm AUC −0,0382 trong Hình 4b vẫn chưa được tái hiện.
+
+**Hướng tiếp theo.** Kiểm tra hiện tượng này khi chỉ dùng cặp âm chưa có liên kết trong ma trận nhị phân của release. Release có 5.430 cặp liên kết, gồm cả 3.932 cặp chưa có nhãn loại. Tách riêng nhóm đó, giữ nguyên trạng thái fit, tập dương và cách ghép điểm để đo tác động của các liên kết có thật nhưng thiếu nhãn loại đối với phép so hai nhánh.
+
+Chạy `paper_repro/score_figure4b_v20_hgt_ranks.py` bằng Python của workspace. [Kết quả, số lần thắng và hòa theo fold](../paper_repro/evidence/table4-v20/fig4b-hgt-common-ranks.json) · [Mã chấm](../paper_repro/score_figure4b_v20_hgt_ranks.py)
