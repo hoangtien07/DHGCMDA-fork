@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+from contextlib import contextmanager
 from concurrent.futures import ProcessPoolExecutor
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -30,12 +31,29 @@ def sample_pairs(fold, shape, args, fit_only=False):
     return available, pool[indices]
 
 
+@contextmanager
+def replace_fit_sample(expected_sample, replacement):
+    original_tensor = torch.tensor
+    captures = 0
+
+    def capture_tensor(values, *positional, **kw):
+        nonlocal captures
+        if isinstance(values, np.ndarray) and values.shape == expected_sample.shape and np.array_equal(values, expected_sample):
+            captures += 1
+            if replacement is not None:
+                values = replacement
+        return original_tensor(values, *positional, **kw)
+
+    with patch.object(torch, "tensor", capture_tensor):
+        yield
+    assert captures == 1
+
+
 def replay(data, fold, args, expected_sample, eval_draws, replacement=None, fold_index=0):
-    original_forward, original_tensor = r4.DHGCMDA.forward, torch.tensor
+    original_forward = r4.DHGCMDA.forward
     original_metric = r4.binary
     last_eval = {}
     validations = []
-    samples_captured = 0
 
     def capture_forward(model, *inputs):
         outputs = original_forward(model, *inputs)
@@ -49,19 +67,10 @@ def replay(data, fold, args, expected_sample, eval_draws, replacement=None, fold
             validations.append((result["aupr"], scores.copy()))
         return result
 
-    def capture_tensor(values, *positional, **kw):
-        nonlocal samples_captured
-        if isinstance(values, np.ndarray) and values.shape == expected_sample.shape and np.array_equal(values, expected_sample):
-            samples_captured += 1
-            if replacement is not None:
-                values = replacement
-        return original_tensor(values, *positional, **kw)
-
     r4.seed_all(args.seed + fold_index)
     with patch.object(r4.DHGCMDA, "forward", capture_forward), patch.object(r4, "binary", capture_metric), \
-            patch.object(torch, "tensor", capture_tensor):
+            replace_fit_sample(expected_sample, replacement):
         run = r4.run_fold(data, fold, args, torch.device("cpu"), lambda _: None)
-    assert samples_captured == 1
     index = int(np.argmax([v[0] for v in validations]))
     assert run["best_epoch"] == (index + 1) * args.eval_every
     y_val = np.repeat([True, False], len(fold["val"]))

@@ -2592,3 +2592,21 @@ Mỗi cặp đối chứng đóng góp bốn bộ ba ứng viên. Khi cặp có 
 Phép kiểm tiếp theo ưu tiên fold 0, seed huấn luyện 1234, epoch chung 130. Thay 235 cặp có liên kết bằng 235 cặp chưa ghi nhận liên kết đủ điều kiện. Đối chứng thay cùng số lượng cặp âm chưa ghi nhận, giữ các cặp có liên kết trong mẫu fit. Dùng chung 235 ID thay thế cho hai can thiệp, khóa trước ID, số mẫu, đồ thị ban đầu, quy tắc cập nhật, seed và tập chấm, để đồ thị động cập nhật theo đúng huấn luyện. So hiệu bỏ HGT trừ đầy đủ trên cùng tập đánh giá đã khóa, dùng checkpoint gốc làm tham chiếu. Đây là kiểm tra độ nhạy của R4 với nhãn tồn tại khi fit. Giao thức lấy âm của tác giả vẫn chưa xác định.
 
 Chấm bằng `paper_repro/score_figure4b_v20_binary_links.py` trong Python của workspace. [Số liệu theo fold và cận khi thay tỷ trọng](../paper_repro/evidence/table4-v20/fig4b-hgt-binary-links.json) · [Mã đối chiếu](../paper_repro/score_figure4b_v20_binary_links.py)
+
+### Hình 4b v2.0 · Thay 235 cặp âm khi huấn luyện trên fold 0
+
+Pilot dùng phân hoạch 1234, fold 0, seed huấn luyện 1234 và epoch 130 như đã chốt. Trong 11.080 cặp lấy làm âm cho loss tồn tại, 235 cặp được ghi nhận là có liên kết trong release. Lượt can thiệp thay cả 235 cặp đó. Lượt đối chứng giữ chúng và thay 235 cặp chưa ghi nhận liên kết, chọn đều không hoàn lại từ mẫu fit ban đầu. Hai lượt dùng chung 235 cặp mới chưa ghi nhận liên kết, đủ điều kiện fit và nằm ngoài mẫu ban đầu. ID và mặt nạ chấm được lưu trước khi huấn luyện. Seed rút ID là 1234, dùng bộ sinh riêng với mô hình. Can thiệp chỉ đổi các hàng tương ứng của tensor âm dùng trong loss tồn tại. Siêu tham số, dữ liệu đầu vào, khởi tạo từng nhánh và quy tắc cập nhật đồ thị giữ như lượt R4 gốc.
+
+Chấm cùng 336 bộ ba dương trên 330 cặp test. Trong tập 173.310 cặp chưa ghi nhận liên kết đủ điều kiện chấm ở lượt trước, 235 cặp mới được dùng làm âm khi fit ở cả hai can thiệp. Loại trước các ID này khỏi tập chấm của cả ba điều kiện, kể cả tham chiếu gốc, để giữ chung 173.075 cặp (692.300 bộ ba đối chiếu). Đã khớp lại điểm tham chiếu với báo cáo cũ trên mặt nạ cũ. Dựng lại hai lượt gốc qua cùng cơ chế cấp tensor âm và kiểm toàn bộ hai tensor đầu ra khớp từng phần tử với bản lưu. Mỗi lượt can thiệp kiểm đã bắt đúng tensor âm một lần, đúng epoch và điểm chấm mười lượt âm theo evaluator R4.
+
+| Mẫu âm khi fit | AUC bộ ba đầy đủ | AUC bộ ba bỏ HGT | Hiệu bỏ HGT trừ đầy đủ |
+|---|---:|---:|---:|
+| Gốc | 0,933525 | 0,932521 | −0,001004 |
+| Thay 235 cặp đã biết có liên kết | 0,931716 | 0,934640 | +0,002924 |
+| Đối chứng thay 235 cặp chưa ghi nhận liên kết | 0,928537 | 0,930442 | +0,001905 |
+
+So với lượt gốc, việc thay các cặp đã biết có liên kết làm hiệu AUC tăng 0,003928. Riêng lượt đối chứng đã làm hiệu tăng 0,002909 và đổi dấu. Hiệu giữa hai can thiệp là **+0,001019**. Hai chỉ số phụ cho cùng chiều với độ lớn khác nhau. Hiệu giữa hai can thiệp là +0,000118 cho AUC theo cặp và +0,003050 cho AUC bộ ba trung bình trên mười lượt âm cũ. Điểm AUC quần thể được chấm theo số cặp thắng/hòa và đối chiếu bằng ROC-AUC, dung sai tuyệt đối 10⁻¹².
+
+**Quyết định.** Trong pilot này, bỏ các nhãn âm mâu thuẫn ở khâu fit không đưa hiệu bỏ HGT về phía mức −0,0382 của Hình 4b. Việc đổi dấu còn xảy ra khi thay các cặp âm thông thường. Số +0,001019 phụ thuộc một fold, một seed và một bộ ID thay thế. Chưa có căn cứ dùng nó làm ước lượng cho năm fold hoặc kết luận việc xử lý liên kết thiếu loại vô tác dụng. Ưu tiên kế tiếp là truy nguồn các ID âm từ bộ nạp dữ liệu tới loss tồn tại trong release đã khóa, kiểm số phần tử và giao với 3.932 liên kết thiếu loại tại đúng điểm gọi loss. Cần phân biệt giao thức CV của release và CV bộ ba R4 trước khi quyết định có mở rộng pilot.
+
+Tái chạy với OPENBLAS_NUM_THREADS và MKL_NUM_THREADS bằng 1. Trong `pilot_hgt_fit_negatives.py`, chạy `lock`, rồi `run --condition C --arm A` cho C thuộc {remove_linked, control} và A thuộc {full, direct}, cuối cùng chạy `score`. [ID đã khóa](../paper_repro/evidence/table4-v20/hgt-fit-negatives-fold0/ids.npz) · [Kết quả và hash các tensor](../paper_repro/evidence/table4-v20/hgt-fit-negatives-fold0/results.json) · [Mã pilot](../paper_repro/pilot_hgt_fit_negatives.py)

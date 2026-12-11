@@ -20,7 +20,8 @@ def check_scores(scores, a):
         np.testing.assert_array_equal(selected, a["test_scores"][i])
 
 
-def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, common_arm=None, train_seed=None):
+def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, common_arm=None, train_seed=None,
+           fit_samples=None):
     import torch
     sys.path.insert(0, str(ROOT / "code"))
     import faithful_r4 as r4
@@ -69,7 +70,12 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, c
             length = int(np.prod(data["Y"].shape[:2])) - len(np.unique(fold["train"][:, :2], axis=0))
             assert length == meta["permutation_length"]
             trace = trace_training(r4, consume_permutation=length)
-        with patch.object(r4.DHGCMDA, "forward", capture), trace:
+        sample = nullcontext()
+        if fit_samples is not None:
+            from check_table4_test_draw_mask import replace_fit_sample
+            assert not verify_saved
+            sample = replace_fit_sample(*fit_samples)
+        with patch.object(r4.DHGCMDA, "forward", capture), trace, sample:
             run = r4.run_fold(data, fold, args, torch.device("cpu"), print)
         if common_arm == "direct":
             assert audit == meta["route_audit"]
@@ -77,9 +83,16 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, c
         ex, tp = heads
         scores = ex[:, :, None] * tp
         assert scores.shape == data["Y"].shape and np.isfinite(scores).all()
-        check_scores(scores, archived)
-        val = np.vstack((fold["val"], fold["val_neg"]))
-        np.testing.assert_array_equal(scores[tuple(val.T)], archived["best_val_scores"])
+        if fit_samples is None:
+            check_scores(scores, archived)
+            val = np.vstack((fold["val"], fold["val_neg"]))
+            np.testing.assert_array_equal(scores[tuple(val.T)], archived["best_val_scores"])
+        else:
+            pos = scores[tuple(fold["test"].T)]
+            y = np.repeat([1, 0], len(pos))
+            draws = [r4.binary(y, np.r_[pos, scores[tuple(ids.T)]]) for ids in fold["test_negs"]]
+            for k in ("auc", "aupr", "f1"):
+                np.testing.assert_allclose(np.mean([v[k] for v in draws]), run[k], atol=1e-12, rtol=0)
     if verify_saved:
         np.testing.assert_array_equal(scores, np.load(tensor, allow_pickle=False))
     else:

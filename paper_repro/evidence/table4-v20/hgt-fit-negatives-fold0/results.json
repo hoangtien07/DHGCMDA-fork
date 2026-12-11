@@ -1,0 +1,76 @@
+{
+  "fold": 0,
+  "training_seed": 1234,
+  "epoch": 130,
+  "id_lock_sha256": "447d9d6ddb5a6001b51f386df2a3f133bfe7089ed67b3df0e2f4e13ff63b183f",
+  "positives": 336,
+  "negative_pairs": 173075,
+  "replacement_count": 235,
+  "fit_negative_pairs": 11080,
+  "id_sampling_seed": 1234,
+  "primary": "triplet_auc over release-unrecorded pairs excluding the union of fit negatives",
+  "results": {
+    "original": {
+      "full": {
+        "tensor_sha256": "3948784cea0042ea0ba507a29f1d206d6e1cd6cfaeafdef5578d35f39f9b1eec",
+        "triplet_auc": 0.9335246211730396,
+        "pair_auc": 0.9324039324342661,
+        "archive_draw_auc": 0.9223577451814059
+      },
+      "direct": {
+        "tensor_sha256": "ef4b1e99a916cac83cc94d09a86141c70fee7e7a9f6b0e23a3fc1e1be3f146dc",
+        "triplet_auc": 0.9325205212266909,
+        "pair_auc": 0.9335438831475233,
+        "archive_draw_auc": 0.9216571003401361
+      },
+      "direct_minus_full": {
+        "triplet_auc": -0.0010040999463486466,
+        "pair_auc": 0.0011399507132572317,
+        "archive_draw_auc": -0.0007006448412697486
+      }
+    },
+    "remove_linked": {
+      "full": {
+        "tensor_sha256": "f2df286780feaf34185eeb5a88b4ab9707743355e405dfea0a5d1be05a4e2550",
+        "triplet_auc": 0.9317164747597724,
+        "pair_auc": 0.9305253371502108,
+        "archive_draw_auc": 0.9209369685374149
+      },
+      "direct": {
+        "tensor_sha256": "dd74f4b8b70841d93fc78587d1bf6d8df7f6017f737102dbb464a7a9be97630e",
+        "triplet_auc": 0.9346404798016272,
+        "pair_auc": 0.9348922913958303,
+        "archive_draw_auc": 0.9253804386337869
+      },
+      "direct_minus_full": {
+        "triplet_auc": 0.00292400504185486,
+        "pair_auc": 0.004366954245619503,
+        "archive_draw_auc": 0.004443470096372026
+      }
+    },
+    "control": {
+      "full": {
+        "tensor_sha256": "e40fa9c0e7c553f5ee209c6407b1629b37b5bf67b381cabab2ccffb37a5fc4d3",
+        "triplet_auc": 0.9285372559033729,
+        "pair_auc": 0.927508559522715,
+        "archive_draw_auc": 0.9182167658730158
+      },
+      "direct": {
+        "tensor_sha256": "3f14202df28730823d02509de6d61d29ee5f140c87f48f5111a0f2b9fc62334d",
+        "triplet_auc": 0.930442329484878,
+        "pair_auc": 0.9317579084212045,
+        "archive_draw_auc": 0.9196100836167801
+      },
+      "direct_minus_full": {
+        "triplet_auc": 0.0019050735815051567,
+        "pair_auc": 0.004249348898489491,
+        "archive_draw_auc": 0.0013933177437642774
+      }
+    }
+  },
+  "removal_minus_control": {
+    "triplet_auc": 0.0010189314603497035,
+    "pair_auc": 0.00011760534713001203,
+    "archive_draw_auc": 0.003050152352607749
+  }
+}
