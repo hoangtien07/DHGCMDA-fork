@@ -22,10 +22,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fold", type=int, choices=range(5), default=0)
 parser.add_argument("--dataset", choices=("v2.0", "v3.2"), default="v3.2")
 parser.add_argument("--no-cl", action="store_true", help="Pair the native R4 no_cl arm with the saved full run")
+parser.add_argument("--no-hgt", choices=("projected", "direct"), help="Bypass HGT with a specified predictor input")
 parser.add_argument("--match-dropout", action="store_true", help="In no_cl, match and verify every full-arm dropout call")
 parser.add_argument("--common-epoch", action="store_true", help="Replay the missing arm at the earlier archived validation winner")
 parser.add_argument("--train-seed", type=int, default=1234, help="Base seed for model fitting only, plus fold index")
 options = parser.parse_args()
+if options.no_hgt and (options.no_cl or options.match_dropout or options.common_epoch):
+    parser.error("--no-hgt is a separate ablation")
 if options.match_dropout and not options.no_cl:
     parser.error("--match-dropout requires --no-cl")
 if options.common_epoch and (options.no_cl or options.match_dropout or options.dataset != "v2.0"):
@@ -55,6 +58,8 @@ if options.common_epoch:
 if options.no_cl:
     assert args.ablation == "none"
     args.ablation = "no_cl"
+if options.no_hgt:
+    args.ablation = "no_hgt"
 input_path = HISTORY / "data" / (args.data + ".npz")
 with np.load(input_path) as source:
     data = {name: source[name] for name in ("Y", "sim_m1", "sim_m2", "sim_d1", "sim_d2")}
@@ -62,7 +67,7 @@ torch.set_num_threads(args.threads)
 r4.seed_all(args.seed)
 fold = r4.make_splits(data["Y"], args, np.random.default_rng(args.seed))[fold_index]
 stem = f"r4-fold{fold_index}-seed1234"
-if options.no_cl or options.train_seed != args.seed or options.common_epoch:
+if options.no_cl or options.no_hgt or options.train_seed != args.seed or options.common_epoch:
     reference = out / (stem + ".npz")
     meta = read_json(reference.with_suffix(".json"))
     for name, file in (("input", input_path), ("code", Path(r4.__file__)), ("scores", reference),
@@ -79,6 +84,11 @@ full_path = out / (stem + ".npz")
 if options.no_cl:
     stem += "-no-cl"
 trace = nullcontext()
+if options.no_hgt:
+    from r4_hgt_bypass import bypass
+    route_audit = {}
+    trace = bypass(r4, options.no_hgt, route_audit)
+    stem += f"-no-hgt-{options.no_hgt}"
 if options.match_dropout:
     from r4_dropout_control import trace_training, verify_full_stream
 
@@ -127,6 +137,11 @@ saved = historical["folds"][fold_index]
 assert saved["fold"] == fold_index
 path = out / (stem + ".npz")
 arm_metadata = dict(ablation="no_cl", historical_reference_ablation="none") if options.no_cl else {}
+if options.no_hgt:
+    assert set(route_audit) == {"miRNA", "disease"}
+    arm_metadata.update(ablation=args.ablation, predictor_input=options.no_hgt, route_audit=route_audit,
+                        train_seed=options.train_seed + fold_index,
+                        bypass_code_sha256=digest(HERE / "r4_hgt_bypass.py"))
 if options.common_epoch:
     assert len(validation) == 1 and run["best_epoch"] == target
     arm_metadata.update(common_epoch=target, source_epochs=source_epochs,

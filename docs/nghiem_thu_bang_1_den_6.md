@@ -2463,3 +2463,23 @@ Hiệu là tắt CL trừ đầy đủ. Hình 4b ghi −0,01230 cho AUPR và −
 **Quyết định.** Khép giả thuyết rằng đổi giữa hai định nghĩa âm và cân bằng 1:1 đủ để tái hiện hiệu CL công bố trên các checkpoint R4 v2.0 này. Các số kỳ vọng không loại trừ một lượt chọn ID cụ thể. Ghi nhận tái hiện một phần. Hướng ưu tiên tiếp theo là đối chiếu nhánh bỏ HGT trong Hình 4b v2.0, bắt đầu bằng kiểm kê hiện vật CV bộ ba và xác định chính xác đầu vào predictor khi bỏ HGT. Đây là một đối chứng kiến trúc riêng có số công bố để kiểm tra.
 
 Chấm lại bằng `.venv/Scripts/python -B paper_repro/score_figure4b_v20_balanced.py`. [Kết quả hai nhánh theo fold và quần thể](../paper_repro/evidence/table4-v20/fig4b-common-balanced-pr-f1.json) · [Mã tính kỳ vọng](../paper_repro/score_figure4b_v20_balanced.py)
+
+### Hình 4b v2.0 · Bỏ HGT trong CV bộ ba
+
+**Kiểm kê.** Lượt `v2.0_type_no_hgt_s1234.json` của round 2 chấm theo CV loại trên cặp. `results/fig4_verify_no_hgt.json` được tổng hợp từ log fork với seed 1, K=7. Trong các kết quả cục bộ đã kiểm, chưa tìm được bộ điểm R4 bỏ HGT cho CV bộ ba v2.0 để ghép với nhánh đầy đủ. Đọc lại phía v2.0 của panel b trong PDF VOR trang 18, thanh đầy đủ và thanh “w/o HGT” lần lượt ghi AUPR 0,9738 và 0,9354, AUC 0,9669 và 0,9287, F1 0,9278 và 0,8896.
+
+**Hai đường vào predictor.** Bài mô tả đưa embedding hợp nhất trực tiếp vào bộ dự đoán khi bỏ HGT. R4 gốc bỏ qua hai block HGT nhưng vẫn thực hiện phép chiếu affine 256→256 cho mỗi loại nút trước lớp 256→128 của predictor. Ở đường trực tiếp, gộp hai phép affine lúc khởi tạo bằng W₂W₁ và W₂b₁+b₂, rồi đưa chính tensor hợp nhất vào predictor và huấn luyện. Phép gộp là lựa chọn cho đối chứng R4, chưa có hiện vật xác nhận cách tác giả khởi tạo. Ở cả năm fold, kiểm tensor đầu vào thực tế của hai loại nút ngay lần forward đầu và gắn kiểm tra sẽ báo lỗi nếu một block HGT được gọi trong lượt bỏ HGT. Sai khác tuyệt đối lớn nhất của đầu ra affine trước LayerNorm lúc đầu dưới 2,4×10⁻⁷. Sau cập nhật, hai cách tham số hóa có thể học khác nhau. Đối chứng này đo tác động của cả nhánh bỏ HGT theo từng cách nối.
+
+**Phép so.** Dùng lại năm bộ điểm đầy đủ seed 1234, huấn luyện năm fold cho mỗi đường bỏ HGT với cùng ID train, validation, test và cùng 11 lượt âm. Tập test phủ 1.679 bộ ba dương đúng một lần. Khởi tạo huấn luyện dùng 1234 cộng chỉ số fold. Từng nhánh chọn checkpoint có AUPR validation cao nhất, đặt ngưỡng F1 bằng validation của chính checkpoint đó. Tính trung bình mười lượt âm 1:1 trong mỗi fold rồi trung bình đều năm fold.
+
+| Chỉ số | R4 đầy đủ | Bỏ HGT, giữ chiếu | Bỏ HGT, trực tiếp | Hiệu giữ chiếu | Hiệu trực tiếp | Hiệu Hình 4b |
+|---|---:|---:|---:|---:|---:|---:|
+| AUPR | 0,920526 | 0,909435 | 0,910838 | −0,011091 | −0,009688 | −0,03840 |
+| AUC | 0,924750 | 0,914280 | 0,917800 | −0,010470 | −0,006950 | −0,03820 |
+| F1, ngưỡng validation | 0,848235 | 0,843009 | 0,846767 | −0,005225 | −0,001467 | −0,03820 |
+
+Hai cách bỏ HGT đều cho ba hiệu trung bình cùng chiều với bài báo. Trên đường trực tiếp, AUPR giảm ở cả năm fold, AUC và F1 giảm ở bốn fold. Mức giảm F1 chỉ bằng khoảng 4% độ giảm trong hình. Cho chọn riêng một trong 11 lượt âm đã lưu ở mỗi fold và giữ cùng ID âm cho hai nhánh, hiệu nhỏ nhất của đường trực tiếp lần lượt là −0,019875, −0,013614 và −0,015016. Đường giữ chiếu cũng không đạt mức giảm công bố trong phạm vi các lượt âm đã lưu. Đã đối chiếu lại trung bình từng fold từ vector điểm bằng đếm cặp thắng/hòa, tích phân PR theo nhóm đồng điểm và đếm TP/FP tại ngưỡng đã khóa.
+
+**Quyết định.** Ghi nhận tái hiện được chiều giảm ở seed 1234 trên CV bộ ba. Độ lớn và tính ổn định qua seed vẫn chưa được xác nhận. Ưu tiên tiếp theo là chạy riêng đường trực tiếp ở seed huấn luyện 42 cộng chỉ số fold, giữ nguyên phân hoạch và ghép với năm bộ điểm đầy đủ seed 42 đã có. Quy tắc chọn checkpoint và ngưỡng giữ như trên.
+
+Dựng từng nhánh với `replay_r4_v32_fold.py --dataset v2.0 --fold N --no-hgt projected` hoặc `--no-hgt direct`, N từ 0 đến 4, môi trường một luồng như lượt trước. Chấm bằng `score_figure4b_v20_hgt.py`. [Kết quả theo fold và cận](../paper_repro/evidence/table4-v20/fig4b-hgt-paired.json) · [Mã kiểm đường truyền](../paper_repro/r4_hgt_bypass.py) · [Hình 4 bản công bố](https://pmc-oa-opendata.s3.amazonaws.com/PMC13169815.1/12859_2026_6436_Fig4_HTML.jpg)
