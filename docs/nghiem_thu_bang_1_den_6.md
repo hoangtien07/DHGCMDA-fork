@@ -3027,3 +3027,39 @@ Lệnh chấm lại từ các tệp điểm hiện có là `.\.venv\Scripts\pyth
 **Quyết định.** Chốt rằng trên phân hoạch đã khóa, đạt dung sai 0,1 của Bảng 4 v2.0 vẫn khả thi khi chỉ dùng cặp huấn luyện để tính GIP miRNA. Kết quả chưa tách riêng tác động của cặp giữ lại để đánh giá khỏi tác động của 3.932 cặp chỉ có nhãn nhị phân. Tình trạng tái hiện toàn paper vẫn là một phần. Ưu tiên tiếp theo là dùng chính điểm đã lưu để kiểm tra mã 4 bằng cách so phân bố và khả năng xếp hạng điểm của riêng mã 4 trên cặp dương mã 4 với cặp có loại khác và chưa ghi nhận mã 4, tách theo fold và tình trạng cặp đã xuất hiện ở fit. Phép kiểm đó giúp phân biệt trường hợp kênh còn tín hiệu giữa các cặp nhưng luôn thua kênh khác khi lấy Top-1 với trường hợp kênh có ít khả năng phân biệt ngay cả trên cùng thang điểm.
 
 Lệnh `paper_repro/compare_v20_triplet_gip.py` chấm lại cả hai nguồn GIP ở cả năm fold từ điểm đã lưu, gồm hai checkpoint và hai bộ mẫu âm. Để chạy lại một điều kiện GIP từ fit, dùng `paper_repro/check_v20_release_triplet.py r4_views --fold N`. [Mã đối chiếu](../paper_repro/compare_v20_triplet_gip.py)
+
+<a id="release-triplet-v20-code4"></a>
+
+## Bảng 4 v2.0 · Điểm mã 4 trên các cặp đã có bằng chứng loại
+
+**Quần thể.** Trong từng fold, lấy các cặp có bộ ba mã 4 ở test làm nhóm dương. Nhóm đối chứng gồm các cặp có ít nhất một bộ ba mã khác ở test và chưa ghi nhận mã 4 ở bất kỳ phần nào của tensor. Chỉ đếm một lần cho mỗi cặp trong một fold. Cả năm fold phủ đúng 681 cặp dương và 817 cặp đối chứng riêng biệt. Các đối chứng đóng góp 840 lượt cặp–fold vì các loại của cùng cặp có thể thuộc hai fold khác nhau. Nhãn toàn tensor chỉ phục vụ việc lập đối chứng hồi cứu. “Đã thấy” nghĩa là cặp có một bộ ba thuộc tập fit của fold đó. Cặp “mới” vẫn có thể đóng góp vào GIP đi kèm release.
+
+**Đại lượng.** Dùng xác suất của kênh 4 trong bốn kênh loại. AUC là tỷ lệ một dương có điểm mã 4 cao hơn một đối chứng của cùng fold, hòa tính nửa điểm. Báo trung bình đều năm AUC và kiểm lại bằng đếm trực tiếp mọi so sánh. Đây là phép đo phân biệt loại trên những cặp đã có nhãn. AUC Bảng 4 dùng điểm tồn tại nhân điểm loại và bộ mẫu âm khác.
+
+| Điểm mã 4 và checkpoint | Tất cả (681 dương / 840 đối chứng¹) | Cặp chưa thấy trong fit (581 / 797) | Cặp đã thấy trong fit (100 / 43) |
+|---|---:|---:|---:|
+| Mô hình phát hành · GIP đi kèm · validation chọn epoch | 0,53183 | 0,52362 | 0,56029 |
+| Mô hình phát hành · GIP từ fit · validation chọn epoch | 0,52130 | 0,51337 | 0,52455 |
+| Mô hình phát hành · GIP đi kèm · epoch 130 | 0,58109 | 0,58024 | 0,50558 |
+| Mô hình phát hành · GIP từ fit · epoch 130 | 0,55165 | 0,54649 | 0,49238 |
+| R4 đa nhãn · validation chọn epoch² | ≈0,57336 | ≈0,57559 | 0,41605 |
+
+¹ Số lượt cặp–fold. Mỗi fold chỉ có 4–12 đối chứng đã thấy trong fit. AUC của nhóm này ở checkpoint chính dao động từ 0,39167 đến 0,71970 với GIP đi kèm và từ 0,35833 đến 0,63235 với GIP từ fit.
+
+² R4 lưu trực tiếp điểm loại trên các bộ ba dương test. Với đối chứng, chia điểm liên hợp mã 4 cho điểm tồn tại của đúng cặp. Hai số float32 kề tích đã lưu cho cận dưới/trên để kiểm sai số làm tròn. Chỉ một so sánh dương–đối chứng có thứ tự chưa xác định do làm tròn trên toàn bộ năm fold. Cận AUC trung bình toàn bộ là [0,57335350; 0,57336230]. Đây là cận số học.
+
+| Fold | AUC kênh 4 · GIP đi kèm / từ fit | Trung vị điểm mã 4 trên dương / đối chứng · GIP đi kèm | Trung vị điểm mã 4 trên dương / đối chứng · GIP từ fit |
+|---|---:|---:|---:|
+| 0 | 0,54212 / 0,49568 | 0,18400 / 0,18303 | 0,17639 / 0,17724 |
+| 1 | 0,53731 / 0,57365 | 0,17047 / 0,16978 | 0,20084 / 0,19948 |
+| 2 | 0,55277 / 0,53434 | 0,20655 / 0,20599 | 0,17085 / 0,16440 |
+| 3 | 0,46609 / 0,46659 | 0,22804 / 0,22849 | 0,22911 / 0,22953 |
+| 4 | 0,56085 / 0,53623 | 0,21665 / 0,21474 | 0,21859 / 0,21565 |
+
+**Kênh nào thắng trên 681 dương?** Ở checkpoint validation, GIP đi kèm cho mã 1/2/3/4 đứng đầu lần lượt 34/569/78/0 lần. GIP từ fit cho 69/535/77/0. Mã 4 có ít nhất hai kênh cao hơn ở cả 681 dương. Với GIP đi kèm, mã 4 xếp cuối 447 lần. Với GIP từ fit là 430 lần. Không có trường hợp mã 4 đồng điểm ở vị trí đầu. Dùng log tỷ số giữa xác suất mã 4 và xác suất lớn nhất của ba mã còn lại để phân biệt dương với đối chứng cho AUC 0,49328 và 0,48066. Cộng cùng một hằng số vào logit mã 4 giữ nguyên thứ tự của tỷ số này.
+
+**Kiểm độ nhạy.** Trên các so sánh chỉ ghép hai cặp cùng bệnh trong mỗi fold, tỷ lệ thắng của kênh 4 ở checkpoint validation là 0,54906 và 0,54484 (2.721 so sánh). Khi yêu cầu cùng miRNA, tỷ lệ là 0,44632 và 0,47546 (652 so sánh). Mỗi so sánh đủ điều kiện có cùng trọng số ở hai phép kiểm này. Khi giữ epoch 130, AUC kênh 4 trên toàn bộ cặp vượt 0,5 ở từng fold với cả hai GIP, nhưng cả hai vẫn ghi nhận 0/681 Top-1. Số dương mã 4 xếp thứ hai tăng từ 0 lên 155 và 126 tương ứng.
+
+**Quyết định nghiên cứu.** Trên phân hoạch đã khóa, kết quả cho thấy cả độ phân biệt yếu giữa các cặp tại checkpoint chọn theo AUPR bộ ba lẫn bất lợi về thứ hạng giữa các kênh. Có tín hiệu rõ hơn ở epoch 130, đặc biệt trên cặp mới. Số 0/681 tự nó chưa xác định nguyên nhân ở hàm loss, trọng số lớp hay cách chọn epoch. Giữ kết luận Bảng 4 v2.0 trong dung sai 0,1 và toàn paper tái hiện một phần. Bước kiểm cơ chế có thể chạy trên fold 0 với đầu vào đã khóa bằng cách đo chênh lệch logit mã 4–2 và gradient của loss loại theo lớp tại khởi tạo và sau cập nhật, dùng tập fit và validation. Đối chiếu các đại lượng này với trọng số lớp và phân phối nhãn thực đi vào loss, trước khi cân nhắc thay đổi mô hình.
+
+Chấm từ điểm đã lưu bằng `.\.venv\Scripts\python.exe -B paper_repro/check_v20_code4_ranking.py`. Tệp kết quả chứa tứ phân vị điểm dương và đối chứng, phân bố hạng và số phép so sánh theo từng fold, checkpoint và nhóm cặp. [Kết quả đầy đủ](../paper_repro/evidence/table4-v20/release-triplet-cv/code4-ranking.json) · [Mã chấm](../paper_repro/check_v20_code4_ranking.py)
