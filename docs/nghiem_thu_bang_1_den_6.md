@@ -2610,3 +2610,23 @@ So với lượt gốc, việc thay các cặp đã biết có liên kết làm 
 **Quyết định.** Trong pilot này, bỏ các nhãn âm mâu thuẫn ở khâu fit không đưa hiệu bỏ HGT về phía mức −0,0382 của Hình 4b. Việc đổi dấu còn xảy ra khi thay các cặp âm thông thường. Số +0,001019 phụ thuộc một fold, một seed và một bộ ID thay thế. Chưa có căn cứ dùng nó làm ước lượng cho năm fold hoặc kết luận việc xử lý liên kết thiếu loại vô tác dụng. Ưu tiên kế tiếp là truy nguồn các ID âm từ bộ nạp dữ liệu tới loss tồn tại trong release đã khóa, kiểm số phần tử và giao với 3.932 liên kết thiếu loại tại đúng điểm gọi loss. Cần phân biệt giao thức CV của release và CV bộ ba R4 trước khi quyết định có mở rộng pilot.
 
 Tái chạy với OPENBLAS_NUM_THREADS và MKL_NUM_THREADS bằng 1. Trong `pilot_hgt_fit_negatives.py`, chạy `lock`, rồi `run --condition C --arm A` cho C thuộc {remove_linked, control} và A thuộc {full, direct}, cuối cùng chạy `score`. [ID đã khóa](../paper_repro/evidence/table4-v20/hgt-fit-negatives-fold0/ids.npz) · [Kết quả và hash các tensor](../paper_repro/evidence/table4-v20/hgt-fit-negatives-fold0/results.json) · [Mã pilot](../paper_repro/pilot_hgt_fit_negatives.py)
+
+### HMDD v2.0 · Truy các cặp âm tại loss tồn tại của release
+
+Chạy mã gốc ở `06f9ba3` trên CPU với cấu hình C1. Loader đọc CSV gồm 1.679 bộ ba có loại, ghi giá trị loại cuối lên ma trận 495 × 383 và thu được 1.498 cặp khác 0. Trong 188.087 ô bằng 0 có toàn bộ 3.932 cặp chỉ biết có liên kết theo ba tệp nhị phân của release. Hàm `preprocess_indices` xáo trộn và chia fold trên cặp. `Dataset` chuyển tập ID train cho `train_epoch_optimized`. Trainer rút bằng `torch.randperm` tối đa mười âm cho mỗi dương **trước** vòng lặp epoch và dùng lại tensor đó trong các lần gọi loss của fold. Cả năm fold đều có 1.072 cặp dương fit và 135.416 ứng viên âm.
+
+| Fold (từ 0) | Cặp chỉ có nhãn nhị phân trong tập ứng viên âm | Đã vào loss, trên 10.720 âm | Tỷ trọng trong tổng hạng tử loss âm, lần gọi đầu |
+|---:|---:|---:|---:|
+| 0 | 2.827 | 258 | 2,31% |
+| 1 | 2.860 | 257 | 2,29% |
+| 2 | 2.821 | 232 | 2,02% |
+| 3 | 2.833 | 219 | 1,85% |
+| 4 | 2.847 | 210 | 1,87% |
+
+Trace chạy qua forward của mô hình và hàm loss nguyên bản, dừng trước cập nhật trọng số. Kiểm từng ID sau bước lọc chỉ số và đối chiếu gradient theo xác suất tồn tại ở kênh 0. Đạo hàm loss dương tại tất cả ID giao nhau, nên hạng tử này gây áp lực giảm xác suất tồn tại ở các cặp đã ghi nhận liên kết. Tỷ trọng trong bảng chỉ đo thành phần âm của focal loss ở lần gọi đầu. Mỗi fold được khởi tạo độc lập bằng seed 1234. Riêng fold 0, SHA-256 của 10.720 ID theo thứ tự và loss tồn tại 0,74973649 khớp trace C1 cũ. Các số fold 1–4 mô tả lần truy này. Chuỗi RNG của một lượt C1 chạy liên tiếp đủ 650 epoch mỗi fold sẽ phụ thuộc các fold trước. Với cách rút đều của trainer, số cặp mâu thuẫn kỳ vọng theo tập ứng viên là 223,32–226,41 mỗi fold.
+
+**Tác động khi chấm, dùng điểm đã lưu của lượt C1 đủ epoch.** Từng fold có 268 dương test và 33.854 cặp được xem là âm, trong đó 687–726 cặp đã ghi nhận liên kết nhưng thiếu loại. Giữ cố định toàn bộ dương test và điểm kênh tồn tại. AUC trung bình đều năm fold là 0,974127 khi dùng tất cả âm, 0,977736 khi chỉ dùng cặp chưa ghi nhận liên kết và 0,805766 khi chỉ dùng nhóm đã ghi nhận liên kết nhưng thiếu loại làm đối chiếu. Ở từng fold, trung bình theo kích thước hai nhóm khôi phục AUC gốc trong dung sai 10⁻¹². Đây là AUC theo cặp trên toàn bộ ứng viên test của C1. Việc lọc khi chấm tăng AUC khoảng 0,003609 và không đo tác động của việc thay mẫu âm khi fit.
+
+**Quyết định.** Đã xác nhận cơ chế dùng liên kết thiếu loại làm âm trong mã tác giả công khai và đã quan sát trực tiếp tại hàm loss. C1 theo CV cặp và R4 theo CV bộ ba có tập fit, ID và scorer riêng. Kết quả này cùng pilot thay 235 ID chưa đủ cơ sở mở rộng can thiệp đó trên cả năm fold để giải thích độ giảm AUC Hình 4b. Chốt nhánh truy nguồn ở đây. Ưu tiên tái hiện tiếp theo là đối chiếu cách tạo **điểm bộ ba** từ đầu ra của release với scorer trong các hiện vật CV bộ ba có nguồn, trước khi quyết định chạy thêm mô hình.
+
+Chạy `paper_repro/trace_release_fit_negatives.py` bằng Python của workspace trên CPU, đặt PYTHONIOENCODING=utf-8. [Số liệu và thông tin giao thức](../paper_repro/evidence/release-reproduction/v20-fit-loss-trace.json) · [ID âm và tập giao, chỉ số từ 0](../paper_repro/evidence/release-reproduction/v20-fit-loss-ids.npz) · [Mã truy](../paper_repro/trace_release_fit_negatives.py)
