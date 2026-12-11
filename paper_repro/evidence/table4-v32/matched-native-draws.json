@@ -1,0 +1,159 @@
+{
+  "means": {
+    "r4_aupr": 0.872843924424952,
+    "r4_auc": 0.8818011515744001,
+    "r4_f1": 0.8125528060947117,
+    "r4_exact_auc": 0.8818005410613277,
+    "r4_protected_exact_auc": 0.8535035176426973,
+    "tdrc_aupr": 0.9043180676148348,
+    "tdrc_auc": 0.895248559951441,
+    "tdrc_f1": 0.8298202724470842,
+    "tdrc_exact_auc": 0.8952486029227258,
+    "tdrc_protected_exact_auc": 0.8754654570614336
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "positives": 2350,
+      "removed_by_draw": [
+        1450,
+        1448,
+        1457,
+        1460,
+        1448,
+        1460,
+        1506,
+        1437,
+        1421,
+        1450
+      ],
+      "means": {
+        "r4_aupr": 0.8680600099552869,
+        "r4_auc": 0.875811317338162,
+        "r4_f1": 0.8078411715945399,
+        "r4_exact_auc": 0.8758093979176097,
+        "r4_protected_exact_auc": 0.8471314985618716,
+        "tdrc_aupr": 0.9028602150025469,
+        "tdrc_auc": 0.8954374649162515,
+        "tdrc_f1": 0.8276865282262724,
+        "tdrc_exact_auc": 0.8954379719330013,
+        "tdrc_protected_exact_auc": 0.8747079626916596
+      }
+    },
+    {
+      "fold": 1,
+      "positives": 2350,
+      "removed_by_draw": [
+        1481,
+        1444,
+        1478,
+        1473,
+        1439,
+        1448,
+        1468,
+        1433,
+        1489,
+        1446
+      ],
+      "means": {
+        "r4_aupr": 0.8742645378535381,
+        "r4_auc": 0.8867106926210955,
+        "r4_f1": 0.822287609501917,
+        "r4_exact_auc": 0.8867102489814396,
+        "r4_protected_exact_auc": 0.8565342116645172,
+        "tdrc_aupr": 0.9059400247620377,
+        "tdrc_auc": 0.8950172838388409,
+        "tdrc_f1": 0.8317662005097366,
+        "tdrc_exact_auc": 0.8950192304210048,
+        "tdrc_protected_exact_auc": 0.8755257679043635
+      }
+    },
+    {
+      "fold": 2,
+      "positives": 2350,
+      "removed_by_draw": [
+        1463,
+        1453,
+        1465,
+        1472,
+        1486,
+        1443,
+        1460,
+        1461,
+        1491,
+        1449
+      ],
+      "means": {
+        "r4_aupr": 0.876407386147506,
+        "r4_auc": 0.8890996559529197,
+        "r4_f1": 0.8178683200072625,
+        "r4_exact_auc": 0.8891006247170665,
+        "r4_protected_exact_auc": 0.8612365044109289,
+        "tdrc_aupr": 0.9076689729213927,
+        "tdrc_auc": 0.8988841014033498,
+        "tdrc_f1": 0.831292538987326,
+        "tdrc_exact_auc": 0.8988847261204164,
+        "tdrc_protected_exact_auc": 0.8802038645566942
+      }
+    },
+    {
+      "fold": 3,
+      "positives": 2349,
+      "removed_by_draw": [
+        1437,
+        1429,
+        1453,
+        1446,
+        1494,
+        1433,
+        1504,
+        1461,
+        1472,
+        1437
+      ],
+      "means": {
+        "r4_aupr": 0.8766754400307711,
+        "r4_auc": 0.8811775651205981,
+        "r4_f1": 0.8089582397850608,
+        "r4_exact_auc": 0.8811769217483558,
+        "r4_protected_exact_auc": 0.8538466142354331,
+        "tdrc_aupr": 0.9046558583976712,
+        "tdrc_auc": 0.8967971751790251,
+        "tdrc_f1": 0.832558601018792,
+        "tdrc_exact_auc": 0.8967953356781081,
+        "tdrc_protected_exact_auc": 0.8760044429232972
+      }
+    },
+    {
+      "fold": 4,
+      "positives": 2349,
+      "removed_by_draw": [
+        1428,
+        1433,
+        1456,
+        1443,
+        1456,
+        1456,
+        1457,
+        1475,
+        1453,
+        1431
+      ],
+      "means": {
+        "r4_aupr": 0.8688122481376584,
+        "r4_auc": 0.8762065268392245,
+        "r4_f1": 0.8058086895847781,
+        "r4_exact_auc": 0.8762055119421669,
+        "r4_protected_exact_auc": 0.8487687593407355,
+        "tdrc_aupr": 0.9004652669905251,
+        "tdrc_auc": 0.8901067744197372,
+        "tdrc_f1": 0.8257974934932937,
+        "tdrc_exact_auc": 0.8901057504610985,
+        "tdrc_protected_exact_auc": 0.8708852472311539
+      }
+    }
+  ],
+  "scores_sha256": "067d4d410560303aa9527746707a5cd0e59a643bf1cbce314f6c5211ec3a03ee",
+  "protected": "Drop from both models' negatives the miRNA-disease pairs used as R4 fit negatives; keep all positives.",
+  "training": "R4 selects checkpoint with validation held out; B7 fits all non-test positives."
+}

@@ -1,4 +1,4 @@
-"""Compare TDRC's published triplet CV code with B7 on the same HMDD v2.0 inputs."""
+"""Compare TDRC's published triplet CV code with B7 on the same HMDD inputs."""
 import contextlib
 import os
 import sys
@@ -45,11 +45,11 @@ def functional(mask, disease):
     return np.asmatrix(sim)
 
 
-def run():
-    with np.load(DATA) as data:
+def run(data_path=DATA, archive_path=ARCHIVE, out=OUT, version="v20"):
+    with np.load(data_path) as data:
         y = data["Y"].astype(float)
         disease = data["sim_d2"].astype(float)
-    archive = read_json(ARCHIVE)
+    archive = read_json(archive_path)
     args = SimpleNamespace(**archive["args"])
     b7 = faithful.make_splits(y, args, np.random.default_rng(args.seed))
     evaluator = Experiments.__new__(Experiments)
@@ -125,21 +125,27 @@ def run():
                 summary.setdefault(f"{row['split']}_{sampler}_{scorer}", []).append(values)
     summary = {k: mean(v) for k, v in summary.items()}
     np.testing.assert_array_equal(rounded, np.round(list(summary["native_native_native"].values()), 4))
-    scores_path = OUT / "tdrc-triplet-v20-scores.npz"
+    scores_path = out / f"tdrc-triplet-{version}-scores.npz"
     np.savez_compressed(scores_path, **saved)
-    return dict(dataset_sha256=digest(DATA), shape=list(y.shape), flat_id_order="C: miRNA, disease, type",
-                sources={p.name: digest(p) for p in (ARCHIVE, TDRC/"method.py", TDRC/"experiments.py",
+    published = {"v20": dict(aupr=.9085, auc=.8973, f1=.8578), "v32": dict(aupr=.9059, auc=.8962, f1=.8309)}
+    return dict(dataset_sha256=digest(data_path), shape=list(y.shape), flat_id_order="C: miRNA, disease, type",
+                sources={p.name: digest(p) for p in (archive_path, TDRC/"method.py", TDRC/"experiments.py",
                          TDRC/"data.py", TDRC.parents[1]/"code/faithful.py", TDRC.parents[1]/"code/tdrc_baseline.py")},
-                params=params, scores_sha256=digest(scores_path), published=dict(aupr=.9085, auc=.8973, f1=.8578),
+                params=params, scores_sha256=digest(scores_path), published=published[version],
                 native_cv_rounded=rounded.tolist(), order="split_sampler_scorer", summary=summary, folds=rows)
 
 
 def zero_missing_cv(data, missing):
     """Independent convention: no disease similarity contribution from a missing entry."""
-    y = data.type_tensor
     raw = np.asarray(data.dis_sim)
     assert not np.isinf(raw).any()
     data.dis_sim = np.asmatrix(np.where(np.isnan(raw), 0, raw))
+    result = distributed_cv(data, OUT / "tdrc-datav2-zero-scores.npz", missing)
+    return dict(archive_sha256=digest(TDRC / "datav2.zip"), **result)
+
+
+def distributed_cv(data, scores_path, missing=None):
+    y = data.type_tensor
     params = dict(r=4, alpha=.125, beta=.25, lam=.001)
     evaluator = Experiments(data, **params)
     flat = np.arange(y.size, dtype=np.int32).reshape(y.shape)
@@ -172,14 +178,15 @@ def zero_missing_cv(data, missing):
     np.testing.assert_array_equal(all_pos, np.flatnonzero(y))
     for i, row in enumerate(rows, 1):
         row["mean"] = mean(row.pop("draws"))
-        diseases = np.unravel_index(saved[f"fold{i}_pos"], y.shape)[1]
-        row["test_pos_missing_disease"] = int(missing[diseases].sum())
+        if missing is not None:
+            diseases = np.unravel_index(saved[f"fold{i}_pos"], y.shape)[1]
+            row["test_pos_missing_disease"] = int(missing[diseases].sum())
     overall = mean([row["mean"] for row in rows])
     np.testing.assert_array_equal(np.round(list(overall.values()), 4), rounded)
-    scores_path = OUT / "tdrc-datav2-zero-scores.npz"
     np.savez_compressed(scores_path, **saved)
-    return dict(archive_sha256=digest(TDRC / "datav2.zip"), shape=list(y.shape), positives=len(all_pos),
-                params={**params, "tol": 1e-6, "max_iter": 500}, unknown_similarity="zero after GetData diagonal handling",
+    similarity = {} if missing is None else dict(unknown_similarity="zero after GetData diagonal handling")
+    return dict(shape=list(y.shape), positives=len(all_pos),
+                params={**params, "tol": 1e-6, "max_iter": 500}, **similarity,
                 split="Experiments.CV_triplet seed 0; ten native balanced draws per fold", flat_id_order="C: miRNA, disease, type",
                 scores_sha256=digest(scores_path), folds=rows, mean=overall, rounded=rounded.tolist())
 
@@ -229,11 +236,15 @@ def distributed_data(zero_missing=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--distributed-data"]:
+    if sys.argv[1:] == ["--v32"]:
+        from check_r4_tdrc_v32_axes import DATA as V32_DATA, OUT as V32_OUT
+        baseline = ARCHIVE.with_name("B7_tdrc_v3.2_ref_MDAv3.2-3_triplet_s1234.json")
+        write_json(V32_OUT / "tdrc-triplet-v32.json", run(V32_DATA, baseline, V32_OUT, "v32"))
+    elif sys.argv[1:] == ["--distributed-data"]:
         write_json(OUT / "tdrc-datav2-triplet.json", distributed_data())
     elif sys.argv[1:] == ["--distributed-data-zero"]:
         write_json(OUT / "tdrc-datav2-zero.json", distributed_data(zero_missing=True))
     elif not sys.argv[1:]:
         write_json(OUT / "tdrc-triplet-v20.json", run())
     else:
-        raise SystemExit("usage: check_tdrc_table4_v20.py [--distributed-data | --distributed-data-zero]")
+        raise SystemExit("usage: check_tdrc_table4_v20.py [--v32 | --distributed-data | --distributed-data-zero]")

@@ -1,0 +1,92 @@
+{
+  "archive_sha256": "28c31f67666ea2231e161ebf7512de5f5ca6255546e96e694e0bd3567b750d8a",
+  "channels": [
+    "target",
+    "circu",
+    "epic",
+    "genetic",
+    "tissue"
+  ],
+  "positives_per_type": [
+    5844,
+    3310,
+    519,
+    1581,
+    5087
+  ],
+  "sources": {
+    "method.py": "74d8025ca09276285a751e53875aa54b46a535cbb27ac24d78ff95e285036493",
+    "experiments.py": "0742c4e78e3eac1bf06e3622aca8b320b67c96cd204d1d36f380b89c59fb8b70",
+    "data.py": "de5808b62f9eaf99b1f72fa11c826214dbb7856665ed76fb8b87b24b2df782e6"
+  },
+  "disease_similarity": "finite Dis_sim.csv, diagonal removed as in GetData",
+  "shape": [
+    713,
+    447,
+    5
+  ],
+  "positives": 16341,
+  "params": {
+    "r": 4,
+    "alpha": 0.125,
+    "beta": 0.25,
+    "lam": 0.001,
+    "tol": 1e-06,
+    "max_iter": 500
+  },
+  "split": "Experiments.CV_triplet seed 0; ten native balanced draws per fold",
+  "flat_id_order": "C: miRNA, disease, type",
+  "scores_sha256": "2642d97351d6fa44351906ba41bb845b7066ae6daa0ac7725d9065007c9ec2ef",
+  "folds": [
+    {
+      "iterations": 144,
+      "mean": {
+        "aupr": 0.9275108462297336,
+        "auc": 0.9163253907555029,
+        "f1": 0.8620154102539853
+      }
+    },
+    {
+      "iterations": 140,
+      "mean": {
+        "aupr": 0.9260840525683406,
+        "auc": 0.9132418380677434,
+        "f1": 0.8557474954689335
+      }
+    },
+    {
+      "iterations": 143,
+      "mean": {
+        "aupr": 0.9204217120058477,
+        "auc": 0.9043427916040564,
+        "f1": 0.8517257874649966
+      }
+    },
+    {
+      "iterations": 143,
+      "mean": {
+        "aupr": 0.9283088544636946,
+        "auc": 0.916170804874687,
+        "f1": 0.8565420246783007
+      }
+    },
+    {
+      "iterations": 144,
+      "mean": {
+        "aupr": 0.920749083597358,
+        "auc": 0.9044330104513595,
+        "f1": 0.8484774257534206
+      }
+    }
+  ],
+  "mean": {
+    "aupr": 0.924614909772995,
+    "auc": 0.9109027671506699,
+    "f1": 0.8549016287239274
+  },
+  "rounded": [
+    0.9246,
+    0.9109,
+    0.8549
+  ]
+}
