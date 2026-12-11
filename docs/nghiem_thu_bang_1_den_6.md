@@ -2423,3 +2423,22 @@ Nếu cho chọn tùy ý một trong 11 lượt âm đã lưu của mỗi fold, 
 **Quyết định.** Khép phép kiểm đồng bộ dropout và epoch trên phân hoạch này. Chưa tái hiện được lợi ích CL về xếp hạng và F1 trong Hình 4b theo giao thức R4 thích nghi. Câu hỏi tiếp theo có thể kiểm trực tiếp là liệu định nghĩa quần thể âm có làm đổi hiệu AUC. Dùng tensor điểm ở đúng mốc chung, đối chiếu hai tập ứng viên là bộ ba chưa ghi nhận loại và bộ ba thuộc cặp chưa có loại nào. Với cùng tập dương test, tính AUC trên toàn bộ mỗi tập ứng viên cho hai nhánh. Cần xác minh tensor khớp điểm đã lưu trước khi diễn giải. Các cặp âm từng dùng để fit cần được nhận diện khi xác định quần thể đánh giá.
 
 Để dựng phần thiếu, chạy `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed S --common-epoch` với S ∈ {1234, 42} và N từ 0 đến 4. Lệnh tự xác định nhánh, mốc chung và bỏ qua hai tổ hợp đã có đủ điểm. Chấm bằng `score_figure4b_v20_common_epoch.py`. [Điểm, ngưỡng, nguồn checkpoint và cận từng fold](../paper_repro/evidence/table4-v20/fig4b-cl-common-epoch.json) · [Mã chấm](../paper_repro/score_figure4b_v20_common_epoch.py)
+
+### Hình 4b v2.0 · AUC trên toàn bộ quần thể âm ở cùng epoch
+
+Giữ nguyên hai seed, năm fold, tập dương test, quy tắc đồng bộ dropout và các checkpoint ở mốc chung. Dùng lại ba tensor đầy đủ đã lưu và dựng 17 tensor còn thiếu. Mỗi tensor có 495 × 383 × 4 điểm. Đã đối chiếu đúng từng phần tử ở toàn bộ ID validation và 11 lượt test trong mỗi tensor. AUC tính bằng tỷ lệ dương thắng âm, hòa được nửa điểm. Phép chấm thứ hai bằng `roc_auc_score` khớp trong dung sai 1e−12 trên từng quần thể, từng nhánh và từng fold. Kết quả dưới đây là trung bình đều năm fold.
+
+| Quần thể âm | Seed 1234, đầy đủ | Seed 1234, tắt CL | Hiệu | Seed 42, đầy đủ | Seed 42, tắt CL | Hiệu |
+|---|---:|---:|---:|---:|---:|---:|
+| Tất cả 756.661 bộ ba chưa ghi nhận | 0,924972 | 0,925494 | +0,000522 | 0,925170 | 0,925587 | +0,000416 |
+| 752.348 bộ ba thuộc cặp chưa có loại nào trong tensor nhãn | 0,927286 | 0,927788 | +0,000502 | 0,927453 | 0,927887 | +0,000434 |
+| Tất cả bộ ba chưa ghi nhận, bỏ cặp lấy làm âm khi fit | 0,924793 | 0,925304 | +0,000510 | 0,924992 | 0,925407 | +0,000415 |
+| Cặp chưa có loại nào, bỏ cặp lấy làm âm khi fit | 0,927251 | 0,927740 | +0,000489 | 0,927417 | 0,927851 | +0,000434 |
+
+**Giải thích chênh lệch.** Trong quần thể lớn có 4.313 bộ ba mà cặp đã có loại khác được ghi nhận. Khi chỉ dùng nhóm này làm âm, AUC của nhánh đầy đủ là 0,521335 và 0,526913 theo thứ tự seed 1234 và 42. Nhóm này chỉ chiếm 0,57% quần thể lớn. Loại nhóm này làm AUC tuyệt đối của cả hai nhánh tăng, còn hiệu tắt CL trừ đầy đủ đổi dưới 0,000021 ở mỗi seed. Mỗi fold có từ 11.060 đến 11.150 cặp đã lấy làm âm cho loss tồn tại. Bỏ riêng các cặp này ở bước chấm vẫn cho hiệu dương ở cả hai seed.
+
+**Cận cho việc đổi tỷ trọng.** Giữ phân bố đều bên trong từng nhóm âm và cùng trọng số cho hai nhánh, nhưng cho phép chọn một tỷ trọng bất kỳ từ 0 đến 1 riêng ở mỗi fold. Hiệu AUC của fold là tổ hợp tuyến tính của hai hiệu ở hai đầu. Trung bình năm giá trị nhỏ nhất theo fold cho cận dưới đạt được. Đã kiểm độc lập cả 32 tổ hợp đầu mút. Cận dưới là +0,00000079 và −0,00446089 cho hai seed. Sau khi bỏ cặp âm đã dùng khi fit, cận dưới lần lượt là −0,00000895 và −0,00445613. Các cận đều cao hơn mức −0,01270 công bố, kể cả khi nới biên do làm tròn hai thanh. Kết luận này áp dụng cho AUC trên quần thể hoặc kỳ vọng của cách lấy mẫu nêu trên. Một lần rút mẫu hữu hạn hoặc quy tắc lựa chọn từng ID theo điểm có thể cho hiệu khác.
+
+**Quyết định.** Với các checkpoint R4 thích nghi này, đổi định nghĩa quần thể âm và đổi tỷ trọng hai nhóm chưa giải thích được mức giảm AUC của Hình 4b. Bước tiếp theo dùng lại các tensor để kiểm AUPR và F1 ở tỷ lệ dương:âm 1:1. Cần phân biệt diện tích dưới đường PR có trọng số ở mức quần thể với trung bình AUPR của các lượt lấy mẫu, và giữ ngưỡng F1 đã khóa trên validation.
+
+Dùng `figure4b_v20_population.py score` để chấm từ tensor. Khi thiếu tensor dùng `build --seed S --fold N` với các biến môi trường CPU như lượt trước. [Kết quả từng fold, số ứng viên, hash tensor và cận](../paper_repro/evidence/table4-v20/fig4b-common-negative-populations.json) · [Mã tính](../paper_repro/figure4b_v20_population.py)

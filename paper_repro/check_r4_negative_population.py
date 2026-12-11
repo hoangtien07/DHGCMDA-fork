@@ -1,5 +1,6 @@
 """Replay HMDD R4 and measure negative sampling at fixed predictions."""
 import argparse
+from contextlib import nullcontext
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,7 +20,7 @@ def check_scores(scores, a):
         np.testing.assert_array_equal(selected, a["test_scores"][i])
 
 
-def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False):
+def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, common_arm=None, train_seed=None):
     import torch
     sys.path.insert(0, str(ROOT / "code"))
     import faithful_r4 as r4
@@ -32,11 +33,17 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False):
     args = SimpleNamespace(**read_json(result_path)["args"])
     # The archived validation winner is known. Later discarded epochs cannot change its weights.
     args.epochs = meta["selected_epoch"]
+    if common_arm is not None:
+        assert common_arm in ("full", "matched") and train_seed is not None
+        args.ablation = "none" if common_arm == "full" else "no_cl"
+        assert meta.get("ablation", "none") == args.ablation
+        assert meta.get("training_seed", 1234 + index) == train_seed + index
+        args.eval_every = args.epochs
     with np.load(data_path) as source:
         data = {k: source[k] for k in ("Y", "sim_m1", "sim_m2", "sim_d1", "sim_d2")}
     torch.set_num_threads(args.threads)
     fold = r4.make_splits(data["Y"], args, np.random.default_rng(args.seed))[index]
-    r4.seed_all(args.seed + index)
+    r4.seed_all((args.seed if train_seed is None else train_seed) + index)
     forward = r4.DHGCMDA.forward
     heads = None
 
@@ -50,7 +57,13 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False):
     with np.load(stem.with_suffix(".npz")) as archived:
         for key, ids in fold.items():
             np.testing.assert_array_equal(ids, archived[key])
-        with patch.object(r4.DHGCMDA, "forward", capture):
+        trace = nullcontext()
+        if common_arm == "matched":
+            from r4_dropout_control import trace_training
+            length = int(np.prod(data["Y"].shape[:2])) - len(np.unique(fold["train"][:, :2], axis=0))
+            assert length == meta["permutation_length"]
+            trace = trace_training(r4, consume_permutation=length)
+        with patch.object(r4.DHGCMDA, "forward", capture), trace:
             run = r4.run_fold(data, fold, args, torch.device("cpu"), print)
         assert run["best_epoch"] == meta["selected_epoch"]
         ex, tp = heads
@@ -66,14 +79,19 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False):
     return ex, tp
 
 
+def auc_credit(pos, negatives):
+    n = len(pos)
+    ordered = np.sort(pos)
+    # AUC is the average fraction of positives beating each sampled negative.
+    return (2 * n - np.searchsorted(ordered, negatives, "left")
+            - np.searchsorted(ordered, negatives, "right")) / (2 * n)
+
+
 def summarize_pool(pos, negatives, seed, paper_auc):
     from sklearn.metrics import roc_auc_score
 
     n, population = len(pos), len(negatives)
-    ordered = np.sort(pos)
-    # AUC is the average fraction of positives beating each sampled negative.
-    wins = (2 * n - np.searchsorted(ordered, negatives, "left")
-            - np.searchsorted(ordered, negatives, "right")) / (2 * n)
+    wins = auc_credit(pos, negatives)
     avg = float(wins.mean())
     truth = np.repeat([True, False], [n, population])
     np.testing.assert_allclose(roc_auc_score(truth, np.r_[pos, negatives]), avg, atol=1e-12, rtol=0)

@@ -1,0 +1,793 @@
+{
+  "common_epoch_sha256": "002f80e207261187846624ab34d93cac999e37971359d8997a01c722a651d481",
+  "figure_auc_delta": -0.012699999999999934,
+  "split_seed": 1234,
+  "positive_triplets": 1679,
+  "typed_pairs": 1498,
+  "seeds": {
+    "1234": {
+      "folds": [
+        {
+          "fold": 0,
+          "common_epoch": 70,
+          "n_test": 336,
+          "fit_negative_pairs": 11080,
+          "sources": {
+            "full": {
+              "archive": "r4-fold0-seed1234-common70.npz",
+              "archive_sha256": "6fb765f90c32363adaba156baa3b1786975d51138d9a7798aa46c2309644d86c",
+              "tensor": "fig4b-population/r4-fold0-seed1234-common70.npy",
+              "tensor_sha256": "9a5438c65f3ced4514a7dac7bf36f2174594104acc70b9787dc9c09fa2d47fa0"
+            },
+            "matched": {
+              "archive": "r4-fold0-seed1234-no-cl-matched.npz",
+              "archive_sha256": "a9a1e75baeb6cc32b9b4e14c4ad80ebf75d433eeca669f7acd7b71293b4acd4d",
+              "tensor": "fig4b-population/r4-fold0-seed1234-no-cl-matched.npy",
+              "tensor_sha256": "afdb1abd77358ea24e88d3289357ceba4a3ab7c03730603daeb57fc25b7c41df"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9200254709270635,
+              "matched": 0.9218783875725686,
+              "delta": 0.0018529166455053985,
+              "paired_draw_variance": 5.0281547711650706e-06,
+              "min_paired_draw": -0.35109304138321995,
+              "max_paired_draw": 0.40293721655328796
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9223772609218072,
+              "matched": 0.9242348818378627,
+              "delta": 0.0018576209160553077,
+              "paired_draw_variance": 4.9535339271512835e-06,
+              "min_paired_draw": -0.3494543650793651,
+              "max_paired_draw": 0.40047477324263037
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712341,
+              "full": 0.9198390308286676,
+              "matched": 0.9216624912152492,
+              "delta": 0.0018234603865818386,
+              "paired_draw_variance": 5.032340822810135e-06,
+              "min_paired_draw": -0.34694763321995464,
+              "max_paired_draw": 0.40062535430838997
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 708028,
+              "full": 0.9223368986853362,
+              "matched": 0.9241651783780677,
+              "delta": 0.001828279692732085,
+              "paired_draw_variance": 4.953077541997323e-06,
+              "min_paired_draw": -0.3452558106575964,
+              "max_paired_draw": 0.3980566184807256
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5097856149183532,
+              "matched": 0.5108179313923575,
+              "delta": 0.0010323164740043888,
+              "paired_draw_variance": 1.6646395695405393e-05,
+              "min_paired_draw": -0.12700184240362813,
+              "max_paired_draw": 0.19431157879818595
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "common_epoch": 220,
+          "n_test": 336,
+          "fit_negative_pairs": 11060,
+          "sources": {
+            "full": {
+              "archive": "r4-fold1-seed1234.npz",
+              "archive_sha256": "9d27b8134b4703b940329489746729ca6db6429cb690f0b8b2c0a262de16c2d3",
+              "tensor": "r4-fold1-population.npy",
+              "tensor_sha256": "bed4bc331a0d4ac1e0b69412566849cee0853db5c8b2040ad987982e191d403c"
+            },
+            "matched": {
+              "archive": "r4-fold1-seed1234-no-cl-matched-common220.npz",
+              "archive_sha256": "b5ecb986977973409f3b1a52740ba1a897415297b653a77f0b5560981354c9f7",
+              "tensor": "fig4b-population/r4-fold1-seed1234-no-cl-matched-common220.npy",
+              "tensor_sha256": "981d29dcba05e01d1fa009afe8b44f0da2925ae5843de9173a22189ed8be8eb2"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.938113206684808,
+              "matched": 0.9381073126035366,
+              "delta": -5.894081270969965e-06,
+              "paired_draw_variance": 9.614083846619619e-06,
+              "min_paired_draw": -0.5865132511337869,
+              "max_paired_draw": 0.6512276785714286
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9403687648851459,
+              "matched": 0.940271537525568,
+              "delta": -9.722735957802935e-05,
+              "paired_draw_variance": 9.342187654333924e-06,
+              "min_paired_draw": -0.5847859977324263,
+              "max_paired_draw": 0.647454294217687
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712421,
+              "full": 0.9378918020049809,
+              "matched": 0.9378825445040155,
+              "delta": -9.257500965355897e-06,
+              "paired_draw_variance": 9.64045602126051e-06,
+              "min_paired_draw": -0.5832358985260772,
+              "max_paired_draw": 0.6435126133786847
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 708108,
+              "full": 0.9402869306894808,
+              "matched": 0.9401806132545829,
+              "delta": -0.00010631743489761081,
+              "paired_draw_variance": 9.35173773971269e-06,
+              "min_paired_draw": -0.581437783446712,
+              "max_paired_draw": 0.6394646400226757
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5446597633952722,
+              "matched": 0.5605857981959304,
+              "delta": 0.01592603480065803,
+              "paired_draw_variance": 5.192998812871757e-05,
+              "min_paired_draw": -0.24683779761904762,
+              "max_paired_draw": 0.32980796485260766
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "common_epoch": 70,
+          "n_test": 336,
+          "fit_negative_pairs": 11150,
+          "sources": {
+            "full": {
+              "archive": "r4-fold2-seed1234.npz",
+              "archive_sha256": "d853dfe734a598e0085c66edaea373c6fbba46e533f37049dd092091c902117b",
+              "tensor": "r4-fold2-population.npy",
+              "tensor_sha256": "d400ace8cd4925a912fc2cc4a9fb6e23545fadd13db36a05fd8245d9d8c4628c"
+            },
+            "matched": {
+              "archive": "r4-fold2-seed1234-no-cl-matched-common70.npz",
+              "archive_sha256": "d1a7dfe1b7d7240e10e13cbcdefaaffc12bafc15ed12dd9b94bc0a58d0041f0f",
+              "tensor": "fig4b-population/r4-fold2-seed1234-no-cl-matched-common70.npy",
+              "tensor_sha256": "185105150145c9fdde035433ef8385ac5adb5c5f587b14f1014710a7d24638d0"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9100372294323665,
+              "matched": 0.9080244567281528,
+              "delta": -0.002012772704213456,
+              "paired_draw_variance": 2.8003854051193726e-06,
+              "min_paired_draw": -0.2649961026077098,
+              "max_paired_draw": 0.2973267431972789
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.912431629521369,
+              "matched": 0.9104038884171383,
+              "delta": -0.0020277411042306424,
+              "paired_draw_variance": 2.773517265054547e-06,
+              "min_paired_draw": -0.262250212585034,
+              "max_paired_draw": 0.2924638605442177
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712061,
+              "full": 0.9098661231939664,
+              "matched": 0.9078349030055676,
+              "delta": -0.002031220188398789,
+              "paired_draw_variance": 2.799508651461164e-06,
+              "min_paired_draw": -0.26328656462585037,
+              "max_paired_draw": 0.2913035005668934
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 707748,
+              "full": 0.9124103679490974,
+              "matched": 0.9103631236817676,
+              "delta": -0.00204724426733002,
+              "paired_draw_variance": 2.770941020806813e-06,
+              "min_paired_draw": -0.2605141014739229,
+              "max_paired_draw": 0.2862368905895692
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.49236458436841,
+              "matched": 0.4929628586885716,
+              "delta": 0.0005982743201616374,
+              "paired_draw_variance": 6.888613475044898e-06,
+              "min_paired_draw": -0.10566361961451247,
+              "max_paired_draw": 0.0892857142857143
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "common_epoch": 140,
+          "n_test": 336,
+          "fit_negative_pairs": 11080,
+          "sources": {
+            "full": {
+              "archive": "r4-fold3-seed1234-common140.npz",
+              "archive_sha256": "c1752c3408ae6219b422840d1bc12b9a73f818933f0753186758065ecfbef94c",
+              "tensor": "fig4b-population/r4-fold3-seed1234-common140.npy",
+              "tensor_sha256": "d5d5971c684c14ff3161b986346f3d0c5931bc0130cfe27d4c13c667861f46e1"
+            },
+            "matched": {
+              "archive": "r4-fold3-seed1234-no-cl-matched.npz",
+              "archive_sha256": "062750e5c861f02b701409f7bcadebd52d7048753799fa72e102c463cccd7fe1",
+              "tensor": "fig4b-population/r4-fold3-seed1234-no-cl-matched.npy",
+              "tensor_sha256": "75a6d917957d29508a77bb17ccbc2cc29f077b5d7145061143b1720f3fd1cadb"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9274573921447241,
+              "matched": 0.9288680284956191,
+              "delta": 0.0014106363508952738,
+              "paired_draw_variance": 8.640665486043663e-06,
+              "min_paired_draw": -0.5675223214285714,
+              "max_paired_draw": 0.5252178996598639
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9296863982903557,
+              "matched": 0.9310871954012165,
+              "delta": 0.0014007971108608137,
+              "paired_draw_variance": 8.447620279247147e-06,
+              "min_paired_draw": -0.5611802012471655,
+              "max_paired_draw": 0.5231451955782314
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712341,
+              "full": 0.9273524034035066,
+              "matched": 0.9287436578996647,
+              "delta": 0.0013912544961579157,
+              "paired_draw_variance": 8.644044094410759e-06,
+              "min_paired_draw": -0.5619242488662132,
+              "max_paired_draw": 0.5202398667800454
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 708028,
+              "full": 0.9297202977512051,
+              "matched": 0.9311009790405115,
+              "delta": 0.0013806812893060287,
+              "paired_draw_variance": 8.438940004679468e-06,
+              "min_paired_draw": -0.5551569586167799,
+              "max_paired_draw": 0.5180520124716553
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5386356171265168,
+              "matched": 0.5417625837722059,
+              "delta": 0.003126966645689114,
+              "paired_draw_variance": 3.903319297896596e-05,
+              "min_paired_draw": -0.2615725977891157,
+              "max_paired_draw": 0.23753720238095238
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "common_epoch": 70,
+          "n_test": 335,
+          "fit_negative_pairs": 11130,
+          "sources": {
+            "full": {
+              "archive": "r4-fold4-seed1234.npz",
+              "archive_sha256": "2a3e343b9265f51e911c7ada5e06b4f27010cbdf99c5bd5f4ff4b700cd8855bc",
+              "tensor": "r4-fold4-population.npy",
+              "tensor_sha256": "e01127d12ee0ba2ea05b3a423b5c0ccbb7d558952075c8637842f5662b62025f"
+            },
+            "matched": {
+              "archive": "r4-fold4-seed1234-no-cl-matched.npz",
+              "archive_sha256": "31b16b95132db416887e19684e828845cb1da4e0bdcd75aed4915e72b77e50bf",
+              "tensor": "fig4b-population/r4-fold4-seed1234-no-cl-matched.npy",
+              "tensor_sha256": "48c4d1b3900e422bb66edde8ef688196548ecc431021fc43657174b3e7e39411"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9292273593922171,
+              "matched": 0.9305924633099854,
+              "delta": 0.0013651039177681856,
+              "paired_draw_variance": 3.0593609046068965e-06,
+              "min_paired_draw": -0.31461349966584984,
+              "max_paired_draw": 0.36092670973490754
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.931566306763883,
+              "matched": 0.9329409802339009,
+              "delta": 0.0013746734700177325,
+              "paired_draw_variance": 2.991671704427971e-06,
+              "min_paired_draw": -0.3123323680106928,
+              "max_paired_draw": 0.3537892626420138
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712141,
+              "full": 0.9290176624631628,
+              "matched": 0.9303950645192329,
+              "delta": 0.0013774020560702804,
+              "paired_draw_variance": 3.0655706419796428e-06,
+              "min_paired_draw": -0.311049231454667,
+              "max_paired_draw": 0.3575852082869236
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 707828,
+              "full": 0.9315024440122438,
+              "matched": 0.9328900924493083,
+              "delta": 0.0013876484370644458,
+              "paired_draw_variance": 2.9936630760020334e-06,
+              "min_paired_draw": -0.30870572510581423,
+              "max_paired_draw": 0.3501091557139675
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.521227735655135,
+              "matched": 0.520923552882469,
+              "delta": -0.0003041827726657683,
+              "paired_draw_variance": 1.3712438153122025e-05,
+              "min_paired_draw": -0.10894185787480506,
+              "max_paired_draw": 0.17026509244820673
+            }
+          }
+        }
+      ],
+      "mean": {
+        "unknown_triplet": {
+          "full": 0.9249721317162359,
+          "matched": 0.9254941297419725,
+          "delta": 0.0005219980257368863,
+          "min_paired_draw": -0.4169476432438276,
+          "max_paired_draw": 0.4475272495433534,
+          "sd_one_uniform_paired_draw_per_fold": 0.0010796786635579056
+        },
+        "untyped_pair": {
+          "full": 0.9272860720765121,
+          "matched": 0.9277876966831371,
+          "delta": 0.0005016246066250364,
+          "min_paired_draw": -0.4140006289309367,
+          "max_paired_draw": 0.44346547724495605,
+          "sd_one_uniform_paired_draw_per_fold": 0.0010678676103378147
+        },
+        "unknown_triplet_excluding_fit": {
+          "full": 0.9247934043788568,
+          "matched": 0.925303732228746,
+          "delta": 0.000510327849889178,
+          "min_paired_draw": -0.4132887153385525,
+          "max_paired_draw": 0.4426533086641874,
+          "sd_one_uniform_paired_draw_per_fold": 0.001080405853962708
+        },
+        "untyped_pair_excluding_fit": {
+          "full": 0.9272513878174726,
+          "matched": 0.9277399973608477,
+          "delta": 0.0004886095433749857,
+          "min_paired_draw": -0.4102140758601651,
+          "max_paired_draw": 0.4383838634557186,
+          "sd_one_uniform_paired_draw_per_fold": 0.0010678643993166609
+        },
+        "unknown_type_on_typed_pair": {
+          "full": 0.5213346630927375,
+          "matched": 0.5254105449863069,
+          "delta": 0.0040758818935694805,
+          "min_paired_draw": -0.17000354306022178,
+          "max_paired_draw": 0.2042415105531334,
+          "sd_one_uniform_paired_draw_per_fold": 0.0022646026444500663
+        }
+      },
+      "foldwise_mixture_delta_range": {
+        "untyped_pair": [
+          7.924696781525029e-07,
+          0.0045767140305163646
+        ],
+        "untyped_pair_excluding_fit": [
+          -8.949342316596283e-06,
+          0.004573440779261063
+        ]
+      },
+      "archived_draw_delta": 0.0009256952755576586
+    },
+    "42": {
+      "folds": [
+        {
+          "fold": 0,
+          "common_epoch": 130,
+          "n_test": 336,
+          "fit_negative_pairs": 11080,
+          "sources": {
+            "full": {
+              "archive": "r4-fold0-seed1234-train42.npz",
+              "archive_sha256": "b3072d086b18a6f03276e0c35fb56e5532a16a391d1bfb98addb380efafed254",
+              "tensor": "fig4b-population/r4-fold0-seed1234-train42.npy",
+              "tensor_sha256": "dd88df9c427a335fd3d11ca5dd0c0925ab2d6148c2e84d6243b4042af797aef3"
+            },
+            "matched": {
+              "archive": "r4-fold0-seed1234-train42-no-cl-matched-common130.npz",
+              "archive_sha256": "43648d6781e006779b53fe632bbe45794316688fe40dddcb0e1232ab282856de",
+              "tensor": "fig4b-population/r4-fold0-seed1234-train42-no-cl-matched-common130.npy",
+              "tensor_sha256": "de80be0b31a9fbd63064655520ffbd8c423c6ad8fb255cf9c8dc711d417c16db"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9260554661328174,
+              "matched": 0.9277431970698837,
+              "delta": 0.0016877309370661733,
+              "paired_draw_variance": 4.869697233300639e-06,
+              "min_paired_draw": -0.39654195011337867,
+              "max_paired_draw": 0.38109410430838997
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9282471046358485,
+              "matched": 0.9299825702809265,
+              "delta": 0.0017354656450776198,
+              "paired_draw_variance": 4.811952839154425e-06,
+              "min_paired_draw": -0.3944781037414965,
+              "max_paired_draw": 0.38037662981859405
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712341,
+              "full": 0.9259170183408013,
+              "matched": 0.9275940843206378,
+              "delta": 0.001677065979836703,
+              "paired_draw_variance": 4.876069263169438e-06,
+              "min_paired_draw": -0.39162592120181405,
+              "max_paired_draw": 0.37740043934240364
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 708028,
+              "full": 0.9282450021481526,
+              "matched": 0.929972725890313,
+              "delta": 0.0017277237421603172,
+              "paired_draw_variance": 4.8147535707803985e-06,
+              "min_paired_draw": -0.3893317743764172,
+              "max_paired_draw": 0.3766475340136055
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.543752001148245,
+              "matched": 0.5371130193324721,
+              "delta": -0.006638981815772912,
+              "paired_draw_variance": 1.3594315714539482e-05,
+              "min_paired_draw": -0.15538194444444445,
+              "max_paired_draw": 0.13164328231292519
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "common_epoch": 90,
+          "n_test": 336,
+          "fit_negative_pairs": 11060,
+          "sources": {
+            "full": {
+              "archive": "r4-fold1-seed1234-train42-common90.npz",
+              "archive_sha256": "13874f8ad3fbf6d00f5b6f46e5ff9308d0fb2a0e0920fbc7aaac7ea4572dd136",
+              "tensor": "fig4b-population/r4-fold1-seed1234-train42-common90.npy",
+              "tensor_sha256": "889f688bebebb2b9fd2a0686367fb286f9b3c71fb1436d00b5e0e4df33d61362"
+            },
+            "matched": {
+              "archive": "r4-fold1-seed1234-train42-no-cl-matched.npz",
+              "archive_sha256": "cacf24af715f066ef984b18a02243350998d6a03cb1010e19872e358966fcb0d",
+              "tensor": "fig4b-population/r4-fold1-seed1234-train42-no-cl-matched.npy",
+              "tensor_sha256": "31e1a0bdf03e9bb32995f6bcb9b8828ab4459aefba248fbfb8467e548550c9da"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9304953495246444,
+              "matched": 0.9295015881490867,
+              "delta": -0.0009937613755571827,
+              "paired_draw_variance": 5.146261573142502e-06,
+              "min_paired_draw": -0.5230743339002267,
+              "max_paired_draw": 0.44195542800453513
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9328318465751789,
+              "matched": 0.9318002942755464,
+              "delta": -0.0010315522996323598,
+              "paired_draw_variance": 5.001160290080551e-06,
+              "min_paired_draw": -0.5165373441043085,
+              "max_paired_draw": 0.4416542658730159
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712421,
+              "full": 0.9302878803738373,
+              "matched": 0.9293002207395961,
+              "delta": -0.0009876596342411463,
+              "paired_draw_variance": 5.140201282935202e-06,
+              "min_paired_draw": -0.5172282454648526,
+              "max_paired_draw": 0.43656108276643985
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 708108,
+              "full": 0.9327690895517153,
+              "matched": 0.9317413151195396,
+              "delta": -0.0010277744321756635,
+              "paired_draw_variance": 4.986003180674221e-06,
+              "min_paired_draw": -0.5101420776643991,
+              "max_paired_draw": 0.43617134353741494
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5229231531471852,
+              "matched": 0.5285215378755259,
+              "delta": 0.005598384728340675,
+              "paired_draw_variance": 2.798152777610076e-05,
+              "min_paired_draw": -0.2258715986394558,
+              "max_paired_draw": 0.18796060090702948
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "common_epoch": 70,
+          "n_test": 336,
+          "fit_negative_pairs": 11150,
+          "sources": {
+            "full": {
+              "archive": "r4-fold2-seed1234-train42.npz",
+              "archive_sha256": "29cae1aa1e6db3255a7cc27ec1678c27962c81e25372447f8ca66033f9cc1bf1",
+              "tensor": "fig4b-population/r4-fold2-seed1234-train42.npy",
+              "tensor_sha256": "90a35ee381fe8c63ea5460ecec5ce7f6e4a55904e8aeb6103376d4af467a0aca"
+            },
+            "matched": {
+              "archive": "r4-fold2-seed1234-train42-no-cl-matched.npz",
+              "archive_sha256": "a589bdb1cbcf7d666b4b5a0bd0e7aac64f8f1fc55c81b3a7b42c3639893967bc",
+              "tensor": "fig4b-population/r4-fold2-seed1234-train42-no-cl-matched.npy",
+              "tensor_sha256": "9df6cc2c8bc00673db9f52e7549d594008b2cf2fdcb4a15d236afd9a2f9ef691"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9065090563768226,
+              "matched": 0.9129150986876493,
+              "delta": 0.006406042310826617,
+              "paired_draw_variance": 3.650640875021187e-06,
+              "min_paired_draw": -0.45951140873015867,
+              "max_paired_draw": 0.32080853174603174
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9088170883022223,
+              "matched": 0.9152673787200047,
+              "delta": 0.006450290417782852,
+              "paired_draw_variance": 3.5436978981503063e-06,
+              "min_paired_draw": -0.44345238095238093,
+              "max_paired_draw": 0.31904584750566894
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712061,
+              "full": 0.9063472299156284,
+              "matched": 0.9127473261553767,
+              "delta": 0.0064000962397483185,
+              "paired_draw_variance": 3.677981042198794e-06,
+              "min_paired_draw": -0.4574918509070295,
+              "max_paired_draw": 0.31841695011337867
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 707748,
+              "full": 0.908799720414342,
+              "matched": 0.9152468168990471,
+              "delta": 0.006447096484705207,
+              "paired_draw_variance": 3.564469868798647e-06,
+              "min_paired_draw": -0.44094564909297046,
+              "max_paired_draw": 0.31655683106575966
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5039022390778708,
+              "matched": 0.5025897618495578,
+              "delta": -0.0013124772283130753,
+              "paired_draw_variance": 2.041575980710473e-05,
+              "min_paired_draw": -0.20387790532879815,
+              "max_paired_draw": 0.14110331632653061
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "common_epoch": 110,
+          "n_test": 336,
+          "fit_negative_pairs": 11080,
+          "sources": {
+            "full": {
+              "archive": "r4-fold3-seed1234-train42-common110.npz",
+              "archive_sha256": "e5ca535846ff70608051a2e82196a2cc8b1e152a493beec0fdfa977ec43de110",
+              "tensor": "fig4b-population/r4-fold3-seed1234-train42-common110.npy",
+              "tensor_sha256": "bbb51bd2cddb2b0447288be5de9e3bcb71ed5fe47f8ee9cc892aa901e3e018e5"
+            },
+            "matched": {
+              "archive": "r4-fold3-seed1234-train42-no-cl-matched.npz",
+              "archive_sha256": "684d7684582226f029de88a481290a74ad14a26c3bcaf3d82892cc9eb150a6b3",
+              "tensor": "fig4b-population/r4-fold3-seed1234-train42-no-cl-matched.npy",
+              "tensor_sha256": "2e44a793e324b8b17dace86e0928612c18cc7ce6cc1a40345dde22101edf1f1c"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9295904123668391,
+              "matched": 0.925930673662691,
+              "delta": -0.00365973870414762,
+              "paired_draw_variance": 6.584727951919077e-06,
+              "min_paired_draw": -0.5661670918367347,
+              "max_paired_draw": 0.4290851757369614
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9318632578718004,
+              "matched": 0.9281898592488986,
+              "delta": -0.003673398622901705,
+              "paired_draw_variance": 6.464786683908907e-06,
+              "min_paired_draw": -0.5654053287981858,
+              "max_paired_draw": 0.4258521116780045
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712341,
+              "full": 0.9294220632594301,
+              "matched": 0.9257830640535257,
+              "delta": -0.0036389992059046544,
+              "paired_draw_variance": 6.617885935325103e-06,
+              "min_paired_draw": -0.5627125850340137,
+              "max_paired_draw": 0.42612670068027214
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 708028,
+              "full": 0.9318361551883747,
+              "matched": 0.9281827673380958,
+              "delta": -0.0036533878502787143,
+              "paired_draw_variance": 6.490643974908967e-06,
+              "min_paired_draw": -0.5618799603174602,
+              "max_paired_draw": 0.422734197845805
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5331214186346924,
+              "matched": 0.5318444790390072,
+              "delta": -0.001276939595685247,
+              "paired_draw_variance": 2.5362857168687807e-05,
+              "min_paired_draw": -0.18341216695011336,
+              "max_paired_draw": 0.21200042517006804
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "common_epoch": 80,
+          "n_test": 335,
+          "fit_negative_pairs": 11130,
+          "sources": {
+            "full": {
+              "archive": "r4-fold4-seed1234-train42-common80.npz",
+              "archive_sha256": "f74f04831b7e6350e2882ee9f53042cc9000459c1848a5ca0e5255d826ef7d29",
+              "tensor": "fig4b-population/r4-fold4-seed1234-train42-common80.npy",
+              "tensor_sha256": "71d9b8f6ac4ff8a7d1c6ed766ef82a840ec088fe28dc421a0174635501823149"
+            },
+            "matched": {
+              "archive": "r4-fold4-seed1234-train42-no-cl-matched.npz",
+              "archive_sha256": "3216727afc5d3a996360e697c2ef495991043e3b4197be1992068cbba89f107a",
+              "tensor": "fig4b-population/r4-fold4-seed1234-train42-no-cl-matched.npy",
+              "tensor_sha256": "2aa8d628a41cf6965bb9fd53ff3d1aeca7fd21c8e3cd82a4ca1ba95a5f212a52"
+            }
+          },
+          "pools": {
+            "unknown_triplet": {
+              "candidates": 756661,
+              "full": 0.9332016504482866,
+              "matched": 0.9318428625749258,
+              "delta": -0.0013587878733604287,
+              "paired_draw_variance": 3.7258469794916258e-06,
+              "min_paired_draw": -0.41840944531075963,
+              "max_paired_draw": 0.4723100913343729
+            },
+            "untyped_pair": {
+              "candidates": 752348,
+              "full": 0.9355081333828605,
+              "matched": 0.9341968653915238,
+              "delta": -0.0013112679913368111,
+              "paired_draw_variance": 3.5764138635270156e-06,
+              "min_paired_draw": -0.4081978168857207,
+              "max_paired_draw": 0.4649676988193362
+            },
+            "unknown_triplet_excluding_fit": {
+              "candidates": 712141,
+              "full": 0.9329845462642846,
+              "matched": 0.9316106170237503,
+              "delta": -0.0013739292405346424,
+              "paired_draw_variance": 3.750342925435115e-06,
+              "min_paired_draw": -0.41684116729783904,
+              "max_paired_draw": 0.46954778347070625
+            },
+            "untyped_pair_excluding_fit": {
+              "candidates": 707828,
+              "full": 0.9354347763378558,
+              "matched": 0.9341112635593485,
+              "delta": -0.0013235127785070288,
+              "paired_draw_variance": 3.591668732810887e-06,
+              "min_paired_draw": -0.40623746936957006,
+              "max_paired_draw": 0.46179550011138343
+            },
+            "unknown_type_on_typed_pair": {
+              "candidates": 4313,
+              "full": 0.5308650348996958,
+              "matched": 0.5212170079350523,
+              "delta": -0.009648026964643508,
+              "paired_draw_variance": 2.7305247995549498e-05,
+              "min_paired_draw": -0.1785609267097349,
+              "max_paired_draw": 0.23448429494319448
+            }
+          }
+        }
+      ],
+      "mean": {
+        "unknown_triplet": {
+          "full": 0.9251703869698821,
+          "matched": 0.9255866840288473,
+          "delta": 0.00041629705896551166,
+          "min_paired_draw": -0.47274084597825167,
+          "max_paired_draw": 0.4090506662260582,
+          "sd_one_uniform_paired_draw_per_fold": 0.0009793298650174012
+        },
+        "untyped_pair": {
+          "full": 0.9274534861535821,
+          "matched": 0.92788739358338,
+          "delta": 0.0004339074297979192,
+          "min_paired_draw": -0.46561419489641853,
+          "max_paired_draw": 0.4063793107389239,
+          "sd_one_uniform_paired_draw_per_fold": 0.0009674298232909962
+        },
+        "unknown_triplet_excluding_fit": {
+          "full": 0.9249917476307964,
+          "matched": 0.9254070624585772,
+          "delta": 0.00041531482778091566,
+          "min_paired_draw": -0.4691799539811098,
+          "max_paired_draw": 0.40561059127464016,
+          "sd_one_uniform_paired_draw_per_fold": 0.000981070444954156
+        },
+        "untyped_pair_excluding_fit": {
+          "full": 0.9274169487280881,
+          "matched": 0.9278509777612687,
+          "delta": 0.0004340290331808234,
+          "min_paired_draw": -0.4617073861641634,
+          "max_paired_draw": 0.40278108131479373,
+          "sd_one_uniform_paired_draw_per_fold": 0.0009684531858169112
+        },
+        "unknown_type_on_typed_pair": {
+          "full": 0.526912769381538,
+          "matched": 0.5242571612063232,
+          "delta": -0.002655608175214814,
+          "min_paired_draw": -0.18942090841450934,
+          "max_paired_draw": 0.18143838393194955,
+          "sd_one_uniform_paired_draw_per_fold": 0.0021415854730734638
+        }
+      },
+      "foldwise_mixture_delta_range": {
+        "untyped_pair": [
+          -0.004460887386252712,
+          0.002239186640835818
+        ],
+        "untyped_pair_excluding_fit": [
+          -0.0044561296582367755,
+          0.0022345505162027846
+        ]
+      },
+      "archived_draw_delta": 0.0005161243191027731
+    }
+  }
+}
