@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1–2 · dữ liệu | 495 miRNA, 383 bệnh, 1.679 bộ ba trên 1.498 cặp. Số bộ ba genetics / epigenetics / circulation / target là 681 / 199 / 443 / 356. | 411 miRNA, 271 bệnh, 11.748 bộ ba trên 8.735 cặp. Cùng thứ tự và thêm tissue cuối cho 1.155 / 403 / 2.293 / 3.997 / 3.900. | Khớp thống kê công bố trên dữ liệu release v2.0 và tensor SPLD v3.2 đã căn thứ tự kênh. Nguồn và thứ tự ID của lượt công bố v3.2 vẫn chưa được xác minh. |
 | 3 · loại liên kết theo cặp | C1 đủ 1.498 cặp đạt P/R/F1 0,51404 / 0,59609 / 0,55179, trong dung sai 0,1 của cả ba ô. | K* / T* trên 7.855 cặp cho macro-recall 0,43216 / 0,45530, dưới số công bố 0,9421. | Đã kiểm ảnh hưởng của scorer, thứ tự gộp và mẫu số. Riêng C1 dùng graph chứa nhãn test. [Chấm từng fold](../paper_repro/evidence/table3-v20-coverage/scorers.md) · [Chấm sau gộp](../paper_repro/evidence/table3-v20-coverage/pooled.md) |
-| 4 · xếp hạng bộ ba | R4 đạt AUPR/AUC/F1 0,92053 / 0,92475 / 0,84823. Paper ghi 0,9738 / 0,9669 / 0,9278. | R4 đạt 0,87412 / 0,88167 / 0,80665. Paper ghi 0,9271 / 0,9181 / 0,8674. | Sáu ô trong dung sai 0,1 với R4 thích nghi, seed 1234, năm fold, mười lượt test 1:1 mỗi fold. F1 dùng ngưỡng chọn ở validation. Chưa xác định split, bốn view và ngưỡng tác giả. |
+| 4 · xếp hạng bộ ba | Mô hình phát hành đạt AUPR/AUC/F1 0,91027 / 0,92175 / 0,85570. R4 đạt 0,92053 / 0,92475 / 0,84823. Paper ghi 0,9738 / 0,9669 / 0,9278. [Chi tiết năm fold](#release-triplet-v20-cv) | R4 đạt 0,87412 / 0,88167 / 0,80665. Paper ghi 0,9271 / 0,9181 / 0,8674. | Cả ba ô v2.0 với mô hình phát hành và sáu ô với R4 đạt dung sai 0,1 trên CV bộ ba của dự án. Năm fold, mười lượt test 1:1 mỗi fold và ngưỡng F1 chọn trên validation. Split, bốn view và ngưỡng của lượt công bố vẫn chưa xác định. |
 | 5–6 · xếp hạng theo bệnh trên v2.0 | Bảng 5 trùng 1/15 tên và 0/15 tổ hợp miRNA–loại. Bảng 6 trùng 0/15 tên. | Bài đánh giá hai ca bệnh trên v2.0. | Ba mặt nạ ứng viên × hai quy tắc xếp hạng cho cùng số trùng trên tensor lưu. Một tên của Bảng 5 thiếu trong từ điển v2.0. Cần checkpoint hoặc điểm và mặt nạ theo bệnh để nhận diện lượt công bố. [Sổ đối chiếu 30 dòng](../paper_repro/evidence/release-reproduction/case-ledger.csv) |
 
 ## Tái kiểm
@@ -2949,3 +2949,46 @@ Hai lượt chạy bản phát hành đều dừng ở epoch 200. Tại epoch c�
 **Quyết định nghiên cứu.** Giữ trạng thái tái hiện một phần. Với bốn view đi kèm, khoảng cách mô tả từ fold 0 tới trung bình công bố là 0,06338 AUPR, 0,04363 AUC và 0,06424 F1. Cả ba trong dung sai 0,1 của dự án trên fold này. Để đánh giá dung sai cho toàn giao thức, bước kế tiếp là dùng cùng bộ chuyển, bốn view kèm bản phát hành, cùng quy tắc validation và phép chấm cho bốn fold v2.0 còn lại. Báo cả trung bình năm fold và kết quả từng fold về khả năng phân loại, đặc biệt là số bộ ba genetics xếp đầu. Tách đối chứng GIP khỏi kết quả chính. Năm fold của dự án chỉ xác định mức tái lập độc lập cho giao thức đã mô tả. Danh sách fold và bộ chấm áp dụng cho Bảng 4 của tác giả vẫn chưa được xác minh.
 
 **Kiểm chứng.** Chạy nguyên hàm huấn luyện của bản phát hành liên tục tới epoch 100, bỏ các phép đo định kỳ, cho cùng cả năm cột điểm trên toàn bộ 7.197 cặp đã lưu của điều kiện dùng view đi kèm. Đã tính lại AUC bằng đếm thắng/hòa, AUPR bằng đường precision–recall có xử lý đồng điểm và F1 tại ngưỡng validation cho cả hai checkpoint × hai điều kiện × hai bộ âm × mười lượt. Các giá trị trung bình khớp trong sai số 1e-12. Chạy `paper_repro/check_v20_release_triplet.py` lần lượt với `bundled`, `r4_views`, `verify`, `native-prefix` bằng Python của workspace, OPENBLAS_NUM_THREADS=1 và MKL_NUM_THREADS=1. [Mã thử nghiệm](../paper_repro/check_v20_release_triplet.py) · [Đối chiếu với hàm huấn luyện gốc](../paper_repro/evidence/table4-v20/release-triplet-fold0/bundled-native-prefix.json)
+
+<a id="release-triplet-v20-cv"></a>
+
+## Bảng 4 v2.0 · Năm fold CV bộ ba với mô hình phát hành
+
+Giữ điều kiện chính đã chọn sau pilot ở fold 0: mô hình bốn loại và bốn ma trận similarity đi kèm bản phát hành `06f9ba3`. Dùng lại điểm fold 0 đã đối chiếu với hàm huấn luyện gốc. Dựng lại bốn fold còn lại bằng seed phân hoạch 1234 và kiểm từng ID train, validation, test, cả các lượt âm, với tệp R4 tương ứng. Seed khởi tạo mô hình là 1234 cộng chỉ số fold theo quy ước R4. Bộ rút âm huấn luyện giữ seed 1234 trên tập ứng viên riêng của mỗi fold. Kiểm cạnh và mã loại trong đồ thị ở mỗi lần dựng, kiểm nhãn và ID dương/âm trong hàm loss ở mỗi epoch.
+
+Đơn vị test là bộ ba (miRNA, bệnh, loại). Sau khi tách bộ ba mới đọc các dòng fit theo thứ tự CSV để tạo nhãn scalar; cùng một cặp có thể mang loại khác ở phần fit. GIP miRNA đi kèm release chứa thông tin toàn tập. Các ID cặp validation và test được loại khỏi tập rút âm huấn luyện theo cách R4 đã dùng. Mỗi fold chọn epoch theo AUPR validation và ngưỡng F1 trên validation. Chỉ tiêu chính dùng tích điểm tồn tại và điểm loại, lấy trung bình đều mười lượt âm R4 1:1 trong từng fold rồi trung bình đều năm fold.
+
+Các mã 1–4 lần lượt mang tên *circulation*, *epigenetics*, *target*, *genetics* trong bản phát hành. Đối chiếu các tên cặp chỉ xuất hiện trong một loại của HMDD cũ cho 194 dòng mã 3 khớp *genetics* và 433 dòng mã 4 khớp *target*. Do đó các số Top-1 bên dưới chỉ xác nhận thứ hạng của **mã CSV**. Con số 0/131 của pilot cũng có cùng nghĩa. [Đối chiếu ngữ nghĩa kênh 3–4](#doi-chieu-kenh-v20)
+
+| Fold | Bộ ba test | Epoch chọn / dừng | AUPR | AUC | F1 với ngưỡng validation | Mã 4 đứng đầu / số dương mã 4 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 336 | 100 / 200 | 0,91042 | 0,92327 | 0,86356 | 0/131 |
+| 1 | 336 | 100 / 200 | 0,90821 | 0,92880 | 0,87735 | 0/134 |
+| 2 | 336 | 30 / 130 | 0,90447 | 0,91715 | 0,84161 | 0/137 |
+| 3 | 336 | 30 / 130 | 0,90008 | 0,90410 | 0,83238 | 0/140 |
+| 4 | 335 | 50 / 150 | 0,92817 | 0,93544 | 0,86362 | 0/139 |
+
+| Trung bình năm fold | AUPR | AUC | F1 |
+|---|---:|---:|---:|
+| DHGCMDA trong Bảng 4 | 0,97380 | 0,96690 | 0,92780 |
+| Mô hình phát hành, CV bộ ba của dự án | 0,91027 | 0,92175 | 0,85570 |
+| Số công bố trừ số đo | 0,06353 | 0,04515 | 0,07210 |
+| R4 đa nhãn trên cùng ID | 0,92053 | 0,92475 | 0,84823 |
+| TDRC trên cùng bộ ba fit và cùng ID test | 0,89759 | 0,86184 | 0,81907 |
+
+**Mức tái lập.** Đã xác minh mỗi bộ ba trong 1.679 dương có đúng một dự đoán test ngoài fold huấn luyện. Cả ba trung bình của mô hình phát hành nằm trong dung sai tuyệt đối 0,1 của dự án. So với TDRC, hiệu AUC là +0,05991 và dương ở cả năm fold. Bảng 4 ghi hiệu +0,06960. Cùng chiều và gần về độ lớn là bằng chứng cho kết luận so sánh trên tập ứng viên thử ở đây. Danh sách fold, mẫu âm và bộ chấm dùng cho bản công bố vẫn chưa được xác nhận. [Bảng 4 công bố](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4) · [Số liệu từng fold và tổng hợp](../paper_repro/evidence/table4-v20/release-triplet-cv/summary.json)
+
+**Vì sao AUC cao vẫn có thể đi kèm kết quả phân loại thấp?** Chỉ dùng điểm tồn tại cho AUC 0,93230. Chỉ dùng điểm của loại đang xét cho 0,41956. Tích của hai điểm cho 0,92175. Khi giữ cố định cặp miRNA–bệnh và so loại dương với từng loại chưa ghi nhận, mô hình phát hành thắng 39,21% và R4 thắng 59,58%. Kết quả dùng 4.635 so sánh, tính nửa điểm khi hòa rồi trung bình đều theo 1.679 bộ ba dương. Mã 4 có tần suất cao nhất nhưng mô hình phát hành chưa từng xếp mã này đầu tiên trên tập test. Trong 681 bộ ba mang mã 4, có 569 lần mô hình chọn mã 2.
+
+| Mã CSV · tên release | Số dương test | Mô hình phát hành xếp đúng Top-1 | R4 xếp đúng Top-1 |
+|---|---:|---:|---:|
+| 1 · circulation | 443 | 54 | 256 |
+| 2 · epigenetics | 199 | 168 | 79 |
+| 3 · target | 356 | 76 | 91 |
+| 4 · genetics | 681 | 0 | 86 |
+
+**Hai cách kiểm khoảng cách với paper.** Giữ nguyên các checkpoint đã chọn và đổi sang mười lượt âm TDRC, ba chỉ số AUPR/AUC/F1 thành 0,92188/0,92710/0,85764. Trên mười lượt âm R4 ban đầu, nếu cho chọn ngưỡng tốt nhất bằng chính nhãn test ở từng lượt, F1 trung bình tối đa là 0,86356. Vì vậy riêng việc đổi ngưỡng không thể sinh ra F1 0,9278 trên đúng các điểm, mẫu và quy tắc trung bình này. Kết quả chính vẫn dùng F1 0,85570 với ngưỡng validation. Khi cố định tất cả fold ở epoch 130, AUPR/AUC/F1 là 0,89705/0,91115/0,84881.
+
+**Quyết định sau năm fold.** Ghi nhận tái lập độc lập Bảng 4 v2.0 trong dung sai đã đặt và giữ trạng thái tái hiện một phần của toàn paper. Để xác định phần đóng góp của GIP toàn tập, ưu tiên mở rộng đúng đối chứng GIP từ fit ở bốn fold còn lại. Fold 0 đã có cả hai điều kiện. Giữ cùng seed, nhãn, lượt âm và quy tắc validation, báo chênh lệch ghép cặp cùng tỷ lệ thắng loại trong từng cặp. Phép thử này giải quyết trực tiếp giới hạn về nguồn dữ liệu đầu vào và vẫn thuộc giai đoạn tái hiện.
+
+Lệnh chấm lại từ các tệp điểm hiện có là `.\.venv\Scripts\python.exe -B paper_repro/summarize_v20_release_triplet.py`. Lệnh này kiểm ID, lựa chọn epoch, ngưỡng validation, hash từng tệp và cả hai checkpoint trên hai bộ mẫu âm. Nếu cần dựng lại một fold mới, dùng `paper_repro/check_v20_release_triplet.py bundled --fold N` với N từ 1 đến 4; cấu hình CPU giống pilot. [Mã tổng hợp](../paper_repro/summarize_v20_release_triplet.py) · [Mã chạy theo fold](../paper_repro/check_v20_release_triplet.py)

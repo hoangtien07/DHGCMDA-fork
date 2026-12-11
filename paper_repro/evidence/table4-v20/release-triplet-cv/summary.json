@@ -1,0 +1,1006 @@
+{
+  "source": "HMDD v2.0 Table 4, published five-fold values; project CV and validation F1 threshold",
+  "release_type_names_in_csv_code_order_1_to_4": [
+    "circulation",
+    "epigenetics",
+    "target",
+    "genetics"
+  ],
+  "historical_name_caveat": "Legacy HMDD exclusive name matches favor genetics for code 3 and target for code 4. Metrics use numeric CSV codes.",
+  "out_of_fold_test_triples": 1679,
+  "folds": [
+    {
+      "fold": 0,
+      "training_seed": 1234,
+      "epoch": 100,
+      "stopped": 200,
+      "test_triples": 336,
+      "scores_sha256": "3d783dbc40fd48f94239ed7443f139bfd5ec979ee300407728c22ddb0bd7fa0b",
+      "split_sha256": "9ecd426191f7c2f01d6b25cb53165a1f33c1356ddcfc61e31a44be7af6a89bee",
+      "release": {
+        "auc": 0.923265660430839,
+        "aupr": 0.9104206490295649,
+        "f1_validation": 0.8635570834279814
+      },
+      "tdrc_same_fit": {
+        "auc": 0.8544447987528345,
+        "aupr": 0.892217910859328,
+        "f1_validation": 0.8024066946614739
+      },
+      "release_native_draws": {
+        "auc": 0.9312482284580499,
+        "aupr": 0.9246926137778277,
+        "f1_validation": 0.8665564044009507
+      },
+      "release_epoch130": {
+        "auc": 0.9078302154195012,
+        "aupr": 0.8948755251334871,
+        "f1_validation": 0.8378503291852081
+      },
+      "auc_existence_only": 0.9400062889739228,
+      "auc_type_only": 0.4637852536848072,
+      "oracle_max_f1_by_draw": [
+        0.8675400291120815,
+        0.8647058823529412,
+        0.8672566371681416,
+        0.8709677419354839,
+        0.8667642752562226,
+        0.865533230293663,
+        0.8522727272727273,
+        0.8757396449704142,
+        0.869309838472834,
+        0.865021770682148
+      ],
+      "r4": {
+        "aupr": 0.9153581873661679,
+        "auc": 0.9223577451814059,
+        "f1_validation": 0.8379167394793268
+      },
+      "type_ranking": {
+        "release": {
+          "confusion": [
+            [
+              30,
+              61,
+              7,
+              0
+            ],
+            [
+              6,
+              37,
+              0,
+              0
+            ],
+            [
+              8,
+              46,
+              10,
+              0
+            ],
+            [
+              22,
+              106,
+              3,
+              0
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 938,
+              "sum_triple_win_rates": 143.16666666666669
+            },
+            "circulation": {
+              "eligible_triples": 98,
+              "eligible_comparisons": 277,
+              "sum_triple_win_rates": 40.83333333333333
+            },
+            "epigenetics": {
+              "eligible_triples": 43,
+              "eligible_comparisons": 117,
+              "sum_triple_win_rates": 39.50000000000001
+            },
+            "target": {
+              "eligible_triples": 64,
+              "eligible_comparisons": 172,
+              "sum_triple_win_rates": 40.833333333333336
+            },
+            "genetics": {
+              "eligible_triples": 131,
+              "eligible_comparisons": 372,
+              "sum_triple_win_rates": 22.0
+            }
+          }
+        },
+        "r4": {
+          "confusion": [
+            [
+              56,
+              21,
+              12,
+              9
+            ],
+            [
+              11,
+              21,
+              2,
+              9
+            ],
+            [
+              17,
+              24,
+              19,
+              4
+            ],
+            [
+              53,
+              31,
+              24,
+              23
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 938,
+              "sum_triple_win_rates": 213.16666666666666
+            },
+            "circulation": {
+              "eligible_triples": 98,
+              "eligible_comparisons": 277,
+              "sum_triple_win_rates": 64.0
+            },
+            "epigenetics": {
+              "eligible_triples": 43,
+              "eligible_comparisons": 117,
+              "sum_triple_win_rates": 30.499999999999996
+            },
+            "target": {
+              "eligible_triples": 64,
+              "eligible_comparisons": 172,
+              "sum_triple_win_rates": 34.83333333333333
+            },
+            "genetics": {
+              "eligible_triples": 131,
+              "eligible_comparisons": 372,
+              "sum_triple_win_rates": 83.83333333333334
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "training_seed": 1235,
+      "epoch": 100,
+      "stopped": 200,
+      "test_triples": 336,
+      "scores_sha256": "933b4df4d1837dda766c1027d0596546785d6152fadbc784de3238c137245069",
+      "split_sha256": "9d27b8134b4703b940329489746729ca6db6429cb690f0b8b2c0a262de16c2d3",
+      "release": {
+        "auc": 0.9287973001700681,
+        "aupr": 0.9082086511292073,
+        "f1_validation": 0.877353002946099
+      },
+      "tdrc_same_fit": {
+        "auc": 0.853000106292517,
+        "aupr": 0.889906431240615,
+        "f1_validation": 0.8135271237986714
+      },
+      "release_native_draws": {
+        "auc": 0.9357851473922902,
+        "aupr": 0.9222202757283926,
+        "f1_validation": 0.8820830636877071
+      },
+      "release_epoch130": {
+        "auc": 0.9178181689342404,
+        "aupr": 0.9004605794349384,
+        "f1_validation": 0.8674995792111432
+      },
+      "auc_existence_only": 0.9439187393707484,
+      "auc_type_only": 0.40980548469387756,
+      "oracle_max_f1_by_draw": [
+        0.8901569186875892,
+        0.8839160839160839,
+        0.8888888888888888,
+        0.871866295264624,
+        0.8831168831168831,
+        0.8780487804878049,
+        0.8805555555555555,
+        0.888243831640058,
+        0.884393063583815,
+        0.8742857142857143
+      ],
+      "r4": {
+        "aupr": 0.9276873511953678,
+        "auc": 0.9363135097789117,
+        "f1_validation": 0.8666072215026832
+      },
+      "type_ranking": {
+        "release": {
+          "confusion": [
+            [
+              21,
+              63,
+              3,
+              0
+            ],
+            [
+              5,
+              34,
+              2,
+              0
+            ],
+            [
+              10,
+              58,
+              6,
+              0
+            ],
+            [
+              11,
+              115,
+              8,
+              0
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 935,
+              "sum_triple_win_rates": 147.83333333333331
+            },
+            "circulation": {
+              "eligible_triples": 87,
+              "eligible_comparisons": 246,
+              "sum_triple_win_rates": 39.833333333333336
+            },
+            "epigenetics": {
+              "eligible_triples": 41,
+              "eligible_comparisons": 114,
+              "sum_triple_win_rates": 38.5
+            },
+            "target": {
+              "eligible_triples": 74,
+              "eligible_comparisons": 205,
+              "sum_triple_win_rates": 44.33333333333333
+            },
+            "genetics": {
+              "eligible_triples": 134,
+              "eligible_comparisons": 370,
+              "sum_triple_win_rates": 25.166666666666664
+            }
+          }
+        },
+        "r4": {
+          "confusion": [
+            [
+              57,
+              16,
+              6,
+              8
+            ],
+            [
+              12,
+              19,
+              4,
+              6
+            ],
+            [
+              29,
+              25,
+              10,
+              10
+            ],
+            [
+              47,
+              51,
+              16,
+              20
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 935,
+              "sum_triple_win_rates": 209.33333333333331
+            },
+            "circulation": {
+              "eligible_triples": 87,
+              "eligible_comparisons": 246,
+              "sum_triple_win_rates": 63.49999999999999
+            },
+            "epigenetics": {
+              "eligible_triples": 41,
+              "eligible_comparisons": 114,
+              "sum_triple_win_rates": 26.166666666666668
+            },
+            "target": {
+              "eligible_triples": 74,
+              "eligible_comparisons": 205,
+              "sum_triple_win_rates": 36.5
+            },
+            "genetics": {
+              "eligible_triples": 134,
+              "eligible_comparisons": 370,
+              "sum_triple_win_rates": 83.16666666666666
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "training_seed": 1236,
+      "epoch": 30,
+      "stopped": 130,
+      "test_triples": 336,
+      "scores_sha256": "baf4707181e6f776aa61c600d4e94d57cc050482ac24e8895249c409a875c9af",
+      "split_sha256": "d853dfe734a598e0085c66edaea373c6fbba46e533f37049dd092091c902117b",
+      "release": {
+        "auc": 0.9171529549319729,
+        "aupr": 0.9044678601382475,
+        "f1_validation": 0.8416094635387144
+      },
+      "tdrc_same_fit": {
+        "auc": 0.8649172689909298,
+        "aupr": 0.899691764715923,
+        "f1_validation": 0.8154239323828032
+      },
+      "release_native_draws": {
+        "auc": 0.9212558460884355,
+        "aupr": 0.9159573987121398,
+        "f1_validation": 0.8439651598208757
+      },
+      "release_epoch130": {
+        "auc": 0.9068018353174605,
+        "aupr": 0.88262680960168,
+        "f1_validation": 0.8526351536897104
+      },
+      "auc_existence_only": 0.9252338435374149,
+      "auc_type_only": 0.4281187996031746,
+      "oracle_max_f1_by_draw": [
+        0.8323170731707317,
+        0.8604651162790697,
+        0.8542568542568543,
+        0.8542274052478134,
+        0.8604651162790697,
+        0.8536585365853658,
+        0.8464849354375896,
+        0.8455988455988456,
+        0.8501440922190202,
+        0.8541033434650456
+      ],
+      "r4": {
+        "aupr": 0.919073394706472,
+        "auc": 0.9128131200396826,
+        "f1_validation": 0.8336035082758715
+      },
+      "type_ranking": {
+        "release": {
+          "confusion": [
+            [
+              0,
+              81,
+              0,
+              0
+            ],
+            [
+              0,
+              33,
+              0,
+              0
+            ],
+            [
+              0,
+              85,
+              0,
+              0
+            ],
+            [
+              0,
+              137,
+              0,
+              0
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 921,
+              "sum_triple_win_rates": 110.5
+            },
+            "circulation": {
+              "eligible_triples": 81,
+              "eligible_comparisons": 223,
+              "sum_triple_win_rates": 50.0
+            },
+            "epigenetics": {
+              "eligible_triples": 33,
+              "eligible_comparisons": 93,
+              "sum_triple_win_rates": 33.0
+            },
+            "target": {
+              "eligible_triples": 85,
+              "eligible_comparisons": 226,
+              "sum_triple_win_rates": 27.499999999999996
+            },
+            "genetics": {
+              "eligible_triples": 137,
+              "eligible_comparisons": 379,
+              "sum_triple_win_rates": 0.0
+            }
+          }
+        },
+        "r4": {
+          "confusion": [
+            [
+              38,
+              27,
+              2,
+              14
+            ],
+            [
+              16,
+              11,
+              1,
+              5
+            ],
+            [
+              31,
+              30,
+              8,
+              16
+            ],
+            [
+              45,
+              52,
+              9,
+              31
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 921,
+              "sum_triple_win_rates": 186.5
+            },
+            "circulation": {
+              "eligible_triples": 81,
+              "eligible_comparisons": 223,
+              "sum_triple_win_rates": 42.33333333333333
+            },
+            "epigenetics": {
+              "eligible_triples": 33,
+              "eligible_comparisons": 93,
+              "sum_triple_win_rates": 13.166666666666666
+            },
+            "target": {
+              "eligible_triples": 85,
+              "eligible_comparisons": 226,
+              "sum_triple_win_rates": 46.833333333333336
+            },
+            "genetics": {
+              "eligible_triples": 137,
+              "eligible_comparisons": 379,
+              "sum_triple_win_rates": 84.16666666666666
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "training_seed": 1237,
+      "epoch": 30,
+      "stopped": 130,
+      "test_triples": 336,
+      "scores_sha256": "46ffe68f71fbfd1e70e7ea05b67fc73b370ccd20fa9a5a2b5fad3ff598159d75",
+      "split_sha256": "5a440b300ae79f69bd445721c779b0eccfb22ddee38d3b8ab5da11a69c3d981d",
+      "release": {
+        "auc": 0.9040966907596373,
+        "aupr": 0.9000784495967953,
+        "f1_validation": 0.8323805618876635
+      },
+      "tdrc_same_fit": {
+        "auc": 0.8712877338435374,
+        "aupr": 0.9046704299560548,
+        "f1_validation": 0.8398247608288344
+      },
+      "release_native_draws": {
+        "auc": 0.9080631731859411,
+        "aupr": 0.9081754931203415,
+        "f1_validation": 0.8329950943218561
+      },
+      "release_epoch130": {
+        "auc": 0.9138171414399092,
+        "aupr": 0.9061831680471716,
+        "f1_validation": 0.8415894033428787
+      },
+      "auc_existence_only": 0.9093537414965986,
+      "auc_type_only": 0.3859640731292517,
+      "oracle_max_f1_by_draw": [
+        0.8317631224764468,
+        0.835781041388518,
+        0.8439821693907875,
+        0.8422496570644719,
+        0.8339973439575034,
+        0.8230668414154653,
+        0.8331071913161465,
+        0.8457300275482094,
+        0.8387978142076503,
+        0.8480662983425414
+      ],
+      "r4": {
+        "aupr": 0.9167851207691262,
+        "auc": 0.925218785430839,
+        "f1_validation": 0.8518555351590151
+      },
+      "type_ranking": {
+        "release": {
+          "confusion": [
+            [
+              2,
+              67,
+              15,
+              0
+            ],
+            [
+              0,
+              38,
+              3,
+              0
+            ],
+            [
+              0,
+              43,
+              28,
+              0
+            ],
+            [
+              1,
+              117,
+              22,
+              0
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 924,
+              "sum_triple_win_rates": 128.16666666666669
+            },
+            "circulation": {
+              "eligible_triples": 84,
+              "eligible_comparisons": 232,
+              "sum_triple_win_rates": 30.333333333333332
+            },
+            "epigenetics": {
+              "eligible_triples": 41,
+              "eligible_comparisons": 105,
+              "sum_triple_win_rates": 39.5
+            },
+            "target": {
+              "eligible_triples": 71,
+              "eligible_comparisons": 195,
+              "sum_triple_win_rates": 51.833333333333336
+            },
+            "genetics": {
+              "eligible_triples": 140,
+              "eligible_comparisons": 392,
+              "sum_triple_win_rates": 6.5
+            }
+          }
+        },
+        "r4": {
+          "confusion": [
+            [
+              52,
+              20,
+              10,
+              2
+            ],
+            [
+              10,
+              20,
+              9,
+              2
+            ],
+            [
+              25,
+              15,
+              26,
+              5
+            ],
+            [
+              45,
+              51,
+              37,
+              7
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 336,
+              "eligible_comparisons": 924,
+              "sum_triple_win_rates": 199.83333333333331
+            },
+            "circulation": {
+              "eligible_triples": 84,
+              "eligible_comparisons": 232,
+              "sum_triple_win_rates": 62.99999999999999
+            },
+            "epigenetics": {
+              "eligible_triples": 41,
+              "eligible_comparisons": 105,
+              "sum_triple_win_rates": 26.333333333333332
+            },
+            "target": {
+              "eligible_triples": 71,
+              "eligible_comparisons": 195,
+              "sum_triple_win_rates": 40.16666666666667
+            },
+            "genetics": {
+              "eligible_triples": 140,
+              "eligible_comparisons": 392,
+              "sum_triple_win_rates": 70.33333333333333
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "training_seed": 1238,
+      "epoch": 50,
+      "stopped": 150,
+      "test_triples": 335,
+      "scores_sha256": "7ebdc4973f8027f1ea801dc290ba973e33cb35d65fdf8c58a894dc412b54ccc3",
+      "split_sha256": "2a3e343b9265f51e911c7ada5e06b4f27010cbdf99c5bd5f4ff4b700cd8855bc",
+      "release": {
+        "auc": 0.9354413009578971,
+        "aupr": 0.9281712079082867,
+        "f1_validation": 0.8636244270547768
+      },
+      "tdrc_same_fit": {
+        "auc": 0.8655370906660727,
+        "aupr": 0.90145458740656,
+        "f1_validation": 0.82418462878369
+      },
+      "release_native_draws": {
+        "auc": 0.9391615059033193,
+        "aupr": 0.9383375809837519,
+        "f1_validation": 0.8626193045091523
+      },
+      "release_epoch130": {
+        "auc": 0.9094613499665849,
+        "aupr": 0.9011077276153363,
+        "f1_validation": 0.8444936627270815
+      },
+      "auc_existence_only": 0.9429659166852306,
+      "auc_type_only": 0.41011361104923144,
+      "oracle_max_f1_by_draw": [
+        0.8796433878157504,
+        0.8868501529051988,
+        0.8831562974203339,
+        0.8744460856720827,
+        0.8770370370370371,
+        0.877906976744186,
+        0.8825301204819277,
+        0.8831562974203339,
+        0.8856304985337243,
+        0.8707692307692307
+      ],
+      "r4": {
+        "aupr": 0.9237242924747608,
+        "auc": 0.9270465582535085,
+        "f1_validation": 0.851190756024425
+      },
+      "type_ranking": {
+        "release": {
+          "confusion": [
+            [
+              1,
+              58,
+              34,
+              0
+            ],
+            [
+              0,
+              26,
+              15,
+              0
+            ],
+            [
+              0,
+              30,
+              32,
+              0
+            ],
+            [
+              0,
+              94,
+              45,
+              0
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 335,
+              "eligible_comparisons": 917,
+              "sum_triple_win_rates": 128.66666666666669
+            },
+            "circulation": {
+              "eligible_triples": 93,
+              "eligible_comparisons": 262,
+              "sum_triple_win_rates": 19.833333333333332
+            },
+            "epigenetics": {
+              "eligible_triples": 41,
+              "eligible_comparisons": 106,
+              "sum_triple_win_rates": 35.166666666666664
+            },
+            "target": {
+              "eligible_triples": 62,
+              "eligible_comparisons": 171,
+              "sum_triple_win_rates": 48.99999999999999
+            },
+            "genetics": {
+              "eligible_triples": 139,
+              "eligible_comparisons": 378,
+              "sum_triple_win_rates": 24.666666666666664
+            }
+          }
+        },
+        "r4": {
+          "confusion": [
+            [
+              53,
+              18,
+              21,
+              1
+            ],
+            [
+              14,
+              8,
+              17,
+              2
+            ],
+            [
+              20,
+              10,
+              28,
+              4
+            ],
+            [
+              41,
+              37,
+              56,
+              5
+            ]
+          ],
+          "within_pair": {
+            "all": {
+              "eligible_triples": 335,
+              "eligible_comparisons": 917,
+              "sum_triple_win_rates": 191.5
+            },
+            "circulation": {
+              "eligible_triples": 93,
+              "eligible_comparisons": 262,
+              "sum_triple_win_rates": 59.666666666666664
+            },
+            "epigenetics": {
+              "eligible_triples": 41,
+              "eligible_comparisons": 106,
+              "sum_triple_win_rates": 20.833333333333332
+            },
+            "target": {
+              "eligible_triples": 62,
+              "eligible_comparisons": 171,
+              "sum_triple_win_rates": 38.333333333333336
+            },
+            "genetics": {
+              "eligible_triples": 139,
+              "eligible_comparisons": 378,
+              "sum_triple_win_rates": 72.66666666666666
+            }
+          }
+        }
+      }
+    }
+  ],
+  "fold_means": {
+    "release": {
+      "auc": 0.9217507814500829,
+      "aupr": 0.9102693635604204,
+      "f1_validation": 0.855704907771047
+    },
+    "r4": {
+      "aupr": 0.920525669302379,
+      "auc": 0.9247499437368696,
+      "f1_validation": 0.8482347520882645
+    },
+    "tdrc_same_fit": {
+      "auc": 0.8618373997091784,
+      "aupr": 0.8975882248356962,
+      "f1_validation": 0.8190734280910945
+    },
+    "release_native_draws": {
+      "auc": 0.9271027802056071,
+      "aupr": 0.9218766724644907,
+      "f1_validation": 0.8576438053481084
+    },
+    "release_epoch130": {
+      "auc": 0.9111457422155393,
+      "aupr": 0.8970507619665227,
+      "f1_validation": 0.8488136256312042
+    }
+  },
+  "published": {
+    "aupr": 0.9738,
+    "auc": 0.9669,
+    "f1": 0.9278
+  },
+  "published_minus_release": {
+    "aupr": 0.06353063643957957,
+    "auc": 0.04514921854991705,
+    "f1": 0.07209509222895294
+  },
+  "within_absolute_0.1": {
+    "aupr": true,
+    "auc": true,
+    "f1": true
+  },
+  "mean_auc_existence_only": 0.932295706012783,
+  "mean_auc_type_only": 0.4195574444320685,
+  "oracle_max_f1_same_scores_and_draws": 0.8635594540678124,
+  "pooled_type_ranking": {
+    "release": {
+      "confusion": [
+        [
+          54,
+          330,
+          59,
+          0
+        ],
+        [
+          11,
+          168,
+          20,
+          0
+        ],
+        [
+          18,
+          262,
+          76,
+          0
+        ],
+        [
+          34,
+          569,
+          78,
+          0
+        ]
+      ],
+      "support": [
+        443,
+        199,
+        356,
+        681
+      ],
+      "top1_hits": [
+        54,
+        168,
+        76,
+        0
+      ],
+      "top1_fraction": [
+        0.12189616252821671,
+        0.8442211055276382,
+        0.21348314606741572,
+        0.0
+      ],
+      "within_pair": {
+        "all": {
+          "eligible_triples": 1679,
+          "comparisons": 4635,
+          "mean_within_pair": 0.3920984713122891
+        },
+        "circulation": {
+          "eligible_triples": 443,
+          "comparisons": 1240,
+          "mean_within_pair": 0.40820165537998493
+        },
+        "epigenetics": {
+          "eligible_triples": 199,
+          "comparisons": 535,
+          "mean_within_pair": 0.9329983249581241
+        },
+        "target": {
+          "eligible_triples": 356,
+          "comparisons": 969,
+          "mean_within_pair": 0.5997191011235955
+        },
+        "genetics": {
+          "eligible_triples": 681,
+          "comparisons": 1891,
+          "mean_within_pair": 0.11502692119432206
+        }
+      }
+    },
+    "r4": {
+      "confusion": [
+        [
+          256,
+          102,
+          51,
+          34
+        ],
+        [
+          63,
+          79,
+          33,
+          24
+        ],
+        [
+          122,
+          104,
+          91,
+          39
+        ],
+        [
+          231,
+          222,
+          142,
+          86
+        ]
+      ],
+      "support": [
+        443,
+        199,
+        356,
+        681
+      ],
+      "top1_hits": [
+        256,
+        79,
+        91,
+        86
+      ],
+      "top1_fraction": [
+        0.5778781038374717,
+        0.3969849246231156,
+        0.2556179775280899,
+        0.1262848751835536
+      ],
+      "within_pair": {
+        "all": {
+          "eligible_triples": 1679,
+          "comparisons": 4635,
+          "mean_within_pair": 0.5957911455231288
+        },
+        "circulation": {
+          "eligible_triples": 443,
+          "comparisons": 1240,
+          "mean_within_pair": 0.6602708803611738
+        },
+        "epigenetics": {
+          "eligible_triples": 199,
+          "comparisons": 535,
+          "mean_within_pair": 0.5879396984924623
+        },
+        "target": {
+          "eligible_triples": 356,
+          "comparisons": 969,
+          "mean_within_pair": 0.552434456928839
+        },
+        "genetics": {
+          "eligible_triples": 681,
+          "comparisons": 1891,
+          "mean_within_pair": 0.5788056779246206
+        }
+      }
+    }
+  }
+}

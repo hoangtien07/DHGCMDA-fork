@@ -76,8 +76,8 @@ def training_function(arm, criterion, targets):
     return scope["run_fold"]
 
 
-def inputs():
-    split = OUT/"r4-fold0-seed1234.npz"
+def inputs(fold_index=0):
+    split = OUT/f"r4-fold{fold_index}-seed1234.npz"
     meta = read_json(split.with_suffix(".json"))
     assert digest(DATA) == meta["input_sha256"] and digest(HISTORY) == meta["historical_sha256"]
     assert digest(split) == meta["scores_sha256"] and digest(Path(r4.__file__)) == meta["code_sha256"]
@@ -88,7 +88,7 @@ def inputs():
     args.epochs = meta["selected_epoch"]
     args.patience = args.epochs  # all arms must reach the same preselected epoch
     torch.set_num_threads(args.threads)
-    fold = r4.make_splits(data["Y"],args,np.random.default_rng(args.seed))[0]
+    fold = r4.make_splits(data["Y"],args,np.random.default_rng(args.seed))[fold_index]
     with np.load(split) as z:
         for key,ids in fold.items():
             np.testing.assert_array_equal(ids,z[key])
@@ -105,7 +105,15 @@ def draw_metrics(pos,negs,threshold):
     return mean(metrics)
 
 
-def score(fold,labels,args,lookup,exist,types):
+def native_draws(fold_index, test, shape):
+    native_file = OUT/"tdrc-triplet-v20-scores.npz"
+    assert digest(native_file) == read_json(OUT/"tdrc-triplet-v20.json")["scores_sha256"]
+    with np.load(native_file) as z:
+        np.testing.assert_array_equal(z[f"b7_{fold_index}_pos"],np.ravel_multi_index(test.T,shape))
+        return np.stack(np.unravel_index(z[f"b7_{fold_index}_native_neg"],shape),axis=-1)
+
+
+def score(fold,labels,args,lookup,exist,types,fold_index=0):
     joint = exist[:,None]*types
     def gather(ids):
         i,j,k = ids.T
@@ -117,11 +125,7 @@ def score(fold,labels,args,lookup,exist,types):
     test = fold["test"]
     p = gather(test)
     r4_draws = draw_metrics(p,[gather(n) for n in fold["test_negs"]],val["threshold"])
-    native_file = OUT/"tdrc-triplet-v20-scores.npz"
-    assert digest(native_file) == read_json(OUT/"tdrc-triplet-v20.json")["scores_sha256"]
-    with np.load(native_file) as z:
-        np.testing.assert_array_equal(z["b7_0_pos"],np.ravel_multi_index(test.T,labels.shape))
-        native = np.stack(np.unravel_index(z["b7_0_native_neg"],labels.shape),axis=-1)
+    native = native_draws(fold_index,test,labels.shape)
     _, fit_neg = sample_pairs(fold,labels.shape[:2],args)
     safe = np.ones(labels.shape[:2],bool)
     safe[tuple(fit_neg.T)] = False

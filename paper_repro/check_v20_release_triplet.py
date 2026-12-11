@@ -1,4 +1,4 @@
-"""Run the pinned four-type release on the archived v2 triplet fold and score both heads."""
+"""Run the pinned four-type release on the archived v2 triplet folds and score both heads."""
 
 import hashlib
 import os
@@ -14,12 +14,22 @@ import numpy as np
 import torch
 from audit_release import RELEASE, prepare_release
 from check_case_rank_bounds import binary_pairs
-from check_v20_release_loss import DIRECTORY, HISTORY, inputs, r4, sample_pairs, score, supervision
+from check_v20_release_loss import (
+    DIRECTORY,
+    HISTORY,
+    inputs,
+    native_draws,
+    r4,
+    sample_pairs,
+    score,
+    supervision,
+)
 from research_score import binary, digest, read_json, write_json
 from torch_geometric.nn import HGTConv
 from trace_release_fit_negatives import ANCHOR_IDS, ANCHOR_LOSS, C1, trace_fold
 
 OUT = DIRECTORY.parent / "release-triplet-fold0"
+CV = DIRECTORY.parent / "release-triplet-cv"
 
 
 def array_hash(a):
@@ -30,12 +40,28 @@ class Finished(Exception):
     """The native optimizer has reached both predeclared endpoints."""
 
 
-def run(arm, native_prefix=False):
+def archive_path(arm, fold_index):
+    return OUT / (arm + ".npz") if fold_index == 0 else CV / f"{arm}-fold{fold_index}.npz"
+
+
+def evaluation_pairs(fold_index, fold, shape):
+    native = native_draws(fold_index, fold["test"], shape)
+    triples = [fold[k] for k in ("val", "val_neg", "test", "test_negs")] + [native]
+    pairs = np.unique(np.vstack([ids.reshape(-1, 3)[:, :2] for ids in triples]), axis=0)
+    if fold_index == 0:
+        reference_file = DIRECTORY / "multi.npz"
+        assert digest(reference_file) == read_json(reference_file.with_suffix(".json"))["scores_sha256"]
+        with np.load(reference_file) as archive:
+            np.testing.assert_array_equal(pairs, archive["pairs"])
+    return pairs
+
+
+def run(arm, native_prefix=False, fold_index=0):
     revision = prepare_release()["commit"]
     sys.path.insert(0, str(RELEASE))
     import main_experiments_hetero1 as author
 
-    data, args, fold, meta = inputs()
+    data, args, fold, meta = inputs(fold_index)
     hist = read_json(HISTORY)["args"]
     assert not args.diag_leak and arm in ("bundled", "r4_views")
     cfg = SimpleNamespace(**read_json(C1 / "config.json")["args"])
@@ -50,18 +76,15 @@ def run(arm, native_prefix=False):
     for name in ("val", "test"):
         i, j, k = fold[name].T
         assert not (target[i, j].numpy() == k + 1).any()
-    reference_file = DIRECTORY / "multi.npz"
-    assert digest(reference_file) == read_json(reference_file.with_suffix(".json"))["scores_sha256"]
-    with np.load(reference_file) as archive:
-        pairs = archive["pairs"]
+    pairs = evaluation_pairs(fold_index, fold, data["Y"].shape)
     lookup = np.full(target.shape, -1)
     lookup[tuple(pairs.T)] = np.arange(len(pairs))
     val = np.vstack([fold["val"], fold["val_neg"]])
     val_rows = lookup[tuple(val[:, :2].T)]
     assert min(val_rows) >= 0
     truth = np.repeat([True, False], len(fold["val"]))
-    fixed = meta["selected_epoch"]
-    assert fixed == 130 and hist["patience"] == 10
+    fixed = 130  # Fixed-epoch sensitivity from the pilot; only validation selects the primary result.
+    assert hist["patience"] == 10
     views, history, captures = {}, {}, {}
     graph_epochs, knn_hashes = [], []
     steps = best = stop = 0
@@ -100,6 +123,7 @@ def run(arm, native_prefix=False):
                 batch[index] = torch.from_numpy(matched)
             assoc = target if index in (9, 1) else target.T
             expected_knn.append(array_hash(torch.cat([assoc, batch[index].float()], dim=1)))
+        cfg.seed = args.seed + fold_index  # R4 model initialization; negative sampling keeps args.seed.
         author.seed_torch(cfg.seed)
         author.hypergraph_builder.cache.clear()
         author.hypergraph_builder.access_count.clear()
@@ -176,7 +200,11 @@ def run(arm, native_prefix=False):
             np.testing.assert_allclose(heads[:, 1:].sum(1), 1, atol=2e-6, rtol=0)
             vs = heads[val_rows, 0] * heads[val_rows, 1 + val[:, 2]]
             history[steps] = binary(truth, vs)["aupr"]
-            print(f"{arm} epoch {steps}, validation AUPR {history[steps]:.6f}", file=sys.stderr, flush=True)
+            print(
+                f"{arm} fold {fold_index} epoch {steps}, validation AUPR {history[steps]:.6f}",
+                file=sys.stderr,
+                flush=True,
+            )
             if not stop and (not best or history[steps] > history[best]):
                 best = steps
                 captures["selected"] = heads
@@ -201,14 +229,14 @@ def run(arm, native_prefix=False):
             else:
                 raise AssertionError("Missing checkpoint")
     assert knn_hashes == expected_knn and set(captures) == {"fixed", "selected"}
-    OUT.mkdir(exist_ok=True)
-    path = OUT / (arm + ".npz")
+    path = archive_path(arm, fold_index)
+    path.parent.mkdir(exist_ok=True)
     np.savez_compressed(path, pairs=pairs, **captures)
     metrics = {}
     with np.load(path) as saved:
         for key, epoch in (("fixed", fixed), ("selected", best)):
             heads = saved[key]
-            metrics[key] = score(fold, data["Y"], args, lookup, heads[:, 0], heads[:, 1:])
+            metrics[key] = score(fold, data["Y"], args, lookup, heads[:, 0], heads[:, 1:], fold_index)
             assert abs(metrics[key]["validation"]["aupr"] - history[epoch]) < 1e-12
     write_json(
         path.with_suffix(".json"),
@@ -246,18 +274,23 @@ def components(heads, lookup, triples):
     return np.stack([existence, types, existence * types])
 
 
-def verify():
-    data, _, fold, _ = inputs()
-    with np.load(DIRECTORY.parent / "tdrc-triplet-v20-scores.npz") as z:
-        native = np.stack(np.unravel_index(z["b7_0_native_neg"], data["Y"].shape), axis=-1)
-    for arm in ("bundled", "r4_views"):
-        path = OUT / (arm + ".npz")
+def verify(fold_index=0):
+    data, args, fold, meta = inputs(fold_index)
+    native = native_draws(fold_index, fold["test"], data["Y"].shape)
+    expected_pairs = evaluation_pairs(fold_index, fold, data["Y"].shape)
+    for arm in ("bundled", "r4_views") if fold_index == 0 else ("bundled",):
+        path = archive_path(arm, fold_index)
         row = read_json(path.with_suffix(".json"))
         assert row["scores_sha256"] == digest(path)
         trajectory = {int(k): v for k, v in row["validation_aupr"].items() if int(k) <= row["stop_epoch"]}
         assert max(trajectory, key=trajectory.get) == row["selected_epoch"]
-        with np.load(path) as z, np.load(DIRECTORY / "multi.npz") as baseline:
-            np.testing.assert_array_equal(z["pairs"], baseline["pairs"])
+        assert row["split_sha256"] == meta["scores_sha256"] and row["seed"] == args.seed + fold_index
+        np.testing.assert_array_equal(list(trajectory), np.arange(10, row["stop_epoch"] + 1, 10))
+        for epoch in trajectory:
+            best = max((e for e in trajectory if e <= epoch), key=trajectory.get)
+            assert (epoch - best >= 100 or epoch == 650) == (epoch == row["stop_epoch"])
+        with np.load(path) as z:
+            np.testing.assert_array_equal(z["pairs"], expected_pairs)
             lookup = np.full(data["Y"].shape[:2], -1)
             lookup[tuple(z["pairs"].T)] = np.arange(len(z["pairs"]))
             for key in ("fixed", "selected"):
@@ -265,6 +298,11 @@ def verify():
 
                 pos = components(heads, lookup, fold["test"])[2]
                 threshold = row["metrics"][key]["validation"]["threshold"]
+                val = np.vstack([fold["val"], fold["val_neg"]])
+                val_scores = components(heads, lookup, val)[2]
+                truth = np.repeat([True, False], len(fold["val"]))
+                val_metrics = binary(truth, val_scores, drop_intermediate=False)
+                assert val_metrics == row["metrics"][key]["validation"]
                 for pool, draws in (("r4_draws", fold["test_negs"]), ("native_draws", native)):
                     results = []
                     for ids in draws:
@@ -285,7 +323,7 @@ def verify():
                         atol=1e-12,
                         rtol=0,
                     )
-        print(f"{arm}: verified selection and both checkpoints on 20 test draws")
+        print(f"{arm} fold {fold_index}: verified selection and both checkpoints on 20 test draws")
 
 
 def head_comparison():
@@ -338,12 +376,21 @@ def head_comparison():
 
 
 if __name__ == "__main__":
-    (arm,) = sys.argv[1:]
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("arm", choices=["bundled", "r4_views", "verify", "native-prefix"])
+    parser.add_argument("--fold", type=int, choices=range(5), default=0)
+    options = parser.parse_args()
+    arm = options.arm
+    if options.fold and arm not in ("bundled", "verify"):
+        parser.error("The GIP control and native-prefix check belong to fold zero.")
     sys.argv = sys.argv[:1]
     if arm == "verify":
-        verify()
-        head_comparison()
+        verify(options.fold)
+        if options.fold == 0:
+            head_comparison()
     elif arm == "native-prefix":
         run("bundled", native_prefix=True)
     else:
-        run(arm)
+        run(arm, fold_index=options.fold)
