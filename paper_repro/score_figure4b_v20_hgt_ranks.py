@@ -10,6 +10,14 @@ from figure4b_v20_population import DATA, HISTORY, OUT, negative_pools
 from research_score import digest, mean, read_json, write_json
 
 
+def auc_contributions(crossed):
+    mass_effect = ((crossed["direct_full"] - crossed["full_full"]) +
+                   (crossed["direct_direct"] - crossed["full_direct"])) / 2
+    type_effect = ((crossed["full_direct"] - crossed["full_full"]) +
+                   (crossed["direct_direct"] - crossed["direct_full"])) / 2
+    return dict(pair_mass=mass_effect, conditional_type=type_effect)
+
+
 def score_fold(row, labels, args):
     sources = row["sources"]
     with np.load(OUT / sources["full"]["archive"]) as full:
@@ -64,15 +72,12 @@ def score_fold(row, labels, args):
             if mass_arm == type_arm:
                 np.testing.assert_allclose(auc, row["pools"]["untyped_pair_excluding_fit"][mass_arm], atol=1e-12, rtol=0)
             crossed[mass_arm + "_" + type_arm] = auc
-    mass_effect = ((crossed["direct_full"] - crossed["full_full"]) +
-                   (crossed["direct_direct"] - crossed["full_direct"])) / 2
-    type_effect = ((crossed["full_direct"] - crossed["full_full"]) +
-                   (crossed["direct_direct"] - crossed["direct_full"])) / 2
-    np.testing.assert_allclose(mass_effect + type_effect, row["pools"]["untyped_pair_excluding_fit"]["delta"],
+    effects = auc_contributions(crossed)
+    np.testing.assert_allclose(sum(effects.values()), row["pools"]["untyped_pair_excluding_fit"]["delta"],
                                atol=1e-12, rtol=0)
     return dict(fold=row["fold"], epoch=row["common_epoch"], positive_pairs=len(positive_pairs),
                 negative_pairs=int(negative_pairs.sum()), crossed_auc=crossed,
-                auc_contributions=dict(pair_mass=mass_effect, conditional_type=type_effect), **result)
+                auc_contributions=effects, **result)
 
 
 def main():

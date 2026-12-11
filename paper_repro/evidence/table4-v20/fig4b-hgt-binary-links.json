@@ -1,0 +1,619 @@
+{
+  "release": "06f9ba3eed92e334d9a2b8003fc06d83596e5614",
+  "binary_only_pairs": 3932,
+  "split_seed": 1234,
+  "positive_triplets": 1679,
+  "fit_exclusion": "All pair candidates sampled as fit negatives are removed from both strata",
+  "ranks_sha256": "ce6ba88ad3bf18ee4da8552d36c000ceede7cc3d8bebfea149cc8465f3cc105b",
+  "population_sha256": "945ca425a93e4a7bf22c29f0086d3d17d50d228b62ec7b7900c8d86c87875112",
+  "seeds": {
+    "1234": {
+      "folds": [
+        {
+          "fold": 0,
+          "epoch": 130,
+          "eligible_pairs": {
+            "unrecorded": 173310,
+            "linked_untyped": 3697
+          },
+          "fit_negative_pairs": 11080,
+          "linked_untyped_in_fit": 235,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9324105954822589,
+                "direct": 0.9335500845393522
+              },
+              "crossed_auc": {
+                "full_full": 0.9335305396536896,
+                "full_direct": 0.9336090615563636,
+                "direct_full": 0.9327765319026463,
+                "direct_direct": 0.9325267579804697
+              },
+              "contributions": {
+                "pair_mass": -0.0009181556634685895,
+                "conditional_type": -8.562600975131618e-05
+              },
+              "triplet_delta": -0.0010037816732199056
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7214285128810419,
+                "direct": 0.7226116999040992
+              },
+              "crossed_auc": {
+                "full_full": 0.736539520460605,
+                "full_direct": 0.7360044783737135,
+                "direct_full": 0.7382287722026869,
+                "direct_direct": 0.7384415009917953
+              },
+              "contributions": {
+                "pair_mass": 0.002063137180081831,
+                "conditional_type": -0.00016115664889154724
+              },
+              "triplet_delta": 0.0019019805311902838
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8135532481872507,
+            "direct": 0.813554170576873,
+            "delta": 9.223896222376737e-07
+          }
+        },
+        {
+          "fold": 1,
+          "epoch": 160,
+          "eligible_pairs": {
+            "unrecorded": 173288,
+            "linked_untyped": 3739
+          },
+          "fit_negative_pairs": 11060,
+          "linked_untyped_in_fit": 193,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9471513186367637,
+                "direct": 0.940387985158842
+              },
+              "crossed_auc": {
+                "full_full": 0.9461938860795461,
+                "full_direct": 0.9465849030948482,
+                "direct_full": 0.940926499269177,
+                "direct_direct": 0.9416530071017196
+              },
+              "contributions": {
+                "pair_mass": -0.0050996414017488445,
+                "conditional_type": 0.0005587624239223321
+              },
+              "triplet_delta": -0.004540878977826512
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7261522015434599,
+                "direct": 0.7156904967562453
+              },
+              "crossed_auc": {
+                "full_full": 0.7424312706160292,
+                "full_direct": 0.7415576763267488,
+                "direct_full": 0.7323777724181408,
+                "direct_direct": 0.7322168838115615
+              },
+              "contributions": {
+                "pair_mass": -0.009697145356537873,
+                "conditional_type": -0.0005172414479298615
+              },
+              "triplet_delta": -0.010214386804467734
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8202275942830266,
+            "direct": 0.8166277444475912,
+            "delta": -0.003599849835435376
+          }
+        },
+        {
+          "fold": 2,
+          "epoch": 70,
+          "eligible_pairs": {
+            "unrecorded": 173207,
+            "linked_untyped": 3730
+          },
+          "fit_negative_pairs": 11150,
+          "linked_untyped_in_fit": 202,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9195607970375164,
+                "direct": 0.8989652903159534
+              },
+              "crossed_auc": {
+                "full_full": 0.9170753372066236,
+                "full_direct": 0.9184836589002919,
+                "direct_full": 0.8992050516145421,
+                "direct_direct": 0.8989120345646152
+              },
+              "contributions": {
+                "pair_mass": -0.0187209549638791,
+                "conditional_type": 0.0005576523218707163
+              },
+              "triplet_delta": -0.018163302642008383
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.6885726935091128,
+                "direct": 0.6718867599675332
+              },
+              "crossed_auc": {
+                "full_full": 0.6957869550300012,
+                "full_direct": 0.6948401394740202,
+                "direct_full": 0.681577041842206,
+                "direct_direct": 0.6784148394612537
+              },
+              "contributions": {
+                "pair_mass": -0.015317606600280864,
+                "conditional_type": -0.0020545089684666507
+              },
+              "triplet_delta": -0.017372115568747515
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8306350011765895,
+            "direct": 0.8211950233391647,
+            "delta": -0.009439977837424784
+          }
+        },
+        {
+          "fold": 3,
+          "epoch": 140,
+          "eligible_pairs": {
+            "unrecorded": 173309,
+            "linked_untyped": 3698
+          },
+          "fit_negative_pairs": 11080,
+          "linked_untyped_in_fit": 234,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.935535537840547,
+                "direct": 0.9211334540699619
+              },
+              "crossed_auc": {
+                "full_full": 0.9339023259000094,
+                "full_direct": 0.9340045831296646,
+                "direct_full": 0.9150051932943057,
+                "direct_direct": 0.9173979334736281
+              },
+              "contributions": {
+                "pair_mass": -0.017751891130870112,
+                "conditional_type": 0.0012474987044887587
+              },
+              "triplet_delta": -0.016504392426381354
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7250532537899775,
+                "direct": 0.703733074087469
+              },
+              "crossed_auc": {
+                "full_full": 0.7337270266746503,
+                "full_direct": 0.737127453063432,
+                "direct_full": 0.7116326553606841,
+                "direct_direct": 0.7177826173736126
+              },
+              "contributions": {
+                "pair_mass": -0.02071960350189278,
+                "conditional_type": 0.004775194200855093
+              },
+              "triplet_delta": -0.015944409301037687
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.7961185076005746,
+            "direct": 0.8067227597224477,
+            "delta": 0.010604252121873103
+          }
+        },
+        {
+          "fold": 4,
+          "epoch": 70,
+          "eligible_pairs": {
+            "unrecorded": 173254,
+            "linked_untyped": 3703
+          },
+          "fit_negative_pairs": 11130,
+          "linked_untyped_in_fit": 229,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9333983806941284,
+                "direct": 0.9199974829004756
+              },
+              "crossed_auc": {
+                "full_full": 0.935952653588235,
+                "full_direct": 0.9361149702731341,
+                "direct_full": 0.9232454045987873,
+                "direct_direct": 0.923562652986927
+              },
+              "contributions": {
+                "pair_mass": -0.012629783137827366,
+                "conditional_type": 0.00023978253651935066
+              },
+              "triplet_delta": -0.012390000601308016
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.708642218240978,
+                "direct": 0.702558653827154
+              },
+              "crossed_auc": {
+                "full_full": 0.7232883986763454,
+                "full_direct": 0.7197181792898859,
+                "direct_full": 0.71823370320958,
+                "direct_direct": 0.7145195908118065
+              },
+              "contributions": {
+                "pair_mass": -0.005126641972422408,
+                "conditional_type": -0.0036421658921165223
+              },
+              "triplet_delta": -0.00876880786453893
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.828026408559709,
+            "direct": 0.8246488437499121,
+            "delta": -0.0033775648097968958
+          }
+        }
+      ],
+      "mean": {
+        "unrecorded": {
+          "pair_auc": {
+            "full": 0.9336113259382428,
+            "direct": 0.922806859396917
+          },
+          "crossed_auc": {
+            "full_full": 0.9333309484856208,
+            "full_direct": 0.9337594353908605,
+            "direct_full": 0.9222317361358916,
+            "direct_direct": 0.9228104772214719
+          },
+          "contributions": {
+            "pair_mass": -0.011024085259558803,
+            "conditional_type": 0.0005036139954099683
+          },
+          "triplet_delta": -0.010520471264148835
+        },
+        "linked_untyped": {
+          "pair_auc": {
+            "full": 0.713969775992914,
+            "direct": 0.7032961369085001
+          },
+          "crossed_auc": {
+            "full_full": 0.7263546342915262,
+            "full_direct": 0.7258495853055602,
+            "direct_full": 0.7164099890066595,
+            "direct_direct": 0.716275086490006
+          },
+          "contributions": {
+            "pair_mass": -0.009759572050210419,
+            "conditional_type": -0.00031997575130989777
+          },
+          "triplet_delta": -0.010079547801520317
+        }
+      },
+      "foldwise_mixture_triplet_delta_range": [
+        -0.01165517282947708,
+        -0.008944846236192072
+      ],
+      "linked_untyped_as_positive_auc": {
+        "full": 0.8177121519614301,
+        "direct": 0.8165497083671978,
+        "delta": -0.001162443594232343
+      }
+    },
+    "42": {
+      "folds": [
+        {
+          "fold": 0,
+          "epoch": 130,
+          "eligible_pairs": {
+            "unrecorded": 173310,
+            "linked_untyped": 3697
+          },
+          "fit_negative_pairs": 11080,
+          "linked_untyped_in_fit": 235,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9332567583398463,
+                "direct": 0.9277532465034629
+              },
+              "crossed_auc": {
+                "full_full": 0.9323711867291203,
+                "full_direct": 0.9321230549407753,
+                "direct_full": 0.9267581886881749,
+                "direct_direct": 0.9263516435763333
+              },
+              "contributions": {
+                "pair_mass": -0.005692204702693715,
+                "conditional_type": -0.0003273384500933618
+              },
+              "triplet_delta": -0.006019543152787077
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7222838337390677,
+                "direct": 0.7130564503569643
+              },
+              "crossed_auc": {
+                "full_full": 0.7348154512345918,
+                "full_direct": 0.7339847624199801,
+                "direct_full": 0.7291780376946558,
+                "direct_direct": 0.7289559504488838
+              },
+              "contributions": {
+                "pair_mass": -0.005333112755516123,
+                "conditional_type": -0.0005263880301918378
+              },
+              "triplet_delta": -0.005859500785707961
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8180295503981126,
+            "direct": 0.8130065723616141,
+            "delta": -0.005022978036498538
+          }
+        },
+        {
+          "fold": 1,
+          "epoch": 90,
+          "eligible_pairs": {
+            "unrecorded": 173288,
+            "linked_untyped": 3739
+          },
+          "fit_negative_pairs": 11060,
+          "linked_untyped_in_fit": 193,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9365166292852887,
+                "direct": 0.9267155242042618
+              },
+              "crossed_auc": {
+                "full_full": 0.9371485473329841,
+                "full_direct": 0.9384931941678154,
+                "direct_full": 0.9289771622619435,
+                "direct_direct": 0.9301353291781257
+              },
+              "contributions": {
+                "pair_mass": -0.00826462503036518,
+                "conditional_type": 0.0012514068755067331
+              },
+              "triplet_delta": -0.007013218154858447
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7143924292728964,
+                "direct": 0.7033772378836936
+              },
+              "crossed_auc": {
+                "full_full": 0.7297983808059196,
+                "full_direct": 0.7237595359085062,
+                "direct_full": 0.7195072808810606,
+                "direct_direct": 0.7137818553471134
+              },
+              "contributions": {
+                "pair_mass": -0.010134390243125901,
+                "conditional_type": -0.005882135215680373
+              },
+              "triplet_delta": -0.016016525458806274
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.822161262930671,
+            "direct": 0.8316467852968248,
+            "delta": 0.009485522366153742
+          }
+        },
+        {
+          "fold": 2,
+          "epoch": 70,
+          "eligible_pairs": {
+            "unrecorded": 173207,
+            "linked_untyped": 3730
+          },
+          "fit_negative_pairs": 11150,
+          "linked_untyped_in_fit": 202,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9129061232331843,
+                "direct": 0.9040000466818716
+              },
+              "crossed_auc": {
+                "full_full": 0.9133992697837187,
+                "full_direct": 0.915160802210375,
+                "direct_full": 0.9047422239512757,
+                "direct_direct": 0.9066084600946789
+              },
+              "contributions": {
+                "pair_mass": -0.008604693974069544,
+                "conditional_type": 0.0018138842850297654
+              },
+              "triplet_delta": -0.0067908096890397784
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.6892417049954498,
+                "direct": 0.6803334399160457
+              },
+              "crossed_auc": {
+                "full_full": 0.6952141580492786,
+                "full_direct": 0.6956339564981489,
+                "direct_full": 0.688660754181029,
+                "direct_direct": 0.687754631846036
+              },
+              "contributions": {
+                "pair_mass": -0.007216364260181185,
+                "conditional_type": -0.00024316194306134298
+              },
+              "triplet_delta": -0.007459526203242528
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8294539181379946,
+            "direct": 0.8220450863462646,
+            "delta": -0.0074088317917300195
+          }
+        },
+        {
+          "fold": 3,
+          "epoch": 150,
+          "eligible_pairs": {
+            "unrecorded": 173309,
+            "linked_untyped": 3698
+          },
+          "fit_negative_pairs": 11080,
+          "linked_untyped_in_fit": 234,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9382988563956141,
+                "direct": 0.9270293826406801
+              },
+              "crossed_auc": {
+                "full_full": 0.9332384663925348,
+                "full_direct": 0.9390920332497228,
+                "direct_full": 0.9168612295228811,
+                "direct_direct": 0.925806587305251
+              },
+              "contributions": {
+                "pair_mass": -0.01483134140706277,
+                "conditional_type": 0.007399462319778949
+              },
+              "triplet_delta": -0.007431879087283821
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7272899959188683,
+                "direct": 0.7055870027572524
+              },
+              "crossed_auc": {
+                "full_full": 0.7326607529166345,
+                "full_direct": 0.7426794406242757,
+                "direct_full": 0.7086067678152926,
+                "direct_direct": 0.7231029200146798
+              },
+              "contributions": {
+                "pair_mass": -0.02181525285546887,
+                "conditional_type": 0.012257419953514204
+              },
+              "triplet_delta": -0.009557832901954666
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8018047860637858,
+            "direct": 0.8061549115649814,
+            "delta": 0.004350125501195623
+          }
+        },
+        {
+          "fold": 4,
+          "epoch": 80,
+          "eligible_pairs": {
+            "unrecorded": 173254,
+            "linked_untyped": 3703
+          },
+          "fit_negative_pairs": 11130,
+          "linked_untyped_in_fit": 229,
+          "groups": {
+            "unrecorded": {
+              "pair_auc": {
+                "full": 0.9378960683553007,
+                "direct": 0.9167437921399485
+              },
+              "crossed_auc": {
+                "full_full": 0.9398517839134982,
+                "full_direct": 0.9398248951715961,
+                "direct_full": 0.918770467533734,
+                "direct_direct": 0.9196571951387391
+              },
+              "contributions": {
+                "pair_mass": -0.020624508206310566,
+                "conditional_type": 0.00042991943155146206
+              },
+              "triplet_delta": -0.020194588774759104
+            },
+            "linked_untyped": {
+              "pair_auc": {
+                "full": 0.7181664668726083,
+                "direct": 0.7058918938500754
+              },
+              "crossed_auc": {
+                "full_full": 0.7287741685845682,
+                "full_direct": 0.7285880548647526,
+                "direct_full": 0.7196095541735019,
+                "direct_direct": 0.7207202913329652
+              },
+              "contributions": {
+                "pair_mass": -0.008516188971426863,
+                "conditional_type": 0.0004623117198238602
+              },
+              "triplet_delta": -0.008053877251603003
+            }
+          },
+          "linked_untyped_as_positive_auc": {
+            "full": 0.8298023169359293,
+            "direct": 0.8231800276713828,
+            "delta": -0.006622289264546555
+          }
+        }
+      ],
+      "mean": {
+        "unrecorded": {
+          "pair_auc": {
+            "full": 0.9317748871218468,
+            "direct": 0.920448398434045
+          },
+          "crossed_auc": {
+            "full_full": 0.9312018508303712,
+            "full_direct": 0.9329387959480568,
+            "direct_full": 0.9192218543916019,
+            "direct_direct": 0.9217118430586255
+          },
+          "contributions": {
+            "pair_mass": -0.011603474664100355,
+            "conditional_type": 0.0021134668923547097
+          },
+          "triplet_delta": -0.009490007771745645
+        },
+        "linked_untyped": {
+          "pair_auc": {
+            "full": 0.7142748861597781,
+            "direct": 0.7016492049528064
+          },
+          "crossed_auc": {
+            "full_full": 0.7242525823181986,
+            "full_direct": 0.7249291500631327,
+            "direct_full": 0.713112478949108,
+            "direct_direct": 0.7148631297979356
+          },
+          "contributions": {
+            "pair_mass": -0.010603061817143789,
+            "conditional_type": 0.001213609296880902
+          },
+          "triplet_delta": -0.009389452520262886
+        }
+      },
+      "foldwise_mixture_triplet_delta_range": [
+        -0.011849603298309929,
+        -0.007029856993698602
+      ],
+      "linked_untyped_as_positive_auc": {
+        "full": 0.8202503668932988,
+        "direct": 0.8192066766482136,
+        "delta": -0.0010436902450851493
+      }
+    }
+  }
+}

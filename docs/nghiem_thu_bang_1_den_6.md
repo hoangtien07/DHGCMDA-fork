@@ -2567,3 +2567,28 @@ Hiệu của phần tổng điểm cặp âm ở cả mười tổ hợp seed–
 **Hướng tiếp theo.** Kiểm tra hiện tượng này khi chỉ dùng cặp âm chưa có liên kết trong ma trận nhị phân của release. Release có 5.430 cặp liên kết, gồm cả 3.932 cặp chưa có nhãn loại. Tách riêng nhóm đó, giữ nguyên trạng thái fit, tập dương và cách ghép điểm để đo tác động của các liên kết có thật nhưng thiếu nhãn loại đối với phép so hai nhánh.
 
 Chạy `paper_repro/score_figure4b_v20_hgt_ranks.py` bằng Python của workspace. [Kết quả, số lần thắng và hòa theo fold](../paper_repro/evidence/table4-v20/fig4b-hgt-common-ranks.json) · [Mã chấm](../paper_repro/score_figure4b_v20_hgt_ranks.py)
+
+### Hình 4b v2.0 · Tách các liên kết nhị phân chưa có nhãn loại
+
+Ba tệp liên kết ở release `06f9ba3` cho cùng 5.430 cặp có liên kết. Đối chiếu trực tiếp 1.679 bộ ba R4 với ID của release xác nhận 1.498 cặp có nhãn loại. Còn 3.932 cặp chỉ biết có liên kết. Kiểm trên 20 tensor cũ, giữ nguyên mô hình, mốc epoch chung, ID dương và phân hoạch. Sau khi loại các cặp từng dùng làm âm khi fit, mỗi fold còn 3.697–3.739 cặp chỉ biết có liên kết và 173.207–173.310 cặp chưa ghi nhận liên kết trong release.
+
+| Đối chứng cho cùng bộ ba dương test | Seed | AUC đầy đủ | AUC bỏ HGT | Hiệu bỏ HGT trừ đầy đủ |
+|---|---:|---:|---:|---:|
+| Cả hai nhóm cặp chưa có loại (lượt trước) | 1234 | 0,928988 | 0,918476 | −0,010511 |
+| Chỉ cặp chưa ghi nhận liên kết | 1234 | 0,933331 | 0,922810 | −0,010520 |
+| Chỉ cặp đã có liên kết, chưa có loại | 1234 | 0,726355 | 0,716275 | −0,010080 |
+| Cả hai nhóm cặp chưa có loại (lượt trước) | 42 | 0,926859 | 0,917371 | −0,009488 |
+| Chỉ cặp chưa ghi nhận liên kết | 42 | 0,931202 | 0,921712 | −0,009490 |
+| Chỉ cặp đã có liên kết, chưa có loại | 42 | 0,724253 | 0,714863 | −0,009389 |
+
+Mỗi cặp đối chứng đóng góp bốn bộ ba ứng viên. Khi cặp có liên kết nhưng chưa biết loại, cả bốn loại đều mang trạng thái chưa ghi nhận. AUC thấp hơn trên nhóm này thể hiện độ khó của phép xếp hạng. Lọc nhóm này ra làm AUC tuyệt đối của mỗi nhánh tăng khoảng 0,00434, nhưng hiệu chỉ dịch −0,0000090 và −0,0000017 theo thứ tự seed. Ngay cả khi cho từng fold chọn tỷ trọng tùy ý giữa hai nhóm, với cùng tỷ trọng cho hai nhánh và lấy đều trong mỗi nhóm, cận dưới của hiệu AUC quần thể là −0,011655 và −0,011850. Cả hai còn cách mức −0,0382 trong hình trên 0,026. Đã kiểm toàn bộ 32 tổ hợp đầu mút ở mỗi seed.
+
+**Nguồn chênh lệch.** Trên các cặp chưa ghi nhận liên kết, thay tổng điểm cặp giữa hai nhánh làm AUC bộ ba đổi −0,011024 và −0,011603. Thay phân bố loại đóng góp +0,000504 và +0,002113. Hai thành phần dùng trung bình cả hai thứ tự thay. Tái tổ hợp AUC của hai nhóm theo số ứng viên ở từng fold khôi phục cả bốn phép ghép điểm của lượt trước trong dung sai 10⁻¹². Phép đếm thắng/hòa và ROC-AUC độc lập khớp ở cùng dung sai.
+
+**Đọc theo nhãn nhị phân.** Khi dùng chính các cặp chỉ biết có liên kết làm dương, so với các cặp chưa ghi nhận liên kết và xếp hạng bằng tổng điểm cặp, AUC đầy đủ/bỏ HGT là 0,817712/0,816550 và 0,820250/0,819207. Phép này đo thứ hạng liên kết nhị phân, không cần suy ra loại nào trong bốn loại là đúng. Đây là đánh giá hồi cứu trên cùng dữ liệu nguồn.
+
+**Quyết định.** Có thể khép giả thuyết rằng việc đưa cặp chỉ biết liên kết vào tập âm **khi chấm** giải thích độ giảm AUC công bố, trong phạm vi checkpoint, tập dương và hai nhóm đã kiểm. Vẫn còn một sai khác cụ thể ở **khâu huấn luyện**. Theo thứ tự fold 0 đến 4, mẫu âm cho loss tồn tại chứa 235, 193, 202, 234 và 229 cặp đã được release ghi nhận có liên kết, tương ứng 1,75–2,12% số cặp âm khi fit. Hai seed dùng cùng các ID này.
+
+Phép kiểm tiếp theo ưu tiên fold 0, seed huấn luyện 1234, epoch chung 130. Thay 235 cặp có liên kết bằng 235 cặp chưa ghi nhận liên kết đủ điều kiện. Đối chứng thay cùng số lượng cặp âm chưa ghi nhận, giữ các cặp có liên kết trong mẫu fit. Dùng chung 235 ID thay thế cho hai can thiệp, khóa trước ID, số mẫu, đồ thị ban đầu, quy tắc cập nhật, seed và tập chấm, để đồ thị động cập nhật theo đúng huấn luyện. So hiệu bỏ HGT trừ đầy đủ trên cùng tập đánh giá đã khóa, dùng checkpoint gốc làm tham chiếu. Đây là kiểm tra độ nhạy của R4 với nhãn tồn tại khi fit. Giao thức lấy âm của tác giả vẫn chưa xác định.
+
+Chấm bằng `paper_repro/score_figure4b_v20_binary_links.py` trong Python của workspace. [Số liệu theo fold và cận khi thay tỷ trọng](../paper_repro/evidence/table4-v20/fig4b-hgt-binary-links.json) · [Mã đối chiếu](../paper_repro/score_figure4b_v20_binary_links.py)
