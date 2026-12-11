@@ -3184,3 +3184,30 @@ Lệnh chạy trong môi trường CPU của dự án là `python -B paper_repro
 **Hai chỉ số diện tích.** Trên mẫu R4, chuyển từ gộp bộ ba sang tính riêng trong từng mã rồi trung bình đều làm AUC tăng từ 0,92175 lên 0,93326 và AUPR từ 0,91027 lên 0,92021. Trên mẫu TDRC, AUC tăng từ 0,92710 lên 0,93749 và AUPR từ 0,92188 lên 0,93019. Mỗi loại giữ nguyên các mẫu của nó trong lượt 1:1 toàn fold. Tỷ lệ dương trong riêng từng loại có thể khác 1:1.
 
 **Quyết định.** Khép giả thuyết rằng chỉ cần đổi ngưỡng theo mã, chọn một lượt trong các lượt đã lưu hoặc chuyển sang trung bình đều F1 bốn mã là đủ để khớp chính xác Bảng 4. Kết luận có điều kiện trên các điểm, cách tính điểm, fold và mẫu đã kiểm. Mẫu âm khác, checkpoint khác hoặc quy tắc tính điểm khác vẫn có thể cho kết quả khác. Lệnh chấm lại là `python -B paper_repro/check_v20_triplet_type_thresholds.py`. [Kết quả 100 lượt và các cận](../paper_repro/evidence/table4-v20/release-triplet-cv/type-threshold-bounds.json) · [Mã chấm](../paper_repro/check_v20_triplet_type_thresholds.py)
+
+## Bảng 4 v2.0 · Rút mẫu âm từ toàn bộ quần thể ở checkpoint của mô hình phát hành
+
+**Kết quả chính.** Với điểm liên hợp, ngưỡng validation và 1.679 bộ ba dương ngoài fold đã khóa, rút đều mẫu âm 1:1 từ toàn bộ bộ ba chưa ghi nhận cho AUC/AUPR/F1 kỳ vọng là 0,92438/0,91659/0,85589. Chênh lệch F1 giữa số công bố và kỳ vọng là 0,07191. Chọn ngẫu nhiên một lượt âm mới theo đúng quy tắc này rất khó giải thích chênh lệch.
+
+| Quần thể dùng để rút âm, giữ nguyên dương trong mỗi fold | Số bộ ba ứng viên mỗi fold | AUC kỳ vọng | AUPR kỳ vọng | F1 kỳ vọng |
+|---|---:|---:|---:|---:|
+| Bảng 4 DHGCMDA | — | 0,96690 | 0,97380 | 0,92780 |
+| Toàn bộ bộ ba chưa ghi nhận | 756.661 | 0,92438 | 0,91659 | 0,85589 |
+| Loại các cặp đã lấy làm âm khi huấn luyện | 712.061–712.421 | 0,92412 | 0,91617 | 0,85569 |
+| Cặp chưa ghi nhận loại nào | 752.348 | 0,92704 | 0,92159 | 0,85760 |
+| Cặp chưa ghi nhận cả liên kết nhị phân | 736.620 | 0,93208 | 0,92941 | 0,86189 |
+| Cặp đã ghi nhận liên kết nhị phân nhưng chưa có loại | 15.728 | 0,69075 | 0,66563 | 0,69543 |
+| Cặp đã có loại khác, loại đang xét chưa ghi nhận | 4.313 | 0,45979 | 0,48023 | 0,63524 |
+| Cả miRNA và bệnh đều đã xuất hiện trong bộ ba dương huấn luyện | 171.823–183.704 | 0,78891 | 0,78318 | 0,71786 |
+
+Ba nhóm có 736.620, 15.728 và 4.313 bộ ba phân hoạch đúng 756.661 ứng viên. AUC toàn tập khớp trung bình AUC của ba nhóm theo số ứng viên trong từng fold. Cho phép thay tỷ trọng ba nhóm tùy ý riêng theo fold, với quy tắc rút đều bên trong mỗi nhóm, **AUC kỳ vọng trung bình cao nhất là 0,93208**, còn cách số công bố 0,03482. Hàng cuối bảng đo tác động khi chỉ giới hạn đầu mút của mẫu âm. Dương test vẫn chứa toàn bộ các bộ ba của fold. Hàng này cho thấy kết luận đạt dung sai 0,1 phụ thuộc vào quần thể dùng để chấm.
+
+**Tách khả năng toán học khỏi xác suất lấy mẫu.** Ở mỗi fold, rút đều không hoàn lại một bộ ba chưa ghi nhận cho mỗi dương đã khóa. Với ngưỡng validation cố định, chỉ số FP của lượt rút có phân phối siêu bội, còn TP cố định. Tính kỳ vọng của F1 trên các giá trị FP khả thi. Với AUPR, lấy kỳ vọng diện tích hình thang bằng phân phối FP tại từng mức điểm dương. Các số trong bảng lấy trung bình đều năm kỳ vọng theo fold.
+
+Trên toàn bộ 756.661 ứng viên, cả năm fold đều có đủ mẫu dưới ngưỡng để FP có thể bằng 0. Nếu chọn theo điểm nhằm tối đa hóa F1, trung bình có thể lên tới 0,95053. Với **một lượt rút đều trong mỗi fold**, xác suất trung bình năm F1 đạt ít nhất 0,92775 (biên dưới do làm tròn) có **cận trên 9,8 × 10⁻¹⁵**. Để tính cận, cộng cùng một độ lệch vào kỳ vọng của mỗi fold sao cho trung bình năm mức bằng 0,92775. Nếu trung bình quan sát đạt mức này thì ít nhất một fold đạt mức riêng của nó. Cộng năm xác suất đuôi siêu bội cho cận trên mà không cần giả định các fold độc lập. Đây là xác suất lấy lại mẫu với điểm mô hình cố định. Giao thức huấn luyện cũ đã dùng ID các lượt R4 lưu sẵn để loại cặp khỏi tập âm huấn luyện, nên xác suất này không mô tả quy trình vừa chia dữ liệu vừa huấn luyện lại.
+
+**Kiểm chứng.** Dựng lại năm tensor 495 × 383 × 5 từ mô hình phát hành, ở đúng các epoch 100/100/30/30/50 được validation chọn. Cả năm cột khớp từng giá trị với bản lưu trên 7.197/7.168/7.181/7.178/7.157 cặp tương ứng. Kiểm đủ 1.679 dương, mỗi bộ ba đúng một fold test, và khôi phục các chỉ số cùng ngưỡng trên validation. Đối chiếu AUC theo thứ hạng với ROC-AUC, và kiểm công thức kỳ vọng trên các tập nhỏ rút mẫu vét cạn. Mỗi tensor đầy đủ được lưu để các lần đổi scorer sau có thể dùng lại điểm.
+
+**Quyết định.** Khép hướng thử thêm seed rút âm đều trên quần thể toàn trục với các điểm và ngưỡng này. Phép kiểm chưa xác định quần thể, fold hay hàm chấm của tác giả. Câu hỏi tiếp theo có thể trả lời ngay từ năm tensor là khoảng cách với Bảng 4 thay đổi thế nào khi dùng riêng điểm tồn tại của evaluator phát hành thay cho tích điểm tồn tại và xác suất loại, cùng quần thể và ngưỡng chọn lại trên validation theo từng scorer.
+
+Lệnh chấm lại là `python -B paper_repro/score_v20_release_population.py`. Để dựng điểm cho một fold, chạy `python -B paper_repro/capture_v20_release_population.py N` với N từ 0 đến 4. [Kết quả từng fold và từng quần thể](../paper_repro/evidence/table4-v20/release-triplet-cv/population-sampling.json) · [Mã tính kỳ vọng và cận xác suất](../paper_repro/score_v20_release_population.py)
