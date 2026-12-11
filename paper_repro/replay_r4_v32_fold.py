@@ -27,7 +27,7 @@ parser.add_argument("--match-dropout", action="store_true", help="In no_cl, matc
 parser.add_argument("--common-epoch", action="store_true", help="Replay the missing arm at the earlier archived validation winner")
 parser.add_argument("--train-seed", type=int, default=1234, help="Base seed for model fitting only, plus fold index")
 options = parser.parse_args()
-if options.no_hgt and (options.no_cl or options.match_dropout or options.common_epoch):
+if options.no_hgt and (options.no_cl or options.match_dropout):
     parser.error("--no-hgt is a separate ablation")
 if options.match_dropout and not options.no_cl:
     parser.error("--match-dropout requires --no-cl")
@@ -44,14 +44,27 @@ assert args.data == dataset and args.protocol == "triplet" and args.seed == 1234
 if options.common_epoch:
     seed_suffix = "" if options.train_seed == args.seed else f"-train{options.train_seed}"
     arm_stem = f"r4-fold{fold_index}-seed1234{seed_suffix}"
+    other_arm = f"-no-hgt-{options.no_hgt}" if options.no_hgt else "-no-cl-matched"
     source_epochs = [read_json(out / (arm_stem + suffix + ".json"))["selected_epoch"]
-                     for suffix in ("", "-no-cl-matched")]
+                     for suffix in ("", other_arm)]
     target = min(source_epochs)
     assert 0 < target <= args.epochs and target % args.eval_every == 0
     if source_epochs[0] == source_epochs[1]:
         print(f"Both archives already contain epoch {target}")
         sys.exit(0)
-    options.no_cl = options.match_dropout = source_epochs[1] > target
+    if options.no_hgt:
+        if source_epochs[0] > target:
+            options.no_hgt = None
+            cached = out / f"{arm_stem}-common{target}.npz"
+            if cached.exists():
+                meta = read_json(cached.with_suffix(".json"))
+                assert meta["selected_epoch"] == meta["common_epoch"] == target
+                assert meta["training_seed"] == options.train_seed + fold_index and meta["ablation"] == "none"
+                assert meta["scores_sha256"] == digest(cached)
+                print(f"Reusing {cached.name}")
+                sys.exit(0)
+    else:
+        options.no_cl = options.match_dropout = source_epochs[1] > target
     # No optimizer or RNG updates occur during validation. A single candidate makes
     # native R4 restore exactly this epoch's weights and graphs for all test draws.
     args.epochs = args.eval_every = target

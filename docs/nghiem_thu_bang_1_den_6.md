@@ -2499,3 +2499,21 @@ Hiệu là điểm bỏ HGT trừ điểm đầy đủ, tính trước khi làm 
 **Quyết định.** Trong thiết kế R4 này, hai seed cùng cho AUC và F1 giảm trung bình khi bỏ HGT. Chiều AUPR phụ thuộc seed và cả hai seed đều chưa tái hiện được độ giảm công bố. Hai seed dùng chung một phân hoạch. Epoch validation chọn cho hai nhánh khác nhau ở cả mười cặp seed–fold, độ lệch từ 10 đến 240 epoch. Ưu tiên đối chiếu ở cùng số bước cập nhật bằng cách khóa trước epoch sớm hơn trong hai checkpoint validation của từng cặp, giữ nguyên điểm đo và mẫu âm. Phép đối chiếu đó kiểm tra độ nhạy với thời điểm đánh giá; việc xác định quy tắc của tác giả vẫn cần bằng chứng riêng.
 
 Chạy từng fold bằng `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed 42 --no-hgt direct` với N từ 0 đến 4. Chấm bằng `score_figure4b_v20_hgt.py --train-seed 42`. [Điểm từng fold, epoch, ngưỡng và cận của seed 42](../paper_repro/evidence/table4-v20/fig4b-hgt-paired-train42.json) · [Đối chứng seed 1234](../paper_repro/evidence/table4-v20/fig4b-hgt-paired.json)
+
+### Hình 4b v2.0 · Đối chứng bỏ HGT trực tiếp tại cùng epoch
+
+Trong từng cặp seed–fold, dùng epoch sớm hơn giữa hai mốc có AUPR validation cao nhất đã lưu ở lượt trước. Theo thứ tự fold 0 đến 4, mốc chung là 130, 160, 70, 140, 70 cho seed 1234 và 130, 90, 70, 150, 80 cho seed 42. Dùng lại 13 bộ điểm đúng epoch, trong đó có ba bộ của mô hình đầy đủ đã lưu từ đối chứng CL. Dựng bảy bộ còn thiếu (năm lượt bỏ HGT và hai lượt đầy đủ). Mỗi nhánh đặt ngưỡng F1 trên validation của chính nó tại mốc chung. Tập test vẫn gồm 1.679 bộ ba dương. Các nhánh dùng cùng ID và mười lượt âm 1:1 để lấy trung bình trong từng fold, sau đó lấy trung bình đều năm fold.
+
+| Hiệu bỏ HGT trực tiếp trừ đầy đủ | Seed 1234, epoch riêng | Seed 1234, epoch chung | Seed 42, epoch riêng | Seed 42, epoch chung | Hình 4b |
+|---|---:|---:|---:|---:|---:|
+| AUPR | −0,009688 | −0,006779 | +0,000189 | −0,004303 | −0,038400 |
+| AUC | −0,006950 | −0,009308 | −0,001936 | −0,008537 | −0,038200 |
+| F1 tại ngưỡng validation | −0,001467 | −0,006303 | −0,003458 | −0,009977 | −0,038200 |
+
+Ở mốc chung, cả AUPR và AUC giảm trong 10/10 cặp seed–fold, F1 giảm trong 8/10. Riêng fold 4 của seed 42, hiệu AUPR từ +0,016555 khi chọn mốc riêng chuyển thành −0,00948 khi so hai nhánh tại epoch 80. Điểm của nhánh bỏ HGT ở fold này giữ nguyên. Mốc đánh giá nhánh đầy đủ đổi từ 320 xuống 80. Kết quả cho thấy việc chọn mốc đủ để làm đổi dấu AUPR trung bình ở seed 42. Cả hai seed dùng chung phân hoạch. Mười cặp seed–fold là các phép so ghép cặp trên phân hoạch này.
+
+Nếu cho chọn lượt âm bất lợi nhất cho nhánh bỏ HGT trong 11 lượt lưu ở từng fold, cận nhỏ nhất của hiệu trung bình (AUPR, AUC, F1) là (−0,014562, −0,013432, −0,020208) cho seed 1234 và (−0,010972, −0,011731, −0,020845) cho seed 42. Mỗi cận tính riêng cho một chỉ số. Mức giảm của Hình 4b nằm ngoài các cận đó. Với cùng các ID và ngưỡng đã lưu, một phép chấm riêng từ 220 vector điểm cho kết quả khớp trong dung sai tuyệt đối 10⁻¹².
+
+**Quyết định.** Đối chứng R4 ở mốc chung tái hiện được chiều của cả ba hiệu trung bình ở hai seed. Độ lớn của cả ba hiệu vẫn thấp hơn số công bố. Kết quả áp dụng cho cách nối trực tiếp của R4, với mốc chung do validation xác định. Câu hỏi kế tiếp là mức giảm AUC có phụ thuộc vào cách chọn bộ ba âm hay không. Ở đúng các checkpoint này, ưu tiên đo AUC trên toàn bộ bộ ba chưa ghi nhận và trên bộ ba thuộc cặp chưa có loại nào, sau khi loại cặp âm dùng để fit. Kiểm tensor khớp điểm validation và test đã lưu trước khi diễn giải.
+
+Lệnh dựng cho seed S và fold N là `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed S --no-hgt direct --common-epoch`, với S bằng 1234 hoặc 42 và N từ 0 đến 4. Chấm bằng `score_figure4b_v20_hgt.py --train-seed S --common-epoch`. [Chi tiết seed 1234](../paper_repro/evidence/table4-v20/fig4b-hgt-paired-common.json) · [Chi tiết seed 42](../paper_repro/evidence/table4-v20/fig4b-hgt-paired-train42-common.json)
