@@ -2630,3 +2630,30 @@ Trace chạy qua forward của mô hình và hàm loss nguyên bản, dừng tr�
 **Quyết định.** Đã xác nhận cơ chế dùng liên kết thiếu loại làm âm trong mã tác giả công khai và đã quan sát trực tiếp tại hàm loss. C1 theo CV cặp và R4 theo CV bộ ba có tập fit, ID và scorer riêng. Kết quả này cùng pilot thay 235 ID chưa đủ cơ sở mở rộng can thiệp đó trên cả năm fold để giải thích độ giảm AUC Hình 4b. Chốt nhánh truy nguồn ở đây. Ưu tiên tái hiện tiếp theo là đối chiếu cách tạo **điểm bộ ba** từ đầu ra của release với scorer trong các hiện vật CV bộ ba có nguồn, trước khi quyết định chạy thêm mô hình.
 
 Chạy `paper_repro/trace_release_fit_negatives.py` bằng Python của workspace trên CPU, đặt PYTHONIOENCODING=utf-8. [Số liệu và thông tin giao thức](../paper_repro/evidence/release-reproduction/v20-fit-loss-trace.json) · [ID âm và tập giao, chỉ số từ 0](../paper_repro/evidence/release-reproduction/v20-fit-loss-ids.npz) · [Mã truy](../paper_repro/trace_release_fit_negatives.py)
+
+### HMDD v2.0 · Một vector điểm của DHGCMDA được chấm thế nào trên bộ ba?
+
+Release `06f9ba3` trả năm giá trị cho mỗi cặp, gồm xác suất tồn tại và bốn xác suất loại có tổng bằng một. Nhánh test đã truy lấy kênh đầu cho bài toán tồn tại và lấy argmax trên bốn kênh sau cho Top-1. Nhánh này chưa cho biết tác giả chuyển năm giá trị thành một điểm cho một bộ ba ở Bảng 4 bằng cách nào. TDRC cung cấp phép đối chiếu độc lập. Mã CV bộ ba của TDRC tra trực tiếp ô (miRNA, bệnh, loại) trong tensor dự đoán của chính mô hình. Mỗi tập dương được ghép với mười mẫu âm 1:1, rút từ các ô bằng 0. Hàm chấm dùng 999 ngưỡng và lấy F1 cao nhất trên mẫu test. Hai tệp mã TDRC trong workspace khớp SHA-256 sau chuẩn hóa xuống dòng với phiên bản nguồn đã kiểm. [Evaluator TDRC](https://github.com/BioMedicalBigDataMiningLab/TDRC/blob/1de1a878f5d79d3676ecf66f3b2329c3c90e5796/experiments.py) · [Mô hình TDRC](https://github.com/BioMedicalBigDataMiningLab/TDRC/blob/1de1a878f5d79d3676ecf66f3b2329c3c90e5796/method.py)
+
+**C1, năm fold chia theo cặp.** Kiểm lại 1.679 bộ ba và thứ tự bốn loại với CSV release. Chỉ dùng các cặp có điểm test đã lưu, khôi phục tất cả nhãn thật trên từng cặp. Năm fold có tổng 1.509 lượt bộ ba dương. Dùng sampler TDRC trong tập cặp test của từng fold, rồi chấm cùng ID bằng ba cách đọc vector gốc. Cột cuối so sánh một loại đã ghi nhận với một loại chưa ghi nhận ngay trong cùng cặp, thắng tính 1 và hòa tính ½. Có 4.149 so sánh, các fold được lấy trung bình đều.
+
+| Điểm gán cho loại k | AUPR | AUC | F1 cao nhất trên test | Tỷ lệ thắng trong cùng cặp |
+|---|---:|---:|---:|---:|
+| Xác suất tồn tại của cặp | 0,96316 | 0,97166 | 0,92785 | 0,50000 |
+| Xác suất loại k | 0,71227 | 0,62665 | 0,66708 | 0,74790 |
+| Tích hai xác suất | 0,88314 | 0,86707 | 0,79405 | 0,74790 |
+
+F1 của kênh tồn tại gần 0,9278 công bố dù mọi loại trong cùng cặp nhận điểm bằng nhau. Đây là phản ví dụ cho việc lấy độ gần F1 làm bằng chứng nhận diện scorer. C1 giữ nguyên phân hoạch theo cặp và mẫu âm chỉ trải trên các cặp test có điểm. Số này không ước lượng hiệu năng của mô hình được huấn luyện theo CV bộ ba của tác giả.
+
+**R4, năm fold chia theo bộ ba.** Áp dụng cùng hàm chấm cho hai nhánh đầy đủ và bỏ HGT trực tiếp tại epoch chung từng fold. Hai seed huấn luyện dùng cùng phân hoạch 1234, gồm 1.679 dương, và dùng chung mười lượt âm lưu sẵn mỗi fold. Đây là các ID của R4. Từ tensor tích đã lưu, cộng theo trục loại để khôi phục xác suất tồn tại và chia từng ô cho tổng để khôi phục xác suất loại. Ở ba fold có đầu ra thô cùng epoch (0, 2, 4 của nhánh đầy đủ seed 1234), sai số tuyệt đối lớn nhất của hai phép khôi phục dưới 1,1 × 10⁻⁷.
+
+| Điểm bộ ba | ΔAUC seed 1234 | ΔAUC seed 42 | ΔF1 seed 1234 | ΔF1 seed 42 |
+|---|---:|---:|---:|---:|
+| Xác suất tồn tại | −0,00948 | −0,01064 | −0,01584 | −0,01525 |
+| Xác suất loại | +0,00153 | +0,00439 | +0,00338 | +0,00400 |
+| Tích hai xác suất | −0,00931 | −0,00854 | −0,00983 | −0,00938 |
+| Hình 4b, hiệu bỏ HGT trừ đầy đủ | −0,03820 | −0,03820 | −0,03820 | −0,03820 |
+
+Hàng cuối là cùng một mốc trên hình, lặp để tiện đối chiếu. Cả ba quy tắc trên hai seed đều cho độ giảm AUC nhỏ hơn mức trên hình, hoặc đổi dấu. Chỉ riêng việc đổi cách đọc ba kênh điểm ứng viên trên các đầu ra này chưa giải thích được hiệu HGT. Kết quả không đặt cận cho một phân hoạch hoặc checkpoint chưa quan sát. Giữ kết luận tái hiện một phần. Bước nghiên cứu kế tiếp là đối chiếu hàng TDRC v2.0 của Bảng 4 với baseline TDRC cục bộ và giao thức CV bộ ba nguyên bản, xác định phần nào của sai khác có thể tách được khi mô hình vốn đã trả một điểm cho mỗi bộ ba. Các JSON B7 hiện có chứa chỉ số tổng hợp theo fold, nên cần kiểm kê điểm có ID trước khi quyết định chạy lại baseline.
+
+Chạy `paper_repro/check_triplet_score_contract.py` bằng Python của workspace với OPENBLAS_NUM_THREADS và MKL_NUM_THREADS bằng 1. [Điểm và hiệu từng fold](../paper_repro/evidence/table4-v20/fig4b-tdrc-score-contract.json) · [Mã kiểm](../paper_repro/check_triplet_score_contract.py)
