@@ -1,0 +1,847 @@
+{
+  "reference_sha256": "4c4a05ba6868b71896704873632f1b577af3ff6fe82468717b075689dd880225",
+  "score": "existence; same triplet-selected epochs",
+  "test_triples": 1679,
+  "test_pair_fold_observations": 1642,
+  "unique_test_pairs": 1498,
+  "pairs_appearing_in_multiple_test_folds": 131,
+  "unique_unseen_pairs": 1367,
+  "pools": {
+    "untyped_pair": {
+      "triple": {
+        "expected_auc": 0.9368024844468058,
+        "expected_draw_aupr": 0.9378795947140268,
+        "expected_draw_f1": 0.8637565742008715
+      },
+      "distinct_positives": {
+        "expected_auc": 0.9359535100935463,
+        "expected_draw_aupr": 0.9369715120519686,
+        "expected_draw_f1": 0.8626667630866004
+      },
+      "distinct_pairs": {
+        "expected_auc": 0.9359535100935465,
+        "expected_draw_aupr": 0.9369712596829503,
+        "expected_draw_f1": 0.862666661897304
+      },
+      "pair_validation": {
+        "expected_auc": 0.9359535100935465,
+        "expected_draw_aupr": 0.9369712596829503,
+        "expected_draw_f1": 0.8633923576566733
+      },
+      "unseen_positive_pairs": {
+        "expected_auc": 0.9268462622691974,
+        "expected_draw_aupr": 0.9262319094894963,
+        "expected_draw_f1": 0.852025496151642
+      }
+    },
+    "no_binary_link": {
+      "triple": {
+        "expected_auc": 0.9413825493812699,
+        "expected_draw_aupr": 0.944229551688346,
+        "expected_draw_f1": 0.8681283358714349
+      },
+      "distinct_positives": {
+        "expected_auc": 0.9405745076719466,
+        "expected_draw_aupr": 0.9433946957516947,
+        "expected_draw_f1": 0.8670369501351397
+      },
+      "distinct_pairs": {
+        "expected_auc": 0.9405745076719464,
+        "expected_draw_aupr": 0.943394489471961,
+        "expected_draw_f1": 0.8670368516005595
+      },
+      "pair_validation": {
+        "expected_auc": 0.9405745076719464,
+        "expected_draw_aupr": 0.943394489471961,
+        "expected_draw_f1": 0.8670368516005595
+      },
+      "unseen_positive_pairs": {
+        "expected_auc": 0.931927848670427,
+        "expected_draw_aupr": 0.9337528720526496,
+        "expected_draw_f1": 0.8539302034534124
+      }
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "epoch": 100,
+      "tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "split_sha256": "9ecd426191f7c2f01d6b25cb53165a1f33c1356ddcfc61e31a44be7af6a89bee",
+      "triplet_threshold": 0.2374921441078186,
+      "test_triples": 336,
+      "test_pairs": 330,
+      "repeated_in_fold": 6,
+      "seen_in_fit": 45,
+      "seen_in_validation": 4,
+      "unseen_pairs": 282,
+      "validation_pairs": 133,
+      "pools": {
+        "untyped_pair": {
+          "negative_pairs": 188087,
+          "val_negatives": 134,
+          "pair_threshold": 0.2374921441078186,
+          "triple": {
+            "candidates": 752348,
+            "above_threshold": 98716,
+            "positives": 336,
+            "tp": 292,
+            "expected_auc": 0.9459786071010198,
+            "auc_draw_sd": 0.005597866586061042,
+            "max_draw_f1": 0.9299363057324841,
+            "weighted_aupr": 0.9464549690797232,
+            "expected_draw_aupr": 0.9466169240768638,
+            "weighted_f1": 0.8689354499671627,
+            "expected_draw_f1": 0.8690090367677037
+          },
+          "distinct_positives": {
+            "candidates": 752348,
+            "above_threshold": 98716,
+            "positives": 330,
+            "tp": 286,
+            "expected_auc": 0.9451056337404142,
+            "auc_draw_sd": 0.005719277933558349,
+            "max_draw_f1": 0.9285714285714286,
+            "weighted_aupr": 0.9455138463358763,
+            "expected_draw_aupr": 0.9456813050244061,
+            "weighted_f1": 0.8675875138669071,
+            "expected_draw_f1": 0.8676625001581624
+          },
+          "distinct_pairs": {
+            "candidates": 188087,
+            "above_threshold": 24679,
+            "positives": 330,
+            "tp": 286,
+            "expected_auc": 0.9451056337404147,
+            "auc_draw_sd": 0.0057155234949900335,
+            "max_draw_f1": 0.9285714285714286,
+            "weighted_aupr": 0.9455138463358763,
+            "expected_draw_aupr": 0.9456810892833677,
+            "weighted_f1": 0.8675875138669071,
+            "expected_draw_f1": 0.8676624019746596
+          },
+          "pair_validation": {
+            "candidates": 188087,
+            "above_threshold": 24679,
+            "positives": 330,
+            "tp": 286,
+            "expected_auc": 0.9451056337404147,
+            "auc_draw_sd": 0.0057155234949900335,
+            "max_draw_f1": 0.9285714285714286,
+            "weighted_aupr": 0.9455138463358763,
+            "expected_draw_aupr": 0.9456810892833677,
+            "weighted_f1": 0.8675875138669071,
+            "expected_draw_f1": 0.8676624019746596
+          },
+          "unseen_positive_pairs": {
+            "candidates": 188087,
+            "above_threshold": 24679,
+            "positives": 282,
+            "tp": 240,
+            "expected_auc": 0.9384735361073101,
+            "auc_draw_sd": 0.00672575616979206,
+            "max_draw_f1": 0.9195402298850575,
+            "weighted_aupr": 0.9360817856853596,
+            "expected_draw_aupr": 0.9381521874369778,
+            "weighted_f1": 0.8586740922837139,
+            "expected_draw_f1": 0.8587622068993247
+          }
+        },
+        "no_binary_link": {
+          "negative_pairs": 184155,
+          "val_negatives": 132,
+          "pair_threshold": 0.2374921441078186,
+          "triple": {
+            "candidates": 736620,
+            "above_threshold": 89324,
+            "positives": 336,
+            "tp": 292,
+            "expected_auc": 0.9503494646073246,
+            "auc_draw_sd": 0.005051936447959375,
+            "max_draw_f1": 0.9299363057324841,
+            "weighted_aupr": 0.9524780848809807,
+            "expected_draw_aupr": 0.9526054010862185,
+            "weighted_f1": 0.8732788298766613,
+            "expected_draw_f1": 0.8733486485966228
+          },
+          "distinct_positives": {
+            "candidates": 736620,
+            "above_threshold": 89324,
+            "positives": 330,
+            "tp": 286,
+            "expected_auc": 0.9495240175642558,
+            "auc_draw_sd": 0.00516688620537886,
+            "max_draw_f1": 0.9285714285714286,
+            "weighted_aupr": 0.9516133677857744,
+            "expected_draw_aupr": 0.9517453060275036,
+            "weighted_f1": 0.8719293501271557,
+            "expected_draw_f1": 0.8720004979199389
+          },
+          "distinct_pairs": {
+            "candidates": 184155,
+            "above_threshold": 22331,
+            "positives": 330,
+            "tp": 286,
+            "expected_auc": 0.9495240175642556,
+            "auc_draw_sd": 0.005163421908301209,
+            "max_draw_f1": 0.9285714285714286,
+            "weighted_aupr": 0.9516133677857744,
+            "expected_draw_aupr": 0.9517451318169744,
+            "weighted_f1": 0.8719293501271557,
+            "expected_draw_f1": 0.8720004027006999
+          },
+          "pair_validation": {
+            "candidates": 184155,
+            "above_threshold": 22331,
+            "positives": 330,
+            "tp": 286,
+            "expected_auc": 0.9495240175642556,
+            "auc_draw_sd": 0.005163421908301209,
+            "max_draw_f1": 0.9285714285714286,
+            "weighted_aupr": 0.9516133677857744,
+            "expected_draw_aupr": 0.9517451318169744,
+            "weighted_f1": 0.8719293501271557,
+            "expected_draw_f1": 0.8720004027006999
+          },
+          "unseen_positive_pairs": {
+            "candidates": 184155,
+            "above_threshold": 22331,
+            "positives": 282,
+            "tp": 240,
+            "expected_auc": 0.9432362134811275,
+            "auc_draw_sd": 0.00610729569561836,
+            "max_draw_f1": 0.9195402298850575,
+            "weighted_aupr": 0.9430613515799806,
+            "expected_draw_aupr": 0.9450531136421629,
+            "weighted_f1": 0.8630053162542743,
+            "expected_draw_f1": 0.8630889274466091
+          }
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "epoch": 100,
+      "tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "split_sha256": "9d27b8134b4703b940329489746729ca6db6429cb690f0b8b2c0a262de16c2d3",
+      "triplet_threshold": 0.21579347550868988,
+      "test_triples": 336,
+      "test_pairs": 331,
+      "repeated_in_fold": 5,
+      "seen_in_fit": 52,
+      "seen_in_validation": 6,
+      "unseen_pairs": 277,
+      "validation_pairs": 133,
+      "pools": {
+        "untyped_pair": {
+          "negative_pairs": 188087,
+          "val_negatives": 133,
+          "pair_threshold": 0.21579347550868988,
+          "triple": {
+            "candidates": 752348,
+            "above_threshold": 106624,
+            "positives": 336,
+            "tp": 305,
+            "expected_auc": 0.9475020124299114,
+            "auc_draw_sd": 0.005782298648032902,
+            "max_draw_f1": 0.9516380655226209,
+            "weighted_aupr": 0.9463533166767603,
+            "expected_draw_aupr": 0.946528418960128,
+            "weighted_f1": 0.8858315927487532,
+            "expected_draw_f1": 0.8859078469793407
+          },
+          "distinct_positives": {
+            "candidates": 752348,
+            "above_threshold": 106624,
+            "positives": 331,
+            "tp": 301,
+            "expected_auc": 0.9483372152923322,
+            "auc_draw_sd": 0.0058443704691776574,
+            "max_draw_f1": 0.9525316455696202,
+            "weighted_aupr": 0.9467744373895314,
+            "expected_draw_aupr": 0.9469532676052231,
+            "weighted_f1": 0.8867156451683131,
+            "expected_draw_f1": 0.8867930053583548
+          },
+          "distinct_pairs": {
+            "candidates": 188087,
+            "above_threshold": 26656,
+            "positives": 331,
+            "tp": 301,
+            "expected_auc": 0.9483372152923316,
+            "auc_draw_sd": 0.005840522242983265,
+            "max_draw_f1": 0.9525316455696202,
+            "weighted_aupr": 0.9467744373895314,
+            "expected_draw_aupr": 0.9469530373356194,
+            "weighted_f1": 0.8867156451683131,
+            "expected_draw_f1": 0.8867929036764843
+          },
+          "pair_validation": {
+            "candidates": 188087,
+            "above_threshold": 26656,
+            "positives": 331,
+            "tp": 301,
+            "expected_auc": 0.9483372152923316,
+            "auc_draw_sd": 0.005840522242983265,
+            "max_draw_f1": 0.9525316455696202,
+            "weighted_aupr": 0.9467744373895314,
+            "expected_draw_aupr": 0.9469530373356194,
+            "weighted_f1": 0.8867156451683131,
+            "expected_draw_f1": 0.8867929036764843
+          },
+          "unseen_positive_pairs": {
+            "candidates": 188087,
+            "above_threshold": 26656,
+            "positives": 277,
+            "tp": 247,
+            "expected_auc": 0.9406246329781449,
+            "auc_draw_sd": 0.007083863983194035,
+            "max_draw_f1": 0.9427480916030534,
+            "weighted_aupr": 0.9375864035587747,
+            "expected_draw_aupr": 0.937875799859136,
+            "weighted_f1": 0.8770420789625952,
+            "expected_draw_f1": 0.8771349971337694
+          }
+        },
+        "no_binary_link": {
+          "negative_pairs": 184155,
+          "val_negatives": 131,
+          "pair_threshold": 0.21579347550868988,
+          "triple": {
+            "candidates": 736620,
+            "above_threshold": 97112,
+            "positives": 336,
+            "tp": 305,
+            "expected_auc": 0.951996765147372,
+            "auc_draw_sd": 0.0052129856396418185,
+            "max_draw_f1": 0.9516380655226209,
+            "weighted_aupr": 0.9527696446655853,
+            "expected_draw_aupr": 0.9529051433630217,
+            "weighted_f1": 0.8901257593822948,
+            "expected_draw_f1": 0.8901985555209412
+          },
+          "distinct_positives": {
+            "candidates": 736620,
+            "above_threshold": 97112,
+            "positives": 331,
+            "tp": 301,
+            "expected_auc": 0.9528427591331058,
+            "auc_draw_sd": 0.0052692647457833475,
+            "max_draw_f1": 0.9525316455696202,
+            "weighted_aupr": 0.9532177160306023,
+            "expected_draw_aupr": 0.9533559224614327,
+            "weighted_f1": 0.8910106701566823,
+            "expected_draw_f1": 0.8910845211366127
+          },
+          "distinct_pairs": {
+            "candidates": 184155,
+            "above_threshold": 24278,
+            "positives": 331,
+            "tp": 301,
+            "expected_auc": 0.9528427591331058,
+            "auc_draw_sd": 0.005265721059031227,
+            "max_draw_f1": 0.9525316455696202,
+            "weighted_aupr": 0.9532177160306023,
+            "expected_draw_aupr": 0.9533557401549794,
+            "weighted_f1": 0.8910106701566823,
+            "expected_draw_f1": 0.8910844219912808
+          },
+          "pair_validation": {
+            "candidates": 184155,
+            "above_threshold": 24278,
+            "positives": 331,
+            "tp": 301,
+            "expected_auc": 0.9528427591331058,
+            "auc_draw_sd": 0.005265721059031227,
+            "max_draw_f1": 0.9525316455696202,
+            "weighted_aupr": 0.9532177160306023,
+            "expected_draw_aupr": 0.9533557401549794,
+            "weighted_f1": 0.8910106701566823,
+            "expected_draw_f1": 0.8910844219912808
+          },
+          "unseen_positive_pairs": {
+            "candidates": 184155,
+            "above_threshold": 24278,
+            "positives": 277,
+            "tp": 247,
+            "expected_auc": 0.9455526741472196,
+            "auc_draw_sd": 0.006436502869945444,
+            "max_draw_f1": 0.9427480916030534,
+            "weighted_aupr": 0.9450098328528463,
+            "expected_draw_aupr": 0.9452279454765258,
+            "weighted_f1": 0.8813273412646613,
+            "expected_draw_f1": 0.8814160528214706
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "epoch": 30,
+      "tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "split_sha256": "d853dfe734a598e0085c66edaea373c6fbba46e533f37049dd092091c902117b",
+      "triplet_threshold": 0.28607288002967834,
+      "test_triples": 336,
+      "test_pairs": 327,
+      "repeated_in_fold": 9,
+      "seen_in_fit": 57,
+      "seen_in_validation": 5,
+      "unseen_pairs": 267,
+      "validation_pairs": 133,
+      "pools": {
+        "untyped_pair": {
+          "negative_pairs": 188087,
+          "val_negatives": 134,
+          "pair_threshold": 0.28607288002967834,
+          "triple": {
+            "candidates": 752348,
+            "above_threshold": 68756,
+            "positives": 336,
+            "tp": 271,
+            "expected_auc": 0.9291921203131173,
+            "auc_draw_sd": 0.0064421439703689415,
+            "max_draw_f1": 0.8929159802306426,
+            "weighted_aupr": 0.9302696124479249,
+            "expected_draw_aupr": 0.9304880862591686,
+            "weighted_f1": 0.8499206961150381,
+            "expected_draw_f1": 0.8499789178993182
+          },
+          "distinct_positives": {
+            "candidates": 752348,
+            "above_threshold": 68756,
+            "positives": 327,
+            "tp": 263,
+            "expected_auc": 0.9277514379488221,
+            "auc_draw_sd": 0.006617506323255119,
+            "max_draw_f1": 0.8915254237288136,
+            "weighted_aupr": 0.9286251316391587,
+            "expected_draw_aupr": 0.9288594068167919,
+            "weighted_f1": 0.8485457762403231,
+            "expected_draw_f1": 0.8486056454778654
+          },
+          "distinct_pairs": {
+            "candidates": 188087,
+            "above_threshold": 17189,
+            "positives": 327,
+            "tp": 263,
+            "expected_auc": 0.9277514379488223,
+            "auc_draw_sd": 0.006613201881516448,
+            "max_draw_f1": 0.8915254237288136,
+            "weighted_aupr": 0.9286251316391587,
+            "expected_draw_aupr": 0.9288591073390919,
+            "weighted_f1": 0.8485457762403231,
+            "expected_draw_f1": 0.8486055678097941
+          },
+          "pair_validation": {
+            "candidates": 188087,
+            "above_threshold": 17189,
+            "positives": 327,
+            "tp": 263,
+            "expected_auc": 0.9277514379488223,
+            "auc_draw_sd": 0.006613201881516448,
+            "max_draw_f1": 0.8915254237288136,
+            "weighted_aupr": 0.9286251316391587,
+            "expected_draw_aupr": 0.9288591073390919,
+            "weighted_f1": 0.8485457762403231,
+            "expected_draw_f1": 0.8486055678097941
+          },
+          "unseen_positive_pairs": {
+            "candidates": 188087,
+            "above_threshold": 17189,
+            "positives": 267,
+            "tp": 206,
+            "expected_auc": 0.919534198742876,
+            "auc_draw_sd": 0.008137265826493914,
+            "max_draw_f1": 0.8710359408033826,
+            "weighted_aupr": 0.9149663771493503,
+            "expected_draw_aupr": 0.917246208930612,
+            "weighted_f1": 0.8283059561338151,
+            "expected_draw_f1": 0.8283799761987771
+          }
+        },
+        "no_binary_link": {
+          "negative_pairs": 184155,
+          "val_negatives": 130,
+          "pair_threshold": 0.28607288002967834,
+          "triple": {
+            "candidates": 736620,
+            "above_threshold": 60272,
+            "positives": 336,
+            "tp": 271,
+            "expected_auc": 0.9339864128432188,
+            "auc_draw_sd": 0.005925092180968134,
+            "max_draw_f1": 0.8929159802306426,
+            "weighted_aupr": 0.9370482511708438,
+            "expected_draw_aupr": 0.9372259739412234,
+            "weighted_f1": 0.8542262590026047,
+            "expected_draw_f1": 0.854279736478103
+          },
+          "distinct_positives": {
+            "candidates": 736620,
+            "above_threshold": 60272,
+            "positives": 327,
+            "tp": 263,
+            "expected_auc": 0.9326073626483208,
+            "auc_draw_sd": 0.006089464712725063,
+            "max_draw_f1": 0.8915254237288136,
+            "weighted_aupr": 0.9355686879934371,
+            "expected_draw_aupr": 0.9357586470320564,
+            "weighted_f1": 0.8528495390411542,
+            "expected_draw_f1": 0.8529045306792659
+          },
+          "distinct_pairs": {
+            "candidates": 184155,
+            "above_threshold": 15068,
+            "positives": 327,
+            "tp": 263,
+            "expected_auc": 0.9326073626483211,
+            "auc_draw_sd": 0.006085419103300601,
+            "max_draw_f1": 0.8915254237288136,
+            "weighted_aupr": 0.9355686879934371,
+            "expected_draw_aupr": 0.9357583979785976,
+            "weighted_f1": 0.8528495390411542,
+            "expected_draw_f1": 0.8529044576966609
+          },
+          "pair_validation": {
+            "candidates": 184155,
+            "above_threshold": 15068,
+            "positives": 327,
+            "tp": 263,
+            "expected_auc": 0.9326073626483211,
+            "auc_draw_sd": 0.006085419103300601,
+            "max_draw_f1": 0.8915254237288136,
+            "weighted_aupr": 0.9355686879934371,
+            "expected_draw_aupr": 0.9357583979785976,
+            "weighted_f1": 0.8528495390411542,
+            "expected_draw_f1": 0.8529044576966609
+          },
+          "unseen_positive_pairs": {
+            "candidates": 184155,
+            "above_threshold": 15068,
+            "positives": 267,
+            "tp": 206,
+            "expected_auc": 0.924911456590315,
+            "auc_draw_sd": 0.007525636432817774,
+            "max_draw_f1": 0.8710359408033826,
+            "weighted_aupr": 0.9232661760547279,
+            "expected_draw_aupr": 0.9254510206782698,
+            "weighted_f1": 0.8325812906484517,
+            "expected_draw_f1": 0.832649295903683
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "epoch": 30,
+      "tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "split_sha256": "5a440b300ae79f69bd445721c779b0eccfb22ddee38d3b8ab5da11a69c3d981d",
+      "triplet_threshold": 0.19562216103076935,
+      "test_triples": 336,
+      "test_pairs": 326,
+      "repeated_in_fold": 9,
+      "seen_in_fit": 49,
+      "seen_in_validation": 6,
+      "unseen_pairs": 275,
+      "validation_pairs": 133,
+      "pools": {
+        "untyped_pair": {
+          "negative_pairs": 188087,
+          "val_negatives": 132,
+          "pair_threshold": 0.1345117837190628,
+          "triple": {
+            "candidates": 752348,
+            "above_threshold": 154640,
+            "positives": 336,
+            "tp": 289,
+            "expected_auc": 0.9145877069426076,
+            "auc_draw_sd": 0.007223822994318082,
+            "max_draw_f1": 0.9248,
+            "weighted_aupr": 0.9165707905145001,
+            "expected_draw_aupr": 0.9168151908337634,
+            "weighted_f1": 0.8327780179477232,
+            "expected_draw_f1": 0.8328727791726841
+          },
+          "distinct_positives": {
+            "candidates": 752348,
+            "above_threshold": 154640,
+            "positives": 326,
+            "tp": 279,
+            "expected_auc": 0.9129019184145333,
+            "auc_draw_sd": 0.00736923695818963,
+            "max_draw_f1": 0.9223140495867769,
+            "weighted_aupr": 0.9153603892420108,
+            "expected_draw_aupr": 0.9156119511450866,
+            "weighted_f1": 0.830348398852984,
+            "expected_draw_f1": 0.8304461875048199
+          },
+          "distinct_pairs": {
+            "candidates": 188087,
+            "above_threshold": 38660,
+            "positives": 326,
+            "tp": 279,
+            "expected_auc": 0.9129019184145335,
+            "auc_draw_sd": 0.007364458258484728,
+            "max_draw_f1": 0.9223140495867769,
+            "weighted_aupr": 0.9153603892420108,
+            "expected_draw_aupr": 0.9156116304168315,
+            "weighted_f1": 0.830348398852984,
+            "expected_draw_f1": 0.8304460609610635
+          },
+          "pair_validation": {
+            "candidates": 188087,
+            "above_threshold": 57145,
+            "positives": 326,
+            "tp": 304,
+            "expected_auc": 0.9129019184145335,
+            "auc_draw_sd": 0.007364458258484728,
+            "max_draw_f1": 0.9650793650793651,
+            "weighted_aupr": 0.9153603892420108,
+            "expected_draw_aupr": 0.9156116304168315,
+            "weighted_f1": 0.8339665505868845,
+            "expected_draw_f1": 0.8340745397579101
+          },
+          "unseen_positive_pairs": {
+            "candidates": 188087,
+            "above_threshold": 57145,
+            "positives": 275,
+            "tp": 254,
+            "expected_auc": 0.9012334137442197,
+            "auc_draw_sd": 0.008709110826740632,
+            "max_draw_f1": 0.9603024574669187,
+            "weighted_aupr": 0.9027574637854653,
+            "expected_draw_aupr": 0.9031584234471521,
+            "weighted_f1": 0.8293185716064533,
+            "expected_draw_f1": 0.8294469227114631
+          }
+        },
+        "no_binary_link": {
+          "negative_pairs": 184155,
+          "val_negatives": 128,
+          "pair_threshold": 0.19562216103076935,
+          "triple": {
+            "candidates": 736620,
+            "above_threshold": 143276,
+            "positives": 336,
+            "tp": 289,
+            "expected_auc": 0.9194564280736591,
+            "auc_draw_sd": 0.006786013145772423,
+            "max_draw_f1": 0.9248,
+            "weighted_aupr": 0.9231886960715143,
+            "expected_draw_aupr": 0.9233914222114964,
+            "weighted_f1": 0.8372521521105861,
+            "expected_draw_f1": 0.8373445383968031
+          },
+          "distinct_positives": {
+            "candidates": 736620,
+            "above_threshold": 143276,
+            "positives": 326,
+            "tp": 279,
+            "expected_auc": 0.917787005245148,
+            "auc_draw_sd": 0.006930494657236178,
+            "max_draw_f1": 0.9223140495867769,
+            "weighted_aupr": 0.9219559303520998,
+            "expected_draw_aupr": 0.9221649420496234,
+            "weighted_f1": 0.8348188156985191,
+            "expected_draw_f1": 0.8349141565548885
+          },
+          "distinct_pairs": {
+            "candidates": 184155,
+            "above_threshold": 35819,
+            "positives": 326,
+            "tp": 279,
+            "expected_auc": 0.9177870052451481,
+            "auc_draw_sd": 0.006925904434124619,
+            "max_draw_f1": 0.9223140495867769,
+            "weighted_aupr": 0.9219559303520998,
+            "expected_draw_aupr": 0.922164668031717,
+            "weighted_f1": 0.8348188156985191,
+            "expected_draw_f1": 0.8349140305149356
+          },
+          "pair_validation": {
+            "candidates": 184155,
+            "above_threshold": 35819,
+            "positives": 326,
+            "tp": 279,
+            "expected_auc": 0.9177870052451481,
+            "auc_draw_sd": 0.006925904434124619,
+            "max_draw_f1": 0.9223140495867769,
+            "weighted_aupr": 0.9219559303520998,
+            "expected_draw_aupr": 0.922164668031717,
+            "weighted_f1": 0.8348188156985191,
+            "expected_draw_f1": 0.8349140305149356
+          },
+          "unseen_positive_pairs": {
+            "candidates": 184155,
+            "above_threshold": 35819,
+            "positives": 275,
+            "tp": 229,
+            "expected_auc": 0.9064914881485705,
+            "auc_draw_sd": 0.008227073912358163,
+            "max_draw_f1": 0.9087301587301587,
+            "weighted_aupr": 0.910232843612704,
+            "expected_draw_aupr": 0.9105367163727527,
+            "weighted_f1": 0.8215412079042632,
+            "expected_draw_f1": 0.8216548505440999
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "epoch": 50,
+      "tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "split_sha256": "2a3e343b9265f51e911c7ada5e06b4f27010cbdf99c5bd5f4ff4b700cd8855bc",
+      "triplet_threshold": 0.22528895735740662,
+      "test_triples": 335,
+      "test_pairs": 328,
+      "repeated_in_fold": 7,
+      "seen_in_fit": 56,
+      "seen_in_validation": 6,
+      "unseen_pairs": 266,
+      "validation_pairs": 133,
+      "pools": {
+        "untyped_pair": {
+          "negative_pairs": 188087,
+          "val_negatives": 133,
+          "pair_threshold": 0.22528895735740662,
+          "triple": {
+            "candidates": 752348,
+            "above_threshold": 106368,
+            "positives": 335,
+            "tp": 301,
+            "expected_auc": 0.9467519754473732,
+            "auc_draw_sd": 0.005318285158866265,
+            "max_draw_f1": 0.9465408805031447,
+            "weighted_aupr": 0.9488048683310554,
+            "expected_draw_aupr": 0.9489493534402106,
+            "weighted_f1": 0.8809376697344558,
+            "expected_draw_f1": 0.8810142901853107
+          },
+          "distinct_positives": {
+            "candidates": 752348,
+            "above_threshold": 106368,
+            "positives": 328,
+            "tp": 294,
+            "expected_auc": 0.9456713450716302,
+            "auc_draw_sd": 0.005467774775049887,
+            "max_draw_f1": 0.9453376205787781,
+            "weighted_aupr": 0.947599632185325,
+            "expected_draw_aupr": 0.947751629668335,
+            "weighted_f1": 0.8797481614566086,
+            "expected_draw_f1": 0.8798264769337993
+          },
+          "distinct_pairs": {
+            "candidates": 188087,
+            "above_threshold": 26592,
+            "positives": 328,
+            "tp": 294,
+            "expected_auc": 0.9456713450716308,
+            "auc_draw_sd": 0.005464207272847306,
+            "max_draw_f1": 0.9453376205787781,
+            "weighted_aupr": 0.947599632185325,
+            "expected_draw_aupr": 0.9477514340398409,
+            "weighted_f1": 0.8797481614566086,
+            "expected_draw_f1": 0.8798263750645179
+          },
+          "pair_validation": {
+            "candidates": 188087,
+            "above_threshold": 26592,
+            "positives": 328,
+            "tp": 294,
+            "expected_auc": 0.9456713450716308,
+            "auc_draw_sd": 0.005464207272847306,
+            "max_draw_f1": 0.9453376205787781,
+            "weighted_aupr": 0.947599632185325,
+            "expected_draw_aupr": 0.9477514340398409,
+            "weighted_f1": 0.8797481614566086,
+            "expected_draw_f1": 0.8798263750645179
+          },
+          "unseen_positive_pairs": {
+            "candidates": 188087,
+            "above_threshold": 26592,
+            "positives": 266,
+            "tp": 232,
+            "expected_auc": 0.9343655297734359,
+            "auc_draw_sd": 0.007058912672194414,
+            "max_draw_f1": 0.9317269076305221,
+            "weighted_aupr": 0.9344350469751551,
+            "expected_draw_aupr": 0.934726927773603,
+            "weighted_f1": 0.8663061017245467,
+            "expected_draw_f1": 0.8664033778148761
+          }
+        },
+        "no_binary_link": {
+          "negative_pairs": 184155,
+          "val_negatives": 127,
+          "pair_threshold": 0.22528895735740662,
+          "triple": {
+            "candidates": 736620,
+            "above_threshold": 96576,
+            "positives": 335,
+            "tp": 301,
+            "expected_auc": 0.9511236762347743,
+            "auc_draw_sd": 0.004731862625354108,
+            "max_draw_f1": 0.9465408805031447,
+            "weighted_aupr": 0.9549107892148009,
+            "expected_draw_aupr": 0.9550198178397704,
+            "weighted_f1": 0.8853972044907941,
+            "expected_draw_f1": 0.885470200364705
+          },
+          "distinct_positives": {
+            "candidates": 736620,
+            "above_threshold": 96576,
+            "positives": 328,
+            "tp": 294,
+            "expected_auc": 0.9501113937689022,
+            "auc_draw_sd": 0.004871179255491344,
+            "max_draw_f1": 0.9453376205787781,
+            "weighted_aupr": 0.9538337238468332,
+            "expected_draw_aupr": 0.9539486611878571,
+            "weighted_f1": 0.8842064324691569,
+            "expected_draw_f1": 0.8842810443849919
+          },
+          "distinct_pairs": {
+            "candidates": 184155,
+            "above_threshold": 24144,
+            "positives": 328,
+            "tp": 294,
+            "expected_auc": 0.950111393768902,
+            "auc_draw_sd": 0.004867933093927504,
+            "max_draw_f1": 0.9453376205787781,
+            "weighted_aupr": 0.9538337238468332,
+            "expected_draw_aupr": 0.9539485093775373,
+            "weighted_f1": 0.8842064324691569,
+            "expected_draw_f1": 0.8842809450992207
+          },
+          "pair_validation": {
+            "candidates": 184155,
+            "above_threshold": 24144,
+            "positives": 328,
+            "tp": 294,
+            "expected_auc": 0.950111393768902,
+            "auc_draw_sd": 0.004867933093927504,
+            "max_draw_f1": 0.9453376205787781,
+            "weighted_aupr": 0.9538337238468332,
+            "expected_draw_aupr": 0.9539485093775373,
+            "weighted_f1": 0.8842064324691569,
+            "expected_draw_f1": 0.8842809450992207
+          },
+          "unseen_positive_pairs": {
+            "candidates": 184155,
+            "above_threshold": 24144,
+            "positives": 266,
+            "tp": 232,
+            "expected_auc": 0.9394474109849029,
+            "auc_draw_sd": 0.006355207048928557,
+            "max_draw_f1": 0.9317269076305221,
+            "weighted_aupr": 0.9422951302692766,
+            "expected_draw_aupr": 0.9424955640935365,
+            "weighted_f1": 0.8707492010668869,
+            "expected_draw_f1": 0.8708418905511998
+          }
+        }
+      }
+    }
+  ]
+}

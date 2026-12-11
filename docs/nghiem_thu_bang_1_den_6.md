@@ -3231,3 +3231,29 @@ AUC và AUPR tăng ở cả năm fold. F1 tăng ở bốn fold, giảm 0,00203 �
 **Kiểm chứng và quyết định.** Chấm lại điểm liên hợp thu được tệp tổng hợp giữ nguyên SHA-256. Điểm tồn tại khớp AUC đã lưu trên các lượt R4 ở từng fold. Với cả bảy quần thể, sai khác AUC tính từ thay đổi thứ hạng của từng ứng viên âm khớp hiệu hai AUC trong dung sai 10⁻¹². Như vậy đổi riêng cột điểm giải thích được một phần chênh lệch. Cả hai cách chấm đạt dung sai 0,1 trên toàn trục, nhưng số liệu hiện có vẫn chưa xác định scorer đã sinh ra Bảng 4. Một đối chứng tiếp theo là giữ nguyên checkpoint và điểm tồn tại, đếm mỗi cặp đúng một lần trong từng fold, rồi đo tác động của việc chuyển đơn vị chấm từ bộ ba về cặp.
 
 Lệnh chạy là `python -B paper_repro/score_v20_release_population.py --compare-heads`. [Chênh lệch từng fold, ngưỡng và kết quả trên bảy quần thể](../paper_repro/evidence/table4-v20/release-triplet-cv/population-existence-vs-joint.json)
+
+## Bảng 4 v2.0 · Đếm mỗi cặp một lần trong từng fold bộ ba
+
+**Kết quả.** Giữ cột điểm tồn tại, năm checkpoint và cùng tiêu chuẩn âm. Với âm là cặp chưa ghi nhận liên kết nhị phân, chuyển từ đơn vị bộ ba sang mỗi cặp một lần trong fold làm F1 kỳ vọng giảm từ 0,86813 xuống 0,86704. Khoảng cách với F1 công bố 0,92780 còn 0,06076. Ở điều kiện này, chọn lại ngưỡng trên validation theo cặp giữ nguyên ngưỡng của cả năm fold.
+
+| Đơn vị chấm và quần thể âm | AUC | AUPR | F1 |
+|---|---:|---:|---:|
+| Bộ ba, mọi bộ ba chưa ghi nhận (mốc trước) | 0,93431 | 0,93346 | 0,86187 |
+| Bộ ba, âm trên cặp chưa có mã loại | 0,93680 | 0,93788 | 0,86376 |
+| Cặp phân biệt, âm trên cặp chưa có mã loại | 0,93595 | 0,93697 | 0,86339 |
+| Bộ ba, âm trên cặp chưa ghi nhận liên kết nhị phân | 0,94138 | 0,94423 | 0,86813 |
+| Cặp phân biệt, âm trên cặp chưa ghi nhận liên kết nhị phân | 0,94057 | 0,94339 | 0,86704 |
+| Chỉ cặp dương chưa thấy ở fit lẫn validation, cùng quần thể âm hàng trên | 0,93193 | 0,93375 | 0,85393 |
+| Bảng 4 công bố | 0,96690 | 0,97380 | 0,92780 |
+
+Các số kỳ vọng dùng một lượt rút đều không hoàn lại với số âm bằng số dương của điều kiện trong fold, rồi trung bình đều năm fold. Các hàng theo cặp chọn ngưỡng trên các ID validation phân biệt và lọc các ID âm validation theo đúng quần thể. Hàng chỉ giữ dương chưa thấy dùng lại ngưỡng và quần thể âm của hàng ngay trên. GIP đi kèm vẫn dùng thông tin toàn tập.
+
+**Hai định nghĩa âm.** Release có 188.087 cặp chưa có mã loại. Trong số này, 3.932 cặp đã có bằng chứng liên kết nhị phân. Loại chúng khỏi quần thể âm còn 184.155 cặp. Dương trong cả hai cách luôn lấy từ các cặp có bộ ba dương test của fold. Chuyển từ mọi bộ ba chưa ghi nhận sang quần thể cặp do đó có thể đồng thời đổi thành phần mẫu âm và số lần mỗi cặp đóng góp. Hai hàng bộ ba có quần thể âm tương ứng trong bảng cho phép đo riêng ảnh hưởng của việc đổi đơn vị.
+
+**Đếm lặp và chọn ngưỡng.** Ở ngưỡng bộ ba đã khóa, với âm trên cặp chưa có mã loại, F1 giảm từ 0,86376 xuống 0,86267 khi gộp các dương trùng cặp. Gộp tiếp bốn mã của từng cặp âm làm F1 kỳ vọng thay đổi dưới 0,000001. Mỗi cặp âm đủ điều kiện có đúng bốn mã chưa ghi nhận và cùng điểm ở cả bốn, nên gộp phía âm giữ nguyên AUC, còn luật lấy mẫu không hoàn lại thay đổi nhẹ. Chọn lại ngưỡng validation theo cặp đưa F1 lên 0,86339. Chỉ fold 3 đổi ngưỡng trong điều kiện này.
+
+**Cặp đi qua ranh giới fold.** Có 1.679 bộ ba dương, 1.642 lượt cặp–fold và 1.498 cặp phân biệt toàn bộ dữ liệu. Trong 1.498 cặp, 131 cặp xuất hiện ở nhiều fold test do các loại của cùng cặp nằm ở các fold khác nhau. Các cặp này đóng góp 275 lượt cặp–fold. Đối chiếu ID xác nhận 1.367 cặp còn lại đều thuộc test ở đúng một fold và vắng trong nhãn dương fit lẫn validation của fold đó. Giữ riêng nhóm này làm F1 giảm thêm 0,01311 trên quần thể âm chưa ghi nhận liên kết nhị phân. Đây là tác động của việc đổi nhóm dương được chấm trên checkpoint có sẵn.
+
+**Quyết định.** Riêng việc đếm một lần cho mỗi cặp không giải thích được F1 Bảng 4 trên các điểm và hai quần thể đã kiểm. Kết quả vẫn là tái lập độc lập trong dung sai 0,1. Đối chiếu tiếp với kết quả C1 cần ghép đúng ID dương và âm có điểm ngoài fit ở cả hai lượt, đồng thời ghi rõ cách che đầu vào trước khi diễn giải chênh lệch giữa các lần huấn luyện.
+
+Chạy `python -B paper_repro/check_v20_triplet_pair_units.py`. [Kết quả và số cặp từng fold](../paper_repro/evidence/table4-v20/release-triplet-cv/pair-unit-comparison.json) · [Mã chấm](../paper_repro/check_v20_triplet_pair_units.py)
