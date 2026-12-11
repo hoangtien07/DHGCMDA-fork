@@ -1,20 +1,27 @@
-"""Matched ten-step fold-zero interventions on the release type loss."""
+"""Matched ten-step interventions on the release type loss for a single fold."""
 
+import argparse
 import random
+import sys
 from copy import deepcopy
+from functools import partial
 from unittest.mock import patch
 
 import numpy as np
 import torch
-from check_v20_release_triplet import OUT, array_hash, run
-from research_score import digest, read_json, write_json
+from check_v20_release_triplet import OUT, archive_path, array_hash, run
+from research_score import binary, digest, read_json, write_json
 from trace_v20_code4_gradient import PrefixComplete
 
 
-def experiment(author, model, batch, optimizer, cfg, fold, info):
-    reference_path = OUT / "bundled-code4-gradient.json"
+def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index):
+    archive = archive_path("bundled", fold_index)
+    reference_path = archive.with_suffix(".json") if fold_index else OUT / "bundled-code4-gradient.json"
     original = read_json(reference_path)
     assert original["fit"] == info and original["seed"] == cfg.seed
+    if fold_index:
+        assert digest(archive) == original["scores_sha256"]
+        assert array_hash(batch[2][1]) == original["negative_ids"]
     val = fold["val"]
     ids = tuple(val[:, :2].T)
     code4 = val[:, 2] == 3
@@ -46,7 +53,8 @@ def experiment(author, model, batch, optimizer, cfg, fold, info):
             rng_np, rng_py = np.random.get_state(), random.getstate()
             try:
                 with torch.random.fork_rng(devices=[]), torch.no_grad():
-                    scores = deepcopy(live).eval()(*xs[:-1], xs[-1].clone().detach())[0][ids]
+                    heads = deepcopy(live).eval()(*xs[:-1], xs[-1].clone().detach())[0]
+                    scores = heads[ids]
             finally:
                 np.random.set_state(rng_np)
                 random.setstate(rng_py)
@@ -57,7 +65,7 @@ def experiment(author, model, batch, optimizer, cfg, fold, info):
             confusion = np.zeros((4, 4), int)
             np.add.at(confusion, (val[:, 2], winners), 1)
             assert confusion[3].tolist() == counts
-            if name == "release":
+            if name == "release" and fold_index == 0:
                 ref = original["steps_before_forward"][str(steps)]["eval_validation"][3]
                 np.testing.assert_allclose(gap, ref["mean_z4_minus_z2"], rtol=0, atol=1e-7)
                 assert counts == ref["top1"]
@@ -68,6 +76,13 @@ def experiment(author, model, batch, optimizer, cfg, fold, info):
                 "validation_scores_sha256": array_hash(scores),
                 "validation_confusion": confusion.tolist(),
             }
+            if fold_index and name == "release" and steps == 10:
+                i, j, k = np.vstack((val, fold["val_neg"])).T
+                joint = (heads[i, j, 0] * heads[i, j, k + 1]).numpy()
+                truth = np.arange(len(i)) < len(val)
+                aupr = binary(truth, joint)["aupr"]
+                np.testing.assert_allclose(aupr, original["validation_aupr"]["10"], atol=1e-12, rtol=0)
+                record["validation_aupr"] = aupr
             history.append(record)
             training_rng.append(array_hash(torch.get_rng_state()))
             if steps == 10:
@@ -100,7 +115,7 @@ def experiment(author, model, batch, optimizer, cfg, fold, info):
         assert arms[name]["training_rng"] == arms["release"]["training_rng"]
         assert arms[name]["trajectory"][0] == arms["release"]["trajectory"][0]
     return {
-        "fold": 0,
+        "fold": fold_index,
         "seed": cfg.seed,
         "arm": "bundled",
         "validation_code4": int(code4.sum()),
@@ -110,5 +125,10 @@ def experiment(author, model, batch, optimizer, cfg, fold, info):
 
 
 if __name__ == "__main__":
-    result = run("bundled", trace_training=experiment)
-    write_json(OUT / "bundled-code4-first-updates.json", result)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fold", type=int, choices=range(5), default=0)
+    index = parser.parse_args().fold
+    sys.argv = sys.argv[:1]  # The pinned release parses argv on import.
+    result = run("bundled", fold_index=index, trace_training=partial(experiment, fold_index=index))
+    archive = archive_path("bundled", index)
+    write_json(archive.with_name(archive.stem + "-code4-first-updates.json"), result)

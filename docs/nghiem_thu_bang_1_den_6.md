@@ -3113,3 +3113,34 @@ Giữ smoothing 0,1 rồi đổi riêng trọng số từ release sang bằng 1 
 **Quyết định.** Trên fold 0, seed 1234 và GIP đi kèm, trọng số lớp và smoothing của loss loại góp phần làm mã 4 tụt sau mã 2 trong mười bước đầu. Chỉ dấu trên logit đổi theo cả hai nguồn GIP. Đối chứng cập nhật thật hiện có cho nguồn GIP đi kèm. Phạm vi này chưa xác nhận một nguyên nhân duy nhất cho 0/681 ở năm fold, cũng chưa cho căn cứ chọn loss thay thế. Giữ kết luận tái lập độc lập Bảng 4 v2.0 trong dung sai 0,1 và tái hiện một phần toàn bài. Phép kiểm tiếp theo có giá trị là áp cùng đối chứng ngắn trên bốn fold còn lại, báo diễn biến riêng từng fold với bốn mã, giữ test ngoài phép kiểm cơ chế.
 
 Chạy `paper_repro/trace_v20_code4_gradient.py bundled` và `paper_repro/trace_v20_code4_gradient.py r4_views` trong môi trường CPU đã khóa, sau đó chạy `paper_repro/check_v20_code4_first_updates.py`. Hai lượt thực hiện đối chứng 10 bước cho cùng SHA-256 của ma trận điểm trên 134 bộ ba validation ở cả 44 tổ hợp bước và điều kiện. [Mã ghi gradient](../paper_repro/trace_v20_code4_gradient.py) · [Mã đối chứng cập nhật](../paper_repro/check_v20_code4_first_updates.py)
+
+<a id="release-triplet-v20-early-cv"></a>
+
+## Bảng 4 v2.0 · Đối chứng trọng số lớp và smoothing trên năm fold
+
+**Trọng số lớp có tác động cùng chiều trên cả năm fold trong mười bước đầu.** Với smoothing 0,1, đặt bốn trọng số bằng 1 làm khoảng cách logit trung bình z₄ − z₂ trên bộ ba validation mã 4 tăng từ 0,25117 đến 0,41975 so với loss gốc, tùy fold. Giữ trọng số gốc và bỏ smoothing làm khoảng cách tăng từ 0,04334 đến 0,07257. Dấu dương trong bảng nghĩa là trung bình mã 4 đứng trên mã 2. Muốn dự đoán đúng mã 4, điểm của nó phải đứng đầu cả bốn mã.
+
+| Fold | z₄ − z₂ ban đầu | Bước 10, loss gốc | Bước 10, bỏ smoothing | Bước 10, trọng số bằng 1 | Bước 10, đổi cả hai | Top-1 mã 4 đúng, gốc → trọng số bằng 1 |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | +0,07061 | −0,03144 | +0,01190 | +0,21973 | +0,23477 | 3/61 → 61/61 |
+| 1 | −0,09214 | −0,19935 | −0,13723 | +0,16303 | +0,18447 | 0/48 → 48/48 |
+| 2 | −0,03775 | −0,17472 | −0,10215 | +0,24504 | +0,26597 | 0/48 → 41/48 |
+| 3 | +0,02898 | −0,03247 | +0,02095 | +0,26739 | +0,28426 | 0/48 → 48/48 |
+| 4 | +0,03425 | −0,00660 | +0,05077 | +0,32060 | +0,33764 | 8/48 → 48/48 |
+
+Ở loss gốc, khoảng cách giảm từ khởi tạo đến bước 10 trên cả năm fold. Fold 0 và 3 chuyển từ dương sang âm ở bước 5, fold 4 ở bước 10. Fold 1 và 2 đã âm từ khởi tạo. Như vậy sự tụt hạng có thành phần do quá trình cập nhật, còn vị trí xuất phát khác nhau theo fold và seed.
+
+| Cấu hình ở bước 10 | Mã 4 đúng / 253 lượt mã 4 | Dự đoán mã 4 / 670 lượt tất cả các mã | Macro-recall bốn lớp, trung bình đều năm fold |
+|---|---:|---:|---:|
+| Loss gốc | 11/253 | 33/670 | 0,26882 |
+| Chỉ bỏ smoothing | 61/253 | 158/670 | 0,25791 |
+| Chỉ đặt trọng số bằng 1 | 246/253 | 646/670 | 0,25793 |
+| Đổi cả hai | 247/253 | 649/670 | 0,25897 |
+
+Đặt trọng số bằng 1 và giữ smoothing khiến mô hình dự đoán mã 4 cho toàn bộ 134 bộ ba ở từng fold 0, 1, 3 và 4. Ở fold 2, 24/134 dự đoán thuộc mã 1, còn lại thuộc mã 4. Recall của mã 2 và mã 3 đều bằng 0 ở cả năm fold trong điều kiện này.
+
+**Quần thể và kiểm chứng.** Đối chiếu ID cho thấy 670 lượt chỉ phủ 268 bộ ba dương riêng biệt, trong đó có 109 bộ ba mã 4. Fold 1–4 dùng cùng 134 bộ ba validation dương. Fold 0 dùng 134 bộ ba khác. Vì tập fit và seed cùng đổi giữa các fold, không thể tách riêng tác động của hai yếu tố. Trong mỗi fold, bốn cấu hình có cùng điểm đầu, trạng thái RNG của PyTorch trước từng forward, quy tắc cập nhật đồ thị và GIP đi kèm. Trên bốn fold mới, AUPR validation liên hợp của loss gốc ở bước 10 khớp bản chạy dài đã lưu với dung sai tuyệt đối 10⁻¹². Bằng chứng cũ của fold 0 đối chiếu trực tiếp hạng và khoảng cách từng bước. Chỉ dùng fit và validation để so hiệu ứng.
+
+**Phạm vi kết luận.** Chấm lại loss gốc ở checkpoint đã chọn (epoch 100/100/30/30/50) và ở epoch 130 cho cùng kết quả 0/253 lượt Top-1 mã 4 trên validation. Can thiệp vào loss chỉ đo đến bước 10 nên chưa định lượng được tác động của trọng số ở checkpoint muộn hoặc nguyên nhân của 0/681 trên test. Mốc tái lập độc lập Bảng 4 v2.0 vẫn trong dung sai 0,1, và giao thức công bố vẫn chưa xác định đầy đủ. Nếu cần nối hai mốc thời gian, phép kiểm tối thiểu là giữ fold 2, seed 1236, smoothing 0,1 và so hai cách đặt trọng số tại epoch 30 trên đúng validation. Fold 2 có checkpoint gốc sớm nhất (cùng fold 3) và ở bước 10 vẫn dự đoán được hai mã khi dùng trọng số bằng 1. Đây sẽ là đối chứng cơ chế bổ sung trên fold chọn sau khi xem kết quả.
+
+Trong môi trường đã dùng, chạy `paper_repro/check_v20_code4_first_updates.py --fold N` với N từ 0 đến 4 rồi chạy `paper_repro/summarize_v20_code4_first_updates.py`. [Kết quả từng fold, recall từng lớp và mức trùng ID](../paper_repro/evidence/table4-v20/release-triplet-cv/code4-first-updates-summary.json) · [Mã tổng hợp](../paper_repro/summarize_v20_code4_first_updates.py)
