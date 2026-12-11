@@ -1,4 +1,5 @@
 """Balanced-population and expected finite-draw PR-AUC and F1 at the locked R4 checkpoints."""
+import argparse
 from itertools import combinations
 from types import SimpleNamespace
 
@@ -6,7 +7,7 @@ import numpy as np
 from scipy.stats import hypergeom
 from sklearn.metrics import auc, f1_score, precision_recall_curve
 
-from figure4b_v20_population import COMMON, DATA, HISTORY, OUT, negative_pools
+from figure4b_v20_population import DATA, HISTORY, OUT, load_reference, negative_pools
 from research_score import digest, mean, read_json, write_json
 
 
@@ -68,11 +69,13 @@ def check_small_draws():
                                    atol=1e-12, rtol=0)
 
 
-def main():
+def main(direct_hgt_bypass=False):
     check_small_draws()
-    population_path = OUT / "fig4b-common-negative-populations.json"
-    population, common = read_json(population_path), read_json(COMMON)
-    assert digest(COMMON) == population["common_epoch_sha256"]
+    prefix = "fig4b-hgt" if direct_hgt_bypass else "fig4b"
+    other_arm = "direct" if direct_hgt_bypass else "matched"
+    population_path = OUT / f"{prefix}-common-negative-populations.json"
+    population, common = read_json(population_path), load_reference(direct_hgt_bypass)
+    assert common["common_epoch_sha256"] == population["common_epoch_sha256"]
     args = SimpleNamespace(**read_json(HISTORY)["args"])
     with np.load(DATA) as data:
         labels = data["Y"].astype(bool)
@@ -105,14 +108,14 @@ def main():
                     result = pools.setdefault(pool, {})
                     result[arm] = balanced_metrics(pos, tensor[mask], threshold)
             for result in pools.values():
-                result["delta"] = {k: val - result["full"][k] for k, val in result["matched"].items()}
+                result["delta"] = {k: val - result["full"][k] for k, val in result[other_arm].items()}
             rows.append(dict(fold=fold["fold"], epoch=fold["common_epoch"], positives=fold["n_test"],
                              thresholds=previous["thresholds"], pools=pools))
         summary = {name: {arm: mean([row["pools"][name][arm] for row in rows])
-                          for arm in ("full", "matched", "delta")} for name in rows[0]["pools"]}
+                          for arm in ("full", other_arm, "delta")} for name in rows[0]["pools"]}
         seeds[seed] = dict(folds=rows, mean=summary)
-    write_json(OUT / "fig4b-common-balanced-pr-f1.json", dict(
-        population_sha256=digest(population_path), common_epoch_sha256=digest(COMMON),
+    write_json(OUT / f"{prefix}-common-balanced-pr-f1.json", dict(
+        population_sha256=digest(population_path), common_epoch_sha256=common["common_epoch_sha256"],
         weighted="Equal total mass for fixed test positives and all eligible negatives within each fold",
         expected_draw="Uniform draw without replacement, one negative per fixed test positive",
         aupr="Trapezoidal PR area, tied scores grouped", f1="Arm-specific archived validation threshold",
@@ -121,4 +124,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--direct-hgt-bypass", action="store_true", help="Compare direct no-HGT with full R4")
+    main(parser.parse_args().direct_hgt_bypass)

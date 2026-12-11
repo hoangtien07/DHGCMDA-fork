@@ -34,8 +34,8 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, c
     # The archived validation winner is known. Later discarded epochs cannot change its weights.
     args.epochs = meta["selected_epoch"]
     if common_arm is not None:
-        assert common_arm in ("full", "matched") and train_seed is not None
-        args.ablation = "none" if common_arm == "full" else "no_cl"
+        assert train_seed is not None
+        args.ablation = {"full": "none", "matched": "no_cl", "direct": "no_hgt"}[common_arm]
         assert meta.get("ablation", "none") == args.ablation
         assert meta.get("training_seed", 1234 + index) == train_seed + index
         args.eval_every = args.epochs
@@ -58,6 +58,12 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, c
         for key, ids in fold.items():
             np.testing.assert_array_equal(ids, archived[key])
         trace = nullcontext()
+        if common_arm == "direct":
+            from r4_hgt_bypass import bypass
+            assert meta["predictor_input"] == "direct"
+            assert meta["bypass_code_sha256"] == digest(HERE / "r4_hgt_bypass.py")
+            audit = {}
+            trace = bypass(r4, "direct", audit)
         if common_arm == "matched":
             from r4_dropout_control import trace_training
             length = int(np.prod(data["Y"].shape[:2])) - len(np.unique(fold["train"][:, :2], axis=0))
@@ -65,6 +71,8 @@ def replay(index, stem, tensor, data_path, result_path, *, verify_saved=False, c
             trace = trace_training(r4, consume_permutation=length)
         with patch.object(r4.DHGCMDA, "forward", capture), trace:
             run = r4.run_fold(data, fold, args, torch.device("cpu"), print)
+        if common_arm == "direct":
+            assert audit == meta["route_audit"]
         assert run["best_epoch"] == meta["selected_epoch"]
         ex, tp = heads
         scores = ex[:, :, None] * tp

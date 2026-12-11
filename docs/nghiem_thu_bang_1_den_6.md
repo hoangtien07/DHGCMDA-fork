@@ -2517,3 +2517,25 @@ Nếu cho chọn lượt âm bất lợi nhất cho nhánh bỏ HGT trong 11 lư
 **Quyết định.** Đối chứng R4 ở mốc chung tái hiện được chiều của cả ba hiệu trung bình ở hai seed. Độ lớn của cả ba hiệu vẫn thấp hơn số công bố. Kết quả áp dụng cho cách nối trực tiếp của R4, với mốc chung do validation xác định. Câu hỏi kế tiếp là mức giảm AUC có phụ thuộc vào cách chọn bộ ba âm hay không. Ở đúng các checkpoint này, ưu tiên đo AUC trên toàn bộ bộ ba chưa ghi nhận và trên bộ ba thuộc cặp chưa có loại nào, sau khi loại cặp âm dùng để fit. Kiểm tensor khớp điểm validation và test đã lưu trước khi diễn giải.
 
 Lệnh dựng cho seed S và fold N là `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed S --no-hgt direct --common-epoch`, với S bằng 1234 hoặc 42 và N từ 0 đến 4. Chấm bằng `score_figure4b_v20_hgt.py --train-seed S --common-epoch`. [Chi tiết seed 1234](../paper_repro/evidence/table4-v20/fig4b-hgt-paired-common.json) · [Chi tiết seed 42](../paper_repro/evidence/table4-v20/fig4b-hgt-paired-train42-common.json)
+
+### Hình 4b v2.0 · Ảnh hưởng của tập âm khi bỏ HGT trực tiếp
+
+Giữ hai seed và các mốc epoch chung của lượt trước. Dùng lại tám tensor và dựng 12 tensor còn thiếu đến đúng epoch đã khóa. Mỗi tensor chứa 495 × 383 × 4 điểm. Cả 20 tensor khớp từng điểm với ID validation và 11 lượt test đã lưu. Trong từng seed, các fold test phủ đúng một lần toàn bộ 1.679 bộ ba dương. Hai seed dùng chung một phân hoạch.
+
+Bảng ghi hiệu bỏ HGT trực tiếp trừ mô hình đầy đủ, trung bình đều năm fold. Cả hai tập âm đã loại mọi cặp dùng làm âm khi huấn luyện loss tồn tại. AUC dùng toàn bộ quần thể đủ điều kiện. AUPR và F1 là kỳ vọng khi rút đều, không hoàn lại, một âm cho mỗi dương trong fold. Ngưỡng F1 được khóa riêng trên validation của mỗi nhánh.
+
+| Tập âm sau khi loại cặp dùng làm âm khi fit | Seed | Δ AUC | Δ AUPR kỳ vọng 1:1 | Δ F1 kỳ vọng 1:1 |
+|---|---:|---:|---:|---:|
+| Mọi bộ ba chưa ghi nhận | 1234 | −0,010451 | −0,007650 | −0,008758 |
+| Chỉ cặp chưa có loại nào trong tensor nhãn | 1234 | −0,010511 | −0,007765 | −0,008920 |
+| Mọi bộ ba chưa ghi nhận | 42 | −0,009453 | −0,005906 | −0,011202 |
+| Chỉ cặp chưa có loại nào trong tensor nhãn | 42 | −0,009488 | −0,005898 | −0,011403 |
+| Hình 4b | | −0,038200 | −0,038400 | −0,038200 |
+
+Tập thứ nhất có 712.061–712.421 ứng viên mỗi fold. Tập thứ hai bỏ thêm 4.313 bộ ba chưa ghi nhận loại đang xét nhưng cùng cặp đã ghi nhận một loại khác. Đổi tập âm làm hiệu AUC dịch dưới 0,000061 ở cả hai seed. Cả năm fold ở mỗi seed đều cho AUC giảm ở cả hai tập. Phép đếm tỷ lệ thắng với nửa điểm cho hòa khớp với ROC-AUC trong dung sai tuyệt đối 10⁻¹².
+
+Cho từng fold tự chọn tỷ trọng hai nhóm âm, với cùng tỷ trọng cho hai nhánh và phân bố đều bên trong mỗi nhóm. Cận nhỏ nhất của hiệu AUC trung bình là −0,010511 ở seed 1234 và −0,012451 ở seed 42. Đã kiểm cả 32 cách chọn đầu mút theo fold cho mỗi seed. Ngay cả cận nhỏ hơn cũng còn cách −0,038200 trong hình khoảng 0,02575. Đây là cận cho AUC quần thể hoặc kỳ vọng theo cách lấy mẫu trên. Một lượt âm hữu hạn cụ thể có thể nằm ngoài cận của kỳ vọng.
+
+**Quyết định.** Phép bỏ HGT trực tiếp trong R4 tái hiện được chiều giảm trên phân hoạch này. Hai định nghĩa âm đã kiểm chưa giải thích được độ giảm công bố ở cả ba chỉ số. Để phân biệt khả năng xếp hạng cặp với khả năng xếp hạng loại, phép kiểm tiếp theo có thể giữ cố định từng cặp miRNA–bệnh test, so thứ hạng loại đã ghi nhận với các loại chưa ghi nhận của chính cặp đó giữa hai nhánh. Điểm tồn tại là thừa số chung trong cặp. Có thể dùng 20 tensor hiện có cho phép chẩn đoán này.
+
+Dùng `figure4b_v20_population.py score --direct-hgt-bypass` để chấm AUC. Nếu thiếu tensor, chạy `build --seed S --fold N --direct-hgt-bypass` từ cùng script với OPENBLAS_NUM_THREADS và MKL_NUM_THREADS bằng 1. Chấm AUPR và F1 bằng `score_figure4b_v20_balanced.py --direct-hgt-bypass`. [AUC, nguồn tensor và cận từng fold](../paper_repro/evidence/table4-v20/fig4b-hgt-common-negative-populations.json) · [AUPR và F1 cân bằng](../paper_repro/evidence/table4-v20/fig4b-hgt-common-balanced-pr-f1.json)
