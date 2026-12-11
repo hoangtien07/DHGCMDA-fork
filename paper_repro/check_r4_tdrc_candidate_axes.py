@@ -32,7 +32,7 @@ def align(dictionary, names, key):
     return np.array(pairs).T, excluded
 
 
-def populations(labels):
+def load_tdrc_axes():
     archive = HERE.parent / "faithful_repro/lit/TDRC/datav2.zip"
     assert digest(archive) == read_json(OUT / "tdrc-datav2-zero.json")["archive_sha256"]
     with ZipFile(archive) as z:
@@ -44,7 +44,12 @@ def populations(labels):
         # Previously determined TDRC Type1..4 correspond to release codes 4,1,2,3.
         types = [4, 1, 2, 3]
         matrices = [np.loadtxt(z.open(base + f"Type{i}_matrix.csv"), delimiter=",") for i in range(1, 5)]
-    ty = np.stack(matrices, axis=2)[:, :, np.argsort(types)]
+    return archive, (m, tm), (d, td), types, np.stack(matrices, axis=2), unmapped_m, unmapped_d
+
+
+def populations(labels):
+    archive, (m, tm), (d, td), types, native, unmapped_m, unmapped_d = load_tdrc_axes()
+    ty = native[:, :, np.argsort(types)]
     assert np.isin(ty, [0, 1]).all() and ty.sum() == 1675
     mm, dd = np.isin(np.arange(labels.shape[0]), m), np.isin(np.arange(labels.shape[1]), d)
     common = mm[:, None, None] & dd[None, :, None]

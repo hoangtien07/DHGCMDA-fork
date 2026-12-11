@@ -2744,3 +2744,29 @@ Hàng cuối là kiểm tra bổ sung sau khi xem kết quả chính, chỉ lọ
 **Quyết định.** Giữ kết luận tái hiện một phần. Thu hẹp tập âm theo trục TDRC làm kỳ vọng AUC của R4 đi xa số công bố. Bước tiếp theo có thể so R4 và đối chứng TDRC trên cùng bộ ba dương ngoài fit và cùng ID âm đã lưu của TDRC, đồng thời báo cáo các cặp từng được dùng làm âm khi fit R4. Phép so đó trực tiếp kiểm tra thứ hạng hai mô hình trên các ứng viên giống nhau. Cần ghi rõ mỗi mô hình dùng phân hoạch huấn luyện riêng.
 
 Tái chạy bằng `paper_repro/check_r4_tdrc_candidate_axes.py`. [Kết quả, số ID và hash theo fold](../paper_repro/evidence/table4-v20/r4-tdrc-candidate-axes.json) · [Mã kiểm](../paper_repro/check_r4_tdrc_candidate_axes.py)
+
+### Bảng 4 v2.0 · So trực tiếp R4 và TDRC trên cùng ID
+
+**Giữ các mô hình đã lưu.** Dùng R4 đầy đủ seed 1234 và TDRC đã chạy trên datav2.zip với quy ước độ tương đồng bệnh thiếu bằng 0. Lấy giao giữa fold test của hai mô hình theo ID bộ ba, chỉ giữ dương được cả hai nguồn ghi nhận. Có 1.550 dương phân bố trong 25 giao fold, từ 49 đến 89 dương mỗi giao. Không ghép điểm của các checkpoint khác nhau vào cùng một đường ROC. Trong mỗi giao fold và mỗi lượt rút, tính AUC của từng mô hình trên đúng cùng ID dương và âm, hòa tính ½. Sau đó lấy trung bình đều mười lượt âm và cho mỗi dương trọng số bằng nhau. Các lượt âm TDRC sau ghép tên có 317–328 ID, tổng cộng 3.195 ID âm phân biệt. Mã TDRC lặp lại danh sách âm cùng seed giữa các fold. Một bộ ba chưa ghi nhận trong tensor TDRC có thể tham gia hạng tử tái tạo bằng 0. “Ngoài fit” ở đây xác nhận bộ ba dương được giữ lại để test ở cả hai bên.
+
+| AUC ghép theo ID, hai phân hoạch huấn luyện ban đầu | R4 | TDRC | R4 trừ TDRC |
+|---|---:|---:|---:|
+| Toàn bộ âm có ID và nhãn phù hợp | 0,83014 | 0,81871 | +0,01143 |
+| Loại ở cả hai bên các cặp đã dùng làm âm cho loss tồn tại của R4 | 0,82978 | 0,81830 | +0,01148 |
+
+Theo lượt âm × fold R4 (khử lặp năm fold TDRC), loại 991/16.090 lượt ID ở hàng thứ hai. Hiệu dương ở 16/25 giao fold. Đây là so sánh mô tả, các giao fold và các lượt âm có dùng chung dữ liệu. Các mô hình ở phép so này vẫn dùng hai bộ dữ liệu và hai phân hoạch fit riêng. [Kết quả ghép từng giao fold và lượt âm](../paper_repro/evidence/table4-v20/r4-tdrc-paired-auc.json) · [Mã chấm](../paper_repro/check_r4_tdrc_paired_auc.py)
+
+**Khớp cả bộ ba huấn luyện.** Chạy thêm năm lượt TDRC với siêu tham số B7 đã cố định, trên cùng tensor nhãn v2.0 (495 × 383 × 4) và đúng 1.209–1.210 bộ ba dương dùng để fit R4 từng fold. Tách đủ 134 dương validation và 335–336 dương test, tính lại tương đồng miRNA cho TDRC từ liên kết fit. Ma trận bệnh sim_d2 dùng theo baseline B7. Giữ nguyên checkpoint R4. Mỗi mô hình chọn ngưỡng F1 trên cùng các ID validation. TDRC hội tụ trong 140–151 vòng. So sánh áp cùng cách chia nhãn dương và chấm điểm, mỗi mô hình vẫn có hàm huấn luyện và cách dùng đặc trưng riêng.
+
+| Điều kiện chấm | Chỉ số | R4 | TDRC | R4 trừ TDRC |
+|---|---|---:|---:|---:|
+| 1.679 dương, mười mẫu âm 1:1 của R4 mỗi fold | AUPR | 0,92053 | 0,89759 | +0,02294 |
+| Như trên | AUC | 0,92475 | 0,86184 | +0,06291 |
+| Như trên, ngưỡng validation | F1 | 0,84823 | 0,81907 | +0,02916 |
+| 1.550 dương chung, toàn bộ ID đủ điều kiện trên trục release | AUC | 0,92670 | 0,86319 | +0,06350 |
+| Cùng dương, chỉ lấy âm trên phần trục chung | AUC | 0,82976 | 0,83027 | −0,00052 |
+| Cùng dương, phần trục chung, cả hai đầu của âm đều từng xuất hiện trong dương fit | AUC | 0,79481 | 0,81712 | −0,02231 |
+
+Ba hàng cuối đều loại cặp âm đã dùng cho loss tồn tại R4 và loại bộ ba đã ghi nhận theo nguồn có ID ghép được. Các hàng này dùng cùng 1.550 dương, cùng điểm và cùng cách lấy trung bình đều năm fold. Khi thu hẹp trục, hiệu AUC chuyển từ dương ở cả năm fold sang dương ở hai và âm ở ba fold. Ở hàng cuối R4 thấp hơn trong bốn trên năm fold. Trên 50 lượt test 1:1 đã lưu, kiểm điểm R4 với bản cũ, chấm lại ba chỉ số TDRC từ điểm lưu và kiểm ngưỡng F1 đạt cực đại trên validation của từng fold. Khi ghép theo ID ở phép so thứ nhất, trọng số theo dương và mẫu âm khác với phép so thứ hai, nên hai bảng không tạo thành ước lượng riêng cho tác động của việc đổi dữ liệu fit.
+
+**Kết luận.** R4 cho AUC cao hơn TDRC trên tập ứng viên rộng trong cấu hình v2.0 đã thử. Ngay cả khi đồng nhất các dương huấn luyện, hiệu AUC hầu như biến mất trên phần trục chung. Hàng DHGCMDA và hàng TDRC trong Bảng 4 cho hiệu AUC v2.0 +0,0696 (0,9669 trừ 0,8973). Độ gần của hiệu trên tập rộng chưa xác định được giao thức của paper. Giữ kết luận tái hiện một phần. Bước có thể kiểm tiếp là đối chiếu cùng giả thuyết về phạm vi ứng viên trên v3.2, bắt đầu từ độ phủ của ánh xạ ID và năm loại giữa các nguồn v3.2. [Bảng 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4) · [Số liệu cùng phân hoạch](../paper_repro/evidence/table4-v20/tdrc-r4-fit.json) · [Điểm validation và test của TDRC](../paper_repro/evidence/table4-v20/tdrc-r4-fit-scores.npz) · [Mã chạy cùng fold](../paper_repro/check_tdrc_on_r4_fit.py)
