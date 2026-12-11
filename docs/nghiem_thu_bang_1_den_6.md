@@ -3211,3 +3211,23 @@ Trên toàn bộ 756.661 ứng viên, cả năm fold đều có đủ mẫu dư�
 **Quyết định.** Khép hướng thử thêm seed rút âm đều trên quần thể toàn trục với các điểm và ngưỡng này. Phép kiểm chưa xác định quần thể, fold hay hàm chấm của tác giả. Câu hỏi tiếp theo có thể trả lời ngay từ năm tensor là khoảng cách với Bảng 4 thay đổi thế nào khi dùng riêng điểm tồn tại của evaluator phát hành thay cho tích điểm tồn tại và xác suất loại, cùng quần thể và ngưỡng chọn lại trên validation theo từng scorer.
 
 Lệnh chấm lại là `python -B paper_repro/score_v20_release_population.py`. Để dựng điểm cho một fold, chạy `python -B paper_repro/capture_v20_release_population.py N` với N từ 0 đến 4. [Kết quả từng fold và từng quần thể](../paper_repro/evidence/table4-v20/release-triplet-cv/population-sampling.json) · [Mã tính kỳ vọng và cận xác suất](../paper_repro/score_v20_release_population.py)
+
+## Bảng 4 v2.0 · Điểm tồn tại và điểm liên hợp trên cùng bộ ba
+
+Trên toàn bộ 756.661 bộ ba chưa ghi nhận, thay tích điểm tồn tại và xác suất loại bằng điểm tồn tại của cặp đưa ba chỉ số kỳ vọng gần Bảng 4 hơn. Giữ nguyên 1.679 dương ngoài fold, năm checkpoint đã chọn bằng AUPR validation của **điểm liên hợp** và luật rút đều 1:1 không hoàn lại. Mỗi cách chấm chọn ngưỡng F1 riêng trên cùng bộ ba validation của từng fold. Với điểm tồn tại, bốn bộ ba có cùng miRNA và bệnh đều nhận chung giá trị ở cột 0. Cách dùng cột này xuất hiện trong phần chấm nhị phân của mã phát hành. Việc áp nó vào bộ chia CV bộ ba ở đây là một giả thuyết về phép chấm. [Mã evaluator phát hành](../faithful_repro/independent_v20_release_20261116/pinned_release/main_experiments_hetero1.py)
+
+| Cách chấm trên toàn bộ ứng viên | AUC | AUPR | F1 |
+|---|---:|---:|---:|
+| Bảng 4 công bố | 0,96690 | 0,97380 | 0,92780 |
+| Điểm liên hợp | 0,92438 | 0,91659 | 0,85589 |
+| Điểm tồn tại | 0,93431 | 0,93346 | 0,86187 |
+| Điểm tồn tại trừ điểm liên hợp | +0,00993 | +0,01688 | +0,00599 |
+| Số công bố trừ kết quả dùng điểm tồn tại | 0,03259 | 0,04034 | 0,06593 |
+
+AUC và AUPR tăng ở cả năm fold. F1 tăng ở bốn fold, giảm 0,00203 ở fold 3. Khi chỉ rút âm trên cặp chưa ghi nhận liên kết nhị phân, điểm tồn tại đạt 0,94138/0,94423/0,86813 theo thứ tự AUC/AUPR/F1. Khi chỉ rút âm có cả miRNA và bệnh từng xuất hiện trong bộ ba dương huấn luyện, kết quả là 0,81680/0,82959/0,73655. Khi chỉ rút loại chưa ghi nhận trên cặp đã có loại khác, AUC của điểm tồn tại là 0,49896, còn F1 giảm 0,01080 so với điểm liên hợp. Khả năng xếp hạng các cặp trên toàn trục và khả năng nhận diện đúng loại trên một cặp là hai đại lượng khác nhau. Dùng riêng cột 0 khiến mọi so sánh loại trong cùng cặp hòa điểm.
+
+**Đối chiếu trên mẫu hữu hạn.** Với điểm tồn tại, mười lượt R4 mỗi fold cho AUC/AUPR/F1 trung bình 0,93230/0,92914/0,86047. Mười lượt TDRC cho 0,93654/0,93726/0,86298. Nếu được chọn một ngưỡng chung tối ưu bằng nhãn test và chọn lượt thuận lợi nhất trong cả 20 lượt của mỗi fold, F1 trung bình tối đa là 0,88237. Trên toàn quần thể, ở các ngưỡng đã khóa bằng validation, chọn âm theo điểm có thể đưa F1 lên 0,92917. Khi rút đều một lượt mỗi fold, cận trên xác suất đạt F1 trung bình ít nhất 0,92775 là 3,6 × 10⁻¹⁵. Đây là hai quần thể và hai điều kiện chọn ngưỡng khác nhau.
+
+**Kiểm chứng và quyết định.** Chấm lại điểm liên hợp thu được tệp tổng hợp giữ nguyên SHA-256. Điểm tồn tại khớp AUC đã lưu trên các lượt R4 ở từng fold. Với cả bảy quần thể, sai khác AUC tính từ thay đổi thứ hạng của từng ứng viên âm khớp hiệu hai AUC trong dung sai 10⁻¹². Như vậy đổi riêng cột điểm giải thích được một phần chênh lệch. Cả hai cách chấm đạt dung sai 0,1 trên toàn trục, nhưng số liệu hiện có vẫn chưa xác định scorer đã sinh ra Bảng 4. Một đối chứng tiếp theo là giữ nguyên checkpoint và điểm tồn tại, đếm mỗi cặp đúng một lần trong từng fold, rồi đo tác động của việc chuyển đơn vị chấm từ bộ ba về cặp.
+
+Lệnh chạy là `python -B paper_repro/score_v20_release_population.py --compare-heads`. [Chênh lệch từng fold, ngưỡng và kết quả trên bảy quần thể](../paper_repro/evidence/table4-v20/release-triplet-cv/population-existence-vs-joint.json)
