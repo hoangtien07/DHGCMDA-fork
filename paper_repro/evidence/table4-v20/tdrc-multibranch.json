@@ -1,0 +1,327 @@
+{
+  "source_sha256": "7cc7b7847dae055b523c1482fe5877d39bdbb954bc721cddd934be5e050860d9",
+  "mesh_source": "ilios/ilios@cf0b53c559da6326bef20fe83b8dc61eb6d9d856",
+  "rule": "Only headings with a C path enter the matrix. C paths use ancestor headings. For other paths read literal characters, including punctuation, from the right; keep the maximum weight 2^-depth per distinct key. Normalize shared weight by total weight.",
+  "unknown_pairs": 3597,
+  "finite_cells": {
+    "pairs": 24964,
+    "exact": 24964,
+    "above_1e9": 0,
+    "max_abs": 0.0
+  },
+  "panels": {
+    "c_only": {
+      "single": {
+        "pairs": 11476,
+        "exact": 11476,
+        "above_1e9": 0,
+        "max_abs": 0.0
+      },
+      "cross": {
+        "pairs": 912,
+        "exact": 807,
+        "above_1e9": 105,
+        "max_abs": 0.11317218134334617
+      },
+      "dual": {
+        "pairs": 15,
+        "exact": 0,
+        "above_1e9": 15,
+        "max_abs": 0.3668056845169009
+      }
+    },
+    "all_headings": {
+      "single": {
+        "pairs": 11476,
+        "exact": 11476,
+        "above_1e9": 0,
+        "max_abs": 0.0
+      },
+      "cross": {
+        "pairs": 912,
+        "exact": 807,
+        "above_1e9": 105,
+        "max_abs": 0.07461964553788575
+      },
+      "dual": {
+        "pairs": 15,
+        "exact": 0,
+        "above_1e9": 15,
+        "max_abs": 0.3980556845169009
+      }
+    },
+    "characters": {
+      "single": {
+        "pairs": 11476,
+        "exact": 11476,
+        "above_1e9": 0,
+        "max_abs": 0.0
+      },
+      "cross": {
+        "pairs": 912,
+        "exact": 912,
+        "above_1e9": 0,
+        "max_abs": 0.0
+      },
+      "dual": {
+        "pairs": 15,
+        "exact": 15,
+        "above_1e9": 0,
+        "max_abs": 0.0
+      }
+    }
+  },
+  "extra_mass": {
+    "Obesity": {
+      "positive_cross_pairs": 15,
+      "inferred_range": [
+        1.4560547629953353,
+        1.456054762995337
+      ],
+      "predicted_extra": 1.4560547629953362,
+      "outside_codes": [
+        "E01.370.600.115.100.160.120.699.500",
+        "G07.100.100.160.120.699.500"
+      ]
+    },
+    "Dementia": {
+      "positive_cross_pairs": 15,
+      "inferred_range": [
+        1.4892578125,
+        1.4892578125
+      ],
+      "predicted_extra": 1.4892578125,
+      "outside_codes": [
+        "F03.615.400"
+      ]
+    },
+    "Alzheimer Disease": {
+      "positive_cross_pairs": 15,
+      "inferred_range": [
+        1.3958129882812491,
+        1.39581298828125
+      ],
+      "predicted_extra": 1.39581298828125,
+      "outside_codes": [
+        "F03.615.400.100"
+      ]
+    },
+    "Huntington Disease": {
+      "positive_cross_pairs": 19,
+      "inferred_range": [
+        2.17486572265625,
+        2.1748657226562518
+      ],
+      "predicted_extra": 2.17486572265625,
+      "outside_codes": [
+        "F03.615.250.400",
+        "F03.615.400.390"
+      ]
+    },
+    "Pain": {
+      "positive_cross_pairs": 22,
+      "inferred_range": [
+        1.3470458984374991,
+        1.3470458984375009
+      ],
+      "predicted_extra": 1.3470458984375,
+      "outside_codes": [
+        "F02.830.816.444",
+        "G11.561.790.444"
+      ]
+    },
+    "Tourette Syndrome": {
+      "positive_cross_pairs": 19,
+      "inferred_range": [
+        1.97003173828125,
+        1.97003173828125
+      ],
+      "predicted_extra": 1.97003173828125,
+      "outside_codes": [
+        "F03.625.992.850"
+      ]
+    }
+  },
+  "dual_pairs": [
+    {
+      "diseases": [
+        "Obesity",
+        "Dementia"
+      ],
+      "observed": 0.3445496384746031,
+      "predicted": {
+        "c_only": 0.0,
+        "all_headings": 0.0,
+        "characters": 0.3445496384746031
+      }
+    },
+    {
+      "diseases": [
+        "Obesity",
+        "Alzheimer Disease"
+      ],
+      "observed": 0.32940425216568525,
+      "predicted": {
+        "c_only": 0.0,
+        "all_headings": 0.0,
+        "characters": 0.32940425216568525
+      }
+    },
+    {
+      "diseases": [
+        "Obesity",
+        "Huntington Disease"
+      ],
+      "observed": 0.30893991328982745,
+      "predicted": {
+        "c_only": 0.0,
+        "all_headings": 0.0,
+        "characters": 0.30893991328982745
+      }
+    },
+    {
+      "diseases": [
+        "Obesity",
+        "Pain"
+      ],
+      "observed": 0.30358298134752165,
+      "predicted": {
+        "c_only": 0.11392405063291139,
+        "all_headings": 0.08721986674742581,
+        "characters": 0.30358298134752165
+      }
+    },
+    {
+      "diseases": [
+        "Obesity",
+        "Tourette Syndrome"
+      ],
+      "observed": 0.3139389600964556,
+      "predicted": {
+        "c_only": 0.0,
+        "all_headings": 0.0,
+        "characters": 0.3139389600964556
+      }
+    },
+    {
+      "diseases": [
+        "Dementia",
+        "Alzheimer Disease"
+      ],
+      "observed": 0.7669795603234589,
+      "predicted": {
+        "c_only": 0.6216216216216216,
+        "all_headings": 0.6956521739130435,
+        "characters": 0.7669795603234589
+      }
+    },
+    {
+      "diseases": [
+        "Dementia",
+        "Huntington Disease"
+      ],
+      "observed": 0.6000024318918294,
+      "predicted": {
+        "c_only": 0.45098039215686275,
+        "all_headings": 0.5,
+        "characters": 0.6000024318918294
+      }
+    },
+    {
+      "diseases": [
+        "Dementia",
+        "Pain"
+      ],
+      "observed": 0.4605556845169009,
+      "predicted": {
+        "c_only": 0.09375,
+        "all_headings": 0.0625,
+        "characters": 0.4605556845169009
+      }
+    },
+    {
+      "diseases": [
+        "Dementia",
+        "Tourette Syndrome"
+      ],
+      "observed": 0.4570699539384299,
+      "predicted": {
+        "c_only": 0.2391304347826087,
+        "all_headings": 0.2545454545454545,
+        "characters": 0.4570699539384299
+      }
+    },
+    {
+      "diseases": [
+        "Alzheimer Disease",
+        "Huntington Disease"
+      ],
+      "observed": 0.5133738704691854,
+      "predicted": {
+        "c_only": 0.3448275862068966,
+        "all_headings": 0.38235294117647056,
+        "characters": 0.5133738704691854
+      }
+    },
+    {
+      "diseases": [
+        "Alzheimer Disease",
+        "Pain"
+      ],
+      "observed": 0.4010383700154634,
+      "predicted": {
+        "c_only": 0.07692307692307693,
+        "all_headings": 0.057692307692307696,
+        "characters": 0.4010383700154634
+      }
+    },
+    {
+      "diseases": [
+        "Alzheimer Disease",
+        "Tourette Syndrome"
+      ],
+      "observed": 0.42603702119860715,
+      "predicted": {
+        "c_only": 0.22641509433962265,
+        "all_headings": 0.23728813559322035,
+        "characters": 0.42603702119860715
+      }
+    },
+    {
+      "diseases": [
+        "Huntington Disease",
+        "Pain"
+      ],
+      "observed": 0.3809632655025354,
+      "predicted": {
+        "c_only": 0.05660377358490566,
+        "all_headings": 0.04285714285714286,
+        "characters": 0.3809632655025354
+      }
+    },
+    {
+      "diseases": [
+        "Huntington Disease",
+        "Tourette Syndrome"
+      ],
+      "observed": 0.6603843491317531,
+      "predicted": {
+        "c_only": 0.5522388059701493,
+        "all_headings": 0.5064935064935064,
+        "characters": 0.6603843491317531
+      }
+    },
+    {
+      "diseases": [
+        "Pain",
+        "Tourette Syndrome"
+      ],
+      "observed": 0.2839024965444052,
+      "predicted": {
+        "c_only": 0.0625,
+        "all_headings": 0.04918032786885246,
+        "characters": 0.2839024965444052
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "archive_sha256": "7cc7b7847dae055b523c1482fe5877d39bdbb954bc721cddd934be5e050860d9",
+  "shape": [
+    324,
+    169,
+    4
+  ],
+  "positives": 1675,
+  "params": {
+    "r": 4,
+    "alpha": 0.125,
+    "beta": 0.25,
+    "lam": 0.001,
+    "tol": 1e-06,
+    "max_iter": 500
+  },
+  "unknown_similarity": "zero after GetData diagonal handling",
+  "split": "Experiments.CV_triplet seed 0; ten native balanced draws per fold",
+  "flat_id_order": "C: miRNA, disease, type",
+  "scores_sha256": "fd31f485d1701b5805a1007afd10eef48741c529ca1ec97b33b7758361bee7d8",
+  "folds": [
+    {
+      "iterations": 133,
+      "mean": {
+        "aupr": 0.85552907826932,
+        "auc": 0.8141987079527734,
+        "f1": 0.7812879890993454
+      },
+      "test_pos_missing_disease": 2
+    },
+    {
+      "iterations": 133,
+      "mean": {
+        "aupr": 0.8495609736871715,
+        "auc": 0.8084588995321897,
+        "f1": 0.7771988269483682
+      },
+      "test_pos_missing_disease": 7
+    },
+    {
+      "iterations": 135,
+      "mean": {
+        "aupr": 0.879292577620037,
+        "auc": 0.8527235464468701,
+        "f1": 0.801386726972846
+      },
+      "test_pos_missing_disease": 3
+    },
+    {
+      "iterations": 133,
+      "mean": {
+        "aupr": 0.8526421305611391,
+        "auc": 0.8191427934952105,
+        "f1": 0.7780818776795733
+      },
+      "test_pos_missing_disease": 6
+    },
+    {
+      "iterations": 128,
+      "mean": {
+        "aupr": 0.8386705991912814,
+        "auc": 0.7965658275785253,
+        "f1": 0.7564024459384034
+      },
+      "test_pos_missing_disease": 8
+    }
+  ],
+  "mean": {
+    "aupr": 0.8551390718657897,
+    "auc": 0.8182179550011137,
+    "f1": 0.7788715733277073
+  },
+  "rounded": [
+    0.8551,
+    0.8182,
+    0.7789
+  ]
+}

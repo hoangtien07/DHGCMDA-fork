@@ -2698,3 +2698,29 @@ Bản xuất lưu năm 2015 có đường dẫn thiếu tổ tiên nên chỉ ch
 **Quyết định.** Giữ nguyên 11 hàng thiếu trong dữ liệu gốc. Bước tiếp theo là dùng các cặp giữa từng tên đa nhánh và 152 bệnh đã khớp để kiểm quy tắc đóng góp của tổ tiên ngoài C. Có thể giữ riêng 15 cặp giữa sáu tên làm phép kiểm dự đoán cho một quy tắc chung. Phép kiểm này có số thật để bác bỏ giả thuyết trước khi cân nhắc xử lý các hàng thiếu hoặc fit lại TDRC. Kết luận tái hiện DHGCMDA vẫn ở mức một phần.
 
 Chạy `paper_repro/check_tdrc_v20_semantic_sources.py` với đường dẫn tới RAR TDRC cũ, RAR NMCMDA và thư mục đệm cho cây công khai. [Kết quả và dấu vân tay tệp](../paper_repro/evidence/table4-v20/tdrc-semantic-sources.json) · [Mã kiểm](../paper_repro/check_tdrc_v20_semantic_sources.py)
+
+### TDRC v2.0 · Khôi phục toàn bộ giá trị ma trận bệnh và chấm một quy ước cho ô thiếu
+
+Đã dựng lại đúng cả 24.964 giá trị hữu hạn (158 × 158) và vị trí của 3.597 ô NaN trên ma trận 169 bệnh. Dùng MeSH 2017, ghép tên như lượt trước và chỉ nhận bệnh có ít nhất một vị trí ở nhánh C. Với vị trí thuộc C, mỗi tổ tiên nhận trọng số 2 mũ âm khoảng cách tới đề mục. Với **vị trí ngoài C của bệnh đã được nhận**, đọc chuỗi mã từ phải sang trái theo từng ký tự, kể cả dấu chấm. Ký tự ở vị trí cuối nhận trọng số 1, mỗi bước sang trái giảm một nửa. Trong một bệnh, giữ trọng số lớn nhất cho từng khóa riêng biệt qua tất cả đường dẫn. Điểm bằng tổng trọng số của các khóa chung ở hai bệnh, chia cho tổng trọng số hai bệnh. Đây là quy tắc thực nghiệm khôi phục được tệp. Chưa tìm thấy mã tạo ma trận để xác nhận thao tác của tác giả hoặc ý nghĩa sinh học của các ký tự.
+
+Suy ra phần trọng số bổ sung từ 105 cặp có điểm dương giữa sáu bệnh đa nhánh và 152 bệnh chỉ thuộc C. Ví dụ, cả 15 cặp dương đối chiếu của Dementia cho cùng phần bổ sung 1,4892578125. Đọc mã F03.615.400 theo quy tắc trên cho đúng giá trị đó. Đã ghi mã ở commit bfda1a7 trước khi chấm 15 cặp giữa sáu bệnh bằng quy tắc vừa tìm được. Ma trận đích đã được khảo sát ở các lượt trước, nên đây là kiểm tra hồi cứu tách theo cặp.
+
+| Quy tắc | Hai bệnh chỉ thuộc C | Một bệnh đa nhánh, một bệnh chỉ thuộc C | Hai bệnh đa nhánh |
+|---|---:|---:|---:|
+| Chỉ dùng vị trí C | 11.476 / 11.476 | 807 / 912 | 0 / 15 |
+| Dùng đề mục tổ tiên ở mọi nhánh | 11.476 / 11.476 | 807 / 912 | 0 / 15 |
+| Đề mục cho C, ký tự cho mã ngoài C | 11.476 / 11.476 | 912 / 912 | 15 / 15 |
+
+Bảng đếm số cặp có điểm khớp chính xác. Dựng lại bằng tích ma trận trọng số và chấm riêng theo giao các tập khóa cho cùng kết quả. Sai số tuyệt đối lớn nhất trên toàn khối hữu hạn bằng 0. [Quy tắc và điểm từng cặp](../paper_repro/evidence/table4-v20/tdrc-multibranch.json) · [Mã kiểm](../paper_repro/check_tdrc_v20_multibranch.py)
+
+**Đối chứng huấn luyện.** Giữ đủ 324 miRNA, 169 bệnh và 1.675 bộ ba của datav2.zip. Sau bước xử lý đường chéo của GetData, gán 0 cho ô thiếu trong ma trận bệnh truyền vào TDRC. Khi dựng ma trận tương đồng miRNA từ nhãn huấn luyện, hàm gốc dùng đường chéo bệnh bằng 1. Đây là một giả định độc lập, chọn trước khi chạy. Nó cho phép cả 26 bộ ba thuộc 11 bệnh thiếu dữ liệu xuất hiện trong test, mỗi bộ ba đúng một lần. Cả năm fold seed 0 hội tụ sau 128–135 vòng. Dùng mười lượt âm 1:1 mỗi fold và F1 cao nhất trên test theo evaluator TDRC.
+
+| HMDD v2.0, hàng TDRC | AUPR | AUC | F1 |
+|---|---:|---:|---:|
+| Gói TDRC, đối chứng ô thiếu bằng 0 | 0,85514 | 0,81822 | 0,77887 |
+| Bảng 4 DHGCMDA | 0,90850 | 0,89730 | 0,85780 |
+| Đối chứng trừ số công bố | −0,05336 | −0,07908 | −0,07893 |
+
+Đã kiểm hash của điểm lưu và tính lại ba chỉ số từng fold từ nhãn cùng ID của 50 lượt bằng cách đếm TP/FP tại các ngưỡng TDRC. AUC theo ROC chuẩn lệch AUC của evaluator tối đa 0,00000446 trên một lượt. Ba khoảng cách tới bảng đều dưới dung sai thực dụng 0,1. Việc thay NaN bằng 0 là giả định chưa được xác nhận và khoảng cách tới Bảng 4 không đo tác động riêng của giả định đó. Ma trận bệnh của baseline đã được tái tạo đầy đủ ở định dạng phân phối. Mức tái hiện DHGCMDA vẫn là một phần. [Kết quả năm fold](../paper_repro/evidence/table4-v20/tdrc-datav2-zero.json) · [ID và điểm của 50 lượt](../paper_repro/evidence/table4-v20/tdrc-datav2-zero-scores.npz) · [Bảng 4 bản xuất bản](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
+
+**Bước kế tiếp.** Quay lại điểm DHGCMDA đã lưu để kiểm ảnh hưởng của phạm vi cặp ứng viên khi chấm Bảng 4. Dùng các ID miRNA, bệnh và loại ánh xạ duy nhất giữa hai bộ v2.0, công bố số bộ ba giữ lại sau khi kiểm nhãn ở cả hai nguồn. Trên cùng điểm và cùng dương test từng fold, so mẫu âm từ toàn trục release với mẫu âm trong phần trục chung. Phép so này tách hiệu ứng quần thể chấm khỏi thay đổi mô hình và khỏi khác biệt khi dựng ma trận bệnh. Tái chạy đối chứng TDRC bằng `paper_repro/check_tdrc_table4_v20.py --distributed-data-zero` với một luồng BLAS.

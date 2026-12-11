@@ -132,7 +132,57 @@ def run():
                 native_cv_rounded=rounded.tolist(), order="split_sampler_scorer", summary=summary, folds=rows)
 
 
-def distributed_data():
+def zero_missing_cv(data, missing):
+    """Independent convention: no disease similarity contribution from a missing entry."""
+    y = data.type_tensor
+    raw = np.asarray(data.dis_sim)
+    assert not np.isinf(raw).any()
+    data.dis_sim = np.asmatrix(np.where(np.isnan(raw), 0, raw))
+    params = dict(r=4, alpha=.125, beta=.25, lam=.001)
+    evaluator = Experiments(data, **params)
+    flat = np.arange(y.size, dtype=np.int32).reshape(y.shape)
+    capture = SimpleNamespace(get_metrics=lambda truth, ids: np.asarray(ids).ravel())
+    rows, saved = [], {}
+    def fit(train, sd, sm, **options):
+        with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink):
+            prediction, stats, used = predict_with_iteration_stats(train, sd, sm, options["max_iter"])
+        assert used == options and stats["converged"] and np.isfinite(prediction).all()
+        rows.append(dict(iterations=stats["iterations"], draws=[]))
+        saved[f"fold{len(rows)}_pos"] = np.flatnonzero(y != train)
+        return prediction
+    def evaluate(labels, tensor, test, seed):
+        ids = Experiments.cv_tensor_model_evaluate(capture, labels, flat, test, seed)
+        truth, scores = y.ravel()[ids], tensor.ravel()[ids]
+        n = len(test[0])
+        np.testing.assert_array_equal(np.sort(ids[n:]), saved[f"fold{len(rows)}_pos"])
+        np.testing.assert_array_equal(truth, np.repeat([0, 1], n))
+        metrics = Experiments.cv_tensor_model_evaluate(evaluator, labels, tensor, test, seed)
+        np.testing.assert_array_equal(evaluator.get_metrics(np.asmatrix(truth), np.asmatrix(scores)), metrics)
+        stem = f"fold{len(rows)}_draw{seed}"
+        saved[stem + "_ids"], saved[stem + "_scores"] = ids, scores
+        rows[-1]["draws"].append(dict(zip(KEYS, map(float, metrics[:3]))))
+        return metrics
+    evaluator.model = lambda: fit
+    evaluator.cv_tensor_model_evaluate = evaluate
+    with np.errstate(invalid="ignore"):
+        rounded = evaluator.CV_triplet()[0, :3]
+    all_pos = np.sort(np.concatenate([saved[f"fold{i}_pos"] for i in range(1, 6)]))
+    np.testing.assert_array_equal(all_pos, np.flatnonzero(y))
+    for i, row in enumerate(rows, 1):
+        row["mean"] = mean(row.pop("draws"))
+        diseases = np.unravel_index(saved[f"fold{i}_pos"], y.shape)[1]
+        row["test_pos_missing_disease"] = int(missing[diseases].sum())
+    overall = mean([row["mean"] for row in rows])
+    np.testing.assert_array_equal(np.round(list(overall.values()), 4), rounded)
+    scores_path = OUT / "tdrc-datav2-zero-scores.npz"
+    np.savez_compressed(scores_path, **saved)
+    return dict(archive_sha256=digest(TDRC / "datav2.zip"), shape=list(y.shape), positives=len(all_pos),
+                params={**params, "tol": 1e-6, "max_iter": 500}, unknown_similarity="zero after GetData diagonal handling",
+                split="Experiments.CV_triplet seed 0; ten native balanced draws per fold", flat_id_order="C: miRNA, disease, type",
+                scores_sha256=digest(scores_path), folds=rows, mean=overall, rounded=rounded.tolist())
+
+
+def distributed_data(zero_missing=False):
     path = TDRC / "datav2.zip"
     prefix = "datav2.0/datav2.0/"
     with ZipFile(path) as z:
@@ -151,6 +201,8 @@ def distributed_data():
     data.dis_sim = np.asmatrix(disease - np.diag(disease.diagonal()))
     missing = np.isnan(disease).all(1)
     np.testing.assert_array_equal(np.isnan(disease), missing[:, None] | missing[None, :])
+    if zero_missing:
+        return zero_missing_cv(data, missing)
     with ZipFile(path) as z:
         names = z.read(prefix + "disease_name_of_type_data.txt").decode().splitlines()
     positive = np.argwhere(y == 1)
@@ -177,7 +229,9 @@ def distributed_data():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--distributed-data"]:
         write_json(OUT / "tdrc-datav2-triplet.json", distributed_data())
+    elif sys.argv[1:] == ["--distributed-data-zero"]:
+        write_json(OUT / "tdrc-datav2-zero.json", distributed_data(zero_missing=True))
     elif not sys.argv[1:]:
         write_json(OUT / "tdrc-triplet-v20.json", run())
     else:
-        raise SystemExit("usage: check_tdrc_table4_v20.py [--distributed-data]")
+        raise SystemExit("usage: check_tdrc_table4_v20.py [--distributed-data | --distributed-data-zero]")
