@@ -1,0 +1,438 @@
+{
+  "fold": 0,
+  "epoch": 130,
+  "arms": {
+    "multi": {
+      "epoch": 130,
+      "metrics": {
+        "validation": {
+          "auc": 0.951882379149031,
+          "aupr": 0.9574209744993113,
+          "f1": 0.8812260533022122,
+          "precision": 0.9055118103106207,
+          "recall": 0.8582089545834262,
+          "threshold": 0.06954300403594971
+        },
+        "r4_draws": {
+          "auc": 0.9223577451814059,
+          "aupr": 0.9153581873661679,
+          "f1_validation": 0.8379167394793268
+        },
+        "native_draws": {
+          "auc": 0.9307969281462585,
+          "aupr": 0.929651639681271,
+          "f1_validation": 0.8454889400578051
+        },
+        "native_protected_auc": 0.9311920293363933,
+        "within_pair": 0.6344246031746031,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          136,
+          94,
+          55,
+          45
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.6344246031746031
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.6655211912943871
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.43333333333333335
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.6650055370985604
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.37142857142857144
+        }
+      }
+    },
+    "scalar": {
+      "epoch": 130,
+      "metrics": {
+        "validation": {
+          "auc": 0.9548897304522165,
+          "aupr": 0.9574519963012187,
+          "f1": 0.9010989007688281,
+          "precision": 0.8848920856943223,
+          "recall": 0.9179104470761863,
+          "threshold": 0.059705931693315506
+        },
+        "r4_draws": {
+          "auc": 0.916528486394558,
+          "aupr": 0.9103071482598983,
+          "f1_validation": 0.8417631952452963
+        },
+        "native_draws": {
+          "auc": 0.9252010700113379,
+          "aupr": 0.9240504282429113,
+          "f1_validation": 0.8488424065523834
+        },
+        "native_protected_auc": 0.9254353071203646,
+        "within_pair": 0.6304563492063492,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          133,
+          52,
+          29,
+          116
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.6304563492063492
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.6643757159221076
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.4111111111111111
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.6622369878183831
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.35714285714285715
+        }
+      }
+    },
+    "scalar_fixed_weights": {
+      "epoch": 130,
+      "metrics": {
+        "validation": {
+          "auc": 0.9355090220539095,
+          "aupr": 0.910533456750055,
+          "f1": 0.87999999968,
+          "precision": 0.8581560277601731,
+          "recall": 0.9029850739529962,
+          "threshold": 0.05032232776284218
+        },
+        "r4_draws": {
+          "auc": 0.9103883219954649,
+          "aupr": 0.9027648581984191,
+          "f1_validation": 0.8411520457310824
+        },
+        "native_draws": {
+          "auc": 0.9178544855442177,
+          "aupr": 0.9167545855115904,
+          "f1_validation": 0.8473868905472097
+        },
+        "native_protected_auc": 0.9184302094615109,
+        "within_pair": 0.5744047619047619,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          148,
+          99,
+          63,
+          20
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.5744047619047619
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.5979381443298969
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.4222222222222222
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.5980066445182725
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.37142857142857144
+        }
+      }
+    },
+    "release_type": {
+      "epoch": 130,
+      "metrics": {
+        "validation": {
+          "auc": 0.9298284695923368,
+          "aupr": 0.9223086922761754,
+          "f1": 0.8754208751261209,
+          "precision": 0.7975460117806467,
+          "recall": 0.9701492530073513,
+          "threshold": 0.03694809973239899
+        },
+        "r4_draws": {
+          "auc": 0.8949006164965987,
+          "aupr": 0.8854536407230507,
+          "f1_validation": 0.8171211800634592
+        },
+        "native_draws": {
+          "auc": 0.9035218253968254,
+          "aupr": 0.8996873144713865,
+          "f1_validation": 0.8299981751768323
+        },
+        "native_protected_auc": 0.9035423884161986,
+        "within_pair": 0.4523809523809524,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          108,
+          153,
+          69,
+          0
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.4523809523809524
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.4742268041237113
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.3111111111111111
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.46179401993355484
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.37142857142857144
+        }
+      }
+    },
+    "release_association": {
+      "epoch": 130,
+      "metrics": {
+        "validation": {
+          "auc": 0.927712185341947,
+          "aupr": 0.9181375969594472,
+          "f1": 0.8888888885802468,
+          "precision": 0.8311688306291112,
+          "recall": 0.9552238798841614,
+          "threshold": 0.04284530505537987
+        },
+        "r4_draws": {
+          "auc": 0.8999273667800454,
+          "aupr": 0.8878061797976274,
+          "f1_validation": 0.8258393028791208
+        },
+        "native_draws": {
+          "auc": 0.9079834537981858,
+          "aupr": 0.9011420455324611,
+          "f1_validation": 0.8367749033941221
+        },
+        "native_protected_auc": 0.9081658637667578,
+        "within_pair": 0.40079365079365076,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          69,
+          218,
+          43,
+          0
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.40079365079365076
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.418098510882016
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.28888888888888886
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.40254706533776297
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.38571428571428573
+        }
+      }
+    },
+    "multi-selected": {
+      "epoch": 130,
+      "metrics": {
+        "validation": {
+          "auc": 0.951882379149031,
+          "aupr": 0.9574209744993113,
+          "f1": 0.8812260533022122,
+          "precision": 0.9055118103106207,
+          "recall": 0.8582089545834262,
+          "threshold": 0.06954300403594971
+        },
+        "r4_draws": {
+          "auc": 0.9223577451814059,
+          "aupr": 0.9153581873661679,
+          "f1_validation": 0.8379167394793268
+        },
+        "native_draws": {
+          "auc": 0.9307969281462585,
+          "aupr": 0.929651639681271,
+          "f1_validation": 0.8454889400578051
+        },
+        "native_protected_auc": 0.9311920293363933,
+        "within_pair": 0.6344246031746031,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          136,
+          94,
+          55,
+          45
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.6344246031746031
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.6655211912943871
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.43333333333333335
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.6650055370985604
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.37142857142857144
+        }
+      }
+    },
+    "release_association-selected": {
+      "epoch": 90,
+      "metrics": {
+        "validation": {
+          "auc": 0.9428046335486745,
+          "aupr": 0.9399020568634193,
+          "f1": 0.8776978414109,
+          "precision": 0.8472222216338735,
+          "recall": 0.9104477605145913,
+          "threshold": 0.06270919740200043
+        },
+        "r4_draws": {
+          "auc": 0.8954843395691612,
+          "aupr": 0.8870585297564109,
+          "f1_validation": 0.8230166060725008
+        },
+        "native_draws": {
+          "auc": 0.903093112244898,
+          "aupr": 0.9000958006416091,
+          "f1_validation": 0.8323520038186769
+        },
+        "native_protected_auc": 0.9036758866250448,
+        "within_pair": 0.35119047619047616,
+        "within_comparisons": 938,
+        "test_pair_argmax": [
+          15,
+          306,
+          9,
+          0
+        ]
+      },
+      "within_pair_groups": {
+        "all": {
+          "positives": 336,
+          "comparisons": 938,
+          "win_rate": 0.35119047619047616
+        },
+        "new_pair": {
+          "positives": 291,
+          "comparisons": 858,
+          "win_rate": 0.3556701030927835
+        },
+        "seen_pair": {
+          "positives": 45,
+          "comparisons": 80,
+          "win_rate": 0.32222222222222224
+        },
+        "retained_in_full_csv": {
+          "positives": 301,
+          "comparisons": 875,
+          "win_rate": 0.3438538205980066
+        },
+        "overwritten_in_full_csv": {
+          "positives": 35,
+          "comparisons": 63,
+          "win_rate": 0.4142857142857143
+        }
+      }
+    }
+  },
+  "crossed_head_auc": {
+    "multi_existence__multi_types": {
+      "r4_draws": 0.9223577451814059,
+      "native_draws": 0.9307969281462585
+    },
+    "multi_existence__release_association_types": {
+      "r4_draws": 0.8989592191043085,
+      "native_draws": 0.9065139597505668
+    },
+    "release_association_existence__multi_types": {
+      "r4_draws": 0.9248538477891156,
+      "native_draws": 0.9329993976757368
+    },
+    "release_association_existence__release_association_types": {
+      "r4_draws": 0.8999273667800454,
+      "native_draws": 0.9079834537981858
+    }
+  },
+  "note": "Within-pair: each test positive equally weighted against its unrecorded types; ties count half."
+}

@@ -24,7 +24,7 @@ sys.path.insert(0,str(ROOT/"code"))
 import faithful_r4 as r4
 
 
-def fit(data,fold,args,priority,ordered_target=None,recount=False):
+def fit(data,fold,args,priority,ordered_target=None,recount=False,run=None):
     observed = {}
     saved = {}
     calls = 0
@@ -36,7 +36,8 @@ def fit(data,fold,args,priority,ordered_target=None,recount=False):
         counts = one.sum(0).tolist()
         assert observed.setdefault("retained_by_type",counts) == counts
         return one
-    run = r4.run_fold
+    if run is None:
+        run = r4.run_fold
     if priority is not None:
         code = inspect.getsource(run)
         term = "w * yp * torch.log(tpp + 1e-9)"
