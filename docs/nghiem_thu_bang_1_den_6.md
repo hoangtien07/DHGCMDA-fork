@@ -3278,3 +3278,24 @@ Chạy `python -B paper_repro/check_v20_triplet_pair_units.py`. [Kết quả và
 **Kiểm độ nhạy và giới hạn.** Mở rộng âm tới mọi cặp test âm C1 chưa ghi nhận liên kết, ngoài ID fit và validation của lượt bộ ba, cho 165.721 cặp âm riêng biệt. Trên tập rộng, AUC của C1 gốc, C1 che từ đầu và CV bộ ba lần lượt là 0,97670, 0,92894 và 0,93112. Chênh lệch AUPR giữa C1 che từ đầu và CV bộ ba đổi từ +0,00098 sang −0,00018. F1 của C1 che từ đầu cao hơn lượt bộ ba 0,02134 trên tập âm chính và 0,01968 trên tập rộng. Hai lượt còn khác phân hoạch, số bước huấn luyện và cách chọn checkpoint. Chênh lệch nhỏ về AUC/AUPR chưa chứng minh hai mô hình tương đương. Việc C1 gốc gần số công bố cũng chưa xác định được tác giả đã đưa nhãn nào vào đồ thị.
 
 Lệnh chạy là `python -B paper_repro/compare_v20_c1_triplet_pairs.py`. [Số liệu, ngưỡng và hash ID của 25 nhóm](../paper_repro/evidence/table4-v20/release-triplet-cv/c1-common-pair-comparison.json) · [Mã chấm](../paper_repro/compare_v20_c1_triplet_pairs.py)
+
+## Bảng 4 v2.0 · Phần chênh lệch F1 liên quan đến ngưỡng ở C1 đã che và CV bộ ba
+
+Giữ 1.217 cặp dương, 25 nhóm fold, điểm tồn tại, hai quần thể âm và trọng số gộp của phép so ở trên. Với ngưỡng validation gốc, C1 che từ đầu có recall 0,86196 và tỷ lệ dương giả 0,15859 trên tập âm chính. Mô hình bộ ba đạt 0,83402 và 0,17038. Cả hai khác biệt cùng làm F1 của C1 cao hơn, dù AUC của C1 thấp hơn 0,00188.
+
+| Tập âm chính, trung bình theo số dương của nhóm | C1 che từ đầu | CV bộ ba | C1 trừ CV bộ ba |
+|---|---:|---:|---:|
+| F1 kỳ vọng với ngưỡng validation đã khóa | 0,85220 | 0,83085 | +0,02134 |
+| F1 kỳ vọng khi đặt ngưỡng ở giữa khoảng cho cùng dự đoán validation | 0,85157 | 0,83408 | +0,01749 |
+| F1 kỳ vọng tối đa khi biết nhãn test của nhóm | 0,87786 | 0,87484 | +0,00302 |
+| Mức hụt từ tối đa đến kết quả ở ngưỡng validation | 0,02567 | 0,04399 | −0,01832 |
+
+**Cách đọc.** Chênh lệch ban đầu +0,02134 bằng chênh lệch hai mức tối đa (+0,00302) cộng với phần hụt lớn hơn của mô hình bộ ba (+0,01832). Đây là phân rã số học trên các điểm cố định. Nó chưa tách được sai số do tập validation nhỏ khỏi khác biệt về phân bố điểm giữa validation và test. Trên tập âm rộng, ba số tương ứng là +0,01968, +0,00286 và +0,01682.
+
+**Cận theo ngưỡng.** Trong mỗi nhóm, xét cùng một ngưỡng cho mọi lượt rút âm 1:1. Với một ngưỡng, số dương thật dự đoán đúng đã cố định. Số dương giả trong lượt rút không hoàn lại có phân phối siêu bội, từ đó tính được kỳ vọng F1. Chỉ cần duyệt các mức điểm của cặp dương test để tìm cực đại. Giữa hai mức dương liên tiếp, tăng ngưỡng mà vẫn giữ nguyên số dương đúng chỉ làm giảm hoặc giữ nguyên số dương giả. Cực đại này dùng nhãn test để đo dư địa do ngưỡng và không được dùng để chọn cấu hình cho paper.
+
+**Độ nhạy của tập hiệu chỉnh.** Với mỗi trong 4.000 lượt, gán cho mỗi ID hiệu chỉnh một trọng số ngẫu nhiên có phân phối mũ trung bình 1. Cả hai mô hình và mọi nhóm chứa cùng ID dùng lại đúng trọng số ấy. Chọn ngưỡng trên validation theo F1 với hai lớp có cùng tổng trọng số, rồi chấm nguyên các ID test cũ. Có 772 ID hiệu chỉnh phân biệt. Trên tập âm chính, các phân vị 2,5% / 50% / 97,5% của chênh lệch C1 trừ CV bộ ba là −0,00772 / +0,01123 / +0,02683. C1 cao hơn trong 89,2% lượt. Trên tập âm rộng, ba phân vị là −0,00791 / +0,01079 / +0,02614. Các phân vị mô tả độ nhạy khi thay trọng số của tập hiệu chỉnh đã quan sát. Chúng không ước lượng độ bất định khi đổi dữ liệu, fold hay lần huấn luyện.
+
+**Quyết định.** Khép câu hỏi về F1 còn lệch sau khi che C1 trên tập giao này. Ngưỡng validation của mô hình bộ ba hụt xa mức tối đa của chính nó hơn. Dấu của chênh lệch F1 cũng đổi trong một phần các lượt thay trọng số. Vì vậy, mức +0,02134 chưa đủ để xếp C1 đã che cao hơn một cách ổn định. Kết luận về ảnh hưởng của nhãn test trong đồ thị C1 gốc vẫn dựa trên so sánh AUC và AUPR độc lập với ngưỡng.
+
+Chạy `python -B paper_repro/check_v20_matched_f1_thresholds.py`. Đã khôi phục kết quả cũ của cả 25 nhóm và đối chiếu phép tìm cực đại cùng phép chọn ngưỡng có trọng số bằng duyệt trực tiếp trên 48 bộ điểm nhỏ có hòa điểm. [Số liệu theo nhóm và kết quả thay trọng số](../paper_repro/evidence/table4-v20/release-triplet-cv/matched-f1-thresholds.json) · [Mã chấm](../paper_repro/check_v20_matched_f1_thresholds.py)

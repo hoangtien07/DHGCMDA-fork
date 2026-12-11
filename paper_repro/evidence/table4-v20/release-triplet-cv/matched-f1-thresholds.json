@@ -1,0 +1,1254 @@
+{
+  "reference_sha256": "9f2473cce760bd002ef6c9fe0ec8791c8f7c86e6f3bb4b89f86f7a36581de9c2",
+  "calibration_unique_ids": 772,
+  "repeats": 4000,
+  "seed": 1234,
+  "calibration_weights": "One shared unit-exponential weight per pair ID in each replicate",
+  "summary": {
+    "drawn": {
+      "arms": {
+        "C": {
+          "calibrated": 0.8521955280442184,
+          "same_calls_midpoint": 0.8515700967199428,
+          "oracle": 0.877864785728676,
+          "shortfall": 0.025669257684457367,
+          "recall": 0.8619556285949055,
+          "false_positive_rate": 0.15859293687035203
+        },
+        "triplet": {
+          "calibrated": 0.8308507564371855,
+          "same_calls_midpoint": 0.8340818217360757,
+          "oracle": 0.8748445914865612,
+          "shortfall": 0.043993835049375575,
+          "recall": 0.8340180772391126,
+          "false_positive_rate": 0.170383757208685
+        }
+      },
+      "masked_c1_minus_triplet": {
+        "calibrated": 0.021344771607032853,
+        "same_calls_midpoint": 0.01748827498386707,
+        "oracle": 0.0030201942421147487,
+        "shortfall": -0.01832457736491821,
+        "recall": 0.0279375513557929,
+        "false_positive_rate": -0.01179082033833298
+      },
+      "calibration_weight_delta_quantiles": [
+        -0.007723813859228879,
+        0.011225383936339156,
+        0.026832985314341293
+      ],
+      "calibration_weight_fraction_positive": 0.892
+    },
+    "broad": {
+      "arms": {
+        "C": {
+          "calibrated": 0.8511051856193069,
+          "same_calls_midpoint": 0.851297853375976,
+          "oracle": 0.8769051276211869,
+          "shortfall": 0.025799942001879846,
+          "recall": 0.8619556285949055,
+          "false_positive_rate": 0.1612461050281887
+        },
+        "triplet": {
+          "calibrated": 0.8314286988732423,
+          "same_calls_midpoint": 0.8350608872764377,
+          "oracle": 0.8740486115576297,
+          "shortfall": 0.0426199126843873,
+          "recall": 0.8340180772391126,
+          "false_positive_rate": 0.16888133037540817
+        }
+      },
+      "masked_c1_minus_triplet": {
+        "calibrated": 0.019676486746064592,
+        "same_calls_midpoint": 0.016236966099538286,
+        "oracle": 0.0028565160635571907,
+        "shortfall": -0.016819970682507453,
+        "recall": 0.0279375513557929,
+        "false_positive_rate": -0.007635225347219471
+      },
+      "calibration_weight_delta_quantiles": [
+        -0.00791401476373161,
+        0.010788031221162217,
+        0.02613831964948549
+      ],
+      "calibration_weight_fraction_positive": 0.8835
+    }
+  },
+  "cells": [
+    {
+      "c1_fold": 1,
+      "triplet_fold": 0,
+      "positives": 59,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.1795283704996109,
+          "same_calls_midpoint": 0.16659915447235107,
+          "drawn": {
+            "calibrated": 0.8370357628668532,
+            "same_calls_midpoint": 0.8231425659714503,
+            "oracle": 0.8683023385479123,
+            "shortfall": 0.03126657568105906,
+            "recall": 0.8813559322033898,
+            "false_positive_rate": 0.22580645161290322
+          },
+          "broad": {
+            "calibrated": 0.8276235045651125,
+            "same_calls_midpoint": 0.818571972686499,
+            "oracle": 0.8670261235345369,
+            "shortfall": 0.03940261896942443,
+            "recall": 0.8813559322033898,
+            "false_positive_rate": 0.24997592681752528
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.3293286859989166,
+          "same_calls_midpoint": 0.2921815663576126,
+          "drawn": {
+            "calibrated": 0.87673853330551,
+            "same_calls_midpoint": 0.8804809804495232,
+            "oracle": 0.8926229136719984,
+            "shortfall": 0.015884380366488426,
+            "recall": 0.8305084745762712,
+            "false_positive_rate": 0.06451612903225806
+          },
+          "broad": {
+            "calibrated": 0.8722001407211364,
+            "same_calls_midpoint": 0.8751919658485006,
+            "oracle": 0.8845700198863724,
+            "shortfall": 0.01236987916523602,
+            "recall": 0.8305084745762712,
+            "false_positive_rate": 0.07449847536510994
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 0,
+      "positives": 41,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.4741130769252777,
+          "same_calls_midpoint": 0.47390230000019073,
+          "drawn": {
+            "calibrated": 0.6806990451863618,
+            "same_calls_midpoint": 0.6806990451863618,
+            "oracle": 0.8557441275941639,
+            "shortfall": 0.17504508240780203,
+            "recall": 0.5365853658536586,
+            "false_positive_rate": 0.04054054054054054
+          },
+          "broad": {
+            "calibrated": 0.6813429941971418,
+            "same_calls_midpoint": 0.6812883486305227,
+            "oracle": 0.8539355277272132,
+            "shortfall": 0.1725925335300713,
+            "recall": 0.5365853658536586,
+            "false_positive_rate": 0.039068754603388094
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.35962939262390137,
+          "same_calls_midpoint": 0.33089426159858704,
+          "drawn": {
+            "calibrated": 0.7678568126996813,
+            "same_calls_midpoint": 0.76044958003312,
+            "oracle": 0.855211483270759,
+            "shortfall": 0.08735467057107771,
+            "recall": 0.6585365853658537,
+            "false_positive_rate": 0.057432432432432436
+          },
+          "broad": {
+            "calibrated": 0.7651889136092533,
+            "same_calls_midpoint": 0.7599340778926412,
+            "oracle": 0.855779739429469,
+            "shortfall": 0.09059082582021571,
+            "recall": 0.6585365853658537,
+            "false_positive_rate": 0.06353476158452621
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 0,
+      "positives": 58,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.24062640964984894,
+          "same_calls_midpoint": 0.23118071258068085,
+          "drawn": {
+            "calibrated": 0.8352564083359388,
+            "same_calls_midpoint": 0.8399526710067154,
+            "oracle": 0.8568229062729018,
+            "shortfall": 0.02156649793696297,
+            "recall": 0.8448275862068966,
+            "false_positive_rate": 0.17921146953405018
+          },
+          "broad": {
+            "calibrated": 0.8411686467170629,
+            "same_calls_midpoint": 0.8476611547910768,
+            "oracle": 0.8657284314659428,
+            "shortfall": 0.024559784748879876,
+            "recall": 0.8448275862068966,
+            "false_positive_rate": 0.16504667500721779
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.15934406220912933,
+          "same_calls_midpoint": 0.14764493703842163,
+          "drawn": {
+            "calibrated": 0.8445133399559209,
+            "same_calls_midpoint": 0.8366222635515506,
+            "oracle": 0.8639786255189996,
+            "shortfall": 0.019465285563078694,
+            "recall": 0.8793103448275862,
+            "false_positive_rate": 0.20430107526881722
+          },
+          "broad": {
+            "calibrated": 0.853080780446395,
+            "same_calls_midpoint": 0.8476187518583648,
+            "oracle": 0.8702087093123867,
+            "shortfall": 0.017127928865991682,
+            "recall": 0.8793103448275862,
+            "false_positive_rate": 0.18342796650947935
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 0,
+      "positives": 38,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.21487125754356384,
+          "same_calls_midpoint": 0.21379946917295456,
+          "drawn": {
+            "calibrated": 0.8648671290716812,
+            "same_calls_midpoint": 0.8648671290716812,
+            "oracle": 0.8830796621509767,
+            "shortfall": 0.01821253307929549,
+            "recall": 0.9210526315789473,
+            "false_positive_rate": 0.21079258010118043
+          },
+          "broad": {
+            "calibrated": 0.8756108148526796,
+            "same_calls_midpoint": 0.8751995160165948,
+            "oracle": 0.8885235988851887,
+            "shortfall": 0.012912784032509173,
+            "recall": 0.9210526315789473,
+            "false_positive_rate": 0.18460945529290854
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.2808980643749237,
+          "same_calls_midpoint": 0.25840460509061813,
+          "drawn": {
+            "calibrated": 0.899327694357766,
+            "same_calls_midpoint": 0.8881390227451351,
+            "oracle": 0.9092471161874889,
+            "shortfall": 0.00991942182972283,
+            "recall": 0.8947368421052632,
+            "false_positive_rate": 0.09612141652613827
+          },
+          "broad": {
+            "calibrated": 0.8994137650895335,
+            "same_calls_midpoint": 0.8940832757124801,
+            "oracle": 0.9097020078251432,
+            "shortfall": 0.010288242735609687,
+            "recall": 0.8947368421052632,
+            "false_positive_rate": 0.09599820143884892
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 0,
+      "positives": 59,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.27224791049957275,
+          "same_calls_midpoint": 0.24325138330459595,
+          "drawn": {
+            "calibrated": 0.8782657522323685,
+            "same_calls_midpoint": 0.8801576120862111,
+            "oracle": 0.8856650878293044,
+            "shortfall": 0.007399335596935952,
+            "recall": 0.8813559322033898,
+            "false_positive_rate": 0.1265164644714038
+          },
+          "broad": {
+            "calibrated": 0.8748042968982852,
+            "same_calls_midpoint": 0.874533056645689,
+            "oracle": 0.8782172643884404,
+            "shortfall": 0.003412967490155183,
+            "recall": 0.8813559322033898,
+            "false_positive_rate": 0.13459502806736168
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.2517649233341217,
+          "same_calls_midpoint": 0.23879015445709229,
+          "drawn": {
+            "calibrated": 0.8673344709446957,
+            "same_calls_midpoint": 0.8929802169103126,
+            "oracle": 0.899931542969865,
+            "shortfall": 0.03259707202516926,
+            "recall": 0.847457627118644,
+            "false_positive_rate": 0.10745233968804159
+          },
+          "broad": {
+            "calibrated": 0.8644348770390481,
+            "same_calls_midpoint": 0.8898711584837778,
+            "oracle": 0.8971564478254669,
+            "shortfall": 0.0327215707864188,
+            "recall": 0.847457627118644,
+            "false_positive_rate": 0.1141299117882919
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 1,
+      "positives": 47,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.33050552010536194,
+          "same_calls_midpoint": 0.27299724519252777,
+          "drawn": {
+            "calibrated": 0.8140523103195461,
+            "same_calls_midpoint": 0.859525864140096,
+            "oracle": 0.8712774866665967,
+            "shortfall": 0.0572251763470506,
+            "recall": 0.7446808510638298,
+            "false_positive_rate": 0.08571428571428572
+          },
+          "broad": {
+            "calibrated": 0.8068212343420407,
+            "same_calls_midpoint": 0.8552621938454457,
+            "oracle": 0.8658417822262483,
+            "shortfall": 0.05902054788420763,
+            "recall": 0.7446808510638298,
+            "false_positive_rate": 0.10232977217145063
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.44433701038360596,
+          "same_calls_midpoint": 0.44314904510974884,
+          "drawn": {
+            "calibrated": 0.7571807065213106,
+            "same_calls_midpoint": 0.7571807065213106,
+            "oracle": 0.8960751135676943,
+            "shortfall": 0.13889440704638367,
+            "recall": 0.6382978723404256,
+            "false_positive_rate": 0.048214285714285716
+          },
+          "broad": {
+            "calibrated": 0.7602332778352678,
+            "same_calls_midpoint": 0.7601036511657089,
+            "oracle": 0.8871765826415705,
+            "shortfall": 0.12694330480630267,
+            "recall": 0.6382978723404256,
+            "false_positive_rate": 0.04141459647316257
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 1,
+      "positives": 55,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.21822917461395264,
+          "same_calls_midpoint": 0.18391799926757812,
+          "drawn": {
+            "calibrated": 0.8827442068780477,
+            "same_calls_midpoint": 0.8657054353624487,
+            "oracle": 0.9126486401103466,
+            "shortfall": 0.029904433232298966,
+            "recall": 0.9272727272727272,
+            "false_positive_rate": 0.17474048442906576
+          },
+          "broad": {
+            "calibrated": 0.8860427257534229,
+            "same_calls_midpoint": 0.8727327022511564,
+            "oracle": 0.9144910657749027,
+            "shortfall": 0.02844834002147978,
+            "recall": 0.9272727272727272,
+            "false_positive_rate": 0.16699278267842824
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.0909552052617073,
+          "same_calls_midpoint": 0.08652416989207268,
+          "drawn": {
+            "calibrated": 0.8699525062893387,
+            "same_calls_midpoint": 0.8613902515452552,
+            "oracle": 0.9146596220554055,
+            "shortfall": 0.044707115766066785,
+            "recall": 0.9818181818181818,
+            "false_positive_rate": 0.2768166089965398
+          },
+          "broad": {
+            "calibrated": 0.8740311107929211,
+            "same_calls_midpoint": 0.8696487621692466,
+            "oracle": 0.923487157643567,
+            "shortfall": 0.049456046850645974,
+            "recall": 0.9818181818181818,
+            "false_positive_rate": 0.2663993584603047
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 1,
+      "positives": 49,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.20437076687812805,
+          "same_calls_midpoint": 0.20050028711557388,
+          "drawn": {
+            "calibrated": 0.8744396992004357,
+            "same_calls_midpoint": 0.872386240464679,
+            "oracle": 0.8848502553825865,
+            "shortfall": 0.01041055618215081,
+            "recall": 0.9387755102040817,
+            "false_positive_rate": 0.2098138747884941
+          },
+          "broad": {
+            "calibrated": 0.8792536084949047,
+            "same_calls_midpoint": 0.8774156863394932,
+            "oracle": 0.8892960259513711,
+            "shortfall": 0.01004241745646639,
+            "recall": 0.9387755102040817,
+            "false_positive_rate": 0.1981247190289641
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.24245193600654602,
+          "same_calls_midpoint": 0.23495115339756012,
+          "drawn": {
+            "calibrated": 0.8334291358119963,
+            "same_calls_midpoint": 0.8442877184490769,
+            "oracle": 0.8848502553825865,
+            "shortfall": 0.05142111957059026,
+            "recall": 0.7959183673469388,
+            "false_positive_rate": 0.11505922165820642
+          },
+          "broad": {
+            "calibrated": 0.8328849733669048,
+            "same_calls_midpoint": 0.8434433716273985,
+            "oracle": 0.8822893973394668,
+            "shortfall": 0.04940442397256195,
+            "recall": 0.7959183673469388,
+            "false_positive_rate": 0.11640228630145784
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 1,
+      "positives": 40,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.18916217982769012,
+          "same_calls_midpoint": 0.1720890924334526,
+          "drawn": {
+            "calibrated": 0.8667020380486752,
+            "same_calls_midpoint": 0.857092907088252,
+            "oracle": 0.8751065229315892,
+            "shortfall": 0.00840448488291401,
+            "recall": 0.925,
+            "false_positive_rate": 0.211340206185567
+          },
+          "broad": {
+            "calibrated": 0.868130310410712,
+            "same_calls_midpoint": 0.8606399717936837,
+            "oracle": 0.8773585746194159,
+            "shortfall": 0.009228264208703929,
+            "recall": 0.925,
+            "false_positive_rate": 0.2079347304431291
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.05363030731678009,
+          "same_calls_midpoint": 0.050007378682494164,
+          "drawn": {
+            "calibrated": 0.8109912364174856,
+            "same_calls_midpoint": 0.8033388572846119,
+            "oracle": 0.8851746944294605,
+            "shortfall": 0.0741834580119749,
+            "recall": 0.95,
+            "false_positive_rate": 0.3951890034364261
+          },
+          "broad": {
+            "calibrated": 0.8108460400746275,
+            "same_calls_midpoint": 0.8047972164963249,
+            "oracle": 0.8809165156537877,
+            "shortfall": 0.07007047557916024,
+            "recall": 0.95,
+            "false_positive_rate": 0.3957766757318829
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 1,
+      "positives": 57,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.2805120646953583,
+          "same_calls_midpoint": 0.2727375328540802,
+          "drawn": {
+            "calibrated": 0.8705536481371954,
+            "same_calls_midpoint": 0.8682807562031861,
+            "oracle": 0.8767037072705335,
+            "shortfall": 0.006150059133338104,
+            "recall": 0.8596491228070176,
+            "false_positive_rate": 0.11611785095320624
+          },
+          "broad": {
+            "calibrated": 0.8648982251818769,
+            "same_calls_midpoint": 0.8626407066067555,
+            "oracle": 0.872422575742263,
+            "shortfall": 0.007524350560386139,
+            "recall": 0.8596491228070176,
+            "false_positive_rate": 0.12919797084697873
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.2163482904434204,
+          "same_calls_midpoint": 0.19876457750797272,
+          "drawn": {
+            "calibrated": 0.8933266379157672,
+            "same_calls_midpoint": 0.8872203736176717,
+            "oracle": 0.8964498977673971,
+            "shortfall": 0.003123259851629978,
+            "recall": 0.8947368421052632,
+            "false_positive_rate": 0.10918544194107452
+          },
+          "broad": {
+            "calibrated": 0.8841465070161867,
+            "same_calls_midpoint": 0.8798033660401094,
+            "oracle": 0.8868962261917835,
+            "shortfall": 0.002749719175596854,
+            "recall": 0.8947368421052632,
+            "false_positive_rate": 0.13019328324664484
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 2,
+      "positives": 47,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.33050552010536194,
+          "same_calls_midpoint": 0.2513754144310951,
+          "drawn": {
+            "calibrated": 0.9434204906464874,
+            "same_calls_midpoint": 0.9301480704696712,
+            "oracle": 0.9434204906464874,
+            "shortfall": 0.0,
+            "recall": 0.9787234042553191,
+            "false_positive_rate": 0.09693877551020408
+          },
+          "broad": {
+            "calibrated": 0.9407814181995644,
+            "same_calls_midpoint": 0.9273938052781133,
+            "oracle": 0.9408101878070123,
+            "shortfall": 2.876960744790935e-05,
+            "recall": 0.9787234042553191,
+            "false_positive_rate": 0.1028723472462653
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.31297898292541504,
+          "same_calls_midpoint": 0.31276319921016693,
+          "drawn": {
+            "calibrated": 0.9090364375230775,
+            "same_calls_midpoint": 0.9090364375230775,
+            "oracle": 0.9161089457355247,
+            "shortfall": 0.007072508212447204,
+            "recall": 0.8936170212765957,
+            "false_positive_rate": 0.07312925170068027
+          },
+          "broad": {
+            "calibrated": 0.9111262042720518,
+            "same_calls_midpoint": 0.9111262042720518,
+            "oracle": 0.9178741416919309,
+            "shortfall": 0.006747937419879113,
+            "recall": 0.8936170212765957,
+            "false_positive_rate": 0.06863499390908508
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 2,
+      "positives": 49,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.21822917461395264,
+          "same_calls_midpoint": 0.20166078209877014,
+          "drawn": {
+            "calibrated": 0.8533249423269902,
+            "same_calls_midpoint": 0.845339681825007,
+            "oracle": 0.8547926325073707,
+            "shortfall": 0.0014676901803805098,
+            "recall": 0.8367346938775511,
+            "false_positive_rate": 0.12542372881355932
+          },
+          "broad": {
+            "calibrated": 0.8360712383758164,
+            "same_calls_midpoint": 0.8301321093953403,
+            "oracle": 0.8369645799940424,
+            "shortfall": 0.0008933416182259624,
+            "recall": 0.8367346938775511,
+            "false_positive_rate": 0.16625493278578074
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.307753324508667,
+          "same_calls_midpoint": 0.2904234677553177,
+          "drawn": {
+            "calibrated": 0.8211812827506231,
+            "same_calls_midpoint": 0.8204311894459873,
+            "oracle": 0.8353850477561695,
+            "shortfall": 0.014203765005546432,
+            "recall": 0.7551020408163265,
+            "false_positive_rate": 0.0847457627118644
+          },
+          "broad": {
+            "calibrated": 0.8261603340003945,
+            "same_calls_midpoint": 0.8226829219102796,
+            "oracle": 0.8353126918430591,
+            "shortfall": 0.00915235784266466,
+            "recall": 0.7551020408163265,
+            "false_positive_rate": 0.07363085116622285
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 2,
+      "positives": 43,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.20437076687812805,
+          "same_calls_midpoint": 0.1987648829817772,
+          "drawn": {
+            "calibrated": 0.8948526670100141,
+            "same_calls_midpoint": 0.8920581271838584,
+            "oracle": 0.903339468203036,
+            "shortfall": 0.00848680119302192,
+            "recall": 0.9767441860465116,
+            "false_positive_rate": 0.20790378006872853
+          },
+          "broad": {
+            "calibrated": 0.8990447797858689,
+            "same_calls_midpoint": 0.8960427120825173,
+            "oracle": 0.9072676105940528,
+            "shortfall": 0.008222830808183867,
+            "recall": 0.9767441860465116,
+            "false_positive_rate": 0.1977909067557154
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.28607288002967834,
+          "same_calls_midpoint": 0.2590593174099922,
+          "drawn": {
+            "calibrated": 0.7805058708941655,
+            "same_calls_midpoint": 0.8202760466545637,
+            "oracle": 0.860469348779862,
+            "shortfall": 0.07996347788569658,
+            "recall": 0.6976744186046512,
+            "false_positive_rate": 0.09106529209621993
+          },
+          "broad": {
+            "calibrated": 0.785413470904075,
+            "same_calls_midpoint": 0.8239989646409384,
+            "oracle": 0.8632759723260971,
+            "shortfall": 0.07786250142202211,
+            "recall": 0.6976744186046512,
+            "false_positive_rate": 0.07985486771127664
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 2,
+      "positives": 53,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.18916217982769012,
+          "same_calls_midpoint": 0.1652044877409935,
+          "drawn": {
+            "calibrated": 0.8134466062872843,
+            "same_calls_midpoint": 0.7992483630317117,
+            "oracle": 0.8317236296569237,
+            "shortfall": 0.018277023369639434,
+            "recall": 0.8113207547169812,
+            "false_positive_rate": 0.1847457627118644
+          },
+          "broad": {
+            "calibrated": 0.8047931503415204,
+            "same_calls_midpoint": 0.7944006209131346,
+            "oracle": 0.8232992810438847,
+            "shortfall": 0.018506130702364287,
+            "recall": 0.8113207547169812,
+            "false_positive_rate": 0.2064242307321308
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.2912711799144745,
+          "same_calls_midpoint": 0.2891571670770645,
+          "drawn": {
+            "calibrated": 0.7797852684521556,
+            "same_calls_midpoint": 0.7783224908348303,
+            "oracle": 0.8231829623769203,
+            "shortfall": 0.04339769392476478,
+            "recall": 0.6981132075471698,
+            "false_positive_rate": 0.09322033898305085
+          },
+          "broad": {
+            "calibrated": 0.785586137399293,
+            "same_calls_midpoint": 0.7851917429021816,
+            "oracle": 0.8267556567304706,
+            "shortfall": 0.04116951933117763,
+            "recall": 0.6981132075471698,
+            "false_positive_rate": 0.07996527442847497
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 2,
+      "positives": 41,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.2805120646953583,
+          "same_calls_midpoint": 0.2442859262228012,
+          "drawn": {
+            "calibrated": 0.8894412819555169,
+            "same_calls_midpoint": 0.8753633640253813,
+            "oracle": 0.8969582480748327,
+            "shortfall": 0.007516966119315849,
+            "recall": 0.9024390243902439,
+            "false_positive_rate": 0.12802768166089964
+          },
+          "broad": {
+            "calibrated": 0.8889701492012269,
+            "same_calls_midpoint": 0.8773625478497079,
+            "oracle": 0.898283879815056,
+            "shortfall": 0.009313730613829119,
+            "recall": 0.9024390243902439,
+            "false_positive_rate": 0.1292019502181165
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.17403189837932587,
+          "same_calls_midpoint": 0.16052165627479553,
+          "drawn": {
+            "calibrated": 0.8656680721081138,
+            "same_calls_midpoint": 0.8560323856185907,
+            "oracle": 0.8890444794398651,
+            "shortfall": 0.02337640733175128,
+            "recall": 0.926829268292683,
+            "false_positive_rate": 0.21626297577854672
+          },
+          "broad": {
+            "calibrated": 0.8665880162794622,
+            "same_calls_midpoint": 0.8575449202659882,
+            "oracle": 0.8912573017775123,
+            "shortfall": 0.02466928549805003,
+            "recall": 0.926829268292683,
+            "false_positive_rate": 0.2141070053887606
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 3,
+      "positives": 46,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.33050552010536194,
+          "same_calls_midpoint": 0.32348306477069855,
+          "drawn": {
+            "calibrated": 0.8724061594650369,
+            "same_calls_midpoint": 0.8716376703617641,
+            "oracle": 0.876465195770648,
+            "shortfall": 0.004059036305611108,
+            "recall": 0.8478260869565217,
+            "false_positive_rate": 0.09671848013816926
+          },
+          "broad": {
+            "calibrated": 0.8698383967483692,
+            "same_calls_midpoint": 0.868021287004083,
+            "oracle": 0.8727659550486165,
+            "shortfall": 0.0029275583002473793,
+            "recall": 0.8478260869565217,
+            "false_positive_rate": 0.10257811495435258
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.24577069282531738,
+          "same_calls_midpoint": 0.2308819517493248,
+          "drawn": {
+            "calibrated": 0.7850996429394408,
+            "same_calls_midpoint": 0.8046235089197582,
+            "oracle": 0.8230365166433277,
+            "shortfall": 0.037936873703886875,
+            "recall": 0.7391304347826086,
+            "false_positive_rate": 0.14507772020725387
+          },
+          "broad": {
+            "calibrated": 0.7914343249463791,
+            "same_calls_midpoint": 0.8113698161297562,
+            "oracle": 0.8251202691070012,
+            "shortfall": 0.033685944160622094,
+            "recall": 0.7391304347826086,
+            "false_positive_rate": 0.12999871415713
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 3,
+      "positives": 50,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.35201525688171387,
+          "same_calls_midpoint": 0.32749752700328827,
+          "drawn": {
+            "calibrated": 0.8630875430945988,
+            "same_calls_midpoint": 0.8707745857630969,
+            "oracle": 0.8756465192474322,
+            "shortfall": 0.012558976152833412,
+            "recall": 0.84,
+            "false_positive_rate": 0.1073943661971831
+          },
+          "broad": {
+            "calibrated": 0.8726128977627918,
+            "same_calls_midpoint": 0.8782968757867076,
+            "oracle": 0.8854296211785215,
+            "shortfall": 0.012816723415729703,
+            "recall": 0.84,
+            "false_positive_rate": 0.08606149998396768
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.138596311211586,
+          "same_calls_midpoint": 0.1331285908818245,
+          "drawn": {
+            "calibrated": 0.8408506653935999,
+            "same_calls_midpoint": 0.8349478339633856,
+            "oracle": 0.854069330368179,
+            "shortfall": 0.01321866497457913,
+            "recall": 0.94,
+            "false_positive_rate": 0.2975352112676056
+          },
+          "broad": {
+            "calibrated": 0.8465538083069035,
+            "same_calls_midpoint": 0.8426721193910831,
+            "oracle": 0.866834272235779,
+            "shortfall": 0.020280463928875503,
+            "recall": 0.94,
+            "false_positive_rate": 0.2825856927565973
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 3,
+      "positives": 47,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.2387695610523224,
+          "same_calls_midpoint": 0.22315199673175812,
+          "drawn": {
+            "calibrated": 0.8346018234760659,
+            "same_calls_midpoint": 0.8273219778473485,
+            "oracle": 0.8757913414004368,
+            "shortfall": 0.041189517924370866,
+            "recall": 0.8297872340425532,
+            "false_positive_rate": 0.16
+          },
+          "broad": {
+            "calibrated": 0.8317494967840029,
+            "same_calls_midpoint": 0.8264170720459862,
+            "oracle": 0.8752635847033121,
+            "shortfall": 0.04351408791930922,
+            "recall": 0.8297872340425532,
+            "false_positive_rate": 0.16696594625793626
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.2816111445426941,
+          "same_calls_midpoint": 0.27214382588863373,
+          "drawn": {
+            "calibrated": 0.7268657179757276,
+            "same_calls_midpoint": 0.722144516907855,
+            "oracle": 0.8278608312721754,
+            "shortfall": 0.10099511329644772,
+            "recall": 0.6170212765957447,
+            "false_positive_rate": 0.0816
+          },
+          "broad": {
+            "calibrated": 0.7242089623529666,
+            "same_calls_midpoint": 0.7197680587247768,
+            "oracle": 0.8225883917376534,
+            "shortfall": 0.0983794293846868,
+            "recall": 0.6170212765957447,
+            "false_positive_rate": 0.08795613416276535
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 3,
+      "positives": 60,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.18916217982769012,
+          "same_calls_midpoint": 0.1781850904226303,
+          "drawn": {
+            "calibrated": 0.8338518289168861,
+            "same_calls_midpoint": 0.8387238890915056,
+            "oracle": 0.8564823470848546,
+            "shortfall": 0.02263051816796846,
+            "recall": 0.8666666666666667,
+            "false_positive_rate": 0.21323529411764705
+          },
+          "broad": {
+            "calibrated": 0.8364440370733512,
+            "same_calls_midpoint": 0.8407975546961974,
+            "oracle": 0.8557613549601577,
+            "shortfall": 0.019317317886806462,
+            "recall": 0.8666666666666667,
+            "false_positive_rate": 0.2069098258107978
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.19562216103076935,
+          "same_calls_midpoint": 0.17783134430646896,
+          "drawn": {
+            "calibrated": 0.8368011719502118,
+            "same_calls_midpoint": 0.8493023474469054,
+            "oracle": 0.8591635549236865,
+            "shortfall": 0.022362382973474704,
+            "recall": 0.8666666666666667,
+            "false_positive_rate": 0.20588235294117646
+          },
+          "broad": {
+            "calibrated": 0.8412291166922212,
+            "same_calls_midpoint": 0.8488910227847045,
+            "oracle": 0.8550502817376331,
+            "shortfall": 0.013821165045411865,
+            "recall": 0.8666666666666667,
+            "false_positive_rate": 0.1950726590318545
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 3,
+      "positives": 46,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.2805120646953583,
+          "same_calls_midpoint": 0.26865121722221375,
+          "drawn": {
+            "calibrated": 0.866208806484495,
+            "same_calls_midpoint": 0.8624833958352921,
+            "oracle": 0.8908281942985428,
+            "shortfall": 0.02461938781404771,
+            "recall": 0.8478260869565217,
+            "false_positive_rate": 0.11073253833049404
+          },
+          "broad": {
+            "calibrated": 0.8580230283932837,
+            "same_calls_midpoint": 0.8544632369517893,
+            "oracle": 0.8808202381706072,
+            "shortfall": 0.02279720977732347,
+            "recall": 0.8478260869565217,
+            "false_positive_rate": 0.1296355601101646
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.1172981709241867,
+          "same_calls_midpoint": 0.11513970047235489,
+          "drawn": {
+            "calibrated": 0.8354379057561404,
+            "same_calls_midpoint": 0.8335392795440011,
+            "oracle": 0.8615847134657451,
+            "shortfall": 0.026146807709604647,
+            "recall": 0.9347826086956522,
+            "false_positive_rate": 0.3049403747870528
+          },
+          "broad": {
+            "calibrated": 0.8267634635157065,
+            "same_calls_midpoint": 0.8248521711714922,
+            "oracle": 0.8561159454937128,
+            "shortfall": 0.02935248197800633,
+            "recall": 0.9347826086956522,
+            "false_positive_rate": 0.3286363927496317
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 4,
+      "positives": 41,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.49051418900489807,
+          "same_calls_midpoint": 0.41628438234329224,
+          "drawn": {
+            "calibrated": 0.8485510787862101,
+            "same_calls_midpoint": 0.8918354855277252,
+            "oracle": 0.9145066213061759,
+            "shortfall": 0.06595554251996583,
+            "recall": 0.7560975609756098,
+            "false_positive_rate": 0.02631578947368421
+          },
+          "broad": {
+            "calibrated": 0.8449870126004062,
+            "same_calls_midpoint": 0.892344169020348,
+            "oracle": 0.9106128876117889,
+            "shortfall": 0.06562587501138273,
+            "recall": 0.7560975609756098,
+            "false_positive_rate": 0.03395091357076573
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.48091763257980347,
+          "same_calls_midpoint": 0.4308072477579117,
+          "drawn": {
+            "calibrated": 0.7875412400553824,
+            "same_calls_midpoint": 0.8333973035975675,
+            "oracle": 0.9041526365402549,
+            "shortfall": 0.11661139648487251,
+            "recall": 0.6585365853658537,
+            "false_positive_rate": 0.014035087719298246
+          },
+          "broad": {
+            "calibrated": 0.7818457718793693,
+            "same_calls_midpoint": 0.827460606521067,
+            "oracle": 0.8960499368228041,
+            "shortfall": 0.11420416494343477,
+            "recall": 0.6585365853658537,
+            "false_positive_rate": 0.026399155227032733
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 4,
+      "positives": 53,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.21822917461395264,
+          "same_calls_midpoint": 0.20552540570497513,
+          "drawn": {
+            "calibrated": 0.8407402712539251,
+            "same_calls_midpoint": 0.8371223906362977,
+            "oracle": 0.852525749865946,
+            "shortfall": 0.011785478612020839,
+            "recall": 0.8490566037735849,
+            "false_positive_rate": 0.17192982456140352
+          },
+          "broad": {
+            "calibrated": 0.8434444154579273,
+            "same_calls_midpoint": 0.8389686266497434,
+            "oracle": 0.8596466973622645,
+            "shortfall": 0.016202281904337257,
+            "recall": 0.8490566037735849,
+            "false_positive_rate": 0.1655363054868053
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.08181024342775345,
+          "same_calls_midpoint": 0.0816667303442955,
+          "drawn": {
+            "calibrated": 0.8134851818581503,
+            "same_calls_midpoint": 0.8134851818581503,
+            "oracle": 0.8789791238620599,
+            "shortfall": 0.06549394200390957,
+            "recall": 0.9622641509433962,
+            "false_positive_rate": 0.4052631578947368
+          },
+          "broad": {
+            "calibrated": 0.8165836488667843,
+            "same_calls_midpoint": 0.8162722060891544,
+            "oracle": 0.8865538061474988,
+            "shortfall": 0.06997015728071454,
+            "recall": 0.9622641509433962,
+            "false_positive_rate": 0.39645141589791394
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 4,
+      "positives": 44,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.2387695610523224,
+          "same_calls_midpoint": 0.2262694463133812,
+          "drawn": {
+            "calibrated": 0.8762655931098318,
+            "same_calls_midpoint": 0.8734095172207221,
+            "oracle": 0.8882577847838331,
+            "shortfall": 0.01199219167400134,
+            "recall": 0.9090909090909091,
+            "false_positive_rate": 0.16723549488054607
+          },
+          "broad": {
+            "calibrated": 0.8767387864739539,
+            "same_calls_midpoint": 0.8725086271005073,
+            "oracle": 0.8879996635287021,
+            "shortfall": 0.011260877054748208,
+            "recall": 0.9090909090909091,
+            "false_positive_rate": 0.16621691081984066
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.22528895735740662,
+          "same_calls_midpoint": 0.2207321748137474,
+          "drawn": {
+            "calibrated": 0.882040725071939,
+            "same_calls_midpoint": 0.8812978640810875,
+            "oracle": 0.9005881181583776,
+            "shortfall": 0.0185473930864386,
+            "recall": 0.8863636363636364,
+            "false_positive_rate": 0.12457337883959044
+          },
+          "broad": {
+            "calibrated": 0.8790910836137942,
+            "same_calls_midpoint": 0.8778974561116416,
+            "oracle": 0.8933448874928447,
+            "shortfall": 0.014253803879050508,
+            "recall": 0.8863636363636364,
+            "false_positive_rate": 0.13145720894371626
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 4,
+      "positives": 51,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.07866410166025162,
+          "same_calls_midpoint": 0.07688139006495476,
+          "drawn": {
+            "calibrated": 0.8181668479343479,
+            "same_calls_midpoint": 0.8181668479343479,
+            "oracle": 0.8651349391789653,
+            "shortfall": 0.04696809124461743,
+            "recall": 0.9607843137254902,
+            "false_positive_rate": 0.3896551724137931
+          },
+          "broad": {
+            "calibrated": 0.8176293969822604,
+            "same_calls_midpoint": 0.8160932434748448,
+            "oracle": 0.8654444193178973,
+            "shortfall": 0.047815022335636836,
+            "recall": 0.9607843137254902,
+            "false_positive_rate": 0.391368522380876
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.07575880736112595,
+          "same_calls_midpoint": 0.07088041678071022,
+          "drawn": {
+            "calibrated": 0.7906718831909721,
+            "same_calls_midpoint": 0.792011719906881,
+            "oracle": 0.876178933547945,
+            "shortfall": 0.08550705035697281,
+            "recall": 0.9411764705882353,
+            "false_positive_rate": 0.4413793103448276
+          },
+          "broad": {
+            "calibrated": 0.7924332855227334,
+            "same_calls_midpoint": 0.7936799707562737,
+            "oracle": 0.8741222788233091,
+            "shortfall": 0.08168899330057566,
+            "recall": 0.9411764705882353,
+            "false_positive_rate": 0.4362586234557998
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 4,
+      "positives": 43,
+      "arms": {
+        "C": {
+          "calibration_cut": 0.2805120646953583,
+          "same_calls_midpoint": 0.2797200679779053,
+          "drawn": {
+            "calibrated": 0.8493002912557415,
+            "same_calls_midpoint": 0.84857609747041,
+            "oracle": 0.8748998405440603,
+            "shortfall": 0.025599549288318868,
+            "recall": 0.8372093023255814,
+            "false_positive_rate": 0.13559322033898305
+          },
+          "broad": {
+            "calibrated": 0.8520048144428631,
+            "same_calls_midpoint": 0.8517289191792515,
+            "oracle": 0.8747732424124477,
+            "shortfall": 0.02276842796958456,
+            "recall": 0.8372093023255814,
+            "false_positive_rate": 0.1293800539083558
+          }
+        },
+        "triplet": {
+          "calibration_cut": 0.166111022233963,
+          "same_calls_midpoint": 0.15766192227602005,
+          "drawn": {
+            "calibrated": 0.8635625659313628,
+            "same_calls_midpoint": 0.8593194659731274,
+            "oracle": 0.8656295112090945,
+            "shortfall": 0.0020669452777316577,
+            "recall": 0.8837209302325582,
+            "false_positive_rate": 0.16440677966101694
+          },
+          "broad": {
+            "calibrated": 0.8596526040505273,
+            "same_calls_midpoint": 0.8561478303391336,
+            "oracle": 0.863944072541067,
+            "shortfall": 0.004291468490539629,
+            "recall": 0.8837209302325582,
+            "false_positive_rate": 0.17388653574637403
+          }
+        }
+      }
+    }
+  ]
+}

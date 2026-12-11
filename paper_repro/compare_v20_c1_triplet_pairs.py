@@ -70,12 +70,12 @@ def balanced_cut(pos, neg):
     return float(cuts[np.argmax(f1)])
 
 
-def summarize():
+def common_cells():
     known = binary_pairs()
     data, _, _, _ = inputs(0)
     full, _, _ = supervision(data["Y"], np.argwhere(data["Y"]))
     c1 = c1_inputs(full.numpy())
-    cells, all_pos, broad_ids, drawn_ids = [], [], [], []
+    cells, all_pos = [], []
     unseen_by_fold = []
     for j in range(5):
         data, args, fold, split = inputs(j)
@@ -110,23 +110,34 @@ def summarize():
                        id_hashes={k: array_hash(v) for k, v in (("pos", pos), ("drawn", drawn), ("broad", neg),
                                                                 ("val_pos", vp), ("val_neg", vn))},
                        triplet_tensor_sha256=meta["tensor_sha256"], arms={})
-            for name, values in {**old["scores"], "triplet": ex}.items():
-                threshold = balanced_cut(values[vp], values[vn])
-                result = dict(threshold=threshold)
-                for pool, candidates in (("drawn", drawn), ("broad", neg)):
-                    measures = evaluate(values[pos], values[candidates], threshold)
-                    result[pool] = {k: measures[k] for k in METRICS}
-                row["arms"][name] = result
             all_pos.extend(pos)
-            broad_ids.extend(neg)
-            drawn_ids.extend(drawn)
-            cells.append(row)
-    assert len(all_pos) == len(np.unique(all_pos)) and len(cells) == 25
+            cells.append((row, {**old["scores"], "triplet": ex}, pos, drawn, neg, vp, vn))
+    assert len(all_pos) == len(np.unique(all_pos))
     c1_held = np.concatenate([o["pos"] for o in c1])
     assert len(np.unique(c1_held)) == len(c1_held) == 1340
     assert len(np.unique(unseen_by_fold)) == len(unseen_by_fold) == 1367
     intersect = np.intersect1d(c1_held, unseen_by_fold)
     assert np.isin(all_pos, intersect).all()
+    coverage = dict(positives=len(all_pos), c1_test_pairs=len(c1_held), triplet_unseen_pairs=len(unseen_by_fold),
+                    common_before_validation_negative_exclusion=len(intersect))
+    return cells, coverage, [o["hashes"] for o in c1]
+
+
+def summarize():
+    cells, broad_ids, drawn_ids = [], [], []
+    matched, coverage, hashes = common_cells()
+    for row, scores, pos, drawn, neg, vp, vn in matched:
+        for name, values in scores.items():
+            threshold = balanced_cut(values[vp], values[vn])
+            result = dict(threshold=threshold)
+            for pool, candidates in (("drawn", drawn), ("broad", neg)):
+                measures = evaluate(values[pos], values[candidates], threshold)
+                result[pool] = {k: measures[k] for k in METRICS}
+            row["arms"][name] = result
+        broad_ids.extend(neg)
+        drawn_ids.extend(drawn)
+        cells.append(row)
+    assert len(cells) == 25
     summary = {}
     weights = [r["positives"] for r in cells]
     for pool in ("drawn", "broad"):
@@ -135,10 +146,9 @@ def summarize():
             for arm in cells[0]["arms"]
         }
     write_json(CV / "c1-common-pair-comparison.json", dict(
-        positives=len(all_pos), c1_test_pairs=len(c1_held), triplet_unseen_pairs=len(unseen_by_fold),
-        common_before_validation_negative_exclusion=len(intersect),
+        **coverage,
         unique_drawn_negatives=len(np.unique(drawn_ids)),
-        unique_broad_negatives=len(np.unique(broad_ids)), c1_hashes=[o["hashes"] for o in c1],
+        unique_broad_negatives=len(np.unique(broad_ids)), c1_hashes=hashes,
         summary=summary, cells=cells))
 
 
