@@ -3163,3 +3163,24 @@ Tại epoch 30, trọng số gốc khiến mô hình chọn mã 2 cho cả 134 b
 Hai nhánh cùng dùng seed 1236, smoothing 0,1, GIP đi kèm và phân hoạch đã khóa. So lại 11 mốc từ khởi tạo đến bước 10 với lần chạy trước cho cùng điểm validation theo SHA-256, ma trận nhầm lẫn và trạng thái RNG. Hai nhánh có trạng thái RNG của PyTorch giống nhau ở cả 31 mốc. Nhánh gốc ở epoch 30 khớp từng giá trị của ma trận 268 × 5 trên đúng ID validation với bản lưu trước đó. Epoch 30 được giữ cố định cho nhánh trọng số bằng 1. Fold 2 được chọn sau khi xem đối chứng 10 bước, nên số đo chỉ cho phép kết luận về cơ chế trên fold này. Chưa có căn cứ quy toàn bộ 0/681 mã 4 trên test cho trọng số lớp hay chọn một loss thay thế để tái hiện paper.
 
 Lệnh chạy trong môi trường CPU của dự án là `python -B paper_repro/check_v20_code4_first_updates.py --fold 2 --selected-epoch`. [Quỹ đạo từng bước, ma trận nhầm lẫn và đối chiếu checkpoint](../paper_repro/evidence/table4-v20/release-triplet-cv/bundled-fold2-code4-selected-weights.json)
+
+## Bảng 4 v2.0 · Cận F1 với một ngưỡng riêng cho từng mã loại
+
+**Câu hỏi.** Trên các checkpoint của mô hình phát hành với GIP đi kèm, F1 công bố 0,9278 có thể đạt được chỉ bằng thay cách đặt ngưỡng hoặc gộp kết quả của bốn mã loại không? Mục 3.2 mô tả CV bộ ba với số bộ ba chưa ghi nhận bằng số dương trong từng fold và liệt kê AUPR, AUC, F1. Đoạn này chưa xác định cách chọn ngưỡng hay việc lấy trung bình riêng theo loại. Phép kiểm giữ nguyên tích điểm tồn tại và xác suất của loại đang xét, 1.679 bộ ba dương ngoài fold, checkpoint đã chọn theo validation và hai bộ mười lượt âm đã lưu. [Mô tả CV bộ ba trong bản lưu](../faithful_repro/independent_reproduction_audit_20261116/sources/paper_p24.txt)
+
+| Quy tắc chấm, trung bình đều theo lượt và fold | Mẫu âm R4 | Mẫu âm TDRC |
+|---|---:|---:|
+| F1 gộp TP/FP/FN, một ngưỡng chọn trên validation | 0,85570 | 0,85764 |
+| F1 gộp, bốn ngưỡng cùng tối ưu F1 gộp trên validation | 0,85207 | 0,85370 |
+| F1 gộp tối đa, một ngưỡng chọn trên từng lượt test | 0,86356 | 0,86513 |
+| F1 gộp tối đa, bốn ngưỡng chọn trên từng lượt test | 0,88308 | 0,88640 |
+| Trung bình đều F1 bốn loại, ngưỡng từng loại chọn trên validation | 0,83649 | 0,83894 |
+| Trung bình đều F1 bốn loại tối đa, ngưỡng từng loại chọn trên lượt test | 0,87467 | 0,87907 |
+
+**Cận trên.** Cho phép chọn cả lượt âm thuận lợi nhất trong 20 lượt của từng fold, đồng thời chọn bốn ngưỡng sau khi biết toàn bộ nhãn test của lượt đó. Trung bình đều năm fold vẫn chỉ đạt tối đa 0,89788 với F1 gộp và 0,89083 với trung bình đều F1 bốn loại. Mỗi mục tiêu được phép chọn lượt riêng. Khoảng cách nhỏ nhất trong hai cách chấm này so với số công bố là 0,02992. Các cận dùng nhãn test để loại trừ một giả thuyết về phép chấm. Kết quả tái lập chính vẫn dùng ngưỡng chọn trên validation.
+
+**Kiểm tính cực đại.** Trong từng mã, liệt kê tất cả số TP và số dự đoán dương khả thi ở các ngưỡng phân biệt, kể cả dự đoán rỗng, giữ nguyên các điểm hòa. Khi gộp bốn mã, với mỗi tổng TP khả thi chỉ cần giữ số dự đoán dương nhỏ nhất rồi cực đại hóa 2TP/(số dương thật + số dự đoán dương). Kiểm lại từng cực đại bằng một đẳng thức số nguyên. Nếu F1 đạt được bằng n/d thì tổng bốn giá trị lớn nhất của biểu thức 2d × TP − n × số dự đoán dương trong từng mã phải bằng n × số dương thật. Thuật toán cũng cho cùng kết quả với vét cạn mọi bộ ngưỡng trên 64 ví dụ nhỏ có điểm hòa. Khi quay lại cách gộp và ngưỡng chung ban đầu, cả AUC, AUPR và F1 khớp số đã lưu ở từng fold và bộ mẫu âm trong dung sai 10⁻¹².
+
+**Hai chỉ số diện tích.** Trên mẫu R4, chuyển từ gộp bộ ba sang tính riêng trong từng mã rồi trung bình đều làm AUC tăng từ 0,92175 lên 0,93326 và AUPR từ 0,91027 lên 0,92021. Trên mẫu TDRC, AUC tăng từ 0,92710 lên 0,93749 và AUPR từ 0,92188 lên 0,93019. Mỗi loại giữ nguyên các mẫu của nó trong lượt 1:1 toàn fold. Tỷ lệ dương trong riêng từng loại có thể khác 1:1.
+
+**Quyết định.** Khép giả thuyết rằng chỉ cần đổi ngưỡng theo mã, chọn một lượt trong các lượt đã lưu hoặc chuyển sang trung bình đều F1 bốn mã là đủ để khớp chính xác Bảng 4. Kết luận có điều kiện trên các điểm, cách tính điểm, fold và mẫu đã kiểm. Mẫu âm khác, checkpoint khác hoặc quy tắc tính điểm khác vẫn có thể cho kết quả khác. Lệnh chấm lại là `python -B paper_repro/check_v20_triplet_type_thresholds.py`. [Kết quả 100 lượt và các cận](../paper_repro/evidence/table4-v20/release-triplet-cv/type-threshold-bounds.json) · [Mã chấm](../paper_repro/check_v20_triplet_type_thresholds.py)
