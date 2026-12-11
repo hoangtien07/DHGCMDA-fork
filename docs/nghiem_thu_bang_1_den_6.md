@@ -2483,3 +2483,19 @@ Hai cách bỏ HGT đều cho ba hiệu trung bình cùng chiều với bài bá
 **Quyết định.** Ghi nhận tái hiện được chiều giảm ở seed 1234 trên CV bộ ba. Độ lớn và tính ổn định qua seed vẫn chưa được xác nhận. Ưu tiên tiếp theo là chạy riêng đường trực tiếp ở seed huấn luyện 42 cộng chỉ số fold, giữ nguyên phân hoạch và ghép với năm bộ điểm đầy đủ seed 42 đã có. Quy tắc chọn checkpoint và ngưỡng giữ như trên.
 
 Dựng từng nhánh với `replay_r4_v32_fold.py --dataset v2.0 --fold N --no-hgt projected` hoặc `--no-hgt direct`, N từ 0 đến 4, môi trường một luồng như lượt trước. Chấm bằng `score_figure4b_v20_hgt.py`. [Kết quả theo fold và cận](../paper_repro/evidence/table4-v20/fig4b-hgt-paired.json) · [Mã kiểm đường truyền](../paper_repro/r4_hgt_bypass.py) · [Hình 4 bản công bố](https://pmc-oa-opendata.s3.amazonaws.com/PMC13169815.1/12859_2026_6436_Fig4_HTML.jpg)
+
+### Hình 4b v2.0 · Bỏ HGT trực tiếp ở seed huấn luyện thứ hai
+
+Dùng lại năm lượt R4 đầy đủ của seed huấn luyện 42 cộng chỉ số fold. Chạy nhánh bỏ HGT với embedding hợp nhất đi trực tiếp vào predictor trên cùng năm fold và cùng ID âm. Phân hoạch và bộ sinh mẫu âm khi fit dùng seed 1234. Mỗi nhánh chọn checkpoint có AUPR validation lớn nhất, rồi đặt ngưỡng F1 trên validation. Chấm 1.679 bộ ba dương ngoài fit, trung bình mười lượt âm 1:1 trong mỗi fold rồi lấy trung bình đều năm fold.
+
+| Chỉ số | Đầy đủ, seed 42 | Bỏ HGT, seed 42 | Hiệu seed 42 | Hiệu seed 1234 | Hiệu Hình 4b |
+|---|---:|---:|---:|---:|---:|
+| AUPR | 0,912900 | 0,913089 | +0,000189 | −0,009688 | −0,03840 |
+| AUC | 0,917690 | 0,915755 | −0,001936 | −0,006950 | −0,03820 |
+| F1, ngưỡng validation | 0,841549 | 0,838091 | −0,003458 | −0,001467 | −0,03820 |
+
+Hiệu là điểm bỏ HGT trừ điểm đầy đủ, tính trước khi làm tròn. Với seed 42, AUPR giảm ở bốn fold nhưng tăng 0,016555 ở fold chỉ số 4, khiến trung bình đổi dấu so với seed 1234. AUC và F1 cũng giảm ở bốn trong năm fold. Kiểm tra riêng việc chọn lượt âm cho thấy ngay cả khi được chọn lượt có hiệu âm nhất trong 11 lượt lưu ở từng fold cho từng chỉ số, trung bình năm fold ở seed 42 chỉ xuống đến −0,015482 (AUPR), −0,009820 (AUC) và −0,018255 (F1). Cận này chỉ áp dụng cho các checkpoint, ID âm và quy tắc chấm đã lưu. Đã đối chiếu cả 220 vector điểm (hai nhánh × hai seed × năm fold × 11 lượt) với phép đếm cặp thắng/hòa cho AUC, tích phân PR theo nhóm đồng điểm và đếm TP/FP ở ngưỡng validation, sai số tuyệt đối dưới 10⁻¹².
+
+**Quyết định.** Trong thiết kế R4 này, hai seed cùng cho AUC và F1 giảm trung bình khi bỏ HGT. Chiều AUPR phụ thuộc seed và cả hai seed đều chưa tái hiện được độ giảm công bố. Hai seed dùng chung một phân hoạch. Epoch validation chọn cho hai nhánh khác nhau ở cả mười cặp seed–fold, độ lệch từ 10 đến 240 epoch. Ưu tiên đối chiếu ở cùng số bước cập nhật bằng cách khóa trước epoch sớm hơn trong hai checkpoint validation của từng cặp, giữ nguyên điểm đo và mẫu âm. Phép đối chiếu đó kiểm tra độ nhạy với thời điểm đánh giá; việc xác định quy tắc của tác giả vẫn cần bằng chứng riêng.
+
+Chạy từng fold bằng `replay_r4_v32_fold.py --dataset v2.0 --fold N --train-seed 42 --no-hgt direct` với N từ 0 đến 4. Chấm bằng `score_figure4b_v20_hgt.py --train-seed 42`. [Điểm từng fold, epoch, ngưỡng và cận của seed 42](../paper_repro/evidence/table4-v20/fig4b-hgt-paired-train42.json) · [Đối chứng seed 1234](../paper_repro/evidence/table4-v20/fig4b-hgt-paired.json)
