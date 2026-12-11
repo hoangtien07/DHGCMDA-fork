@@ -14,6 +14,12 @@ from figure4b_v20_population import DATA, HISTORY, OUT
 from research_score import binary, digest, mean, read_json, write_json
 
 
+def fit_tdrc(train_y, disease):
+    func = functional(train_y.any(2), disease)
+    with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink):
+        return predict_with_iteration_stats(train_y, np.asmatrix(disease), func, 500)
+
+
 def run(data_path=DATA, history=HISTORY, out=OUT, load_populations=populations, baseline=ARCHIVE):
     axes = read_json(out / "r4-tdrc-candidate-axes.json")
     assert axes["dataset_sha256"] == digest(data_path)
@@ -40,9 +46,7 @@ def run(data_path=DATA, history=HISTORY, out=OUT, load_populations=populations, 
         train_y = np.zeros(labels.shape)
         train_y[tuple(train.T)] = 1
         assert not train_y[tuple(val.T)].any() and not train_y[tuple(test.T)].any()
-        func = functional(train_y.any(2), disease)
-        with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink):
-            tdrc, stats, params = predict_with_iteration_stats(train_y, np.asmatrix(disease), func, 500)
+        tdrc, stats, params = fit_tdrc(train_y, disease)
         assert params == standard and stats["converged"] and np.isfinite(tdrc).all()
         protected = np.ones(labels.shape[:2], dtype=bool)
         protected[tuple(fit_neg.T)] = False

@@ -2793,3 +2793,32 @@ Ba hàng cuối chấm toàn bộ bộ ba chưa ghi nhận đủ điều kiện,
 **Kết luận và bước kế tiếp.** Trong Bảng 4 v3.2, hiệu AUC DHGCMDA trừ TDRC là +0,0219. Trong phép tái lập độc lập này, cả tập rộng và tập hẹp đều cho hiệu ngược dấu. Riêng cách giới hạn trục đã kiểm chưa giải thích được thứ hạng công bố. Giao thức gốc vẫn thiếu ID fold, tập âm và điểm theo bộ ba. Hướng kiểm tiếp là cố định 50 lượt và phân rã hai phần đóng góp của target và tissue theo việc cặp miRNA–bệnh đã có loại liên kết khác trong fit hay chưa. Điều này phân biệt tín hiệu nhận diện cặp đã biết với khả năng xếp hạng đúng loại trên cặp mới, trước khi cân nhắc một lượt huấn luyện khác. [Bảng 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
 
 Lệnh chạy theo thứ tự là `python paper_repro/check_r4_tdrc_v32_axes.py`, `python paper_repro/check_r4_tdrc_v32_axes.py --matched-fit` và `python paper_repro/check_v32_matched_auc_types.py`.
+
+### Bảng 4 v3.2 · Phần hụt ở target và tissue thuộc về những cặp nào?
+
+Dùng lại 50 lượt âm 1:1 và năm fold của phép so R4–TDRC ở trên. Một cặp được gọi là **đã gặp** khi cùng miRNA và bệnh có ít nhất một bộ ba dương trong tập fit của fold. Loại của bộ ba đang chấm đã được giữ ngoài fit. **Cặp mới** có thể gồm miRNA và bệnh đều đã xuất hiện riêng lẻ. Chỉ dùng nhãn fit để xác định hai nhóm.
+
+| Loại dương | Trạng thái cặp dương | Số bộ ba test | AUC R4 | AUC TDRC | Đóng góp vào hiệu AUC chung |
+|---|---|---:|---:|---:|---:|
+| target | Mới | 2.626 | 0,84939 | 0,87032 | −0,00468 |
+| target | Đã gặp | 1.371 | 0,96361 | 0,97524 | −0,00136 |
+| tissue | Mới | 2.678 | 0,82656 | 0,85567 | −0,00663 |
+| tissue | Đã gặp | 1.222 | 0,96366 | 0,97623 | −0,00131 |
+
+Cột AUC là tỷ lệ thắng có điều kiện cho nhóm dương so với cùng các lượt âm. Cột cuối giữ trọng số số phép so trong mỗi lượt, rồi lấy trung bình đều mười lượt và năm fold. Với hai loại cộng lại, cặp dương mới chiếm 80,94% phần hụt của hai loại. R4 thấp hơn trong cả năm fold trên cặp mới của từng loại. Khi phân nhóm theo phía âm trên **cả năm loại**, 5.064/117.480 lượt bộ ba âm có cặp đã gặp trong fit (4,31%). Các lượt này đóng góp −0,00458 vào hiệu −0,00646, tương ứng 70,92% phần hụt ròng. Hai tỷ lệ 80,94% và 70,92% dùng hai mẫu số khác nhau. Mã kiểm khôi phục AUC của cả hai mô hình bằng ROC theo từng fold và khôi phục phần đóng góp của từng loại đã lưu. [Phân rã theo fold và trạng thái hai cặp](../paper_repro/evidence/table4-v32/matched-auc-fit-pairs.json) · [Mã phân rã](../paper_repro/check_v32_auc_fit_pairs.py)
+
+**Kiểm tra khả năng phân biệt loại trên cùng cặp.** Với mỗi bộ ba dương test, giữ nguyên miRNA và bệnh, đối chiếu điểm của loại dương với từng loại chưa ghi nhận trên cặp đó trong toàn bộ tensor v3.2. Thắng tính 1, hòa tính ½. Lấy trung bình trên các loại đối chiếu của mỗi dương, rồi trung bình trên dương trong nhóm và trên năm fold. Có 11.628 dương đủ điều kiện và 38.658 phép so. Bỏ 120 bộ ba dương thuộc các cặp đã được ghi nhận cả năm loại. Tính lại TDRC bằng đúng cấu hình và fold đã khóa để lấy đủ năm kênh trên mỗi cặp test. Toàn bộ điểm validation, dương test và 50 lượt âm test khớp chính xác với mảng điểm đã lưu. Dùng thêm đối chứng xếp loại theo số bộ ba dương từng loại trong fit, mọi cặp của một fold nhận cùng thứ tự.
+
+| Bộ ba dương đủ điều kiện | Số dương | Tỷ lệ thắng R4 | Tỷ lệ thắng TDRC | Xếp theo tần suất loại trong fit |
+|---|---:|---:|---:|---:|
+| Tất cả | 11.628 | 0,53838 | 0,77076 | 0,76866 |
+| Cặp mới | 7.534 | 0,58900 | 0,74912 | 0,74292 |
+| Cặp đã gặp | 4.094 | 0,44534 | 0,81047 | 0,81619 |
+| target, cặp mới | 2.626 | 0,50955 | 0,83757 | 1,00000 |
+| target, cặp đã gặp | 1.347 | 0,46428 | 0,94162 | 1,00000 |
+| tissue, cặp mới | 2.678 | 0,61959 | 0,80271 | 0,76507 |
+| tissue, cặp đã gặp | 1.198 | 0,40522 | 0,92626 | 0,92507 |
+
+Ở phép chấm trên cùng cặp, khoảng cách R4–TDRC lớn hơn trên cặp đã gặp (−0,36512) so với cặp mới (−0,16012). Đối chứng tần suất xếp target đầu và epigenetics cuối ở cả năm fold, nên đạt 1 cho target và 0 cho epigenetics. TDRC cao hơn đối chứng 0,00210 trên trung bình chung và cao hơn ở một trong năm fold. Do đó tỷ lệ thắng tổng hợp 0,77076 của TDRC tự nó chưa cho biết ưu thế riêng từ thông tin miRNA–bệnh. Các số này mô tả năm fold của phép tái lập độc lập. Bộ ba chưa ghi nhận vẫn có thể mang liên kết sinh học. Phép so cùng cặp là phép chẩn đoán ngoài Bảng 4. [Điểm theo nhóm và fold](../paper_repro/evidence/table4-v32/matched-within-pair.json) · [Năm kênh điểm TDRC trên cặp test](../paper_repro/evidence/table4-v32/tdrc-r4-fit-test-channels.npz) · [Mã chấm](../paper_repro/check_v32_matched_within_pair.py)
+
+**Quyết định.** Giữ kết luận tái hiện một phần. Trước khi chạy thêm mô hình, dùng năm kênh đã lưu để đếm các lần mỗi mô hình đảo thứ tự so với đối chứng tần suất trên từng cặp loại. So sánh số lần đảo đúng và đảo sai khi giữ cùng hai loại đối chiếu sẽ cho biết liệu hiệu chung gần 0 của TDRC che đi các thay đổi xếp hạng bù trừ nhau. Đồng thời có thể định vị loại nào thường vượt lên trên target hoặc tissue trong dự đoán R4. Dùng nhãn test chỉ để chấm các thứ tự cố định.

@@ -1,0 +1,838 @@
+{
+  "types": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "tdrc_test_channels_sha256": "eaf1707ef49456606c037d9c9c2860af2a5aa31c89104016e89df0e161a99e22",
+  "channel_row_order": "test IDs in each hashed R4 fold archive in tdrc-r4-fit.json",
+  "scoring": "half credit for ties; mean over unrecorded types per test triple, then triples in subgroup, then folds",
+  "excluded": 120,
+  "results": {
+    "all/all": {
+      "positives": 11628,
+      "comparisons": 38658,
+      "r4": 0.5383758875965187,
+      "tdrc": 0.7707553464946868,
+      "fit_type_frequency": 0.7686649592749896
+    },
+    "all/new": {
+      "positives": 7534,
+      "comparisons": 29112,
+      "r4": 0.589000611267877,
+      "tdrc": 0.7491218085253266,
+      "fit_type_frequency": 0.7429214754540174
+    },
+    "all/seen": {
+      "positives": 4094,
+      "comparisons": 9546,
+      "r4": 0.4453444570218288,
+      "tdrc": 0.8104655684641658,
+      "fit_type_frequency": 0.8161906781230076
+    },
+    "genetics/all": {
+      "positives": 1131,
+      "comparisons": 3372,
+      "r4": 0.45393819280740083,
+      "tdrc": 0.5046735634155057,
+      "fit_type_frequency": 0.38333835823857537
+    },
+    "genetics/new": {
+      "positives": 585,
+      "comparisons": 2221,
+      "r4": 0.4275136389986648,
+      "tdrc": 0.40271070565149436,
+      "fit_type_frequency": 0.2698920150623198
+    },
+    "genetics/seen": {
+      "positives": 546,
+      "comparisons": 1151,
+      "r4": 0.4830112334666836,
+      "tdrc": 0.6125888145959675,
+      "fit_type_frequency": 0.5047623207663637
+    },
+    "epigenetics/all": {
+      "positives": 379,
+      "comparisons": 1088,
+      "r4": 0.6258023358257448,
+      "tdrc": 0.05970245894668559,
+      "fit_type_frequency": 0.0
+    },
+    "epigenetics/new": {
+      "positives": 169,
+      "comparisons": 639,
+      "r4": 0.42894913390881123,
+      "tdrc": 0.09768485474130635,
+      "fit_type_frequency": 0.0
+    },
+    "epigenetics/seen": {
+      "positives": 210,
+      "comparisons": 449,
+      "r4": 0.7813739983205652,
+      "tdrc": 0.02832024050247839,
+      "fit_type_frequency": 0.0
+    },
+    "circulation/all": {
+      "positives": 2269,
+      "comparisons": 7500,
+      "r4": 0.6115924489249661,
+      "tdrc": 0.7226706350192791,
+      "fit_type_frequency": 0.6057421303368777
+    },
+    "circulation/new": {
+      "positives": 1476,
+      "comparisons": 5719,
+      "r4": 0.7522628533425627,
+      "tdrc": 0.705476040930925,
+      "fit_type_frequency": 0.5175818628008763
+    },
+    "circulation/seen": {
+      "positives": 793,
+      "comparisons": 1781,
+      "r4": 0.3486455362704808,
+      "tdrc": 0.7545165581274422,
+      "fit_type_frequency": 0.7689214206341292
+    },
+    "target/all": {
+      "positives": 3973,
+      "comparisons": 13428,
+      "r4": 0.4944615957401102,
+      "tdrc": 0.872804485859812,
+      "fit_type_frequency": 1.0
+    },
+    "target/new": {
+      "positives": 2626,
+      "comparisons": 10140,
+      "r4": 0.5095515346782877,
+      "tdrc": 0.8375696214620124,
+      "fit_type_frequency": 1.0
+    },
+    "target/seen": {
+      "positives": 1347,
+      "comparisons": 3288,
+      "r4": 0.46427735909104495,
+      "tdrc": 0.9416184798228532,
+      "fit_type_frequency": 1.0
+    },
+    "tissue/all": {
+      "positives": 3876,
+      "comparisons": 13270,
+      "r4": 0.5535141559587495,
+      "tdrc": 0.8412442795857397,
+      "fit_type_frequency": 0.8145892482793655
+    },
+    "tissue/new": {
+      "positives": 2678,
+      "comparisons": 10393,
+      "r4": 0.6195860591713036,
+      "tdrc": 0.8027105155263505,
+      "fit_type_frequency": 0.7650651118945385
+    },
+    "tissue/seen": {
+      "positives": 1198,
+      "comparisons": 2877,
+      "r4": 0.40522322150447376,
+      "tdrc": 0.9262592604830372,
+      "fit_type_frequency": 0.925071446335474
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "excluded": 22,
+      "fit_type_counts": [
+        842,
+        298,
+        1616,
+        2901,
+        2801
+      ],
+      "groups": {
+        "all/all": {
+          "positives": 2328,
+          "comparisons": 7832,
+          "r4": 0.5562356815578464,
+          "tdrc": 0.7899842497136312,
+          "fit_type_frequency": 0.7595933562428409
+        },
+        "all/new": {
+          "positives": 1544,
+          "comparisons": 5971,
+          "r4": 0.5952612262521588,
+          "tdrc": 0.7731541450777202,
+          "fit_type_frequency": 0.7310017271157166
+        },
+        "all/seen": {
+          "positives": 784,
+          "comparisons": 1861,
+          "r4": 0.4793792517006803,
+          "tdrc": 0.8231292517006802,
+          "fit_type_frequency": 0.8159013605442177
+        },
+        "genetics/all": {
+          "positives": 226,
+          "comparisons": 702,
+          "r4": 0.47971976401179944,
+          "tdrc": 0.49336283185840707,
+          "fit_type_frequency": 0.3646755162241888
+        },
+        "genetics/new": {
+          "positives": 126,
+          "comparisons": 482,
+          "r4": 0.4464285714285715,
+          "tdrc": 0.42724867724867727,
+          "fit_type_frequency": 0.2652116402116402
+        },
+        "genetics/seen": {
+          "positives": 100,
+          "comparisons": 220,
+          "r4": 0.5216666666666666,
+          "tdrc": 0.5766666666666667,
+          "fit_type_frequency": 0.49
+        },
+        "epigenetics/all": {
+          "positives": 66,
+          "comparisons": 204,
+          "r4": 0.3914141414141414,
+          "tdrc": 0.05429292929292929,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/new": {
+          "positives": 37,
+          "comparisons": 143,
+          "r4": 0.1981981981981982,
+          "tdrc": 0.07882882882882883,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/seen": {
+          "positives": 29,
+          "comparisons": 61,
+          "r4": 0.6379310344827587,
+          "tdrc": 0.022988505747126436,
+          "fit_type_frequency": 0.0
+        },
+        "circulation/all": {
+          "positives": 480,
+          "comparisons": 1613,
+          "r4": 0.6878472222222222,
+          "tdrc": 0.7387152777777779,
+          "fit_type_frequency": 0.5934027777777777
+        },
+        "circulation/new": {
+          "positives": 321,
+          "comparisons": 1236,
+          "r4": 0.8302180685358256,
+          "tdrc": 0.7204049844236761,
+          "fit_type_frequency": 0.518172377985462
+        },
+        "circulation/seen": {
+          "positives": 159,
+          "comparisons": 377,
+          "r4": 0.40041928721173997,
+          "tdrc": 0.7756813417190774,
+          "fit_type_frequency": 0.7452830188679245
+        },
+        "target/all": {
+          "positives": 771,
+          "comparisons": 2601,
+          "r4": 0.519239083441418,
+          "tdrc": 0.9014267185473411,
+          "fit_type_frequency": 1.0
+        },
+        "target/new": {
+          "positives": 508,
+          "comparisons": 1966,
+          "r4": 0.48720472440944884,
+          "tdrc": 0.8635170603674541,
+          "fit_type_frequency": 1.0
+        },
+        "target/seen": {
+          "positives": 263,
+          "comparisons": 635,
+          "r4": 0.5811153358681875,
+          "tdrc": 0.9746514575411915,
+          "fit_type_frequency": 1.0
+        },
+        "tissue/all": {
+          "positives": 785,
+          "comparisons": 2712,
+          "r4": 0.5479830148619957,
+          "tdrc": 0.8591295116772824,
+          "fit_type_frequency": 0.8026539278131634
+        },
+        "tissue/new": {
+          "positives": 552,
+          "comparisons": 2144,
+          "r4": 0.6186594202898551,
+          "tdrc": 0.8461654589371981,
+          "fit_type_frequency": 0.762530193236715
+        },
+        "tissue/seen": {
+          "positives": 233,
+          "comparisons": 568,
+          "r4": 0.3805436337625178,
+          "tdrc": 0.8898426323319026,
+          "fit_type_frequency": 0.8977110157367668
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "excluded": 21,
+      "fit_type_counts": [
+        843,
+        299,
+        1643,
+        2865,
+        2808
+      ],
+      "groups": {
+        "all/all": {
+          "positives": 2329,
+          "comparisons": 7748,
+          "r4": 0.5453699728066408,
+          "tdrc": 0.7716473450694146,
+          "fit_type_frequency": 0.7723629597824531
+        },
+        "all/new": {
+          "positives": 1515,
+          "comparisons": 5822,
+          "r4": 0.601980198019802,
+          "tdrc": 0.747964796479648,
+          "fit_type_frequency": 0.7458745874587459
+        },
+        "all/seen": {
+          "positives": 814,
+          "comparisons": 1926,
+          "r4": 0.44000819000818997,
+          "tdrc": 0.8157248157248157,
+          "fit_type_frequency": 0.8216625716625716
+        },
+        "genetics/all": {
+          "positives": 225,
+          "comparisons": 673,
+          "r4": 0.44666666666666666,
+          "tdrc": 0.5,
+          "fit_type_frequency": 0.3785185185185185
+        },
+        "genetics/new": {
+          "positives": 116,
+          "comparisons": 440,
+          "r4": 0.38074712643678166,
+          "tdrc": 0.39655172413793105,
+          "fit_type_frequency": 0.2744252873563219
+        },
+        "genetics/seen": {
+          "positives": 109,
+          "comparisons": 233,
+          "r4": 0.5168195718654435,
+          "tdrc": 0.6100917431192662,
+          "fit_type_frequency": 0.48929663608562696
+        },
+        "epigenetics/all": {
+          "positives": 76,
+          "comparisons": 225,
+          "r4": 0.7916666666666666,
+          "tdrc": 0.09429824561403508,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/new": {
+          "positives": 35,
+          "comparisons": 129,
+          "r4": 0.738095238095238,
+          "tdrc": 0.13809523809523808,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/seen": {
+          "positives": 41,
+          "comparisons": 96,
+          "r4": 0.8373983739837397,
+          "tdrc": 0.05691056910569105,
+          "fit_type_frequency": 0.0
+        },
+        "circulation/all": {
+          "positives": 452,
+          "comparisons": 1498,
+          "r4": 0.5731932153392332,
+          "tdrc": 0.7077802359882006,
+          "fit_type_frequency": 0.6087758112094395
+        },
+        "circulation/new": {
+          "positives": 295,
+          "comparisons": 1146,
+          "r4": 0.7161016949152542,
+          "tdrc": 0.673728813559322,
+          "fit_type_frequency": 0.5169491525423728
+        },
+        "circulation/seen": {
+          "positives": 157,
+          "comparisons": 352,
+          "r4": 0.3046709129511677,
+          "tdrc": 0.7717622080679406,
+          "fit_type_frequency": 0.7813163481953292
+        },
+        "target/all": {
+          "positives": 818,
+          "comparisons": 2751,
+          "r4": 0.5383048084759576,
+          "tdrc": 0.8553382233088834,
+          "fit_type_frequency": 1.0
+        },
+        "target/new": {
+          "positives": 536,
+          "comparisons": 2050,
+          "r4": 0.5708955223880597,
+          "tdrc": 0.8227611940298507,
+          "fit_type_frequency": 1.0
+        },
+        "target/seen": {
+          "positives": 282,
+          "comparisons": 701,
+          "r4": 0.47635933806146574,
+          "tdrc": 0.9172576832151299,
+          "fit_type_frequency": 1.0
+        },
+        "tissue/all": {
+          "positives": 758,
+          "comparisons": 2601,
+          "r4": 0.5410070360598065,
+          "tdrc": 0.8679639401934918,
+          "fit_type_frequency": 0.8186015831134564
+        },
+        "tissue/new": {
+          "positives": 533,
+          "comparisons": 2057,
+          "r4": 0.6092870544090057,
+          "tdrc": 0.8303627267041902,
+          "fit_type_frequency": 0.7686053783614758
+        },
+        "tissue/seen": {
+          "positives": 225,
+          "comparisons": 544,
+          "r4": 0.37925925925925924,
+          "tdrc": 0.9570370370370371,
+          "fit_type_frequency": 0.937037037037037
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "excluded": 15,
+      "fit_type_counts": [
+        848,
+        298,
+        1653,
+        2856,
+        2803
+      ],
+      "groups": {
+        "all/all": {
+          "positives": 2335,
+          "comparisons": 7736,
+          "r4": 0.5428265524625268,
+          "tdrc": 0.7671306209850107,
+          "fit_type_frequency": 0.77412562455389
+        },
+        "all/new": {
+          "positives": 1487,
+          "comparisons": 5753,
+          "r4": 0.5926922214750056,
+          "tdrc": 0.7427146379735485,
+          "fit_type_frequency": 0.7496637525218561
+        },
+        "all/seen": {
+          "positives": 848,
+          "comparisons": 1983,
+          "r4": 0.45538522012578614,
+          "tdrc": 0.809944968553459,
+          "fit_type_frequency": 0.8170204402515724
+        },
+        "genetics/all": {
+          "positives": 217,
+          "comparisons": 631,
+          "r4": 0.46582181259600614,
+          "tdrc": 0.5311059907834101,
+          "fit_type_frequency": 0.3955453149001536
+        },
+        "genetics/new": {
+          "positives": 108,
+          "comparisons": 404,
+          "r4": 0.4637345679012346,
+          "tdrc": 0.4066358024691358,
+          "fit_type_frequency": 0.27469135802469136
+        },
+        "genetics/seen": {
+          "positives": 109,
+          "comparisons": 227,
+          "r4": 0.46788990825688076,
+          "tdrc": 0.654434250764526,
+          "fit_type_frequency": 0.5152905198776758
+        },
+        "epigenetics/all": {
+          "positives": 79,
+          "comparisons": 229,
+          "r4": 0.6550632911392404,
+          "tdrc": 0.05063291139240506,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/new": {
+          "positives": 31,
+          "comparisons": 123,
+          "r4": 0.4435483870967742,
+          "tdrc": 0.12903225806451613,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/seen": {
+          "positives": 48,
+          "comparisons": 106,
+          "r4": 0.7916666666666666,
+          "tdrc": 0.0,
+          "fit_type_frequency": 0.0
+        },
+        "circulation/all": {
+          "positives": 445,
+          "comparisons": 1469,
+          "r4": 0.6149812734082396,
+          "tdrc": 0.7361423220973784,
+          "fit_type_frequency": 0.5943820224719101
+        },
+        "circulation/new": {
+          "positives": 296,
+          "comparisons": 1146,
+          "r4": 0.7466216216216216,
+          "tdrc": 0.7435247747747747,
+          "fit_type_frequency": 0.5197072072072072
+        },
+        "circulation/seen": {
+          "positives": 149,
+          "comparisons": 323,
+          "r4": 0.3534675615212528,
+          "tdrc": 0.7214765100671141,
+          "fit_type_frequency": 0.7427293064876956
+        },
+        "target/all": {
+          "positives": 830,
+          "comparisons": 2802,
+          "r4": 0.533433734939759,
+          "tdrc": 0.8709839357429718,
+          "fit_type_frequency": 1.0
+        },
+        "target/new": {
+          "positives": 535,
+          "comparisons": 2071,
+          "r4": 0.5490654205607477,
+          "tdrc": 0.8322429906542056,
+          "fit_type_frequency": 1.0
+        },
+        "target/seen": {
+          "positives": 295,
+          "comparisons": 731,
+          "r4": 0.5050847457627119,
+          "tdrc": 0.9412429378531074,
+          "fit_type_frequency": 1.0
+        },
+        "tissue/all": {
+          "positives": 764,
+          "comparisons": 2605,
+          "r4": 0.5212696335078534,
+          "tdrc": 0.8134816753926701,
+          "fit_type_frequency": 0.8210078534031413
+        },
+        "tissue/new": {
+          "positives": 517,
+          "comparisons": 2009,
+          "r4": 0.5855899419729207,
+          "tdrc": 0.7566086395873629,
+          "fit_type_frequency": 0.7664410058027079
+        },
+        "tissue/seen": {
+          "positives": 247,
+          "comparisons": 596,
+          "r4": 0.3866396761133603,
+          "tdrc": 0.932523616734143,
+          "fit_type_frequency": 0.9352226720647774
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "excluded": 29,
+      "fit_type_counts": [
+        814,
+        303,
+        1644,
+        2909,
+        2789
+      ],
+      "groups": {
+        "all/all": {
+          "positives": 2320,
+          "comparisons": 7683,
+          "r4": 0.5280531609195402,
+          "tdrc": 0.7665948275862069,
+          "fit_type_frequency": 0.7697198275862069
+        },
+        "all/new": {
+          "positives": 1484,
+          "comparisons": 5758,
+          "r4": 0.5778863432165319,
+          "tdrc": 0.7461814914645104,
+          "fit_type_frequency": 0.7443283917340521
+        },
+        "all/seen": {
+          "positives": 836,
+          "comparisons": 1925,
+          "r4": 0.4395933014354067,
+          "tdrc": 0.8028309409888358,
+          "fit_type_frequency": 0.814792663476874
+        },
+        "genetics/all": {
+          "positives": 244,
+          "comparisons": 720,
+          "r4": 0.4965846994535519,
+          "tdrc": 0.5129781420765027,
+          "fit_type_frequency": 0.4084699453551912
+        },
+        "genetics/new": {
+          "positives": 126,
+          "comparisons": 482,
+          "r4": 0.4880952380952381,
+          "tdrc": 0.3955026455026455,
+          "fit_type_frequency": 0.2698412698412699
+        },
+        "genetics/seen": {
+          "positives": 118,
+          "comparisons": 238,
+          "r4": 0.5056497175141244,
+          "tdrc": 0.6384180790960452,
+          "fit_type_frequency": 0.5564971751412429
+        },
+        "epigenetics/all": {
+          "positives": 73,
+          "comparisons": 195,
+          "r4": 0.5742009132420091,
+          "tdrc": 0.02968036529680365,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/new": {
+          "positives": 26,
+          "comparisons": 98,
+          "r4": 0.22115384615384615,
+          "tdrc": 0.03205128205128205,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/seen": {
+          "positives": 47,
+          "comparisons": 97,
+          "r4": 0.7695035460992907,
+          "tdrc": 0.028368794326241134,
+          "fit_type_frequency": 0.0
+        },
+        "circulation/all": {
+          "positives": 452,
+          "comparisons": 1491,
+          "r4": 0.6135693215339233,
+          "tdrc": 0.7348820058997051,
+          "fit_type_frequency": 0.6128318584070797
+        },
+        "circulation/new": {
+          "positives": 281,
+          "comparisons": 1096,
+          "r4": 0.7330960854092526,
+          "tdrc": 0.7289442467378411,
+          "fit_type_frequency": 0.5142348754448398
+        },
+        "circulation/seen": {
+          "positives": 171,
+          "comparisons": 395,
+          "r4": 0.4171539961013645,
+          "tdrc": 0.7446393762183234,
+          "fit_type_frequency": 0.7748538011695907
+        },
+        "target/all": {
+          "positives": 779,
+          "comparisons": 2628,
+          "r4": 0.45057766367137353,
+          "tdrc": 0.9094993581514762,
+          "fit_type_frequency": 1.0
+        },
+        "target/new": {
+          "positives": 520,
+          "comparisons": 2010,
+          "r4": 0.4798076923076923,
+          "tdrc": 0.8788461538461538,
+          "fit_type_frequency": 1.0
+        },
+        "target/seen": {
+          "positives": 259,
+          "comparisons": 618,
+          "r4": 0.3918918918918919,
+          "tdrc": 0.971042471042471,
+          "fit_type_frequency": 1.0
+        },
+        "tissue/all": {
+          "positives": 772,
+          "comparisons": 2649,
+          "r4": 0.5617443868739205,
+          "tdrc": 0.7908031088082902,
+          "fit_type_frequency": 0.8161701208981
+        },
+        "tissue/new": {
+          "positives": 531,
+          "comparisons": 2072,
+          "r4": 0.630571249215317,
+          "tdrc": 0.743565599497803,
+          "fit_type_frequency": 0.764752040175769
+        },
+        "tissue/seen": {
+          "positives": 241,
+          "comparisons": 577,
+          "r4": 0.4100968188105117,
+          "tdrc": 0.8948824343015215,
+          "fit_type_frequency": 0.9294605809128631
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "excluded": 33,
+      "fit_type_counts": [
+        843,
+        288,
+        1649,
+        2906,
+        2773
+      ],
+      "groups": {
+        "all/all": {
+          "positives": 2316,
+          "comparisons": 7659,
+          "r4": 0.5193940702360392,
+          "tdrc": 0.758419689119171,
+          "fit_type_frequency": 0.7675230282095566
+        },
+        "all/new": {
+          "positives": 1504,
+          "comparisons": 5808,
+          "r4": 0.5771830673758864,
+          "tdrc": 0.7355939716312058,
+          "fit_type_frequency": 0.7437389184397164
+        },
+        "all/seen": {
+          "positives": 812,
+          "comparisons": 1851,
+          "r4": 0.41235632183908044,
+          "tdrc": 0.8006978653530378,
+          "fit_type_frequency": 0.8115763546798029
+        },
+        "genetics/all": {
+          "positives": 219,
+          "comparisons": 646,
+          "r4": 0.38089802130898015,
+          "tdrc": 0.48592085235920845,
+          "fit_type_frequency": 0.3694824961948249
+        },
+        "genetics/new": {
+          "positives": 109,
+          "comparisons": 413,
+          "r4": 0.35856269113149847,
+          "tdrc": 0.3876146788990826,
+          "fit_type_frequency": 0.2652905198776758
+        },
+        "genetics/seen": {
+          "positives": 110,
+          "comparisons": 233,
+          "r4": 0.40303030303030307,
+          "tdrc": 0.5833333333333333,
+          "fit_type_frequency": 0.4727272727272727
+        },
+        "epigenetics/all": {
+          "positives": 85,
+          "comparisons": 235,
+          "r4": 0.7166666666666667,
+          "tdrc": 0.06960784313725489,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/new": {
+          "positives": 40,
+          "comparisons": 146,
+          "r4": 0.54375,
+          "tdrc": 0.11041666666666665,
+          "fit_type_frequency": 0.0
+        },
+        "epigenetics/seen": {
+          "positives": 45,
+          "comparisons": 89,
+          "r4": 0.8703703703703705,
+          "tdrc": 0.03333333333333333,
+          "fit_type_frequency": 0.0
+        },
+        "circulation/all": {
+          "positives": 440,
+          "comparisons": 1429,
+          "r4": 0.5683712121212121,
+          "tdrc": 0.6958333333333332,
+          "fit_type_frequency": 0.6193181818181818
+        },
+        "circulation/new": {
+          "positives": 283,
+          "comparisons": 1095,
+          "r4": 0.7352767962308597,
+          "tdrc": 0.6607773851590106,
+          "fit_type_frequency": 0.5188457008244994
+        },
+        "circulation/seen": {
+          "positives": 157,
+          "comparisons": 334,
+          "r4": 0.267515923566879,
+          "tdrc": 0.7590233545647558,
+          "fit_type_frequency": 0.8004246284501062
+        },
+        "target/all": {
+          "positives": 775,
+          "comparisons": 2646,
+          "r4": 0.43075268817204304,
+          "tdrc": 0.8267741935483871,
+          "fit_type_frequency": 1.0
+        },
+        "target/new": {
+          "positives": 527,
+          "comparisons": 2043,
+          "r4": 0.46078431372549017,
+          "tdrc": 0.7904807084123973,
+          "fit_type_frequency": 1.0
+        },
+        "target/seen": {
+          "positives": 248,
+          "comparisons": 603,
+          "r4": 0.36693548387096775,
+          "tdrc": 0.9038978494623655,
+          "fit_type_frequency": 1.0
+        },
+        "tissue/all": {
+          "positives": 797,
+          "comparisons": 2703,
+          "r4": 0.5955667084901715,
+          "tdrc": 0.8748431618569636,
+          "fit_type_frequency": 0.8145127561689669
+        },
+        "tissue/new": {
+          "positives": 545,
+          "comparisons": 2111,
+          "r4": 0.653822629969419,
+          "tdrc": 0.8368501529051988,
+          "fit_type_frequency": 0.7629969418960245
+        },
+        "tissue/seen": {
+          "positives": 252,
+          "comparisons": 592,
+          "r4": 0.4695767195767196,
+          "tdrc": 0.957010582010582,
+          "fit_type_frequency": 0.9259259259259258
+        }
+      }
+    }
+  ]
+}
