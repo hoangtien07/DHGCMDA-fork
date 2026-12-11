@@ -1,0 +1,153 @@
+{
+  "fold": 0,
+  "release": "06f9ba3eed92e334d9a2b8003fc06d83596e5614",
+  "dataset_sha256": "135e20502a73e18c0b0017f880c163fad3bfcc2c35345dae63a9d0515e18321c",
+  "split_sha256": "0cc219c71e54d740dc62fa44556c1958d04236fcf1dd9221463edb552b34437e",
+  "r4_tensor_sha256": "0aa1b86114b4c14d87aff34c24f3873a0d7662b0f4a45c8cf615d74e6e3af7b3",
+  "r4_epoch": 30,
+  "supervision": {
+    "type_order": [
+      "circulation",
+      "epigenetics",
+      "target",
+      "genetics",
+      "tissue"
+    ],
+    "fit_triples": 8458,
+    "fit_pairs": 6731,
+    "multi_fit_pairs": 1297,
+    "erased_by_type": [
+      563,
+      159,
+      793,
+      212,
+      0
+    ],
+    "fit_triples_by_type": [
+      1616,
+      298,
+      2901,
+      842,
+      2801
+    ],
+    "scalar_counts": [
+      1053,
+      139,
+      2108,
+      630,
+      2801
+    ],
+    "archive_order_changes": 709,
+    "reversed_order_changes": 1297,
+    "native_five_labels_sent_to_first": 2801,
+    "native_five_column_error": "weight tensor should be defined either for all 5 classes or no classes but got weight tensor of shape: [4]",
+    "r4_weights": [
+      0.5296608209609985,
+      2.853376865386963,
+      0.29694458842277527,
+      1.0126243829727173,
+      0.30739325284957886
+    ],
+    "native_four_weights": [
+      0.780185878276825,
+      1.8218334913253784,
+      0.9768680930137634,
+      0.42111262679100037
+    ],
+    "v20_release_csv": {
+      "raw_counts": [
+        443,
+        199,
+        356,
+        681
+      ],
+      "scalar_counts": [
+        367,
+        157,
+        293,
+        681
+      ]
+    },
+    "port_counts": [
+      1311,
+      155,
+      2613,
+      756,
+      3900
+    ],
+    "port_weights": [
+      0.4172156751155853,
+      3.508523941040039,
+      0.2106890231370926,
+      0.7215034365653992,
+      0.14206799864768982
+    ],
+    "port_sha256": "43ddcfd17bc7a8dfd5d32b4c0fd73660a2cc389be8dd9c2fedfd6e16bbb11b04",
+    "gradient_in_temperature_scaled_logit_space": {
+      "r4": {
+        "loss": 1.0258127824034815,
+        "norm_ratio": 1.0,
+        "cosine_with_r4": 1.0000000000000007,
+        "pair_cosine_negative": 0
+      },
+      "scalar_same_weights": {
+        "loss": 0.7383659169721867,
+        "norm_ratio": 0.8075146181029997,
+        "cosine_with_r4": 0.7685249891042724,
+        "pair_cosine_negative": 238
+      },
+      "scalar_port_weights": {
+        "loss": 0.5315526705296965,
+        "norm_ratio": 0.777812623063407,
+        "cosine_with_r4": 0.747244779042137,
+        "pair_cosine_negative": 238
+      },
+      "port_ce_on_logits": {
+        "loss": 1.9291035894790303,
+        "norm_ratio": 2.136183575112516,
+        "cosine_with_r4": 0.7403517918098385,
+        "pair_cosine_negative": 271
+      },
+      "port_as_written": {
+        "loss": 1.93375745853399,
+        "norm_ratio": 0.4427307175725201,
+        "cosine_with_r4": 0.7294027270047387,
+        "pair_cosine_negative": 273
+      }
+    }
+  },
+  "scoring": {
+    "native_draws": 10,
+    "mean": {
+      "existence_aupr": 0.8682039353531905,
+      "existence_auc": 0.8718434314169305,
+      "existence_f1": 0.8037646008379407,
+      "existence_exact_auc": 0.871845006790403,
+      "type_aupr": 0.5265543263787718,
+      "type_auc": 0.5519608691715707,
+      "type_f1": 0.6747907248210202,
+      "type_exact_auc": 0.551961828881847,
+      "joint_aupr": 0.8680600099552869,
+      "joint_auc": 0.875811317338162,
+      "joint_f1": 0.8078411715945399,
+      "joint_exact_auc": 0.8758093979176097,
+      "joint_protected_exact_auc": 0.8471314985618716
+    },
+    "within_pair_comparisons": 7832,
+    "type_vs_joint_rank_changes": 0,
+    "existence_ties": 7832,
+    "within_pair": {
+      "all": 0.5562356815578464,
+      "target": 0.519239083441418,
+      "tissue": 0.5479830148619957
+    }
+  },
+  "release_binary": {
+    "draw": 0,
+    "comparisons_per_seed": 2350,
+    "binary_auc": 0.8691893164327749,
+    "reversed_type_columns_binary_auc": 0.8691893164327749,
+    "inverted_existence_binary_auc": 0.130810683567225,
+    "label_convention": "positive triplet type ID, zero for sampled unrecorded triplet; diagnostic inputs"
+  }
+}

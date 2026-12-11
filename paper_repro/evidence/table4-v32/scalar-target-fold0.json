@@ -1,0 +1,485 @@
+{
+  "fold": 0,
+  "epochs": 30,
+  "source_type_order": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "release_type_order": [
+    "circulation",
+    "epigenetics",
+    "target",
+    "genetics",
+    "tissue"
+  ],
+  "native_draws_sha256": "067d4d410560303aa9527746707a5cd0e59a643bf1cbce314f6c5211ec3a03ee",
+  "scores_sha256": "794e41957892b5e3845d68dca38b216ba0c381ca504f425afbe7dc9493525bf8",
+  "rows": {
+    "multi": {
+      "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+      "fit_weights": [
+        1.0126243829727173,
+        2.853376865386963,
+        0.5296608209609985,
+        0.29694458842277527,
+        0.30739325284957886
+      ],
+      "validation_aupr": 0.8885601249637496,
+      "validation_auc": 0.8877003168854685,
+      "scoring": {
+        "native_draws": 10,
+        "mean": {
+          "existence_aupr": 0.8682039353531905,
+          "existence_auc": 0.8718434314169305,
+          "existence_f1": 0.8037646008379407,
+          "existence_exact_auc": 0.871845006790403,
+          "type_aupr": 0.5265543263787718,
+          "type_auc": 0.5519608691715707,
+          "type_f1": 0.6747907248210202,
+          "type_exact_auc": 0.551961828881847,
+          "joint_aupr": 0.8680600099552869,
+          "joint_auc": 0.875811317338162,
+          "joint_f1": 0.8078411715945399,
+          "joint_exact_auc": 0.8758093979176097,
+          "joint_protected_exact_auc": 0.8471314985618716
+        },
+        "within_pair_comparisons": 7832,
+        "type_vs_joint_rank_changes": 0,
+        "existence_ties": 7832,
+        "within_pair": {
+          "all": 0.5562356815578464,
+          "target": 0.519239083441418,
+          "tissue": 0.5479830148619957
+        }
+      }
+    },
+    "last_release_type": {
+      "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+      "retained_by_type": [
+        630,
+        139,
+        1053,
+        2108,
+        2801
+      ],
+      "fit_weights": [
+        1.0126243829727173,
+        2.853376865386963,
+        0.5296608209609985,
+        0.29694458842277527,
+        0.30739325284957886
+      ],
+      "validation_aupr": 0.8962346180617224,
+      "validation_auc": 0.8975396106835671,
+      "scoring": {
+        "native_draws": 10,
+        "mean": {
+          "existence_aupr": 0.8687728366671589,
+          "existence_auc": 0.8726072974196468,
+          "existence_f1": 0.803573168968376,
+          "existence_exact_auc": 0.8726128293345405,
+          "type_aupr": 0.6672891140763152,
+          "type_auc": 0.6685040832956088,
+          "type_f1": 0.7015395112395986,
+          "type_exact_auc": 0.6685031960162969,
+          "joint_aupr": 0.8825915871823506,
+          "joint_auc": 0.8857878587596197,
+          "joint_f1": 0.8144098033499484,
+          "joint_exact_auc": 0.885790393843368,
+          "joint_protected_exact_auc": 0.862200919318011
+        },
+        "within_pair_comparisons": 7832,
+        "type_vs_joint_rank_changes": 0,
+        "existence_ties": 7832,
+        "within_pair": {
+          "all": 0.7075100229095075,
+          "target": 0.6335927367055771,
+          "tissue": 1.0
+        }
+      }
+    },
+    "first_release_type": {
+      "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+      "retained_by_type": [
+        488,
+        246,
+        1616,
+        2470,
+        1911
+      ],
+      "fit_weights": [
+        1.0126243829727173,
+        2.853376865386963,
+        0.5296608209609985,
+        0.29694458842277527,
+        0.30739325284957886
+      ],
+      "validation_aupr": 0.8846459633372306,
+      "validation_auc": 0.8863841104572204,
+      "scoring": {
+        "native_draws": 10,
+        "mean": {
+          "existence_aupr": 0.8688846685673148,
+          "existence_auc": 0.8728663920325939,
+          "existence_f1": 0.8031132444499598,
+          "existence_exact_auc": 0.8728686826618379,
+          "type_aupr": 0.5399766519992107,
+          "type_auc": 0.5446825441376189,
+          "type_f1": 0.6660232756173716,
+          "type_exact_auc": 0.5446807786328656,
+          "joint_aupr": 0.8654557942449236,
+          "joint_auc": 0.8745015753734723,
+          "joint_f1": 0.8049185962194926,
+          "joint_exact_auc": 0.8745013128112268,
+          "joint_protected_exact_auc": 0.8463026016510333
+        },
+        "within_pair_comparisons": 7832,
+        "type_vs_joint_rank_changes": 0,
+        "existence_ties": 7832,
+        "within_pair": {
+          "all": 0.5653994845360825,
+          "target": 0.7775616083009079,
+          "tissue": 0.3146496815286624
+        }
+      }
+    },
+    "local_csv": {
+      "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+      "retained_by_type": [
+        430,
+        135,
+        1109,
+        2256,
+        2801
+      ],
+      "fit_weights": [
+        1.0126243829727173,
+        2.853376865386963,
+        0.5296608209609985,
+        0.29694458842277527,
+        0.30739325284957886
+      ],
+      "validation_aupr": 0.9044312136835666,
+      "validation_auc": 0.9053168854685378,
+      "scoring": {
+        "native_draws": 10,
+        "mean": {
+          "existence_aupr": 0.8687257238433279,
+          "existence_auc": 0.8726544590312357,
+          "existence_f1": 0.8037155149732348,
+          "existence_exact_auc": 0.8726557718424628,
+          "type_aupr": 0.6832638647962874,
+          "type_auc": 0.6916451607062019,
+          "type_f1": 0.7083288072887295,
+          "type_exact_auc": 0.6916417655047532,
+          "joint_aupr": 0.8897565378829281,
+          "joint_auc": 0.8929219103666816,
+          "joint_f1": 0.8209569501202141,
+          "joint_exact_auc": 0.892922100497963,
+          "joint_protected_exact_auc": 0.871101705720536
+        },
+        "within_pair_comparisons": 7832,
+        "type_vs_joint_rank_changes": 0,
+        "existence_ties": 7832,
+        "within_pair": {
+          "all": 0.7534006300114547,
+          "target": 0.7813445741461307,
+          "tissue": 0.9996815286624203
+        }
+      }
+    },
+    "last_recount": {
+      "retained_by_type": [
+        630,
+        139,
+        1053,
+        2108,
+        2801
+      ],
+      "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+      "fit_weights": [
+        0.751968502998352,
+        3.3998091220855713,
+        0.4508478045463562,
+        0.22639909386634827,
+        0.17097514867782593
+      ],
+      "validation_aupr": 0.8895593471911689,
+      "validation_auc": 0.8862867813490267,
+      "scoring": {
+        "native_draws": 10,
+        "mean": {
+          "existence_aupr": 0.8690536879325329,
+          "existence_auc": 0.8730479402444544,
+          "existence_f1": 0.8029953297499371,
+          "existence_exact_auc": 0.8730497057492077,
+          "type_aupr": 0.5811786865174132,
+          "type_auc": 0.6016613671344501,
+          "type_f1": 0.6660800454158387,
+          "type_exact_auc": 0.6016667089180625,
+          "joint_aupr": 0.8719466309205733,
+          "joint_auc": 0.8750597193300136,
+          "joint_f1": 0.8040924769723562,
+          "joint_exact_auc": 0.8750614033499321,
+          "joint_protected_exact_auc": 0.8469476268589439
+        },
+        "within_pair_comparisons": 7832,
+        "type_vs_joint_rank_changes": 0,
+        "existence_ties": 7832,
+        "within_pair": {
+          "all": 0.6015893470790378,
+          "target": 0.6114353653264158,
+          "tissue": 0.6074309978768578
+        }
+      }
+    },
+    "local_recount": {
+      "retained_by_type": [
+        430,
+        135,
+        1109,
+        2256,
+        2801
+      ],
+      "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+      "fit_weights": [
+        1.0168380737304688,
+        3.234006881713867,
+        0.39560654759407043,
+        0.19558803737163544,
+        0.15796057879924774
+      ],
+      "validation_aupr": 0.88965217562203,
+      "validation_auc": 0.8858601177003169,
+      "scoring": {
+        "native_draws": 10,
+        "mean": {
+          "existence_aupr": 0.8691835673566917,
+          "existence_auc": 0.8730783793571751,
+          "existence_f1": 0.8030482541395244,
+          "existence_exact_auc": 0.873080479855138,
+          "type_aupr": 0.6188897125142631,
+          "type_auc": 0.5840117700316885,
+          "type_f1": 0.6662503548112405,
+          "type_exact_auc": 0.5840105296514261,
+          "joint_aupr": 0.8725433258167332,
+          "joint_auc": 0.8743669624264372,
+          "joint_f1": 0.8021577506049307,
+          "joint_exact_auc": 0.8743671706654595,
+          "joint_protected_exact_auc": 0.84648848698562
+        },
+        "within_pair_comparisons": 7832,
+        "type_vs_joint_rank_changes": 0,
+        "existence_ties": 7832,
+        "within_pair": {
+          "all": 0.5892396907216495,
+          "target": 0.6199740596627756,
+          "tissue": 0.5533970276008492
+        }
+      }
+    }
+  },
+  "local_csv": {
+    "revision": "18d165e",
+    "sha256": "dcfac85287470d8bc008e28a4949bf014405514f039a7944a3143c8ff80c69ac",
+    "fit_pairs_changed_from_last_release": 213
+  },
+  "design": "change type targets only, except recount arms which also recompute weights on retained fit labels; shared initial predictions and fixed validation checkpoint epoch of original R4",
+  "constant_type_control": {
+    "multi": {
+      "test_pairs": 2218,
+      "constant_type_probabilities": [
+        0.1991514741234739,
+        0.1986087843565865,
+        0.19992276939210069,
+        0.201208441511611,
+        0.20110853061622797
+      ],
+      "learned": {
+        "within_pair": 0.5562356815578464,
+        "joint_exact_auc": 0.8758093979176097,
+        "test_pair_argmax": [
+          21,
+          678,
+          1085,
+          286,
+          148
+        ]
+      },
+      "constant": {
+        "within_pair": 0.7595933562428409,
+        "joint_exact_auc": 0.8727329470348574,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          2218,
+          0
+        ]
+      }
+    },
+    "last_release_type": {
+      "test_pairs": 2218,
+      "constant_type_probabilities": [
+        0.20717659736730487,
+        0.12880291801100424,
+        0.18112482819613204,
+        0.20328146764911895,
+        0.2796141887764399
+      ],
+      "learned": {
+        "within_pair": 0.7075100229095075,
+        "joint_exact_auc": 0.885790393843368,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          0,
+          2218
+        ]
+      },
+      "constant": {
+        "within_pair": 0.6604381443298969,
+        "joint_exact_auc": 0.884242019013128,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          0,
+          2218
+        ]
+      }
+    },
+    "first_release_type": {
+      "test_pairs": 2218,
+      "constant_type_probabilities": [
+        0.14650893178229077,
+        0.20810865488658561,
+        0.2537669763628823,
+        0.21745443401034653,
+        0.17416100295789474
+      ],
+      "learned": {
+        "within_pair": 0.5653994845360825,
+        "joint_exact_auc": 0.8745013128112268,
+        "test_pair_argmax": [
+          0,
+          351,
+          1429,
+          438,
+          0
+        ]
+      },
+      "constant": {
+        "within_pair": 0.5637528636884306,
+        "joint_exact_auc": 0.8672738071525578,
+        "test_pair_argmax": [
+          0,
+          0,
+          2218,
+          0,
+          0
+        ]
+      }
+    },
+    "local_csv": {
+      "test_pairs": 2218,
+      "constant_type_probabilities": [
+        0.14815815763573628,
+        0.13106949827444436,
+        0.1998656352326289,
+        0.22794141664520523,
+        0.29296529221198525
+      ],
+      "learned": {
+        "within_pair": 0.7534006300114547,
+        "joint_exact_auc": 0.892922100497963,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          3,
+          2215
+        ]
+      },
+      "constant": {
+        "within_pair": 0.7599871134020618,
+        "joint_exact_auc": 0.8924825350837484,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          0,
+          2218
+        ]
+      }
+    },
+    "last_recount": {
+      "test_pairs": 2218,
+      "constant_type_probabilities": [
+        0.19928434841732584,
+        0.19879356705192736,
+        0.1997060959890103,
+        0.2007605063269288,
+        0.20145548221480775
+      ],
+      "learned": {
+        "within_pair": 0.6015893470790378,
+        "joint_exact_auc": 0.8750614033499321,
+        "test_pair_argmax": [
+          25,
+          382,
+          1030,
+          588,
+          193
+        ]
+      },
+      "constant": {
+        "within_pair": 0.7599871134020618,
+        "joint_exact_auc": 0.8738668356722499,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          0,
+          2218
+        ]
+      }
+    },
+    "local_recount": {
+      "test_pairs": 2218,
+      "constant_type_probabilities": [
+        0.19908468684509179,
+        0.19878898201202644,
+        0.19976188089895935,
+        0.20090881199031663,
+        0.2014556382536058
+      ],
+      "learned": {
+        "within_pair": 0.5892396907216495,
+        "joint_exact_auc": 0.8743671706654595,
+        "test_pair_argmax": [
+          49,
+          275,
+          1012,
+          789,
+          93
+        ]
+      },
+      "constant": {
+        "within_pair": 0.7599871134020618,
+        "joint_exact_auc": 0.8739508555907651,
+        "test_pair_argmax": [
+          0,
+          0,
+          0,
+          0,
+          2218
+        ]
+      }
+    }
+  }
+}
