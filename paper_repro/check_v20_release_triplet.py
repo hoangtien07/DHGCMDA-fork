@@ -56,7 +56,7 @@ def evaluation_pairs(fold_index, fold, shape):
     return pairs
 
 
-def run(arm, native_prefix=False, fold_index=0):
+def run(arm, native_prefix=False, fold_index=0, trace_training=None):
     revision = prepare_release()["commit"]
     sys.path.insert(0, str(RELEASE))
     import main_experiments_hetero1 as author
@@ -133,6 +133,8 @@ def run(arm, native_prefix=False, fold_index=0):
         hgt = sum(isinstance(m, HGTConv) for m in model.modules())
         assert parameters == 2548037 and hgt > 0
         optim = torch.optim.AdamW(model.parameters(), lr=0.0001, weight_decay=1e-5)
+        if trace_training is not None:
+            return trace_training(author, model, batch, optim, cfg, fold, info)
         if native_prefix:
             path = OUT / (arm + ".npz")
             reference = read_json(path.with_suffix(".json"))

@@ -3063,3 +3063,53 @@ Lệnh `paper_repro/compare_v20_triplet_gip.py` chấm lại cả hai nguồn GI
 **Quyết định nghiên cứu.** Trên phân hoạch đã khóa, kết quả cho thấy cả độ phân biệt yếu giữa các cặp tại checkpoint chọn theo AUPR bộ ba lẫn bất lợi về thứ hạng giữa các kênh. Có tín hiệu rõ hơn ở epoch 130, đặc biệt trên cặp mới. Số 0/681 tự nó chưa xác định nguyên nhân ở hàm loss, trọng số lớp hay cách chọn epoch. Giữ kết luận Bảng 4 v2.0 trong dung sai 0,1 và toàn paper tái hiện một phần. Bước kiểm cơ chế có thể chạy trên fold 0 với đầu vào đã khóa bằng cách đo chênh lệch logit mã 4–2 và gradient của loss loại theo lớp tại khởi tạo và sau cập nhật, dùng tập fit và validation. Đối chiếu các đại lượng này với trọng số lớp và phân phối nhãn thực đi vào loss, trước khi cân nhắc thay đổi mô hình.
 
 Chấm từ điểm đã lưu bằng `.\.venv\Scripts\python.exe -B paper_repro/check_v20_code4_ranking.py`. Tệp kết quả chứa tứ phân vị điểm dương và đối chứng, phân bố hạng và số phép so sánh theo từng fold, checkpoint và nhóm cặp. [Kết quả đầy đủ](../paper_repro/evidence/table4-v20/release-triplet-cv/code4-ranking.json) · [Mã chấm](../paper_repro/check_v20_code4_ranking.py)
+
+<a id="release-triplet-v20-gradient42"></a>
+
+## Bảng 4 v2.0 · Khoảng cách logit của mã 4 với mã 2 từ khởi tạo
+
+**Thiết kế.** Dùng fold 0, seed 1234, với cả GIP đi kèm và GIP tính từ fit. Chạy nguyên mô hình, hàm loss và AdamW của bản phát hành trong cùng bộ chuyển CV bộ ba. Đơn vị thời gian là số bước AdamW đã hoàn thành. Lấy các mốc 0–10, 20, 30, 50 và 100. Mỗi mốc dùng bản sao mô hình ở chế độ đánh giá để đo khoảng cách trên fit và validation. Phép đo trên bản sao bảo toàn trạng thái bộ sinh số ngẫu nhiên. Gradient được lấy trực tiếp trong lượt backward ở chế độ huấn luyện. Mốc 100 dùng để đối chiếu checkpoint với điểm đã lưu. Toàn bộ phân tích cơ chế dùng fit và validation.
+
+**Đại lượng.** Gọi z là bốn logit sau khi chia cho nhiệt độ của mô hình, ngay trước softmax của đầu dự đoán loại. Khi z₄ − z₂ âm, mô hình xếp mã 2 trên mã 4. Tại các mốc trước 100, đo D = −∂L/∂t tại t = 0 cho phép dịch z₄ thêm t và z₂ bớt t trên mọi cặp dương fit. D dương nghĩa là ở các điểm hiện tại, tăng điểm mã 4 và giảm điểm mã 2 theo hướng này sẽ hạ loss ở bậc nhất. Đây là một phép đo theo hướng trên đầu ra. Bước AdamW thực tế cập nhật các tham số dùng chung dưới toàn bộ hàm mục tiêu.
+
+**Nhãn và hàm loss.** Có 1.209 bộ ba fit trên 1.108 cặp. Sau khi đọc từng dòng CSV đúng thứ tự để tạo nhãn scalar, support mã 1/2/3/4 đi vào loss là 274/115/230/489. Trọng số tương ứng là 0,78019/1,82183/0,97687/0,42111. Loss loại nhận bốn xác suất đã qua softmax làm đối số cho hàm cross entropy, dùng label smoothing 0,1, chuẩn hóa theo tổng trọng số của các nhãn đích, rồi nhân hệ số 0,7. Trên cùng logit và cùng 1.108 nhãn, tính thêm ba đạo hàm đối chứng bằng cách đặt trọng số bằng 1, tắt smoothing, hoặc thực hiện cả hai. Các đối chứng này chỉ tính đạo hàm tại một trạng thái đã cho.
+
+| Bước AdamW | Trung bình z₄ − z₂ trên 61 dương validation (GIP đi kèm / GIP từ fit) | Số dương có mã 4 trên mã 2 (đi kèm / từ fit) | Số dương có mã 4 đứng đầu (đi kèm / từ fit) |
+|---:|---:|---:|---:|
+| 0 | +0,07061 / +0,07472 | 61 / 61 | 57 / 56 |
+| 4 | +0,00622 / +0,01581 | 33 / 46 | 33 / 46 |
+| 5 | −0,00316 / +0,00595 | 26 / 34 | 25 / 33 |
+| 6 | −0,00946 / −0,00039 | 17 / 25 | 16 / 23 |
+| 10 | −0,03144 / −0,01764 | 4 / 10 | 3 / 10 |
+| 20 | −0,09792 / −0,09501 | 0 / 1 | 0 / 0 |
+| 100 | −0,61809 / −0,59519 | 0 / 0 | 0 / 0 |
+
+Ở cả hai nguồn GIP, khởi tạo ưu tiên mã 4 trên các dương mã 4. Khoảng cách trung bình validation lần đầu chuyển sang âm ở bước 5 và 6. Trên 489 cặp fit có nhãn scalar 4, hai mốc tương ứng là bước 5 và 7. Mốc 100 khớp từng giá trị của cả năm cột điểm trên 268 lượt validation dương/âm với checkpoint đã lưu của từng điều kiện. Các mốc 10, 20, 30, 50 và 100 đều khớp AUPR validation đã lưu trong sai số 1e-12.
+
+| Điều kiện khi tính D tại khởi tạo, giữ nguyên forward | GIP đi kèm | GIP từ fit |
+|---|---:|---:|
+| Trọng số release, smoothing 0,1 (backward thực) | −0,008481 | −0,008521 |
+| Trọng số release, smoothing 0 | −0,000512 | −0,000562 |
+| Trọng số bằng 1, smoothing 0,1 | +0,053712 | +0,053616 |
+| Trọng số bằng 1, smoothing 0 | +0,059698 | +0,059596 |
+
+**Đóng góp theo lớp.** Với GIP đi kèm, D tại khởi tạo có bốn thành phần theo nhãn thật 1/2/3/4 là −0,002173 / −0,039428 / −0,001763 / +0,034882. Tính theo từng mẫu, độ lớn đóng góp trung bình của mã 2 là 0,000343, của mã 4 là 0,000071. Do đó dù có 489 nhãn mã 4 và 115 nhãn mã 2, tổng bốn thành phần vẫn âm. D của loss release âm ở cả 14 mốc gradient được đo trên mỗi nguồn GIP. Đặt trọng số bằng 1 trên đúng các logit đó làm D dương ở toàn bộ 28 phép so. Khi giữ trọng số release và bỏ smoothing, D âm nhẹ ở khởi tạo nhưng dương ở mốc 50. Hiệu ứng của smoothing phụ thuộc trạng thái mô hình và trọng số.
+
+**Kiểm gradient.** So gradient thu trực tiếp ở lượt backward với gradient tính lại trên các logit fit. Kiểm thêm bằng đạo hàm giải tích độ chính xác kép, có tính cả softmax của đầu dự đoán lẫn softmax bên trong cross entropy. Kiểm rằng mọi phần tử gradient khác 0 trên tensor logit gốc đều thuộc các cặp fit. [Dấu vết GIP đi kèm](../paper_repro/evidence/table4-v20/release-triplet-fold0/bundled-code4-gradient.json) · [Dấu vết GIP từ fit](../paper_repro/evidence/table4-v20/release-triplet-fold0/r4_views-code4-gradient.json)
+
+**Đối chứng 10 bước với cập nhật tham số thật.** Trên GIP đi kèm, nhân bản cùng mô hình khởi tạo rồi chạy AdamW cho bốn tổ hợp. Cả bốn dùng cùng loss tồn tại, các hạng loss khác, đồ thị được cập nhật theo quy tắc gốc, nhãn fit và seed. Đối chiếu điểm validation trước bước đầu và trạng thái RNG của PyTorch trước từng forward. Cả bốn bắt đầu từ trung bình z₄ − z₂ là +0,07061 trên 61 dương mã 4. Bảng ghi kết quả sau đúng 10 bước.
+
+| Trọng số lớp | Smoothing | Trung bình z₄ − z₂ trên dương mã 4 | Số dương mã 4 đứng đầu |
+|---|---:|---:|---:|
+| Của release | 0,1 | −0,03144 | 3/61 |
+| Của release | 0 | +0,01190 | 38/61 |
+| Bằng 1 | 0,1 | +0,21973 | 61/61 |
+| Bằng 1 | 0 | +0,23477 | 61/61 |
+
+Giữ smoothing 0,1 rồi đổi riêng trọng số từ release sang bằng 1 làm chênh lệch logit trung bình ở bước 10 tăng 0,25117. Giữ trọng số release rồi tắt riêng smoothing làm tăng 0,04334. Ở trọng số bằng 1, tắt smoothing làm tăng 0,01504. Các thay đổi có tác động khác nhau tùy tổ hợp trên quỹ đạo mười bước. [Đối chứng cập nhật thật](../paper_repro/evidence/table4-v20/release-triplet-fold0/bundled-code4-first-updates.json)
+
+**Đọc trên cả bốn mã.** Ở bước 10, hai nhánh trọng số bằng 1 đều chọn mã 4 trên toàn bộ 134 bộ ba validation, gồm cả 73 bộ ba mang mã khác. Do đó cả hai đạt recall mã 4 bằng 1 và macro-recall bốn lớp bằng 0,25. Với trọng số release, bỏ smoothing làm số dự đoán mã 4 tăng từ 13 lên 94 trên 134 bộ ba; macro-recall lần lượt là 0,23851 và 0,23722. Độ nhạy với mã 4 tăng đi kèm sự thay đổi lớn về tần suất dự đoán từng lớp.
+
+**Quyết định.** Trên fold 0, seed 1234 và GIP đi kèm, trọng số lớp và smoothing của loss loại góp phần làm mã 4 tụt sau mã 2 trong mười bước đầu. Chỉ dấu trên logit đổi theo cả hai nguồn GIP. Đối chứng cập nhật thật hiện có cho nguồn GIP đi kèm. Phạm vi này chưa xác nhận một nguyên nhân duy nhất cho 0/681 ở năm fold, cũng chưa cho căn cứ chọn loss thay thế. Giữ kết luận tái lập độc lập Bảng 4 v2.0 trong dung sai 0,1 và tái hiện một phần toàn bài. Phép kiểm tiếp theo có giá trị là áp cùng đối chứng ngắn trên bốn fold còn lại, báo diễn biến riêng từng fold với bốn mã, giữ test ngoài phép kiểm cơ chế.
+
+Chạy `paper_repro/trace_v20_code4_gradient.py bundled` và `paper_repro/trace_v20_code4_gradient.py r4_views` trong môi trường CPU đã khóa, sau đó chạy `paper_repro/check_v20_code4_first_updates.py`. Hai lượt thực hiện đối chứng 10 bước cho cùng SHA-256 của ma trận điểm trên 134 bộ ba validation ở cả 44 tổ hợp bước và điều kiện. [Mã ghi gradient](../paper_repro/trace_v20_code4_gradient.py) · [Mã đối chứng cập nhật](../paper_repro/check_v20_code4_first_updates.py)
