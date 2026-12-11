@@ -2992,3 +2992,38 @@ Các mã 1–4 lần lượt mang tên *circulation*, *epigenetics*, *target*, *
 **Quyết định sau năm fold.** Ghi nhận tái lập độc lập Bảng 4 v2.0 trong dung sai đã đặt và giữ trạng thái tái hiện một phần của toàn paper. Để xác định phần đóng góp của GIP toàn tập, ưu tiên mở rộng đúng đối chứng GIP từ fit ở bốn fold còn lại. Fold 0 đã có cả hai điều kiện. Giữ cùng seed, nhãn, lượt âm và quy tắc validation, báo chênh lệch ghép cặp cùng tỷ lệ thắng loại trong từng cặp. Phép thử này giải quyết trực tiếp giới hạn về nguồn dữ liệu đầu vào và vẫn thuộc giai đoạn tái hiện.
 
 Lệnh chấm lại từ các tệp điểm hiện có là `.\.venv\Scripts\python.exe -B paper_repro/summarize_v20_release_triplet.py`. Lệnh này kiểm ID, lựa chọn epoch, ngưỡng validation, hash từng tệp và cả hai checkpoint trên hai bộ mẫu âm. Nếu cần dựng lại một fold mới, dùng `paper_repro/check_v20_release_triplet.py bundled --fold N` với N từ 1 đến 4; cấu hình CPU giống pilot. [Mã tổng hợp](../paper_repro/summarize_v20_release_triplet.py) · [Mã chạy theo fold](../paper_repro/check_v20_release_triplet.py)
+
+<a id="release-triplet-v20-gip"></a>
+
+## Bảng 4 v2.0 · Đối chứng nguồn GIP trên năm fold
+
+**Câu hỏi.** Mức gần Bảng 4 và khả năng phân biệt loại thay đổi bao nhiêu khi tính ma trận tương tự miRNA (Gaussian interaction profile, GIP) chỉ từ các cặp dương huấn luyện? Đối chứng dùng mô hình bốn loại của bản phát hành trong cả hai điều kiện. Dùng lại hai lượt fold 0 của pilot và năm kết quả GIP đi kèm đã lưu. Bốn lượt huấn luyện mới là fold 1–4 với GIP từ fit.
+
+**Thiết kế ghép cặp.** Trong mỗi fold, đối chiếu hash bộ chia, dãy ID âm huấn luyện, nguồn nhãn, seed khởi tạo và bốn đầu vào thực sự đi vào bước dựng siêu đồ thị. Chỉ đầu vào GIP miRNA đổi. Hai điều kiện chấm trên cùng ID và mười lượt âm 1:1. Kết quả chính dùng checkpoint chọn độc lập cho từng điều kiện theo AUPR validation. F1 dùng ngưỡng validation. Đối chứng ở cùng epoch 130 cho biết chênh lệch khi giữ cố định cả thời gian huấn luyện. Chiều tính chênh lệch là **GIP từ fit trừ GIP đi kèm**.
+
+**Ý nghĩa của việc thay GIP.** GIP đi kèm dựng từ 5.430 cặp dương nhị phân. Có 1.498 cặp trong số đó có ít nhất một mã loại. GIP từ fit chỉ dùng những cặp có bộ ba dương trong phần huấn luyện của fold. Phép thay vì vậy loại đồng thời 3.932 cặp chỉ có bằng chứng nhị phân và các cặp có mã loại chỉ xuất hiện trong validation/test của fold. Một cặp vẫn góp vào GIP từ fit nếu một loại khác của cặp ấy nằm trong phần fit. Hai điều kiện chỉ cho phép đo tác động gộp của việc đổi nguồn này.
+
+| Nguồn GIP · trung bình 5 fold | AUPR | AUC | F1 | Tỷ lệ thắng loại trong cùng cặp¹ |
+|---|---:|---:|---:|---:|
+| GIP đi kèm | 0,91027 | 0,92175 | 0,85570 | 39,21% |
+| GIP từ fit | 0,90645 | 0,91828 | 0,84844 | 39,36% |
+| Chênh lệch | −0,00382 | −0,00347 | −0,00726 | +0,15 điểm phần trăm |
+| Bảng 4 công bố | 0,97380 | 0,96690 | 0,92780 | — |
+
+¹ So loại dương với từng loại chưa ghi nhận của cùng cặp, hòa tính nửa điểm rồi lấy trung bình trong từng bộ ba rồi gộp đủ 1.679 bộ ba ngoài fold. Ba chỉ số đầu lấy trung bình đều theo fold. Khoảng cách tuyệt đối giữa GIP từ fit và số công bố là 0,06735 AUPR, 0,04862 AUC và 0,07936 F1. [Số liệu theo fold, checkpoint và mã loại](../paper_repro/evidence/table4-v20/release-triplet-cv/gip-comparison.json)
+
+| Fold | Số cặp fit | Epoch chọn (đi kèm / từ fit) | Δ AUPR | Δ AUC | Δ F1 |
+|---|---:|---:|---:|---:|---:|
+| 0 | 1.108 | 100 / 100 | −0,00529 | −0,00474 | −0,01215 |
+| 1 | 1.106 | 100 / 50 | +0,01303 | +0,00454 | −0,01056 |
+| 2 | 1.115 | 30 / 90 | −0,01490 | −0,00499 | +0,00583 |
+| 3 | 1.108 | 30 / 30 | −0,00818 | −0,00695 | −0,01287 |
+| 4 | 1.113 | 50 / 50 | −0,00376 | −0,00521 | −0,00656 |
+
+**Kiểm tra ở cùng epoch và với mẫu âm khác.** Giữ epoch 130 ở cả hai điều kiện, chênh lệch AUPR/AUC/F1 là −0,00562/−0,00466/−0,00322. AUC giảm ở cùng bốn fold như phép chấm chính và tăng ở fold 1. Dùng checkpoint chọn trên validation và mười lượt âm TDRC đã lưu, GIP từ fit đạt 0,91724/0,92342/0,85114. GIP đi kèm đạt 0,92188/0,92710/0,85764. Đây là độ nhạy quan sát được trên một phân hoạch và một seed khởi tạo cho mỗi fold.
+
+**Phân biệt loại.** Ở checkpoint chọn theo validation, tính riêng điểm tồn tại, AUC đổi từ 0,93230 sang 0,93136. Khi tính riêng điểm loại, AUC đổi từ 0,41956 sang 0,40745. Khi xếp hạng trong cùng cặp, số bộ ba được dự đoán đúng Top-1 theo mã 1/2/3/4 là 54/168/76/0 với GIP đi kèm và 60/163/64/0 với GIP từ fit. Cả hai điều kiện bỏ lỡ cả 681 dương mã 4, kể cả khi giữ chung epoch 130. Tên *genetics* là tên của mã 4 trong release. Xem [đối chiếu tên loại với HMDD cũ](#doi-chieu-kenh-v20).
+
+**Quyết định.** Chốt rằng trên phân hoạch đã khóa, đạt dung sai 0,1 của Bảng 4 v2.0 vẫn khả thi khi chỉ dùng cặp huấn luyện để tính GIP miRNA. Kết quả chưa tách riêng tác động của cặp giữ lại để đánh giá khỏi tác động của 3.932 cặp chỉ có nhãn nhị phân. Tình trạng tái hiện toàn paper vẫn là một phần. Ưu tiên tiếp theo là dùng chính điểm đã lưu để kiểm tra mã 4 bằng cách so phân bố và khả năng xếp hạng điểm của riêng mã 4 trên cặp dương mã 4 với cặp có loại khác và chưa ghi nhận mã 4, tách theo fold và tình trạng cặp đã xuất hiện ở fit. Phép kiểm đó giúp phân biệt trường hợp kênh còn tín hiệu giữa các cặp nhưng luôn thua kênh khác khi lấy Top-1 với trường hợp kênh có ít khả năng phân biệt ngay cả trên cùng thang điểm.
+
+Lệnh `paper_repro/compare_v20_triplet_gip.py` chấm lại cả hai nguồn GIP ở cả năm fold từ điểm đã lưu, gồm hai checkpoint và hai bộ mẫu âm. Để chạy lại một điều kiện GIP từ fit, dùng `paper_repro/check_v20_release_triplet.py r4_views --fold N`. [Mã đối chiếu](../paper_repro/compare_v20_triplet_gip.py)

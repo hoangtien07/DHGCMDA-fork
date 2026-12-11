@@ -120,6 +120,7 @@ def run(arm, native_prefix=False, fold_index=0):
                 "max_abs": float(np.max(np.abs(orig - matched))),
             }
             if arm == "r4_views":
+                assert (views[key]["different"] > 0) == (key == "sim_m1")
                 batch[index] = torch.from_numpy(matched)
             assoc = target if index in (9, 1) else target.T
             expected_knn.append(array_hash(torch.cat([assoc, batch[index].float()], dim=1)))
@@ -274,11 +275,15 @@ def components(heads, lookup, triples):
     return np.stack([existence, types, existence * types])
 
 
-def verify(fold_index=0):
+def verify(fold_index=0, arms=None):
     data, args, fold, meta = inputs(fold_index)
     native = native_draws(fold_index, fold["test"], data["Y"].shape)
     expected_pairs = evaluation_pairs(fold_index, fold, data["Y"].shape)
-    for arm in ("bundled", "r4_views") if fold_index == 0 else ("bundled",):
+    if arms is None:
+        control = archive_path("r4_views", fold_index)
+        has_control = fold_index == 0 or control.exists() or control.with_suffix(".json").exists()
+        arms = ("bundled", "r4_views") if has_control else ("bundled",)
+    for arm in arms:
         path = archive_path(arm, fold_index)
         row = read_json(path.with_suffix(".json"))
         assert row["scores_sha256"] == digest(path)
@@ -383,8 +388,8 @@ if __name__ == "__main__":
     parser.add_argument("--fold", type=int, choices=range(5), default=0)
     options = parser.parse_args()
     arm = options.arm
-    if options.fold and arm not in ("bundled", "verify"):
-        parser.error("The GIP control and native-prefix check belong to fold zero.")
+    if options.fold and arm == "native-prefix":
+        parser.error("The native-prefix check belongs to fold zero.")
     sys.argv = sys.argv[:1]
     if arm == "verify":
         verify(options.fold)
