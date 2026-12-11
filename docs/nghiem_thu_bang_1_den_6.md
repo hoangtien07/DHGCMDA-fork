@@ -3144,3 +3144,22 @@ Chạy `paper_repro/trace_v20_code4_gradient.py bundled` và `paper_repro/trace_
 **Phạm vi kết luận.** Chấm lại loss gốc ở checkpoint đã chọn (epoch 100/100/30/30/50) và ở epoch 130 cho cùng kết quả 0/253 lượt Top-1 mã 4 trên validation. Can thiệp vào loss chỉ đo đến bước 10 nên chưa định lượng được tác động của trọng số ở checkpoint muộn hoặc nguyên nhân của 0/681 trên test. Mốc tái lập độc lập Bảng 4 v2.0 vẫn trong dung sai 0,1, và giao thức công bố vẫn chưa xác định đầy đủ. Nếu cần nối hai mốc thời gian, phép kiểm tối thiểu là giữ fold 2, seed 1236, smoothing 0,1 và so hai cách đặt trọng số tại epoch 30 trên đúng validation. Fold 2 có checkpoint gốc sớm nhất (cùng fold 3) và ở bước 10 vẫn dự đoán được hai mã khi dùng trọng số bằng 1. Đây sẽ là đối chứng cơ chế bổ sung trên fold chọn sau khi xem kết quả.
 
 Trong môi trường đã dùng, chạy `paper_repro/check_v20_code4_first_updates.py --fold N` với N từ 0 đến 4 rồi chạy `paper_repro/summarize_v20_code4_first_updates.py`. [Kết quả từng fold, recall từng lớp và mức trùng ID](../paper_repro/evidence/table4-v20/release-triplet-cv/code4-first-updates-summary.json) · [Mã tổng hợp](../paper_repro/summarize_v20_code4_first_updates.py)
+
+## Bảng 4 v2.0 · Trọng số lớp tại epoch 30 của fold 2
+
+Tại epoch 30, trọng số gốc khiến mô hình chọn mã 2 cho cả 134 bộ ba validation dương. Khi đặt cả bốn trọng số bằng 1, mô hình chọn mã 4 cho cả 134. Hai cấu hình đều đạt macro-recall bốn lớp bằng 0,25. Tác động của trọng số lên thứ hạng mã 4 còn hiện diện ở checkpoint đã chọn của nhánh gốc trên fold này.
+
+| Bước AdamW | Trọng số | Trung bình z₄ − z₂ trên 48 bộ ba mã 4 | Mã 4 đúng / 48 | Macro-recall bốn lớp | AUPR bộ ba trên validation |
+|---:|---|---:|---:|---:|---:|
+| 10 | Gốc | −0,17472 | 0/48 | 0,27174 | 0,87658 |
+| 10 | Bằng 1 | +0,24504 | 41/48 | 0,28963 | 0,88662 |
+| 20 | Gốc | −0,29708 | 0/48 | 0,25000 | 0,90936 |
+| 20 | Bằng 1 | +0,61787 | 48/48 | 0,25000 | 0,92498 |
+| 30 | Gốc | −0,42001 | 0/48 | 0,25000 | 0,91272 |
+| 30 | Bằng 1 | +0,98171 | 48/48 | 0,25000 | 0,93961 |
+
+Ở epoch 30, đổi trọng số làm chênh lệch logit mã 4 so với mã 2 tăng 1,40172 trên các bộ ba mang mã 4. Cả 86 bộ ba mang mã khác cũng nhận dự đoán mã 4. AUPR bộ ba tăng 0,02689, dù macro-recall giữ nguyên. Hai số đo trả lời hai câu hỏi khác nhau. AUPR dùng tích của điểm tồn tại và điểm của loại đang xét để xếp 134 bộ ba dương cùng 134 bộ ba chưa ghi nhận. Macro-recall dùng loại đứng đầu trên từng bộ ba dương rồi lấy trung bình đều theo bốn lớp, với số mẫu lần lượt 46/17/23/48.
+
+Hai nhánh cùng dùng seed 1236, smoothing 0,1, GIP đi kèm và phân hoạch đã khóa. So lại 11 mốc từ khởi tạo đến bước 10 với lần chạy trước cho cùng điểm validation theo SHA-256, ma trận nhầm lẫn và trạng thái RNG. Hai nhánh có trạng thái RNG của PyTorch giống nhau ở cả 31 mốc. Nhánh gốc ở epoch 30 khớp từng giá trị của ma trận 268 × 5 trên đúng ID validation với bản lưu trước đó. Epoch 30 được giữ cố định cho nhánh trọng số bằng 1. Fold 2 được chọn sau khi xem đối chứng 10 bước, nên số đo chỉ cho phép kết luận về cơ chế trên fold này. Chưa có căn cứ quy toàn bộ 0/681 mã 4 trên test cho trọng số lớp hay chọn một loss thay thế để tái hiện paper.
+
+Lệnh chạy trong môi trường CPU của dự án là `python -B paper_repro/check_v20_code4_first_updates.py --fold 2 --selected-epoch`. [Quỹ đạo từng bước, ma trận nhầm lẫn và đối chiếu checkpoint](../paper_repro/evidence/table4-v20/release-triplet-cv/bundled-fold2-code4-selected-weights.json)

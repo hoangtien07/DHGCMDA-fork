@@ -1,4 +1,4 @@
-"""Matched ten-step interventions on the release type loss for a single fold."""
+"""Matched interventions on the release type loss for a single fold."""
 
 import argparse
 import random
@@ -14,7 +14,7 @@ from research_score import binary, digest, read_json, write_json
 from trace_v20_code4_gradient import PrefixComplete
 
 
-def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index):
+def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index, selected_epoch=False):
     archive = archive_path("bundled", fold_index)
     reference_path = archive.with_suffix(".json") if fold_index else OUT / "bundled-code4-gradient.json"
     original = read_json(reference_path)
@@ -25,6 +25,15 @@ def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index):
     val = fold["val"]
     ids = tuple(val[:, :2].T)
     code4 = val[:, 2] == 3
+    endpoint = original["selected_epoch"] if selected_epoch else 10
+    val_triples = np.vstack((val, fold["val_neg"]))
+    if selected_epoch:
+        prefix_path = archive.with_name(archive.stem + "-code4-first-updates.json")
+        early = read_json(prefix_path)
+        assert early["reference_sha256"] == digest(reference_path) and endpoint >= 10
+        with np.load(archive) as saved:
+            lookup = {tuple(pair): i for i, pair in enumerate(saved["pairs"])}
+            expected = saved["selected"][[lookup[tuple(pair)] for pair in val_triples[:, :2]]]
     py_state, np_state, torch_state = random.getstate(), np.random.get_state(), torch.get_rng_state()
     base_loss = author.SimplifiedMultiTypeAssociationLoss._compute_type_loss
 
@@ -76,16 +85,22 @@ def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index):
                 "validation_scores_sha256": array_hash(scores),
                 "validation_confusion": confusion.tolist(),
             }
-            if fold_index and name == "release" and steps == 10:
-                i, j, k = np.vstack((val, fold["val_neg"])).T
-                joint = (heads[i, j, 0] * heads[i, j, k + 1]).numpy()
+            if (fold_index and name == "release" and steps == 10) or (selected_epoch and steps % 10 == 0):
+                i, j, k = val_triples.T
+                val_heads = heads[i, j].numpy()
+                joint = val_heads[:, 0] * val_heads[np.arange(len(i)), k + 1]
                 truth = np.arange(len(i)) < len(val)
                 aupr = binary(truth, joint)["aupr"]
-                np.testing.assert_allclose(aupr, original["validation_aupr"]["10"], atol=1e-12, rtol=0)
+                if steps and name == "release":
+                    np.testing.assert_allclose(aupr, original["validation_aupr"][str(steps)], atol=1e-12, rtol=0)
                 record["validation_aupr"] = aupr
+                if selected_epoch and steps == endpoint:
+                    if name == "release":
+                        np.testing.assert_array_equal(val_heads, expected)
+                    record["all_validation_heads_sha256"] = array_hash(val_heads)
             history.append(record)
             training_rng.append(array_hash(torch.get_rng_state()))
-            if steps == 10:
+            if steps == endpoint:
                 raise PrefixComplete
 
         def advance(*_):
@@ -101,19 +116,27 @@ def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index):
                 author.train_epoch_optimized(clone, batch, opt, cfg)
             except PrefixComplete:
                 pass
-        assert steps == 10 and len(history) == 11
+        assert steps == endpoint and len(history) == endpoint + 1
         return {"trajectory": history, "training_rng": training_rng}
 
     arms = {}
-    for name, uniform, smoothing in (
+    conditions = (
         ("release", False, 0.1),
         ("release_no_smoothing", False, 0.0),
         ("unit_weights", True, 0.1),
         ("unit_weights_no_smoothing", True, 0.0),
-    ):
+    )
+    for name, uniform, smoothing in conditions:
+        if selected_epoch and smoothing == 0:
+            continue
         arms[name] = run_arm(name, uniform, smoothing)
         assert arms[name]["training_rng"] == arms["release"]["training_rng"]
         assert arms[name]["trajectory"][0] == arms["release"]["trajectory"][0]
+        if selected_epoch:
+            prior = early["arms"][name]
+            assert arms[name]["training_rng"][:11] == prior["training_rng"]
+            for current, previous in zip(arms[name]["trajectory"][:11], prior["trajectory"], strict=True):
+                assert all(current[key] == value for key, value in previous.items())
     return {
         "fold": fold_index,
         "seed": cfg.seed,
@@ -121,14 +144,23 @@ def experiment(author, model, batch, optimizer, cfg, fold, info, fold_index):
         "validation_code4": int(code4.sum()),
         "reference_sha256": digest(reference_path),
         "arms": arms,
+        **({"epoch": endpoint, "prefix_sha256": digest(prefix_path),
+            "archive_validation_heads_sha256": array_hash(expected)} if selected_epoch else {}),
     }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fold", type=int, choices=range(5), default=0)
-    index = parser.parse_args().fold
+    parser.add_argument("--selected-epoch", action="store_true",
+                        help="Compare only class weighting through the archived validation-selected epoch (folds 1-4).")
+    options = parser.parse_args()
+    index = options.fold
+    if options.selected_epoch and index == 0:
+        parser.error("--selected-epoch requires a CV archive from folds 1-4")
     sys.argv = sys.argv[:1]  # The pinned release parses argv on import.
-    result = run("bundled", fold_index=index, trace_training=partial(experiment, fold_index=index))
+    callback = partial(experiment, fold_index=index, selected_epoch=options.selected_epoch)
+    result = run("bundled", fold_index=index, trace_training=callback)
     archive = archive_path("bundled", index)
-    write_json(archive.with_name(archive.stem + "-code4-first-updates.json"), result)
+    suffix = "-code4-selected-weights.json" if options.selected_epoch else "-code4-first-updates.json"
+    write_json(archive.with_name(archive.stem + suffix), result)
