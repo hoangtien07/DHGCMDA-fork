@@ -1,0 +1,1883 @@
+{
+  "positives": 1217,
+  "c1_test_pairs": 1340,
+  "triplet_unseen_pairs": 1367,
+  "common_before_validation_negative_exclusion": 1218,
+  "unique_drawn_negatives": 14026,
+  "unique_broad_negatives": 165721,
+  "c1_hashes": [
+    {
+      "A": "7efb61a45f7d015ff648572a62416c5e8702ad3766ce09d3eab7007433e33edb",
+      "B": "0c2f7c31c9d43bdedfc0c889f98b77af98165aba7a23de9f57f0f7663d01cc91",
+      "C": "46dbd96c344b175cec028f17d51b2ff4d095de5fca8133a8e9d62b3ec6d254f0"
+    },
+    {
+      "A": "c8bb8397b94b70e82dead8df957f10ef878a375a6323f4e9c1fb7ad0277696cb",
+      "B": "6eda7d53f1888c93ecd7e84241a9fee81469ea9e224c6c92a36c59d478d7cb22",
+      "C": "8d1facbf9ea318429a95645263bea7c8ad3e9daddfd0520b10e4779be5bd7505"
+    },
+    {
+      "A": "da51be0cf28c3bd9340cddccd8de3f659548b1f0df76e50279a252259af0820b",
+      "B": "d19098af793982326dc1a1b7392f26bea9bb1cd4db55efddfe195c1b7c9b1f7a",
+      "C": "5968fd8b37e966aa50b35fde5ea174779c0e8507096bb3d6386e9caa54ce70a8"
+    },
+    {
+      "A": "9b9196a2f4f429190aec5b5ccff24cddede516c30e5d2d482107978a7a2aee61",
+      "B": "0a50ecdeffecfbdfdab270b9a70c786943f9e58d1d825119e3dab8d92a99e8f5",
+      "C": "75420b304a706f80f5bcc9b8c62d514b960c8bc0c4f0e18fe1bcab04b05fa6f3"
+    },
+    {
+      "A": "006ce833b3dd07aa1695efb21231164ba8b5cc7597c578c416b3e7f01e1a3fe8",
+      "B": "16d494f8032f171f3a3642adb5b1720867f8f5cb23219ae66058657a6e4f7a46",
+      "C": "f42d4052f65cfcb187f35548c60437a45c0b2b1db94e819ee32a77cc22318fff"
+    }
+  ],
+  "summary": {
+    "drawn": {
+      "A": {
+        "expected_auc": 0.9762830249840606,
+        "expected_draw_aupr": 0.97148250209144,
+        "expected_draw_f1": 0.9055618735544123
+      },
+      "B": {
+        "expected_auc": 0.9286054164783872,
+        "expected_draw_aupr": 0.9279337067971931,
+        "expected_draw_f1": 0.8310100082365117
+      },
+      "C": {
+        "expected_auc": 0.9287005066728813,
+        "expected_draw_aupr": 0.9329264257932474,
+        "expected_draw_f1": 0.8521955280442184
+      },
+      "triplet": {
+        "expected_auc": 0.9305837182180056,
+        "expected_draw_aupr": 0.9319500373392714,
+        "expected_draw_f1": 0.8308507564371855
+      }
+    },
+    "broad": {
+      "A": {
+        "expected_auc": 0.976697526794961,
+        "expected_draw_aupr": 0.97263990359517,
+        "expected_draw_f1": 0.9051373848894627
+      },
+      "B": {
+        "expected_auc": 0.9289653075664077,
+        "expected_draw_aupr": 0.9287559673563255,
+        "expected_draw_f1": 0.8320610571352391
+      },
+      "C": {
+        "expected_auc": 0.9289427256736755,
+        "expected_draw_aupr": 0.9332347805563947,
+        "expected_draw_f1": 0.8511051856193069
+      },
+      "triplet": {
+        "expected_auc": 0.9311159214438359,
+        "expected_draw_aupr": 0.9334119577147525,
+        "expected_draw_f1": 0.8314286988732422
+      }
+    }
+  },
+  "cells": [
+    {
+      "c1_fold": 1,
+      "triplet_fold": 0,
+      "triplet_epoch": 100,
+      "positives": 59,
+      "calibration_positives": 16,
+      "calibration_negatives": 27,
+      "drawn_candidates": 589,
+      "broad_candidates": 31155,
+      "id_hashes": {
+        "pos": "4e2929d695b1959614a54ff0785be7ceb15955400c022fa01689af27d3d97768",
+        "drawn": "86b218e4509fa71fe4a93df3fa4a6ad036f8c238ad6247d54914a09115a05af7",
+        "broad": "df6c6ef16d01feeb3b71f5731da67bc7c6b23b9e3f9db9d2a2cd94012f734365",
+        "val_pos": "cabcf2139e19abf3beb9e2e478f0dc603ac7302ad4627d011be65e4ab3ba6ca7",
+        "val_neg": "efae06a6c130f3652418bb6511502a5f24a94366acb83212f8a412bb37a84a43"
+      },
+      "triplet_tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "arms": {
+        "A": {
+          "threshold": 0.45068109035491943,
+          "drawn": {
+            "expected_auc": 0.9795689332681073,
+            "expected_draw_aupr": 0.9790838226733615,
+            "expected_draw_f1": 0.8885993102148773
+          },
+          "broad": {
+            "expected_auc": 0.973988994339402,
+            "expected_draw_aupr": 0.9712266360093733,
+            "expected_draw_f1": 0.8853207001844657
+          }
+        },
+        "B": {
+          "threshold": 0.32761064171791077,
+          "drawn": {
+            "expected_auc": 0.9536703979741589,
+            "expected_draw_aupr": 0.9536823007275771,
+            "expected_draw_f1": 0.852056070604448
+          },
+          "broad": {
+            "expected_auc": 0.9486169480644888,
+            "expected_draw_aupr": 0.9449791342641759,
+            "expected_draw_f1": 0.8478417863780767
+          }
+        },
+        "C": {
+          "threshold": 0.1795283704996109,
+          "drawn": {
+            "expected_auc": 0.9321746136801818,
+            "expected_draw_aupr": 0.9416690241396874,
+            "expected_draw_f1": 0.8370357628668532
+          },
+          "broad": {
+            "expected_auc": 0.9308607318791499,
+            "expected_draw_aupr": 0.9393686031393944,
+            "expected_draw_f1": 0.8276235045651124
+          }
+        },
+        "triplet": {
+          "threshold": 0.3293286859989166,
+          "drawn": {
+            "expected_auc": 0.9626485568760611,
+            "expected_draw_aupr": 0.9655211773630566,
+            "expected_draw_f1": 0.8767385333055101
+          },
+          "broad": {
+            "expected_auc": 0.9564664376314164,
+            "expected_draw_aupr": 0.9575232755221336,
+            "expected_draw_f1": 0.8722001407211364
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 0,
+      "triplet_epoch": 100,
+      "positives": 41,
+      "calibration_positives": 21,
+      "calibration_negatives": 21,
+      "drawn_candidates": 592,
+      "broad_candidates": 31227,
+      "id_hashes": {
+        "pos": "0e536fc36b9d57ba958ad9156919b60f0cf9ef9746af9dfb8e395084ae490201",
+        "drawn": "0c95cd68df188b73c180b3ba1717e407ec3b9496b4736b78a824ad6eaa520e0f",
+        "broad": "90a45ee5cb2229707ff6da6924e3b0a9fb24042c7420bcdc0cb8df2bda58013c",
+        "val_pos": "93aa1059ca6b954255851bd3ea9298a63645cb8564246840b913d559a15ac5b9",
+        "val_neg": "f2450fbb2ea0219410ef271f76782b3c7f68f71468ef3d91af9c95555aa16813"
+      },
+      "triplet_tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "arms": {
+        "A": {
+          "threshold": 0.5387316942214966,
+          "drawn": {
+            "expected_auc": 0.972025379037574,
+            "expected_draw_aupr": 0.9640280157895001,
+            "expected_draw_f1": 0.7628894738732845
+          },
+          "broad": {
+            "expected_auc": 0.9733290531099181,
+            "expected_draw_aupr": 0.9697036985478725,
+            "expected_draw_f1": 0.7660853635308836
+          }
+        },
+        "B": {
+          "threshold": 0.4245831370353699,
+          "drawn": {
+            "expected_auc": 0.9358932102834541,
+            "expected_draw_aupr": 0.918051769693187,
+            "expected_draw_f1": 0.7553086204562773
+          },
+          "broad": {
+            "expected_auc": 0.9350538581762031,
+            "expected_draw_aupr": 0.9229393557856156,
+            "expected_draw_f1": 0.7542928500916131
+          }
+        },
+        "C": {
+          "threshold": 0.4741130769252777,
+          "drawn": {
+            "expected_auc": 0.9006674357284112,
+            "expected_draw_aupr": 0.9113721226810225,
+            "expected_draw_f1": 0.6806990451863617
+          },
+          "broad": {
+            "expected_auc": 0.9006714795748207,
+            "expected_draw_aupr": 0.9092019074277261,
+            "expected_draw_f1": 0.6813429941971418
+          }
+        },
+        "triplet": {
+          "threshold": 0.35962939262390137,
+          "drawn": {
+            "expected_auc": 0.9182597231377719,
+            "expected_draw_aupr": 0.9234242331527444,
+            "expected_draw_f1": 0.7678568126996812
+          },
+          "broad": {
+            "expected_auc": 0.9193833978881628,
+            "expected_draw_aupr": 0.9229895846873534,
+            "expected_draw_f1": 0.7651889136092533
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 0,
+      "triplet_epoch": 100,
+      "positives": 58,
+      "calibration_positives": 16,
+      "calibration_negatives": 18,
+      "drawn_candidates": 558,
+      "broad_candidates": 31173,
+      "id_hashes": {
+        "pos": "1d947f2ab4718eec84b810db832a4d81fc3b6eae8b8d532e2f733f1b2a1beb54",
+        "drawn": "8f789d57b412c1a3cb90f428c601d3c6e60b3b33f2593eb96df65d99ac899026",
+        "broad": "458baff37da96d664f481d7f431ded16b681858e22e6e0ba61da5802f7008b44",
+        "val_pos": "7aaacfa0eed4eaa9da61f73749736dcc8f5c733e6f7368bdb58504294538597d",
+        "val_neg": "fb92e89c4d4a4ebb38b3ae08aadf5aafbf343a00d8d6e279df11e97d9d7b3e68"
+      },
+      "triplet_tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "arms": {
+        "A": {
+          "threshold": 0.3556951582431793,
+          "drawn": {
+            "expected_auc": 0.9744160177975527,
+            "expected_draw_aupr": 0.9687219617901752,
+            "expected_draw_f1": 0.9185673484347232
+          },
+          "broad": {
+            "expected_auc": 0.9770767585122845,
+            "expected_draw_aupr": 0.972429249441597,
+            "expected_draw_f1": 0.920478236686898
+          }
+        },
+        "B": {
+          "threshold": 0.14478322863578796,
+          "drawn": {
+            "expected_auc": 0.9065628476084538,
+            "expected_draw_aupr": 0.9159890014377834,
+            "expected_draw_f1": 0.8198145976809845
+          },
+          "broad": {
+            "expected_auc": 0.9101189468782114,
+            "expected_draw_aupr": 0.9204102845481286,
+            "expected_draw_f1": 0.8252730622107232
+          }
+        },
+        "C": {
+          "threshold": 0.24062640964984894,
+          "drawn": {
+            "expected_auc": 0.9148745519713262,
+            "expected_draw_aupr": 0.9213802764677415,
+            "expected_draw_f1": 0.8352564083359388
+          },
+          "broad": {
+            "expected_auc": 0.9205579098623147,
+            "expected_draw_aupr": 0.9283563021718721,
+            "expected_draw_f1": 0.8411686467170629
+          }
+        },
+        "triplet": {
+          "threshold": 0.15934406220912933,
+          "drawn": {
+            "expected_auc": 0.9266468916079595,
+            "expected_draw_aupr": 0.9234017241156327,
+            "expected_draw_f1": 0.8445133399559209
+          },
+          "broad": {
+            "expected_auc": 0.9385769294161502,
+            "expected_draw_aupr": 0.9407111115383182,
+            "expected_draw_f1": 0.853080780446395
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 0,
+      "triplet_epoch": 100,
+      "positives": 38,
+      "calibration_positives": 17,
+      "calibration_negatives": 26,
+      "drawn_candidates": 593,
+      "broad_candidates": 31136,
+      "id_hashes": {
+        "pos": "3d17083b09f42313ad733a67bc85d0a7885bf537ef80b97ad9415f0d9822db72",
+        "drawn": "fee83a2ca0ec3389ed806c8e3b31170c3b0f2b73c7743b43d320bc514a9baa2f",
+        "broad": "3251bfbe7cd2a8f4822f2a1f073806fd929f8414f698336cc0f586adb70106bc",
+        "val_pos": "c676c829732686e326abc3012753031873b1e48b9eec167d7970f8fed945a73b",
+        "val_neg": "562bf001a0c1e05750126a08ff150190d8d0700bfdc75d445b15f759e2527c44"
+      },
+      "triplet_tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "arms": {
+        "A": {
+          "threshold": 0.4049651324748993,
+          "drawn": {
+            "expected_auc": 0.9856661045531198,
+            "expected_draw_aupr": 0.9816126921125031,
+            "expected_draw_f1": 0.9606994743946109
+          },
+          "broad": {
+            "expected_auc": 0.9865547411694705,
+            "expected_draw_aupr": 0.9833670428560997,
+            "expected_draw_f1": 0.9576596222453149
+          }
+        },
+        "B": {
+          "threshold": 0.15562064945697784,
+          "drawn": {
+            "expected_auc": 0.9410668323422384,
+            "expected_draw_aupr": 0.9394983631608739,
+            "expected_draw_f1": 0.858782087521751
+          },
+          "broad": {
+            "expected_auc": 0.9457870733488397,
+            "expected_draw_aupr": 0.94248827063431,
+            "expected_draw_f1": 0.8710807034218495
+          }
+        },
+        "C": {
+          "threshold": 0.21487125754356384,
+          "drawn": {
+            "expected_auc": 0.9435963433034527,
+            "expected_draw_aupr": 0.9421040830023942,
+            "expected_draw_f1": 0.8648671290716812
+          },
+          "broad": {
+            "expected_auc": 0.9501600787039541,
+            "expected_draw_aupr": 0.9485353237024993,
+            "expected_draw_f1": 0.8756108148526796
+          }
+        },
+        "triplet": {
+          "threshold": 0.2808980643749237,
+          "drawn": {
+            "expected_auc": 0.9531818585248957,
+            "expected_draw_aupr": 0.9517680002570404,
+            "expected_draw_f1": 0.8993276943577662
+          },
+          "broad": {
+            "expected_auc": 0.957324741710391,
+            "expected_draw_aupr": 0.9574342468348789,
+            "expected_draw_f1": 0.8994137650895335
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 0,
+      "triplet_epoch": 100,
+      "positives": 59,
+      "calibration_positives": 24,
+      "calibration_negatives": 24,
+      "drawn_candidates": 577,
+      "broad_candidates": 31175,
+      "id_hashes": {
+        "pos": "9bc40670bd8354b817bee9a0898ddac82c46d51a2693f0e27ddad873eee0fe5f",
+        "drawn": "3ad089b3712c7091a875de26299b92f652410a69c685d56390c7a98daf70e38b",
+        "broad": "2386d56a326e54a57195747ef35a27d77374565052405c04f2277b0826639ae2",
+        "val_pos": "8497533baae272381da227b95898b1491740faebac18a1d6cf06ac712b756fc7",
+        "val_neg": "0183349d3732df1b89ddc8e5eb5081a02bd1b354765f8eaeaa7092c38375900b"
+      },
+      "triplet_tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "arms": {
+        "A": {
+          "threshold": 0.344983845949173,
+          "drawn": {
+            "expected_auc": 0.9854889404576564,
+            "expected_draw_aupr": 0.9830780654538871,
+            "expected_draw_f1": 0.942359954536846
+          },
+          "broad": {
+            "expected_auc": 0.9838087341823768,
+            "expected_draw_aupr": 0.9790490909538394,
+            "expected_draw_f1": 0.9462940584971997
+          }
+        },
+        "B": {
+          "threshold": 0.20966534316539764,
+          "drawn": {
+            "expected_auc": 0.9401345357342185,
+            "expected_draw_aupr": 0.9347309699620638,
+            "expected_draw_f1": 0.8827179358567891
+          },
+          "broad": {
+            "expected_auc": 0.9420646160955785,
+            "expected_draw_aupr": 0.9356335272996477,
+            "expected_draw_f1": 0.8835890013951432
+          }
+        },
+        "C": {
+          "threshold": 0.27224791049957275,
+          "drawn": {
+            "expected_auc": 0.9366095819992364,
+            "expected_draw_aupr": 0.9391597785135141,
+            "expected_draw_f1": 0.8782657522323685
+          },
+          "broad": {
+            "expected_auc": 0.9348418577467277,
+            "expected_draw_aupr": 0.9349341140910308,
+            "expected_draw_f1": 0.8748042968982852
+          }
+        },
+        "triplet": {
+          "threshold": 0.2517649233341217,
+          "drawn": {
+            "expected_auc": 0.9532356137825693,
+            "expected_draw_aupr": 0.9519517921089173,
+            "expected_draw_f1": 0.8673344709446956
+          },
+          "broad": {
+            "expected_auc": 0.9494727685428079,
+            "expected_draw_aupr": 0.9465613180143252,
+            "expected_draw_f1": 0.8644348770390481
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 1,
+      "triplet_epoch": 100,
+      "positives": 47,
+      "calibration_positives": 20,
+      "calibration_negatives": 31,
+      "drawn_candidates": 560,
+      "broad_candidates": 31076,
+      "id_hashes": {
+        "pos": "4ea7b9a2de1cced92da54ad326b3e462228253176f3d3e0e0576964c0205eb58",
+        "drawn": "7d09199628eac248f537841371c09f943771b35cd1a0f69fd7abfc35d3752767",
+        "broad": "22e659bb1b31708cb54f533478397c870d59806c70ef41fbf97516388aa83ab2",
+        "val_pos": "13dccae3c6ea34a989355b317213946d31077cb52f700ff6eb1f9b69fe06d1e9",
+        "val_neg": "bcd4cc59623fd5351bc566325e944f5d3d78f34beec6096f08685ff619026afa"
+      },
+      "triplet_tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "arms": {
+        "A": {
+          "threshold": 0.452226847410202,
+          "drawn": {
+            "expected_auc": 0.981420972644377,
+            "expected_draw_aupr": 0.9789686675788845,
+            "expected_draw_f1": 0.9120067024951631
+          },
+          "broad": {
+            "expected_auc": 0.9786905404184114,
+            "expected_draw_aupr": 0.9752789214451618,
+            "expected_draw_f1": 0.91010300765095
+          }
+        },
+        "B": {
+          "threshold": 0.45594438910484314,
+          "drawn": {
+            "expected_auc": 0.9335106382978724,
+            "expected_draw_aupr": 0.9293922217547168,
+            "expected_draw_f1": 0.7635839312973174
+          },
+          "broad": {
+            "expected_auc": 0.925855760619812,
+            "expected_draw_aupr": 0.9232977625560995,
+            "expected_draw_f1": 0.7587523255016215
+          }
+        },
+        "C": {
+          "threshold": 0.33050552010536194,
+          "drawn": {
+            "expected_auc": 0.9346504559270515,
+            "expected_draw_aupr": 0.9342048936618024,
+            "expected_draw_f1": 0.8140523103195461
+          },
+          "broad": {
+            "expected_auc": 0.9286149535935236,
+            "expected_draw_aupr": 0.9279387847783805,
+            "expected_draw_f1": 0.8068212343420407
+          }
+        },
+        "triplet": {
+          "threshold": 0.44433701038360596,
+          "drawn": {
+            "expected_auc": 0.9374240121580547,
+            "expected_draw_aupr": 0.9390877694564546,
+            "expected_draw_f1": 0.7571807065213105
+          },
+          "broad": {
+            "expected_auc": 0.9337293882122895,
+            "expected_draw_aupr": 0.9380054253240221,
+            "expected_draw_f1": 0.7602332778352678
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 1,
+      "triplet_epoch": 100,
+      "positives": 55,
+      "calibration_positives": 15,
+      "calibration_negatives": 23,
+      "drawn_candidates": 578,
+      "broad_candidates": 31175,
+      "id_hashes": {
+        "pos": "d7811a30596a14a9866b15bbdaef17d0037dfaf157549a43b383fa7ccc958839",
+        "drawn": "8d08787a66772dc646b7bb8ad1d742268e0e5bc7005bf59b08fd3cdd0097f3ab",
+        "broad": "7b1ce60a072e05679794887da522aeb8d7694ea97babf03870f47645208acd9f",
+        "val_pos": "9172c2d7739069b9190db614076bf6ee52c3aec6ad3ec1fe50794f3c483c2903",
+        "val_neg": "40b5c3f12454c228f6b310260efdf6503978e2864cb2dc79b32faa126fa5b541"
+      },
+      "triplet_tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "arms": {
+        "A": {
+          "threshold": 0.3701173663139343,
+          "drawn": {
+            "expected_auc": 0.9871972318339098,
+            "expected_draw_aupr": 0.9860968267155991,
+            "expected_draw_f1": 0.9465248113490712
+          },
+          "broad": {
+            "expected_auc": 0.9889917620470948,
+            "expected_draw_aupr": 0.9873020700390741,
+            "expected_draw_f1": 0.9526635866438578
+          }
+        },
+        "B": {
+          "threshold": 0.243340864777565,
+          "drawn": {
+            "expected_auc": 0.9537275872916011,
+            "expected_draw_aupr": 0.9548806896004813,
+            "expected_draw_f1": 0.8653519129425458
+          },
+          "broad": {
+            "expected_auc": 0.9574968287526427,
+            "expected_draw_aupr": 0.957838866581846,
+            "expected_draw_f1": 0.8707310269515971
+          }
+        },
+        "C": {
+          "threshold": 0.21822917461395264,
+          "drawn": {
+            "expected_auc": 0.9628184963825102,
+            "expected_draw_aupr": 0.9651273669047711,
+            "expected_draw_f1": 0.8827442068780477
+          },
+          "broad": {
+            "expected_auc": 0.9652267988627251,
+            "expected_draw_aupr": 0.9649023043474898,
+            "expected_draw_f1": 0.8860427257534228
+          }
+        },
+        "triplet": {
+          "threshold": 0.0909552052617073,
+          "drawn": {
+            "expected_auc": 0.9619062598301353,
+            "expected_draw_aupr": 0.9624317668985748,
+            "expected_draw_f1": 0.8699525062893387
+          },
+          "broad": {
+            "expected_auc": 0.9674523583874025,
+            "expected_draw_aupr": 0.9667581504537509,
+            "expected_draw_f1": 0.8740311107929211
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 1,
+      "triplet_epoch": 100,
+      "positives": 49,
+      "calibration_positives": 26,
+      "calibration_negatives": 24,
+      "drawn_candidates": 591,
+      "broad_candidates": 31142,
+      "id_hashes": {
+        "pos": "f0f1427b602b8f7e011953677457faff08bf4edcaffc3a36fd25ffc805d9d542",
+        "drawn": "49a475a74a93f359d1a4f44eafabffa40e73b403e0e6f62b5d7e4dfe7ff9f034",
+        "broad": "c400176a19f61d345e50ec1ccddc7424f87c27fe68c4cfcd0f050fa12593173a",
+        "val_pos": "f45fe6ae95923899d996fb7d980091ad920ddbcb3b8d710759762baf322e0973",
+        "val_neg": "d36f57f231cf4d0d1c5eb643530f9a8ecce2e38a6652be47e5d0745558c6fca5"
+      },
+      "triplet_tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "arms": {
+        "A": {
+          "threshold": 0.368696928024292,
+          "drawn": {
+            "expected_auc": 0.9595289892606789,
+            "expected_draw_aupr": 0.9500951276536606,
+            "expected_draw_f1": 0.9023663607858261
+          },
+          "broad": {
+            "expected_auc": 0.965244128606423,
+            "expected_draw_aupr": 0.9595006899237422,
+            "expected_draw_f1": 0.9067094938521462
+          }
+        },
+        "B": {
+          "threshold": 0.13258685171604156,
+          "drawn": {
+            "expected_auc": 0.9147069995510895,
+            "expected_draw_aupr": 0.9169584870756324,
+            "expected_draw_f1": 0.8386950453982197
+          },
+          "broad": {
+            "expected_auc": 0.9188221432044656,
+            "expected_draw_aupr": 0.920435105352038,
+            "expected_draw_f1": 0.8486803055152254
+          }
+        },
+        "C": {
+          "threshold": 0.20437076687812805,
+          "drawn": {
+            "expected_auc": 0.928864946994026,
+            "expected_draw_aupr": 0.9298684038775338,
+            "expected_draw_f1": 0.8744396992004357
+          },
+          "broad": {
+            "expected_auc": 0.9290596464647127,
+            "expected_draw_aupr": 0.9283450387608548,
+            "expected_draw_f1": 0.8792536084949047
+          }
+        },
+        "triplet": {
+          "threshold": 0.24245193600654602,
+          "drawn": {
+            "expected_auc": 0.9361511101902689,
+            "expected_draw_aupr": 0.9344001409013751,
+            "expected_draw_f1": 0.8334291358119963
+          },
+          "broad": {
+            "expected_auc": 0.9338199347557403,
+            "expected_draw_aupr": 0.9293749221631056,
+            "expected_draw_f1": 0.8328849733669048
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 1,
+      "triplet_epoch": 100,
+      "positives": 40,
+      "calibration_positives": 16,
+      "calibration_negatives": 23,
+      "drawn_candidates": 582,
+      "broad_candidates": 31255,
+      "id_hashes": {
+        "pos": "d3804cd36f8ecc41c18c918b295f38381130ad4b2a8fc5caf41f031ca5c8e43e",
+        "drawn": "36e6c1f3be697e464ed66eb7dd09f0f69bb2a10b1827b8ae8f0275e07b26eebe",
+        "broad": "2d811095cde9e215c37ca311ca014f0e3ee90ba4dca7a19c96f27190fd2d118b",
+        "val_pos": "52e942304d51e3aa3d5c84f0a66772d5e87e52a3b031a21ad18d25062250bc14",
+        "val_neg": "c35b15584c9264dc7aa9138731da4f0cb20efc1d90b067a8c92406ede25b5bb4"
+      },
+      "triplet_tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "arms": {
+        "A": {
+          "threshold": 0.3020012676715851,
+          "drawn": {
+            "expected_auc": 0.9765034364261169,
+            "expected_draw_aupr": 0.965285935003401,
+            "expected_draw_f1": 0.9365209549512026
+          },
+          "broad": {
+            "expected_auc": 0.9803767397216444,
+            "expected_draw_aupr": 0.9754161763970777,
+            "expected_draw_f1": 0.9328210836845643
+          }
+        },
+        "B": {
+          "threshold": 0.12116114050149918,
+          "drawn": {
+            "expected_auc": 0.9393470790378008,
+            "expected_draw_aupr": 0.9280061087322238,
+            "expected_draw_f1": 0.8728105902382541
+          },
+          "broad": {
+            "expected_auc": 0.9429891217405214,
+            "expected_draw_aupr": 0.934424940960561,
+            "expected_draw_f1": 0.8791041291528234
+          }
+        },
+        "C": {
+          "threshold": 0.18916217982769012,
+          "drawn": {
+            "expected_auc": 0.927319587628866,
+            "expected_draw_aupr": 0.919726873569037,
+            "expected_draw_f1": 0.8667020380486751
+          },
+          "broad": {
+            "expected_auc": 0.9326379779235322,
+            "expected_draw_aupr": 0.9308090421017828,
+            "expected_draw_f1": 0.868130310410712
+          }
+        },
+        "triplet": {
+          "threshold": 0.05363030731678009,
+          "drawn": {
+            "expected_auc": 0.9333333333333335,
+            "expected_draw_aupr": 0.9331337128544547,
+            "expected_draw_f1": 0.8109912364174856
+          },
+          "broad": {
+            "expected_auc": 0.9326339785634298,
+            "expected_draw_aupr": 0.9339402724395178,
+            "expected_draw_f1": 0.8108460400746275
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 1,
+      "triplet_epoch": 100,
+      "positives": 57,
+      "calibration_positives": 25,
+      "calibration_negatives": 22,
+      "drawn_candidates": 577,
+      "broad_candidates": 31146,
+      "id_hashes": {
+        "pos": "ab47259a3ef128690846863f0228264497e9ecbbca6c1c64444d7c2de848539a",
+        "drawn": "1691aa97c196c40f592025ced0e53b13c3fc485ecd15ddd96e327ee4679b2458",
+        "broad": "ad90e87944dba9194788103cf426d81f57d14d1207979cebc5308799144f58e5",
+        "val_pos": "b66df33346f5d219bb42d4368b8e5af73b52186295fd28407567df13928c5090",
+        "val_neg": "e3adc5e6565fd6ba94ff8b665c69598ff71951b909b8e5d5bc25944530dd968c"
+      },
+      "triplet_tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "arms": {
+        "A": {
+          "threshold": 0.44286271929740906,
+          "drawn": {
+            "expected_auc": 0.9743379245340386,
+            "expected_draw_aupr": 0.9727922333998216,
+            "expected_draw_f1": 0.9079612649586555
+          },
+          "broad": {
+            "expected_auc": 0.9736211233793081,
+            "expected_draw_aupr": 0.9715453756641645,
+            "expected_draw_f1": 0.9103435059962183
+          }
+        },
+        "B": {
+          "threshold": 0.3227294683456421,
+          "drawn": {
+            "expected_auc": 0.9372130499559121,
+            "expected_draw_aupr": 0.9369951364357113,
+            "expected_draw_f1": 0.8411246125764467
+          },
+          "broad": {
+            "expected_auc": 0.9335821895971549,
+            "expected_draw_aupr": 0.9348630609285782,
+            "expected_draw_f1": 0.8385635834762956
+          }
+        },
+        "C": {
+          "threshold": 0.2805120646953583,
+          "drawn": {
+            "expected_auc": 0.9375475082854451,
+            "expected_draw_aupr": 0.9475825774510721,
+            "expected_draw_f1": 0.8705536481371954
+          },
+          "broad": {
+            "expected_auc": 0.9320641551222821,
+            "expected_draw_aupr": 0.9389763213517259,
+            "expected_draw_f1": 0.8648982251818769
+          }
+        },
+        "triplet": {
+          "threshold": 0.2163482904434204,
+          "drawn": {
+            "expected_auc": 0.9487366596734471,
+            "expected_draw_aupr": 0.9528629536700742,
+            "expected_draw_f1": 0.8933266379157672
+          },
+          "broad": {
+            "expected_auc": 0.9426194234060076,
+            "expected_draw_aupr": 0.9447923611921771,
+            "expected_draw_f1": 0.8841465070161867
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 2,
+      "triplet_epoch": 30,
+      "positives": 47,
+      "calibration_positives": 20,
+      "calibration_negatives": 22,
+      "drawn_candidates": 588,
+      "broad_candidates": 31194,
+      "id_hashes": {
+        "pos": "838106cdc910366483d05d8a1b845b8019de191e085ddfe131cf78c76618a8f6",
+        "drawn": "8182f26455ccb04e5cb2a433553e8cfd804aae167f47da4effa122ff866f8916",
+        "broad": "946beb7bc674b75bf64c39230a24c793f78f92ede86da637e4d8c35b9969ba9a",
+        "val_pos": "13dccae3c6ea34a989355b317213946d31077cb52f700ff6eb1f9b69fe06d1e9",
+        "val_neg": "c928237ac549f5e275e89e04771bd7a54a2afd594df47e9fd98db9e7db6973b9"
+      },
+      "triplet_tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "arms": {
+        "A": {
+          "threshold": 0.452226847410202,
+          "drawn": {
+            "expected_auc": 0.9898321030539875,
+            "expected_draw_aupr": 0.9866239468331859,
+            "expected_draw_f1": 0.9600819664556024
+          },
+          "broad": {
+            "expected_auc": 0.9874928211781044,
+            "expected_draw_aupr": 0.9834669024597189,
+            "expected_draw_f1": 0.9558517623366686
+          }
+        },
+        "B": {
+          "threshold": 0.45594438910484314,
+          "drawn": {
+            "expected_auc": 0.9665653495440729,
+            "expected_draw_aupr": 0.9557116962075186,
+            "expected_draw_f1": 0.8457050325984226
+          },
+          "broad": {
+            "expected_auc": 0.9666889022575265,
+            "expected_draw_aupr": 0.9541277196612816,
+            "expected_draw_f1": 0.8459804722212043
+          }
+        },
+        "C": {
+          "threshold": 0.33050552010536194,
+          "drawn": {
+            "expected_auc": 0.9764437689969605,
+            "expected_draw_aupr": 0.9700332685506639,
+            "expected_draw_f1": 0.9434204906464875
+          },
+          "broad": {
+            "expected_auc": 0.9748089853613422,
+            "expected_draw_aupr": 0.9683558740735814,
+            "expected_draw_f1": 0.9407814181995645
+          }
+        },
+        "triplet": {
+          "threshold": 0.31297898292541504,
+          "drawn": {
+            "expected_auc": 0.9656969170646984,
+            "expected_draw_aupr": 0.9595778963204504,
+            "expected_draw_f1": 0.9090364375230775
+          },
+          "broad": {
+            "expected_auc": 0.9666425212704572,
+            "expected_draw_aupr": 0.9604167887543389,
+            "expected_draw_f1": 0.9111262042720518
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 2,
+      "triplet_epoch": 30,
+      "positives": 49,
+      "calibration_positives": 15,
+      "calibration_negatives": 22,
+      "drawn_candidates": 590,
+      "broad_candidates": 31169,
+      "id_hashes": {
+        "pos": "03ad07258be6b2b6ff09f641d926b98600aa835cbf09a11f4f1c3bd13ead9c38",
+        "drawn": "9015ce766c464ce2c2073c1fc1613365eeec824907d018bb1c0c5b5ca36583d6",
+        "broad": "b34cb801e6a230dd7f3c7a9ead2db868dae9ab9ddff1978daf441e92c042d264",
+        "val_pos": "9172c2d7739069b9190db614076bf6ee52c3aec6ad3ec1fe50794f3c483c2903",
+        "val_neg": "e30c6dba168600aeaf8146d04325b1028c2d0d7284bfc0b3891b253b2b128b50"
+      },
+      "triplet_tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "arms": {
+        "A": {
+          "threshold": 0.3701173663139343,
+          "drawn": {
+            "expected_auc": 0.973469387755102,
+            "expected_draw_aupr": 0.9699976802681151,
+            "expected_draw_f1": 0.9032663264835363
+          },
+          "broad": {
+            "expected_auc": 0.9721465794441232,
+            "expected_draw_aupr": 0.9699353141025068,
+            "expected_draw_f1": 0.8971551295962056
+          }
+        },
+        "B": {
+          "threshold": 0.243340864777565,
+          "drawn": {
+            "expected_auc": 0.9039432722241437,
+            "expected_draw_aupr": 0.9096028357095114,
+            "expected_draw_f1": 0.8370316496726646
+          },
+          "broad": {
+            "expected_auc": 0.9002966710120797,
+            "expected_draw_aupr": 0.9081752679232863,
+            "expected_draw_f1": 0.8260732886937399
+          }
+        },
+        "C": {
+          "threshold": 0.21822917461395264,
+          "drawn": {
+            "expected_auc": 0.8833621584226911,
+            "expected_draw_aupr": 0.9095588950092695,
+            "expected_draw_f1": 0.85332494232699
+          },
+          "broad": {
+            "expected_auc": 0.8777009600721806,
+            "expected_draw_aupr": 0.9047523783976282,
+            "expected_draw_f1": 0.8360712383758164
+          }
+        },
+        "triplet": {
+          "threshold": 0.307753324508667,
+          "drawn": {
+            "expected_auc": 0.901349014181944,
+            "expected_draw_aupr": 0.9071886570303311,
+            "expected_draw_f1": 0.8211812827506231
+          },
+          "broad": {
+            "expected_auc": 0.8992464386056005,
+            "expected_draw_aupr": 0.9106693690919418,
+            "expected_draw_f1": 0.8261603340003945
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 2,
+      "triplet_epoch": 30,
+      "positives": 43,
+      "calibration_positives": 26,
+      "calibration_negatives": 27,
+      "drawn_candidates": 582,
+      "broad_candidates": 31144,
+      "id_hashes": {
+        "pos": "34ee032070926386f566b68b5b7c1cd8e28e1978d05bc64501c784e11e11e573",
+        "drawn": "c70a1ba86272248070cb8476d95fd7dd3473e7d0e506b3d112f2861686857d71",
+        "broad": "11c354661f484dbbab137c2c92901ed24629df5291b14147c255b038d468cbba",
+        "val_pos": "f45fe6ae95923899d996fb7d980091ad920ddbcb3b8d710759762baf322e0973",
+        "val_neg": "b858221cedd3b73b90946b4d74ca62afd3a8946307b677dcfe8b0e6d56acb22c"
+      },
+      "triplet_tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "arms": {
+        "A": {
+          "threshold": 0.368696928024292,
+          "drawn": {
+            "expected_auc": 0.9682729960840728,
+            "expected_draw_aupr": 0.9594518730361073,
+            "expected_draw_f1": 0.9098212179068531
+          },
+          "broad": {
+            "expected_auc": 0.9737154941188417,
+            "expected_draw_aupr": 0.9698640486489337,
+            "expected_draw_f1": 0.9119624457985177
+          }
+        },
+        "B": {
+          "threshold": 0.13258685171604156,
+          "drawn": {
+            "expected_auc": 0.9383840805562215,
+            "expected_draw_aupr": 0.9239886202379376,
+            "expected_draw_f1": 0.8565741925526563
+          },
+          "broad": {
+            "expected_auc": 0.9443164236345497,
+            "expected_draw_aupr": 0.9397772596853783,
+            "expected_draw_f1": 0.8575238110888671
+          }
+        },
+        "C": {
+          "threshold": 0.20437076687812805,
+          "drawn": {
+            "expected_auc": 0.9402221689442979,
+            "expected_draw_aupr": 0.9270276211689197,
+            "expected_draw_f1": 0.8948526670100141
+          },
+          "broad": {
+            "expected_auc": 0.9488370599585422,
+            "expected_draw_aupr": 0.9421502006238288,
+            "expected_draw_f1": 0.8990447797858689
+          }
+        },
+        "triplet": {
+          "threshold": 0.28607288002967834,
+          "drawn": {
+            "expected_auc": 0.9120115080316472,
+            "expected_draw_aupr": 0.8968882704174166,
+            "expected_draw_f1": 0.7805058708941655
+          },
+          "broad": {
+            "expected_auc": 0.9199479984946145,
+            "expected_draw_aupr": 0.9130701926974464,
+            "expected_draw_f1": 0.7854134709040749
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 2,
+      "triplet_epoch": 30,
+      "positives": 53,
+      "calibration_positives": 16,
+      "calibration_negatives": 28,
+      "drawn_candidates": 590,
+      "broad_candidates": 31101,
+      "id_hashes": {
+        "pos": "4bf07c8b1a688d39862398e673cbc3c0ea337f597af31edf234428339cd865f4",
+        "drawn": "122fc2e913e9340eb6e268474f14f9f753f61720364b8f20514f43725939eacd",
+        "broad": "9921861f00a74fec9c36be640e04f13986e328ea43106889dc2cc552997240bb",
+        "val_pos": "52e942304d51e3aa3d5c84f0a66772d5e87e52a3b031a21ad18d25062250bc14",
+        "val_neg": "26cadb427f1da04eb9b2e1eea5d9155b89e0a469288666ab89a75e1ca14a1d6d"
+      },
+      "triplet_tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "arms": {
+        "A": {
+          "threshold": 0.41200074553489685,
+          "drawn": {
+            "expected_auc": 0.9604732970898625,
+            "expected_draw_aupr": 0.9556894175986438,
+            "expected_draw_f1": 0.7727945465537558
+          },
+          "broad": {
+            "expected_auc": 0.9561798959324853,
+            "expected_draw_aupr": 0.949108880843881,
+            "expected_draw_f1": 0.7695542855334591
+          }
+        },
+        "B": {
+          "threshold": 0.12116114050149918,
+          "drawn": {
+            "expected_auc": 0.9054045410937002,
+            "expected_draw_aupr": 0.9014468980321616,
+            "expected_draw_f1": 0.845654624349844
+          },
+          "broad": {
+            "expected_auc": 0.8951480659785859,
+            "expected_draw_aupr": 0.8896607913614005,
+            "expected_draw_f1": 0.8333163404179191
+          }
+        },
+        "C": {
+          "threshold": 0.18916217982769012,
+          "drawn": {
+            "expected_auc": 0.8860889031020148,
+            "expected_draw_aupr": 0.9032163502549702,
+            "expected_draw_f1": 0.8134466062872843
+          },
+          "broad": {
+            "expected_auc": 0.8812772506859876,
+            "expected_draw_aupr": 0.8952393363898947,
+            "expected_draw_f1": 0.8047931503415204
+          }
+        },
+        "triplet": {
+          "threshold": 0.2912711799144745,
+          "drawn": {
+            "expected_auc": 0.8965142308922291,
+            "expected_draw_aupr": 0.9038948168652015,
+            "expected_draw_f1": 0.7797852684521557
+          },
+          "broad": {
+            "expected_auc": 0.8962106417739406,
+            "expected_draw_aupr": 0.9014542558399116,
+            "expected_draw_f1": 0.785586137399293
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 2,
+      "triplet_epoch": 30,
+      "positives": 41,
+      "calibration_positives": 25,
+      "calibration_negatives": 21,
+      "drawn_candidates": 578,
+      "broad_candidates": 31176,
+      "id_hashes": {
+        "pos": "b3cc022c8bc52fda2d4cf37361e2bef9a18784fc2fa525d9bbc8654372d7fe2e",
+        "drawn": "06dbc8d05c07220b21f55fbb065a00ab876bac850546dad6a2b826601b08bfa1",
+        "broad": "398542723f3cfdc92bd8a1dbbc6bbae531bf22f0417f0ea24a52c562699fead2",
+        "val_pos": "b66df33346f5d219bb42d4368b8e5af73b52186295fd28407567df13928c5090",
+        "val_neg": "dc62cedcf4d4c735d6343e023680dedf71d394fc3ff04461baa4e4ddf5aee55a"
+      },
+      "triplet_tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "arms": {
+        "A": {
+          "threshold": 0.44286271929740906,
+          "drawn": {
+            "expected_auc": 0.9789011730947761,
+            "expected_draw_aupr": 0.973257120037287,
+            "expected_draw_f1": 0.9061661292867402
+          },
+          "broad": {
+            "expected_auc": 0.9812981530508148,
+            "expected_draw_aupr": 0.9758098149761785,
+            "expected_draw_f1": 0.9111834869773634
+          }
+        },
+        "B": {
+          "threshold": 0.3227294683456421,
+          "drawn": {
+            "expected_auc": 0.9213013756435142,
+            "expected_draw_aupr": 0.9305947948183206,
+            "expected_draw_f1": 0.8431127236299967
+          },
+          "broad": {
+            "expected_auc": 0.9264075868241362,
+            "expected_draw_aupr": 0.9333419632994088,
+            "expected_draw_f1": 0.8481467112341334
+          }
+        },
+        "C": {
+          "threshold": 0.2805120646953583,
+          "drawn": {
+            "expected_auc": 0.9420204236644443,
+            "expected_draw_aupr": 0.9464732678424077,
+            "expected_draw_f1": 0.8894412819555169
+          },
+          "broad": {
+            "expected_auc": 0.943088648553922,
+            "expected_draw_aupr": 0.9470186219239615,
+            "expected_draw_f1": 0.888970149201227
+          }
+        },
+        "triplet": {
+          "threshold": 0.17403189837932587,
+          "drawn": {
+            "expected_auc": 0.9464089796607308,
+            "expected_draw_aupr": 0.9463064410792317,
+            "expected_draw_f1": 0.8656680721081138
+          },
+          "broad": {
+            "expected_auc": 0.948363187442498,
+            "expected_draw_aupr": 0.9490501149273681,
+            "expected_draw_f1": 0.8665880162794622
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 3,
+      "triplet_epoch": 30,
+      "positives": 46,
+      "calibration_positives": 20,
+      "calibration_negatives": 21,
+      "drawn_candidates": 579,
+      "broad_candidates": 31108,
+      "id_hashes": {
+        "pos": "6c59cca704f5296d68c2f269c4f55074a7b1a104bca944e2f5f1657e286dcb9c",
+        "drawn": "62c082265199e79e8ba80f64cc681b87d3bcc8b9fe5b029c25388338d901b1f5",
+        "broad": "156a66cf1e53e74131655fc91832bded0b3d4ef203d1e1c93b5d35051bd38056",
+        "val_pos": "13dccae3c6ea34a989355b317213946d31077cb52f700ff6eb1f9b69fe06d1e9",
+        "val_neg": "5b7a3d1c7701818b4557663018cb8c126d013dc0d15c9a365630306a314b1862"
+      },
+      "triplet_tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "arms": {
+        "A": {
+          "threshold": 0.452226847410202,
+          "drawn": {
+            "expected_auc": 0.9812270030787715,
+            "expected_draw_aupr": 0.9773062440729329,
+            "expected_draw_f1": 0.8960891721179571
+          },
+          "broad": {
+            "expected_auc": 0.9807885291634754,
+            "expected_draw_aupr": 0.9757542039645909,
+            "expected_draw_f1": 0.895788709005384
+          }
+        },
+        "B": {
+          "threshold": 0.45594438910484314,
+          "drawn": {
+            "expected_auc": 0.9328302170158443,
+            "expected_draw_aupr": 0.9260066319028541,
+            "expected_draw_f1": 0.7812756014800769
+          },
+          "broad": {
+            "expected_auc": 0.9357162424316966,
+            "expected_draw_aupr": 0.9296047754713028,
+            "expected_draw_f1": 0.784300257206092
+          }
+        },
+        "C": {
+          "threshold": 0.33050552010536194,
+          "drawn": {
+            "expected_auc": 0.9247578283397163,
+            "expected_draw_aupr": 0.9348937555944619,
+            "expected_draw_f1": 0.8724061594650369
+          },
+          "broad": {
+            "expected_auc": 0.9211051539936601,
+            "expected_draw_aupr": 0.9299441050861084,
+            "expected_draw_f1": 0.8698383967483692
+          }
+        },
+        "triplet": {
+          "threshold": 0.24577069282531738,
+          "drawn": {
+            "expected_auc": 0.8772621461290081,
+            "expected_draw_aupr": 0.8888049443748329,
+            "expected_draw_f1": 0.7850996429394408
+          },
+          "broad": {
+            "expected_auc": 0.8799980153294833,
+            "expected_draw_aupr": 0.8928787083313492,
+            "expected_draw_f1": 0.7914343249463791
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 3,
+      "triplet_epoch": 30,
+      "positives": 50,
+      "calibration_positives": 15,
+      "calibration_negatives": 23,
+      "drawn_candidates": 568,
+      "broad_candidates": 31187,
+      "id_hashes": {
+        "pos": "af849de2790b52a614c6ed729376e9421c62d6271271ca6616c69beb5203925b",
+        "drawn": "81cf9f157036b7be80a590bdb3c3a07b613d2ef6536eee6a5956f4ee17527444",
+        "broad": "1ffbde365bd60e979129e7d242583a3d813119c5fc09867b3e0a375ee5fb6714",
+        "val_pos": "9172c2d7739069b9190db614076bf6ee52c3aec6ad3ec1fe50794f3c483c2903",
+        "val_neg": "b16be486a65c271babb5183a4e448cdf5b6af0c133ff73d6db8ae62fdfbfd553"
+      },
+      "triplet_tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "arms": {
+        "A": {
+          "threshold": 0.3701173663139343,
+          "drawn": {
+            "expected_auc": 0.9788732394366197,
+            "expected_draw_aupr": 0.9752589658420889,
+            "expected_draw_f1": 0.9338255511661342
+          },
+          "broad": {
+            "expected_auc": 0.9823028826113446,
+            "expected_draw_aupr": 0.9795902189396954,
+            "expected_draw_f1": 0.9417409575464042
+          }
+        },
+        "B": {
+          "threshold": 0.243340864777565,
+          "drawn": {
+            "expected_auc": 0.9344014084507043,
+            "expected_draw_aupr": 0.9357784076457739,
+            "expected_draw_f1": 0.8847310241344453
+          },
+          "broad": {
+            "expected_auc": 0.9392599480552795,
+            "expected_draw_aupr": 0.9414940350447562,
+            "expected_draw_f1": 0.8864356091268105
+          }
+        },
+        "C": {
+          "threshold": 0.35201525688171387,
+          "drawn": {
+            "expected_auc": 0.9372887323943662,
+            "expected_draw_aupr": 0.9392040285404949,
+            "expected_draw_f1": 0.8630875430945987
+          },
+          "broad": {
+            "expected_auc": 0.9454548369512938,
+            "expected_draw_aupr": 0.947244408506576,
+            "expected_draw_f1": 0.8726128977627918
+          }
+        },
+        "triplet": {
+          "threshold": 0.138596311211586,
+          "drawn": {
+            "expected_auc": 0.9170070422535209,
+            "expected_draw_aupr": 0.9155315617748826,
+            "expected_draw_f1": 0.8408506653935999
+          },
+          "broad": {
+            "expected_auc": 0.9267752589219869,
+            "expected_draw_aupr": 0.9247947424278173,
+            "expected_draw_f1": 0.8465538083069035
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 3,
+      "triplet_epoch": 30,
+      "positives": 47,
+      "calibration_positives": 26,
+      "calibration_negatives": 21,
+      "drawn_candidates": 625,
+      "broad_candidates": 31186,
+      "id_hashes": {
+        "pos": "d728a2d188648e3320c254c922ef8bb8d9f803fe6e2eec9e3e775beabbf5a843",
+        "drawn": "cf1358bade106f20ae717668bc323370a52f314d5e42b910cfbfea7b12f7590a",
+        "broad": "869e310101f3592f7c444f402e852ba3f9c7e3d79b213bf942d2a3ee5673531a",
+        "val_pos": "f45fe6ae95923899d996fb7d980091ad920ddbcb3b8d710759762baf322e0973",
+        "val_neg": "1591335c46724f1b5ca1d74434cdfa1fb675f9a0b6457b42c15cd9b7aaa5c854"
+      },
+      "triplet_tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "arms": {
+        "A": {
+          "threshold": 0.3930967450141907,
+          "drawn": {
+            "expected_auc": 0.9741276595744681,
+            "expected_draw_aupr": 0.9671378248458785,
+            "expected_draw_f1": 0.9286520524395331
+          },
+          "broad": {
+            "expected_auc": 0.9702021228838362,
+            "expected_draw_aupr": 0.9629779751450991,
+            "expected_draw_f1": 0.9225473024214101
+          }
+        },
+        "B": {
+          "threshold": 0.13258685171604156,
+          "drawn": {
+            "expected_auc": 0.9287148936170212,
+            "expected_draw_aupr": 0.9284164736218946,
+            "expected_draw_f1": 0.8388888731950147
+          },
+          "broad": {
+            "expected_auc": 0.9281247995895594,
+            "expected_draw_aupr": 0.9270831395460954,
+            "expected_draw_f1": 0.8363420492149098
+          }
+        },
+        "C": {
+          "threshold": 0.2387695610523224,
+          "drawn": {
+            "expected_auc": 0.927931914893617,
+            "expected_draw_aupr": 0.9281666131698972,
+            "expected_draw_f1": 0.8346018234760659
+          },
+          "broad": {
+            "expected_auc": 0.9234817587269794,
+            "expected_draw_aupr": 0.9202831870889072,
+            "expected_draw_f1": 0.8317494967840031
+          }
+        },
+        "triplet": {
+          "threshold": 0.2816111445426941,
+          "drawn": {
+            "expected_auc": 0.869208510638298,
+            "expected_draw_aupr": 0.8779237305422205,
+            "expected_draw_f1": 0.7268657179757276
+          },
+          "broad": {
+            "expected_auc": 0.8638327891265994,
+            "expected_draw_aupr": 0.8702361219489695,
+            "expected_draw_f1": 0.7242089623529666
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 3,
+      "triplet_epoch": 30,
+      "positives": 60,
+      "calibration_positives": 16,
+      "calibration_negatives": 22,
+      "drawn_candidates": 544,
+      "broad_candidates": 31173,
+      "id_hashes": {
+        "pos": "08290b177a591c7e8a88b86eba3ee5925d70a73e2304ce0023ad39dfd2b5e28c",
+        "drawn": "c958eb69ce0fe418a4c5e52af87cc65b8ba7713d9d3a08d389a9a04212996f79",
+        "broad": "1dbb7137d4bf0e7ea075ef5b0e7d0dfdd0868c4517e30bb782f84afc67e325d8",
+        "val_pos": "52e942304d51e3aa3d5c84f0a66772d5e87e52a3b031a21ad18d25062250bc14",
+        "val_neg": "0e584f7f3ad8dc57315b04d9f0da33e94ee0065172654427de00d2b689faf4cf"
+      },
+      "triplet_tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "arms": {
+        "A": {
+          "threshold": 0.3020012676715851,
+          "drawn": {
+            "expected_auc": 0.9750000000000002,
+            "expected_draw_aupr": 0.9723325265441733,
+            "expected_draw_f1": 0.9186589072543995
+          },
+          "broad": {
+            "expected_auc": 0.971473711224457,
+            "expected_draw_aupr": 0.9677376740305789,
+            "expected_draw_f1": 0.9112911555908159
+          }
+        },
+        "B": {
+          "threshold": 0.12116114050149918,
+          "drawn": {
+            "expected_auc": 0.9150735294117648,
+            "expected_draw_aupr": 0.9216714734098187,
+            "expected_draw_f1": 0.8437980132114116
+          },
+          "broad": {
+            "expected_auc": 0.9140966006907686,
+            "expected_draw_aupr": 0.9178118999945162,
+            "expected_draw_f1": 0.848761188683469
+          }
+        },
+        "C": {
+          "threshold": 0.18916217982769012,
+          "drawn": {
+            "expected_auc": 0.9083946078431373,
+            "expected_draw_aupr": 0.9185841320588445,
+            "expected_draw_f1": 0.8338518289168861
+          },
+          "broad": {
+            "expected_auc": 0.9086201734406911,
+            "expected_draw_aupr": 0.92208320779338,
+            "expected_draw_f1": 0.8364440370733512
+          }
+        },
+        "triplet": {
+          "threshold": 0.19562216103076935,
+          "drawn": {
+            "expected_auc": 0.9102328431372548,
+            "expected_draw_aupr": 0.9115915193052644,
+            "expected_draw_f1": 0.8368011719502118
+          },
+          "broad": {
+            "expected_auc": 0.91480661683722,
+            "expected_draw_aupr": 0.9158184048923438,
+            "expected_draw_f1": 0.8412291166922212
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 3,
+      "triplet_epoch": 30,
+      "positives": 46,
+      "calibration_positives": 25,
+      "calibration_negatives": 24,
+      "drawn_candidates": 587,
+      "broad_candidates": 31226,
+      "id_hashes": {
+        "pos": "4cdc60e48e8b581e9e951c463cb771ae296fe9a4bf6ebafaad86c99c48a692bb",
+        "drawn": "3c0d9562be5e4c05ec03024b7b36b97eb8f4268ee099f19d052b20bad4d6e090",
+        "broad": "c2b4d4e2a25dbc30a7d3ee06264741c8dd4f6893d4476579531d3f80ef2bec1b",
+        "val_pos": "b66df33346f5d219bb42d4368b8e5af73b52186295fd28407567df13928c5090",
+        "val_neg": "ff07a4f4e2dd30f17008afddb59c943bf81e87b1eaa892e62a5901e86de74f9d"
+      },
+      "triplet_tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "arms": {
+        "A": {
+          "threshold": 0.3795657157897949,
+          "drawn": {
+            "expected_auc": 0.9801866528405302,
+            "expected_draw_aupr": 0.9742153605174365,
+            "expected_draw_f1": 0.9360809135551984
+          },
+          "broad": {
+            "expected_auc": 0.9766575512602373,
+            "expected_draw_aupr": 0.970562523730286,
+            "expected_draw_f1": 0.9288146687724005
+          }
+        },
+        "B": {
+          "threshold": 0.09646671265363693,
+          "drawn": {
+            "expected_auc": 0.9268202355381082,
+            "expected_draw_aupr": 0.9402663299206856,
+            "expected_draw_f1": 0.8140326408856422
+          },
+          "broad": {
+            "expected_auc": 0.9222421950492761,
+            "expected_draw_aupr": 0.9303152531448619,
+            "expected_draw_f1": 0.8189569777840504
+          }
+        },
+        "C": {
+          "threshold": 0.2805120646953583,
+          "drawn": {
+            "expected_auc": 0.9378194207836457,
+            "expected_draw_aupr": 0.9424154868416864,
+            "expected_draw_f1": 0.866208806484495
+          },
+          "broad": {
+            "expected_auc": 0.931034338719963,
+            "expected_draw_aupr": 0.9349111716298796,
+            "expected_draw_f1": 0.8580230283932837
+          }
+        },
+        "triplet": {
+          "threshold": 0.1172981709241867,
+          "drawn": {
+            "expected_auc": 0.9311902822013184,
+            "expected_draw_aupr": 0.937390901789286,
+            "expected_draw_f1": 0.8354379057561405
+          },
+          "broad": {
+            "expected_auc": 0.9243154394749081,
+            "expected_draw_aupr": 0.9314726086227465,
+            "expected_draw_f1": 0.8267634635157066
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 1,
+      "triplet_fold": 4,
+      "triplet_epoch": 50,
+      "positives": 41,
+      "calibration_positives": 20,
+      "calibration_negatives": 13,
+      "drawn_candidates": 570,
+      "broad_candidates": 31251,
+      "id_hashes": {
+        "pos": "74277ce9ed20fe44f2c03516e260df3a8a24add0ac5742f7b599f1eec3095065",
+        "drawn": "f4b58a82a8fec3929a7292e69f78e27025d297fca79aab5dbe1b3416bc086746",
+        "broad": "8f4d544be97d4c48739d1db5d6196d7ff79728325b7e983f6bf12402abcb6ae4",
+        "val_pos": "13dccae3c6ea34a989355b317213946d31077cb52f700ff6eb1f9b69fe06d1e9",
+        "val_neg": "e1409b4cebeabad8876beda492963f8604c725c67613faa9edf0c0ae179d0029"
+      },
+      "triplet_tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "arms": {
+        "A": {
+          "threshold": 0.452226847410202,
+          "drawn": {
+            "expected_auc": 0.984510055626872,
+            "expected_draw_aupr": 0.9836311114602261,
+            "expected_draw_f1": 0.9049662827200704
+          },
+          "broad": {
+            "expected_auc": 0.9810932879416152,
+            "expected_draw_aupr": 0.978791730753474,
+            "expected_draw_f1": 0.8989760927970494
+          }
+        },
+        "B": {
+          "threshold": 0.45594438910484314,
+          "drawn": {
+            "expected_auc": 0.9500213949507916,
+            "expected_draw_aupr": 0.9418105147257644,
+            "expected_draw_f1": 0.7211381285996837
+          },
+          "broad": {
+            "expected_auc": 0.9472969060112028,
+            "expected_draw_aupr": 0.9389430090288232,
+            "expected_draw_f1": 0.7183904119778929
+          }
+        },
+        "C": {
+          "threshold": 0.49051418900489807,
+          "drawn": {
+            "expected_auc": 0.9602053915275994,
+            "expected_draw_aupr": 0.9577810866776979,
+            "expected_draw_f1": 0.8485510787862101
+          },
+          "broad": {
+            "expected_auc": 0.9578386174569243,
+            "expected_draw_aupr": 0.953816050333806,
+            "expected_draw_f1": 0.8449870126004061
+          }
+        },
+        "triplet": {
+          "threshold": 0.48091763257980347,
+          "drawn": {
+            "expected_auc": 0.9624732563115103,
+            "expected_draw_aupr": 0.9624640774885045,
+            "expected_draw_f1": 0.7875412400553824
+          },
+          "broad": {
+            "expected_auc": 0.956619534516359,
+            "expected_draw_aupr": 0.9564646663768333,
+            "expected_draw_f1": 0.7818457718793694
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 2,
+      "triplet_fold": 4,
+      "triplet_epoch": 50,
+      "positives": 53,
+      "calibration_positives": 15,
+      "calibration_negatives": 29,
+      "drawn_candidates": 570,
+      "broad_candidates": 31111,
+      "id_hashes": {
+        "pos": "5a79ecfbabf6e597acfd31f48551e7621a90d749083ff9146e9b41618392947b",
+        "drawn": "683ae7fd9dbb59753443767bfe8acebf052b428a39b9808516eadd7b77c996dd",
+        "broad": "14bb766b1df80408cad4ce4af8619e76c755fab89bfca1f579807577638fc38e",
+        "val_pos": "9172c2d7739069b9190db614076bf6ee52c3aec6ad3ec1fe50794f3c483c2903",
+        "val_neg": "e17229fb49eb6e44ab35891bd05ffb7f2252b4d22ce399b48cadb24b239b97e0"
+      },
+      "triplet_tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "arms": {
+        "A": {
+          "threshold": 0.23209711909294128,
+          "drawn": {
+            "expected_auc": 0.9717312148295267,
+            "expected_draw_aupr": 0.9671371312228593,
+            "expected_draw_f1": 0.9198351409822801
+          },
+          "broad": {
+            "expected_auc": 0.9784890741186609,
+            "expected_draw_aupr": 0.9761126535327873,
+            "expected_draw_f1": 0.9243694661374597
+          }
+        },
+        "B": {
+          "threshold": 0.08489695191383362,
+          "drawn": {
+            "expected_auc": 0.9025488248924198,
+            "expected_draw_aupr": 0.9153752008161591,
+            "expected_draw_f1": 0.7938437093855091
+          },
+          "broad": {
+            "expected_auc": 0.9077642258425856,
+            "expected_draw_aupr": 0.9213151355967871,
+            "expected_draw_f1": 0.7974039644109708
+          }
+        },
+        "C": {
+          "threshold": 0.21822917461395264,
+          "drawn": {
+            "expected_auc": 0.8945713339953658,
+            "expected_draw_aupr": 0.9096777175340236,
+            "expected_draw_f1": 0.8407402712539253
+          },
+          "broad": {
+            "expected_auc": 0.9025534255614255,
+            "expected_draw_aupr": 0.9215415480207362,
+            "expected_draw_f1": 0.8434444154579273
+          }
+        },
+        "triplet": {
+          "threshold": 0.08181024342775345,
+          "drawn": {
+            "expected_auc": 0.9297252565375703,
+            "expected_draw_aupr": 0.940142154521503,
+            "expected_draw_f1": 0.8134851818581503
+          },
+          "broad": {
+            "expected_auc": 0.9338813002499269,
+            "expected_draw_aupr": 0.9456437425001843,
+            "expected_draw_f1": 0.8165836488667843
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 3,
+      "triplet_fold": 4,
+      "triplet_epoch": 50,
+      "positives": 44,
+      "calibration_positives": 26,
+      "calibration_negatives": 25,
+      "drawn_candidates": 586,
+      "broad_candidates": 31128,
+      "id_hashes": {
+        "pos": "6a1ef548ac2cbbadf92c3055c9f4c39ca2d199f2a613e68b76f02e5a66d60132",
+        "drawn": "9e07ddfb4e50dafebfbdeae601079c1ff3f6e52a3bd3aa6f4babdb65b6f68722",
+        "broad": "ff2de0ac622663deb68b5a45806aa572154c5ffdce8521c16a77bf37344b49f7",
+        "val_pos": "f45fe6ae95923899d996fb7d980091ad920ddbcb3b8d710759762baf322e0973",
+        "val_neg": "480fd8ccb689ed230c7fa3d979aefbc1f0175783ca999a125185dcec7254af0b"
+      },
+      "triplet_tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "arms": {
+        "A": {
+          "threshold": 0.3406149446964264,
+          "drawn": {
+            "expected_auc": 0.9723084083152342,
+            "expected_draw_aupr": 0.9639826862430126,
+            "expected_draw_f1": 0.9308461091110176
+          },
+          "broad": {
+            "expected_auc": 0.9762585862479849,
+            "expected_draw_aupr": 0.9715014634954973,
+            "expected_draw_f1": 0.9285377717893109
+          }
+        },
+        "B": {
+          "threshold": 0.23496295511722565,
+          "drawn": {
+            "expected_auc": 0.9260781880235807,
+            "expected_draw_aupr": 0.9238519399401823,
+            "expected_draw_f1": 0.8409473595616842
+          },
+          "broad": {
+            "expected_auc": 0.929728569425948,
+            "expected_draw_aupr": 0.9302061345191336,
+            "expected_draw_f1": 0.8432017958258424
+          }
+        },
+        "C": {
+          "threshold": 0.2387695610523224,
+          "drawn": {
+            "expected_auc": 0.9406996587030717,
+            "expected_draw_aupr": 0.9345357472193442,
+            "expected_draw_f1": 0.8762655931098318
+          },
+          "broad": {
+            "expected_auc": 0.944126597509404,
+            "expected_draw_aupr": 0.9404469297338582,
+            "expected_draw_f1": 0.8767387864739539
+          }
+        },
+        "triplet": {
+          "threshold": 0.22528895735740662,
+          "drawn": {
+            "expected_auc": 0.9550884269314305,
+            "expected_draw_aupr": 0.9448138931245945,
+            "expected_draw_f1": 0.8820407250719389
+          },
+          "broad": {
+            "expected_auc": 0.9565291990841335,
+            "expected_draw_aupr": 0.9519675659429161,
+            "expected_draw_f1": 0.8790910836137942
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 4,
+      "triplet_fold": 4,
+      "triplet_epoch": 50,
+      "positives": 51,
+      "calibration_positives": 16,
+      "calibration_negatives": 18,
+      "drawn_candidates": 580,
+      "broad_candidates": 31165,
+      "id_hashes": {
+        "pos": "a9bb4192f8c6a3faeea29b038c5b59cff1b1d852b5b9093362a8ab209cdc3bbc",
+        "drawn": "f91f834057e3a561384125121ae14601d95810cf85a1904651cc228d5439ac86",
+        "broad": "9022224fc71ce7b9acaab6b6ded2405e0e2b1bdbce7ee040c1560ba885b0dd94",
+        "val_pos": "52e942304d51e3aa3d5c84f0a66772d5e87e52a3b031a21ad18d25062250bc14",
+        "val_neg": "5a7d68b61c8f8c20180448def914221767c49effa107b48dc75760f5dc30ae62"
+      },
+      "triplet_tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "arms": {
+        "A": {
+          "threshold": 0.3020012676715851,
+          "drawn": {
+            "expected_auc": 0.971162947937796,
+            "expected_draw_aupr": 0.9653117076268043,
+            "expected_draw_f1": 0.9036675587707347
+          },
+          "broad": {
+            "expected_auc": 0.9758879839437782,
+            "expected_draw_aupr": 0.9717672793515789,
+            "expected_draw_f1": 0.9050135547093174
+          }
+        },
+        "B": {
+          "threshold": 0.14781127870082855,
+          "drawn": {
+            "expected_auc": 0.912576064908722,
+            "expected_draw_aupr": 0.9156897661963322,
+            "expected_draw_f1": 0.8431477847665845
+          },
+          "broad": {
+            "expected_auc": 0.9151838884117742,
+            "expected_draw_aupr": 0.9204139568231153,
+            "expected_draw_f1": 0.8455892744808888
+          }
+        },
+        "C": {
+          "threshold": 0.07866410166025162,
+          "drawn": {
+            "expected_auc": 0.9228194726166329,
+            "expected_draw_aupr": 0.9278831417453891,
+            "expected_draw_f1": 0.8181668479343478
+          },
+          "broad": {
+            "expected_auc": 0.9261457831969625,
+            "expected_draw_aupr": 0.9303476543265482,
+            "expected_draw_f1": 0.8176293969822603
+          }
+        },
+        "triplet": {
+          "threshold": 0.07575880736112595,
+          "drawn": {
+            "expected_auc": 0.928025693035835,
+            "expected_draw_aupr": 0.9356777702799307,
+            "expected_draw_f1": 0.7906718831909721
+          },
+          "broad": {
+            "expected_auc": 0.9282830475363577,
+            "expected_draw_aupr": 0.9361045289698922,
+            "expected_draw_f1": 0.7924332855227334
+          }
+        }
+      }
+    },
+    {
+      "c1_fold": 5,
+      "triplet_fold": 4,
+      "triplet_epoch": 50,
+      "positives": 43,
+      "calibration_positives": 25,
+      "calibration_negatives": 22,
+      "drawn_candidates": 590,
+      "broad_candidates": 31164,
+      "id_hashes": {
+        "pos": "d7e44ea9f6654b9268ec04bf345f37ec4cf3030bc740b2aeb140dd2c45660bdb",
+        "drawn": "4e7254aa7aa0b3f9fe5be25d2dd41e1ddca0fcf1b6ec9dac9e0182034f665346",
+        "broad": "42027b7976f40d681184632abd28e6b8b6cfd958774730cefcf8ea15bb47586a",
+        "val_pos": "b66df33346f5d219bb42d4368b8e5af73b52186295fd28407567df13928c5090",
+        "val_neg": "6db1794be6ecfc98c834393f9e345b5682678326f6fc0c53ce76580354193df5"
+      },
+      "triplet_tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "arms": {
+        "A": {
+          "threshold": 0.49210894107818604,
+          "drawn": {
+            "expected_auc": 0.9722901064249114,
+            "expected_draw_aupr": 0.9622759629921874,
+            "expected_draw_f1": 0.8226258927792822
+          },
+          "broad": {
+            "expected_auc": 0.9762673388793868,
+            "expected_draw_aupr": 0.9718598530711842,
+            "expected_draw_f1": 0.8217261940804387
+          }
+        },
+        "B": {
+          "threshold": 0.3227294683456421,
+          "drawn": {
+            "expected_auc": 0.9022073314938903,
+            "expected_draw_aupr": 0.8964423121128186,
+            "expected_draw_f1": 0.793019236544872
+          },
+          "broad": {
+            "expected_auc": 0.9021634981329082,
+            "expected_draw_aupr": 0.9027002007619582,
+            "expected_draw_f1": 0.7947000080893528
+          }
+        },
+        "C": {
+          "threshold": 0.2805120646953583,
+          "drawn": {
+            "expected_auc": 0.932676389436342,
+            "expected_draw_aupr": 0.9247663730547232,
+            "expected_draw_f1": 0.8493002912557417
+          },
+          "broad": {
+            "expected_auc": 0.9316272801353978,
+            "expected_draw_aupr": 0.9287905275616581,
+            "expected_draw_f1": 0.8520048144428631
+          }
+        },
+        "triplet": {
+          "threshold": 0.166111022233963,
+          "drawn": {
+            "expected_auc": 0.9287741426882145,
+            "expected_draw_aupr": 0.9262645063203286,
+            "expected_draw_f1": 0.8635625659313628
+          },
+          "broad": {
+            "expected_auc": 0.9281975624826498,
+            "expected_draw_aupr": 0.9335402969427969,
+            "expected_draw_f1": 0.8596526040505273
+          }
+        }
+      }
+    }
+  ]
+}

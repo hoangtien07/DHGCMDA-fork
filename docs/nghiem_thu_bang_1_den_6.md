@@ -3257,3 +3257,24 @@ Các số kỳ vọng dùng một lượt rút đều không hoàn lại với s
 **Quyết định.** Riêng việc đếm một lần cho mỗi cặp không giải thích được F1 Bảng 4 trên các điểm và hai quần thể đã kiểm. Kết quả vẫn là tái lập độc lập trong dung sai 0,1. Đối chiếu tiếp với kết quả C1 cần ghép đúng ID dương và âm có điểm ngoài fit ở cả hai lượt, đồng thời ghi rõ cách che đầu vào trước khi diễn giải chênh lệch giữa các lần huấn luyện.
 
 Chạy `python -B paper_repro/check_v20_triplet_pair_units.py`. [Kết quả và số cặp từng fold](../paper_repro/evidence/table4-v20/release-triplet-cv/pair-unit-comparison.json) · [Mã chấm](../paper_repro/check_v20_triplet_pair_units.py)
+
+## Bảng 4 v2.0 · So C1 và CV bộ ba trên cùng cặp ngoài fit
+
+**Kết quả chính.** Trên 1.217 cặp dương và cùng các cặp âm, C1 gốc cao hơn mô hình huấn luyện theo bộ ba 0,04570 AUC. Trong chính C1, che nhãn test trước khi huấn luyện rồi giữ mặt nạ đến suy luận làm AUC giảm 0,04758. Sau khi che, C1 thấp hơn mô hình bộ ba 0,00188 AUC và cao hơn 0,00098 AUPR. Ưu thế xếp hạng của C1 gốc phụ thuộc đáng kể vào việc đồ thị còn chứa nhãn của các cặp test.
+
+| Mô hình và đầu vào khi chấm | AUC | AUPR | F1 |
+|---|---:|---:|---:|
+| C1 gốc, nhãn test còn trong đầu vào | 0,97628 | 0,97148 | 0,90556 |
+| C1 cùng trọng số gốc, chỉ che nhãn test khi suy luận | 0,92861 | 0,92793 | 0,83101 |
+| C1 che nhãn test từ trước huấn luyện đến suy luận | 0,92870 | 0,93293 | 0,85220 |
+| CV bộ ba, ma trận liên kết dựng từ nhãn fit | 0,93058 | 0,93195 | 0,83085 |
+
+**ID so sánh.** Ghép 5 fold C1 với 5 fold bộ ba thành 25 nhóm theo hai chỉ số fold. C1 có 1.340 cặp dương test riêng biệt. CV bộ ba có 1.367 cặp dương test ngoài cả nhãn dương fit lẫn validation của fold tương ứng. Giao hai tập có 1.218 cặp. Một cặp còn xuất hiện trong danh sách bộ ba validation âm khi bỏ mã loại, nên loại cặp đó. Mỗi cặp trong 1.217 cặp còn lại được chấm đúng một lần. Âm trong bảng là những cặp test âm của C1, từng xuất hiện trong ít nhất một trong mười lượt âm R4 của fold bộ ba tương ứng và chưa ghi nhận liên kết nhị phân. Đã loại ID validation và âm thực dùng khi fit bộ ba. Sau khi gộp trùng trong mỗi nhóm có 544–625 ứng viên âm, tổng 14.524 lượt cặp–nhóm từ 14.026 cặp âm riêng biệt.
+
+**Nhãn nào đã vào mô hình?** Ghép ID của bốn fold C1 còn lại để khôi phục đúng hash của danh sách dương fit và toàn bộ tập ứng viên âm fit. Đối chiếu thêm với ID âm trong dấu vết loss. Khôi phục đúng hash ma trận liên kết gốc C1 từ CSV và đúng nhãn của từng ID dương test trong ma trận này. Khi che 268 cặp test của từng fold, tập cạnh liên kết dựng lại khớp hash HGT hai chiều đã ghi ở bước huấn luyện đầu. Đối với lượt bộ ba, dựng lại ma trận scalar từ đúng các hàng fit, kiểm số đếm và hash dãy âm đã rút với bản lưu. Mọi dương và âm đang so đều nằm ngoài hai tập ID của loss liên kết. Trong C1 gốc, dương test vẫn hiện diện trong đặc trưng nút, đầu vào dựng siêu đồ thị và cạnh liên kết HGT. Ở nhánh chỉ che khi suy luận, lịch sử huấn luyện với nhãn gốc vẫn còn trong trọng số và cạnh tương đồng. C1 che từ đầu vẫn giữ 158 cặp có nhãn ngoài phạm vi CV của C1. Tất cả điều kiện dùng ma trận tương đồng đóng gói. [Đối chứng che nhãn C1 đã lưu](../paper_repro/check_c1_pair_mask.py) · [Kiểm đồ thị và loss ở lượt bộ ba](../paper_repro/check_v20_release_triplet.py)
+
+**Cách tính.** Cả bốn mô hình dùng cột điểm tồn tại. Trong từng nhóm, giữ toàn bộ 38–60 cặp dương và tính kỳ vọng AUC, AUPR hình thang, F1 khi rút đều không hoàn lại số âm bằng số dương. Gộp 25 kết quả theo số dương của nhóm để mỗi cặp dương có cùng trọng số. Với F1, chọn ngưỡng riêng cho từng mô hình bằng cách tối đa hóa F1 với tổng trọng số hai lớp bằng nhau trên cùng các ID hiệu chỉnh. ID hiệu chỉnh thuộc validation bộ ba và phần giữ lại của C1, tách khỏi ID dùng chấm trong nhóm. Mỗi nhóm chỉ có 15–26 dương và 13–31 âm hiệu chỉnh. AUC và AUPR độc lập với ngưỡng này. Đây là phép đối chiếu trên tập giao với cách gộp riêng, khác phép lấy trung bình năm fold dùng cho Bảng 4.
+
+**Kiểm độ nhạy và giới hạn.** Mở rộng âm tới mọi cặp test âm C1 chưa ghi nhận liên kết, ngoài ID fit và validation của lượt bộ ba, cho 165.721 cặp âm riêng biệt. Trên tập rộng, AUC của C1 gốc, C1 che từ đầu và CV bộ ba lần lượt là 0,97670, 0,92894 và 0,93112. Chênh lệch AUPR giữa C1 che từ đầu và CV bộ ba đổi từ +0,00098 sang −0,00018. F1 của C1 che từ đầu cao hơn lượt bộ ba 0,02134 trên tập âm chính và 0,01968 trên tập rộng. Hai lượt còn khác phân hoạch, số bước huấn luyện và cách chọn checkpoint. Chênh lệch nhỏ về AUC/AUPR chưa chứng minh hai mô hình tương đương. Việc C1 gốc gần số công bố cũng chưa xác định được tác giả đã đưa nhãn nào vào đồ thị.
+
+Lệnh chạy là `python -B paper_repro/compare_v20_c1_triplet_pairs.py`. [Số liệu, ngưỡng và hash ID của 25 nhóm](../paper_repro/evidence/table4-v20/release-triplet-cv/c1-common-pair-comparison.json) · [Mã chấm](../paper_repro/compare_v20_c1_triplet_pairs.py)
