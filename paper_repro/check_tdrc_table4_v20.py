@@ -1,0 +1,183 @@
+"""Compare TDRC's published triplet CV code with B7 on the same HMDD v2.0 inputs."""
+import contextlib
+import os
+import sys
+from types import SimpleNamespace
+from zipfile import ZipFile
+
+import numpy as np
+
+from check_triplet_score_contract import TDRC
+from figure4b_v20_population import DATA, OUT
+from research_score import digest, mean, read_json, write_json
+
+sys.path[:0] = [str(TDRC), str(TDRC.parents[1] / "code")]
+import faithful
+from data import GetData
+from experiments import Experiments
+from tdrc_baseline import predict_with_iteration_stats
+
+
+KEYS = ("aupr", "auc", "f1")
+ARCHIVE = TDRC.parents[1] / "results_r5/B7_tdrc_v2.0_triplet_s1234.json"
+
+
+def functional(mask, disease):
+    # With symmetric nonnegative similarities, each direction uses the best
+    # match to each miRNA's training diseases; empty sets contribute zero.
+    assert np.array_equal(disease, disease.T) and disease.min() >= 0 and np.all(disease.diagonal() == 1)
+    best = np.zeros(mask.shape)
+    for i in np.flatnonzero(mask.any(1)):
+        best[i] = disease[mask[i]].max(axis=0)
+    matches = best @ mask.T
+    degree = mask.sum(1)
+    counts = degree[:, None] + degree
+    sim = np.divide(matches + matches.T, counts, out=np.zeros_like(matches), where=counts > 0)
+    np.fill_diagonal(sim, 0)
+    # Include the highest degree and an empty row when available.
+    sample = np.unique([*range(8), degree.argmax(), degree.argmin()])
+    obj = SimpleNamespace(miRNA_num=len(sample), dis_num=mask.shape[1], dis_sim=np.asmatrix(disease))
+    with np.errstate(invalid="ignore"):
+        ref = GetData.get_functional_sim(obj, mask[sample].astype(float))
+    np.testing.assert_allclose(sim[np.ix_(sample, sample)], ref, atol=1e-14, rtol=0)
+    return np.asmatrix(sim)
+
+
+def run():
+    with np.load(DATA) as data:
+        y = data["Y"].astype(float)
+        disease = data["sim_d2"].astype(float)
+    archive = read_json(ARCHIVE)
+    args = SimpleNamespace(**archive["args"])
+    b7 = faithful.make_splits(y, args, np.random.default_rng(args.seed))
+    evaluator = Experiments.__new__(Experiments)
+    # Extract the shuffled zero IDs using the upstream sampler itself.
+    flat = np.arange(y.size, dtype=np.int32).reshape(y.shape)
+    positive = np.argwhere(y == 1)
+    np.random.RandomState(0).shuffle(positive)
+    width = len(positive) // 5
+    native_tests = np.split(positive, [i * width for i in range(1, 5)])
+    probe = tuple(native_tests[-1].T)
+    capture = SimpleNamespace(get_metrics=lambda truth, ids: np.asarray(ids).ravel())
+    native_neg = np.stack([Experiments.cv_tensor_model_evaluate(capture, y, flat, probe, i)[:len(probe[0])]
+                           for i in range(10)])
+    assert not y.ravel()[native_neg].any()
+    saved, rows, native_predictions = {}, [], []
+    for mode in ("b7", "native"):
+        folds = [part["test"] for part in b7] if mode == "b7" else native_tests
+        np.testing.assert_array_equal(np.sort(np.concatenate([flat[tuple(a.T)] for a in folds])), flat[y == 1])
+        for fold, test in enumerate(folds):
+            print(f"{mode} fold {fold + 1}/5", flush=True)
+            train = y.copy()
+            train[tuple(test.T)] = 0
+            mi = functional(train.any(2), disease)
+            with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink):
+                tensor, stats, params = predict_with_iteration_stats(train, np.asmatrix(disease), mi, 500)
+            assert params == archive["tdrc_params"] and stats["converged"] and np.isfinite(tensor).all()
+            pos = flat[tuple(test.T)]
+            pools = dict(native=native_neg[:, :len(pos)])
+            if mode == "b7":
+                pools["b7"] = flat[tuple(b7[fold]["test_negs"].transpose(2, 0, 1))]
+            else:
+                native_predictions.append((pos, tensor))
+            pre = f"{mode}_{fold}"
+            saved[pre + "_pos"] = pos
+            saved[pre + "_pos_scores"] = tensor.ravel()[pos]
+            metrics = {}
+            for sampler, draws in pools.items():
+                assert draws.shape == (10, len(pos)) and not y.ravel()[draws].any()
+                saved[pre + "_" + sampler + "_neg"] = draws
+                saved[pre + "_" + sampler + "_scores"] = tensor.ravel()[draws]
+                native_rows, b7_rows = [], []
+                for ids in draws:
+                    ordered = np.r_[ids, pos]
+                    truth, scores = y.ravel()[ordered], tensor.ravel()[ordered]
+                    native = evaluator.get_metrics(np.asmatrix(truth), np.asmatrix(scores))
+                    native_rows.append(dict(zip(KEYS, map(float, native[:3]))))
+                    b7_result = faithful.evaluate(pos, ids, lambda indices: tensor.ravel()[indices])
+                    b7_rows.append({k: b7_result[k] for k in KEYS})
+                metrics[sampler] = dict(native=mean(native_rows), b7=mean(b7_rows))
+            row = dict(split=mode, fold=fold, positives=len(test), iterations=stats["iterations"], metrics=metrics)
+            if mode == "b7":
+                old = archive["folds"][fold]
+                row["archive_delta"] = {k: metrics["b7"]["b7"][k] - old[k] for k in KEYS}
+                row["archive_iterations"] = old["iterations"]
+                print("  archive differences", row["archive_delta"], flush=True)
+            rows.append(row)
+
+    # Replay the actual native CV loop. Check the complete training mask before
+    # supplying its corresponding prediction and compare all three reported metrics.
+    upstream = Experiments(SimpleNamespace(type_tensor=y, dis_sim=disease, get_functional_sim=lambda mask: [[0.]]),
+                           r=4, alpha=0.125, beta=0.25, lam=0.001)
+    def replay(train, *args, **kwargs):
+        pos, tensor = next(predictions)
+        np.testing.assert_array_equal(np.flatnonzero((train != y).ravel()), np.sort(pos))
+        return tensor
+    predictions = iter(native_predictions)
+    upstream.model = lambda: replay
+    rounded = upstream.CV_triplet()[0, :3]
+    summary = {}
+    for row in rows:
+        for sampler, scorers in row["metrics"].items():
+            for scorer, values in scorers.items():
+                summary.setdefault(f"{row['split']}_{sampler}_{scorer}", []).append(values)
+    summary = {k: mean(v) for k, v in summary.items()}
+    np.testing.assert_array_equal(rounded, np.round(list(summary["native_native_native"].values()), 4))
+    scores_path = OUT / "tdrc-triplet-v20-scores.npz"
+    np.savez_compressed(scores_path, **saved)
+    return dict(dataset_sha256=digest(DATA), shape=list(y.shape), flat_id_order="C: miRNA, disease, type",
+                sources={p.name: digest(p) for p in (ARCHIVE, TDRC/"method.py", TDRC/"experiments.py",
+                         TDRC/"data.py", TDRC.parents[1]/"code/faithful.py", TDRC.parents[1]/"code/tdrc_baseline.py")},
+                params=params, scores_sha256=digest(scores_path), published=dict(aupr=.9085, auc=.8973, f1=.8578),
+                native_cv_rounded=rounded.tolist(), order="split_sampler_scorer", summary=summary, folds=rows)
+
+
+def distributed_data():
+    path = TDRC / "datav2.zip"
+    prefix = "datav2.0/datav2.0/"
+    with ZipFile(path) as z:
+        types = []
+        for k in range(1, 5):
+            with z.open(prefix + f"Type{k}_matrix.csv") as src:
+                types.append(np.loadtxt(src, delimiter=","))
+        with z.open(prefix + "semantic_similarity_matrix.txt") as src:
+            disease = np.loadtxt(src)
+    y = np.stack(types, axis=2)
+    assert y.shape == (324, 169, 4) and np.isin(y, (0, 1)).all() and y.sum() == 1675
+    data = GetData.__new__(GetData)
+    data.miRNA_num, data.dis_num = y.shape[:2]
+    data.type_tensor = y
+    # Follow the diagonal handling in the distributed GetData loader.
+    data.dis_sim = np.asmatrix(disease - np.diag(disease.diagonal()))
+    missing = np.isnan(disease).all(1)
+    np.testing.assert_array_equal(np.isnan(disease), missing[:, None] | missing[None, :])
+    with ZipFile(path) as z:
+        names = z.read(prefix + "disease_name_of_type_data.txt").decode().splitlines()
+    positive = np.argwhere(y == 1)
+    np.random.RandomState(0).shuffle(positive)
+    test = positive[:len(positive) // 5]
+    train = y.copy()
+    train[tuple(test.T)] = 0
+    # Exercise the first native fold through its 500-iteration limit. A rank
+    # metric on nonfinite predictions would have no meaningful interpretation.
+    with np.errstate(invalid="ignore"), open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink):
+        mi = data.get_functional_sim(train.any(2).astype(float))
+        tensor, stats, params = predict_with_iteration_stats(train, data.dis_sim, np.asmatrix(mi), 500)
+    assert not np.isfinite(tensor).any() and not stats["converged"] and stats["iterations"] == 500
+    return dict(archive_sha256=digest(path), shape=list(y.shape), positives=int(y.sum()),
+                missing_disease_similarity_cells=int(np.isnan(disease).sum()),
+                missing_diseases=[names[i] for i in np.flatnonzero(missing)],
+                positives_on_missing_diseases=int(y[:, missing, :].sum()), params=params,
+                fold0=dict(held_out=len(test), iterations=stats["iterations"],
+                           finite_mirna_similarity_cells=int(np.isfinite(mi).sum()),
+                           finite_predictions=int(np.isfinite(tensor).sum()), predictions=tensor.size),
+                disease_sim_diagonal="zeroed by subtracting diagonal as in GetData; NaN stays NaN")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--distributed-data"]:
+        write_json(OUT / "tdrc-datav2-triplet.json", distributed_data())
+    elif not sys.argv[1:]:
+        write_json(OUT / "tdrc-triplet-v20.json", run())
+    else:
+        raise SystemExit("usage: check_tdrc_table4_v20.py [--distributed-data]")

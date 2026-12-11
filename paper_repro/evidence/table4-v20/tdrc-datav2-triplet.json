@@ -1,0 +1,40 @@
+{
+  "archive_sha256": "7cc7b7847dae055b523c1482fe5877d39bdbb954bc721cddd934be5e050860d9",
+  "shape": [
+    324,
+    169,
+    4
+  ],
+  "positives": 1675,
+  "missing_disease_similarity_cells": 3597,
+  "missing_diseases": [
+    "PRRSV Infection",
+    "Anxiety Disorders",
+    "Schizophrenia",
+    "HIV-1",
+    "Child Development Disorders, Pervasive",
+    "Myocardium",
+    "Fibroblasts",
+    "HCMV Infection",
+    "Myocytes, Cardiac",
+    "Erythropoiesis",
+    "Trophoblasts"
+  ],
+  "positives_on_missing_diseases": 26,
+  "params": {
+    "r": 4,
+    "alpha": 0.125,
+    "beta": 0.25,
+    "lam": 0.001,
+    "tol": 1e-06,
+    "max_iter": 500
+  },
+  "fold0": {
+    "held_out": 335,
+    "iterations": 500,
+    "finite_mirna_similarity_cells": 104976,
+    "finite_predictions": 0,
+    "predictions": 219024
+  },
+  "disease_sim_diagonal": "zeroed by subtracting diagonal as in GetData; NaN stays NaN"
+}
