@@ -1,0 +1,825 @@
+{
+  "parameters": 2347461,
+  "hgt_layers": 2,
+  "fit_pairs": 6750,
+  "fit_negatives": 67500,
+  "fit_negative_ids": "a2670545464b89da38c32b9459417e1877c02410f064ab3e390b485ad788b8f4",
+  "graph_epochs": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+    105,
+    110,
+    115,
+    120,
+    125,
+    130,
+    135,
+    140
+  ],
+  "knn_input_sha256": [
+    "e378463808cb1587b3264483d1ac9bc5d0eb103c4a8b9e553672940ee2fd4d32",
+    "6d7a08dbb7dd1c241c86b4d1d2655de508dbbde787626b87f4e03883e859424f",
+    "c7a6c0342206e499f13518a65f9f84976715c973cbafbd4539a3cb840e6e5e4c",
+    "5759d39d3437a036843459487b4036c976b1fa0029831dd82d51fc6b63c1beda"
+  ],
+  "best_epoch": 40,
+  "stop_epoch": 140,
+  "validation_aupr": {
+    "10": 0.8529043660027315,
+    "20": 0.8660740282090016,
+    "30": 0.8700550736593552,
+    "40": 0.871982667970017,
+    "50": 0.8693653366750438,
+    "60": 0.865885385123139,
+    "70": 0.8512298324920553,
+    "80": 0.8321824168549674,
+    "90": 0.815515037307763,
+    "100": 0.7926722060733042,
+    "110": 0.7882781146579987,
+    "120": 0.7842180284182692,
+    "130": 0.7758862900006247,
+    "140": 0.7533324457175341
+  },
+  "knn_refresh": {
+    "initial_graphs": [
+      "7af25f7f2740e9df71790081faecd6119e6520318d6cc386503aba4c440b0c30",
+      "a653b3cccb8d02b278a58add6731171c3cffde0e16661879472ecefd68f61bc6",
+      "244fd9a944eb41810f0ea430473b576c0b98c6aaa31b953786a3bc2d342093e3",
+      "393aafb7daf06638b3d49f99526cc6cd73363d57eddf06762ae6569c4e39933e"
+    ],
+    "updates": [
+      {
+        "epoch": 5,
+        "training_forwards": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "mirna": {
+          "reconstruction": "fc7105095aed30e9c45460b1384e6fbcaed66c8f98f0ecb309d094ad503c228c",
+          "incidence": "01e783c5058d227e577d1d48be1b4e113bb9c4abdba91a000543c971733d7267",
+          "propagation": "18d9f9e07495fa1bdf6b44891e46fe1d5b7afdc71873eb52468c3de428f98eae",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "5e07eeb306b32205592809954f926614197dec282ac11a2bdf7542e31de291e0",
+          "incidence": "eb51edb8c654e5d0539f3a6102c73fda65e006adac93a79d6ea25ff42d19e42e",
+          "propagation": "690d7c61d31aeea1c8de945e47218348aab30054aeb181f354b48faa14989472",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 10,
+        "training_forwards": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "mirna": {
+          "reconstruction": "ded0e93166eac44f13804df050ae9e1feea056b9754707c5f975d026b63563ab",
+          "incidence": "3a35056dbb315e9286bc4d0890c29d51f5aa677815c30da169981c2cf20ce450",
+          "propagation": "4cb3d5a17a49e0c00a56cb8680b04e34994a9d8e0a273a61cd9fd7ff5df76b38",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "5109726885a7c068ada7dc1cff42b4d64ec707c4248b416dfd94831460e8ac1d",
+          "incidence": "fe206515cfbcd5f694660fb1c22c54c9e7732fae47105b330b0101115912e04a",
+          "propagation": "2f9543e2e2e4f434be50b3bad16c2d9e39b219ed319d795dfccf48edba04b6dc",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 15,
+        "training_forwards": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "mirna": {
+          "reconstruction": "44c36b9927dbda0c561eaf1d3e12d20f85b3b6f59ebf8d548956b7a1f34b2c01",
+          "incidence": "e86877f0488ed1c38dd8b8c3df2c3691ceee3f60498422c019dc0c35be9a2b79",
+          "propagation": "11209cc5fe24134a9fdfc4b1afca1158fb4bec24b93a12635a6900a03ecc98cf",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "e83c0b1c110d674c8b3da303b435a7c76f12576d9d2425b1ec3ac6f216fe3f22",
+          "incidence": "8aaa970b4cfce02f9337d87acf762e6afd71fbd8b94bef9073e4c1f45de1dd3b",
+          "propagation": "3a64384e94c441226e0a39d975a7f452767dd6e14944be229135f60002257cb9",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 20,
+        "training_forwards": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "mirna": {
+          "reconstruction": "d8fa9914ca9c5812862c84084588dce33761712d96ffb5864a575d3a5a16ca5b",
+          "incidence": "ff9a68b652dd5baf007f7f77ab9fa110deff909d5674534a3ee4fa8a851188d3",
+          "propagation": "23acc1a0f60a44dbddfb3109b8f4a23b13d5592bcefdd30085a7a2e271aea3eb",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "904025ace1fb74429e75cdd9b0c89bd6317b5f985dd7e0497aeb13cca0193fc5",
+          "incidence": "b24acd0ffb0375ee1f828923339c02cfb2f5fbc73a21a103e0ddae67ba2cfa0c",
+          "propagation": "dca6389f8c2cb957ab7a51c917e400775de99f47764bffe0651d7ae178d4cb34",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 25,
+        "training_forwards": [
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "mirna": {
+          "reconstruction": "993cbed25c9b2cdd31c5f0dc6e3573b2e451021e49bbf2ab1bdc5f924fdf0514",
+          "incidence": "28a4918a47b599c241d2ff17952aff8d9b003deb305be66e21e42bf56b36dce7",
+          "propagation": "eae9147b099694531af3e31c58cbaeaf29e1d4c169b8a7bd80acd1102639b090",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "ed076de0227832b49130cb8929179b55013802ca3cfccace0dcf0f4adeb6b0bc",
+          "incidence": "2375ed7634f80a7ad2ecb392e9fb426ddd039284cdd8338e5c9c30b3a2119fb6",
+          "propagation": "8717baae6cebc748ec86aca200569e9aa6cf8f8f4c108be1b56126a5bd964743",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 30,
+        "training_forwards": [
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "mirna": {
+          "reconstruction": "7f772d9a76bbeb144f7412946898ddaf705f7dce282fb3b3f4861b1fb5de12ba",
+          "incidence": "ad739da5bb9fccac4322ffa9a82e913b391491deb7f3df0e4b7dbf30892db171",
+          "propagation": "bbdd7a5c03c7edc44b6b90e4caf29dcb8db5a35c1896d660ab2f530adac29583",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "71da63b16f956b3090af2e9fd4b12ee1ce3da7b022724673c3934b95477a91b2",
+          "incidence": "c5d4275e724d292aaae069ff936ba465eedff91dfb9039e1e521eeaf5d4c0870",
+          "propagation": "d4e779e7dde4568949b5eaaa691e4406c472702f735060ab3b2c5b1b6b2d8dfe",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 35,
+        "training_forwards": [
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "mirna": {
+          "reconstruction": "add9aa1c69438709910833d575a021e0df3446dacd234ed70abb7a78326e970b",
+          "incidence": "db8e4188ee7dc35a1a7c812cfff31c98655f528720dd37dce4f3c780d37a0c50",
+          "propagation": "81b8fb3fdac03ca3de13a55aa145181ea67a43808cb4142ddb3ca78942d4ac58",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "c2e10ab2c43eeb06aa825889d9a1fc1aafd124e963a4147f9729377b17a622eb",
+          "incidence": "46a9fe9928968fe11389ed7c832a9a0c561332f4729c9a5f00491d59409c146b",
+          "propagation": "e127b65956be5d3cbc4565e4f69e74bf75bab4e6533459a6091acb458528b127",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 40,
+        "training_forwards": [
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "mirna": {
+          "reconstruction": "5d1dbd8ef23794b70cfbc038312184025bd979e93b5681417b9528de848eaae2",
+          "incidence": "25ee446d1330f1c2d1c4c112192d1eee4b5ae3ee64744b260f0832ee5eaec5c2",
+          "propagation": "3a81b1c4ecd35c5676bb0e67ae7f335d027e9d472469fdd23468d0e73211392e",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "2f7e6ad321cdae9e717e21b33383d7e7bfcb613f6083d0d37ecb0ed8b18f1079",
+          "incidence": "edca76bd6d6ce4bf0cb9993b670a35c4c0a6172cc5881957024b92badb31c85d",
+          "propagation": "2a94b79e6dc8da74ba42238e51dd0b3b72d35a8f8239177e4e0a70c2d6a3a32d",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 45,
+        "training_forwards": [
+          46,
+          47,
+          48,
+          49,
+          50
+        ],
+        "mirna": {
+          "reconstruction": "d014fc1cf00d2c5584fe2dc3eb8bf3480b5d1939781910c4da7b4120e1e6e34e",
+          "incidence": "6232c0c67c37741f8b81a47a9c6543ed21350f8c9b3755c9ed222dc1db02477d",
+          "propagation": "06ce538e3818cb5bbd517ef8ae5ebeed8014e65850263bfd8c130047d141e90c",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "56778ced5045191d00012d4a9cb5e4a91f013391d9782b8321d44141ddf357c2",
+          "incidence": "05cd8af47098ff4635f52709510c9a01ed2dbbb94757aee9e2cd621417300127",
+          "propagation": "30fac1983ac62b4e35aca56c396f6383d83e24cb16d3b03dfc692333c9dd9f74",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 50,
+        "training_forwards": [
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "mirna": {
+          "reconstruction": "23215856afe3b69c5af6e55398510d230206ffd6727ddc408a3a7805889cb108",
+          "incidence": "f4aadd766abe51fcaeec5d84782383a2f133761766105a14f4c0da6056b308d9",
+          "propagation": "14dfc9362141f0235436dd19aa5c242a4d926cc18976c76fc22ee292b2a09fe8",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "ce8acafb706683ce60d49e12e58abc2f1a78772f6eb47d3dde6534ad4904dfbf",
+          "incidence": "9183ef78756b40caf6537381956223359ca96c6a6b4525c9137604191205d0f2",
+          "propagation": "f58817d115943eae614a3ccf753144ae8a061539ecd1e5037fd1381050489b97",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 55,
+        "training_forwards": [
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "mirna": {
+          "reconstruction": "12249b624cb8c64a5c96aac13ad9be0c7ac2e9488126e0145995334064bf69be",
+          "incidence": "f41fb1584cd4c4f164fd2e3d27de7d07652b7f19001d85bc634ca6c196eeef68",
+          "propagation": "2b90dcdd62fc48abe1e511b545a22f7325fc48bf60c71c80fc359fcbb3aea032",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "c0e1e3218581a8d5efd1812da80c91a3418d7601d416993992da9396ffa7415c",
+          "incidence": "ea4e0d30d89293cd9c039843e235d1da85582e749002ec746bb453fd5f2aab3e",
+          "propagation": "fd910a0a4f6e2516f781aa17683f78b20f01a5717b709609a474b66d1bf2ff3e",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 60,
+        "training_forwards": [
+          61,
+          62,
+          63,
+          64,
+          65
+        ],
+        "mirna": {
+          "reconstruction": "6dcbb9fb5c2a37d6aef99bf94817f491f47049f7ee92b262a8be0881391875a0",
+          "incidence": "07214873600430db5365bcc6eed3601b6b7878f84ee059d909e3ecb8e58d71ce",
+          "propagation": "8741f17e0e6ad029b313c15935189910a8c8defdeb069fa52260cfa034ab5c69",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "d7639d3fd8613f7f119fc17905f9de6dbce9d8fbcc0b017a4bfbbf63d01801d3",
+          "incidence": "76b981bb7b2426fe6547a2dfa60ea48ad34483ccf84a003253ebdcfc05dfdf36",
+          "propagation": "4086aeae25f6b805a473184be66ba3b16ca436200c5d958aed1563766910a739",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 65,
+        "training_forwards": [
+          66,
+          67,
+          68,
+          69,
+          70
+        ],
+        "mirna": {
+          "reconstruction": "34dcd8b45b1b14194280940807697c33637b9958d11799f01c6b35f99073583b",
+          "incidence": "5dec3c6e13c449626f87e948ffa08e092f9032abbda65cf78f1bea27849c8118",
+          "propagation": "161a625a4e25d6764a2bf6d516c08ea7c153f6cdc01af8e743d5f46918300e3f",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "548d8b470015ec60682c8a1271ee7e3b661fb89d860f20b347bf7b19d494f676",
+          "incidence": "f0d18a62c17b3221df0bb7e765d3b1c19b6a99d521e11ed45c4f7ba1f5da69b7",
+          "propagation": "8878d9e47ae1bd0de646ecebdc012c692361881a60bed921dc0933d092791ff5",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 70,
+        "training_forwards": [
+          71,
+          72,
+          73,
+          74,
+          75
+        ],
+        "mirna": {
+          "reconstruction": "0cc5639c239701ca8f9df0de251a1d0f98de4acbaadd8597be585a15163bd22e",
+          "incidence": "3574bb782fce376a7acb4ae5a7494a9cb7dd3414cb4a56be942bb0960173f9af",
+          "propagation": "b1b6bfebfdeea7cdeb5ddac031ddc62f1d889ddf7dcc1e7825bce11a379a7c56",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "d068660066a49108b6d9b53e441df4bc5917fbeb3b97cade76aac3f51bb94686",
+          "incidence": "0066a1694790e395be59aee54c9c05c4962614b123952dc71fcb90b247dfbe94",
+          "propagation": "1f409f8cb73e4ac69fbdadb94a7af1fcba25663eff271e965546ce9580174f23",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 75,
+        "training_forwards": [
+          76,
+          77,
+          78,
+          79,
+          80
+        ],
+        "mirna": {
+          "reconstruction": "035688aa1029b3408b2865071c8738183d5f87def9cadf5fc2378516cc371d71",
+          "incidence": "554a5a3b3d1232d7a77b13ed7fe249793c21729fded4ad8d8428247e1bf71814",
+          "propagation": "ef6eae85c98c5297771a069c143fbc518fefc44bf92d94cbcd52026f60d50119",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "36582dc823b98f28a920ff57e91efed28f73346ae2875988c78e29ecc26bd38d",
+          "incidence": "f52479a0ff796aa9b2ddfff96aeaef73fb20e09a400b00f3f01bedac33cb5e0f",
+          "propagation": "09eb12945a1fb556b3b86294507c8715cf4d2de68e78a2243311a108999789b6",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 80,
+        "training_forwards": [
+          81,
+          82,
+          83,
+          84,
+          85
+        ],
+        "mirna": {
+          "reconstruction": "a4257b63ccb239d6845a3fdbd0c909ad430e953d3f864a17dde0635c302bb3b3",
+          "incidence": "90611afa6b2dd3e7dbbdcec9d758bf845d8c2b814485062d14a4ebcfea12eca8",
+          "propagation": "70d62cb7f371d408bc90b73a90146baa63a215a19db14a48f2bf31d851707dc3",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "1172241eca160917ee20594297b5aa9bdc167687b2f6e79b42537efd0e1276a7",
+          "incidence": "1c075364c9e59a86ac4c5d82bb4486348dab7b451207ef84a9226a5579f4665e",
+          "propagation": "65a81e7e61a490247359f70abf963854692cb4a4edd7110f136465e1a7f2ca95",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 85,
+        "training_forwards": [
+          86,
+          87,
+          88,
+          89,
+          90
+        ],
+        "mirna": {
+          "reconstruction": "1bd0eaa8274971d998056c5b3398b21db86cf02087552c2e445e173152547b19",
+          "incidence": "a02499e44560e46db6b25b5fa9ff62001c618e1ded526ac8c77f6f4e78d1fabb",
+          "propagation": "28a32c70a02d3e0b5aa7099f370bb185f85d04c44926de9e540419ca110f0ef5",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "fd634d5bef2e10ba91f3a40895b4baaf026f51695e7a52e4d7e5b3d393256927",
+          "incidence": "43b119aa1998a424e58a8d7281203aa93b1ffba508686199bc765d8429d8d009",
+          "propagation": "c17ecc29ddc8d6edd7992ad4611b97d9d4178521a716bc56c69a589f19fe49a4",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 90,
+        "training_forwards": [
+          91,
+          92,
+          93,
+          94,
+          95
+        ],
+        "mirna": {
+          "reconstruction": "8256413f5e45b17b8e393cc087e83f534e699110ee00e2b075cbb78ab6f5709b",
+          "incidence": "5b42fbb9c706e128acd7a44636082b8bf3fda29a1cfd5235307dc39b7a97e91f",
+          "propagation": "def6baf89e41456dbad393135910f097cc96d39f445b109ad5b638c7e6008dab",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "5fd4d1a6903601da0436f9b903ab5c86ab14c04901b08f07d6072bc10e7b3497",
+          "incidence": "48aacaa2a20c6660782a0d4774a0e6a25df52168d41046b60d0c58e29bdc8644",
+          "propagation": "70b5344c658be32dd6f3b18cc37e1ad69864dd2750ac8870b56d15dfc17f051d",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 95,
+        "training_forwards": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "mirna": {
+          "reconstruction": "8a652c090523708f64a0692259abb5d440f2d500a30c985af06523332e950a9d",
+          "incidence": "34aefe7a49a7d528d12baae95ff0356fc791c6c11c13e54f49dd83c3c9bb0949",
+          "propagation": "09539b5d17e1c07242b17f8cde1e942b701252fbb5d91a0243bbe7123a7e08e5",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "928b24d8a98267ce0aa6d1d63f9870ae597534c628a165ae6e4276d52175fb9a",
+          "incidence": "eee5374b7ea942a4743a17a82fb0de89697ad5c0eb96ddaa714ae23b393959bd",
+          "propagation": "a48e0c647fb4daa8f599bea41acef7e276dbde877a94952a035f1b743c65fb45",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 100,
+        "training_forwards": [
+          101,
+          102,
+          103,
+          104,
+          105
+        ],
+        "mirna": {
+          "reconstruction": "f38fc88c1b77c236d2475c55155429eaeec31e45292334f1dc3ab6210c3746e4",
+          "incidence": "776bc9508890d350b24041325c0a9fd2093104fd9dd4d6d30bb3a5833e7fcc6d",
+          "propagation": "051c5de678e36a4b1e50156b8aa998f485656afe72d0108f1d3f7ec5808f3a75",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "75714e9a70628c263af50d12a64d4298eff890e1d6c2b97281cd1143e771d8ff",
+          "incidence": "28c54d76bfb456e49250ca06e505a40944f9c4800bc9378c6bf07df63911c401",
+          "propagation": "c7a177fe5170f38d2b98797dd39f722d0cf61ad220062d21bc7076c01e02ff47",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 105,
+        "training_forwards": [
+          106,
+          107,
+          108,
+          109,
+          110
+        ],
+        "mirna": {
+          "reconstruction": "e1e21388d3ef1f589fbf0bfed5e79d15db6b4a5fe1b668fe21cbb28e50da2ae3",
+          "incidence": "0f0dfe4e5f69f8b49448ff508bc88192845c7d9657b4acf2232b90aafad16ff7",
+          "propagation": "979b9f43e7d38df92ce078d70a05019072d5b8338163f09b8c55a3771c558ce9",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "ba37f7cd0e0691232a3cb07817c2ca3f75ad76c24ddf14164f5ce8f931f1d622",
+          "incidence": "247e49de90613af88f752f45b44811f76ac55d81367362a42210e11f067580e0",
+          "propagation": "038b365106cbad9ec3fcab1460cfcf9a4378545d7a91b8d583201d233f203eca",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 110,
+        "training_forwards": [
+          111,
+          112,
+          113,
+          114,
+          115
+        ],
+        "mirna": {
+          "reconstruction": "fb1a5992a584332d2743cb9ce4832ba61ef381c7e31a7810253101ab37150317",
+          "incidence": "21ebf9c7aa194b1d44c01bad484a878e182aa6e29c22cf3c98225359de93e567",
+          "propagation": "eceecb3e0b1461e3d49ffd68bef9bf0348031a00b6bd708298786b498350afe6",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "eea3558e8080b1d0d58685df940b26fc15d5c36fb153e85f327edb22f7d27705",
+          "incidence": "9ada9c31974a2ccbb27fd0c032759d2887adc5177846d094442fbc64171b7d0a",
+          "propagation": "901238104d702d01cb9ed8222f5ddd1ef0c1490e31a88de769eb79d61ef160b3",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 115,
+        "training_forwards": [
+          116,
+          117,
+          118,
+          119,
+          120
+        ],
+        "mirna": {
+          "reconstruction": "c006da4cb3c2b2a5d62edbf83b79ae0186c6d60b51506a0edcf5451a9f42e38b",
+          "incidence": "cf2d02b16cfb6ef4d3146136ef50df52f8eb65f5459c215ab6e02f14ed6ac8cc",
+          "propagation": "4b08629c7e49caba4783e5a986de011cdbe3cc3f3034612a7a17162c8ab76de9",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "3f5c97ca39864f766faa5c31288089e9a6f3cd6ba3aee8e1bc2a87b97d02c641",
+          "incidence": "6357e7e92440a09a8986718be783846a1b1dbf9f9af69b9456be8b45ac03e72f",
+          "propagation": "1ca055a76c4e3cc65be1833feb209f0d3ec96df6dc1b267c6bddfec7c674f40b",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 120,
+        "training_forwards": [
+          121,
+          122,
+          123,
+          124,
+          125
+        ],
+        "mirna": {
+          "reconstruction": "82a80d0daa6dc4fdcdeca56cbec4a8f0d379604746f9d84b3170f00b6c83b10a",
+          "incidence": "745c13aca830aa0f34b9e0ce7a93545ee52fb7377c2e2333acccdfb09ac3ade8",
+          "propagation": "4faeb95c0155cc3224a564322a9fdcbaae1c953a2ddd19feb194c48f52f8e356",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "133c42e636df0372088c79b855767955f3b9ec1bc197e52cfebb399200d7c653",
+          "incidence": "53f9c0fed7c989187c6247cb4f0e80650509c1433628f144de322d5cc3224e7b",
+          "propagation": "490339af67a0ccca6a665a67581dc22f9159bb205cedff24d369daf5769a1641",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 125,
+        "training_forwards": [
+          126,
+          127,
+          128,
+          129,
+          130
+        ],
+        "mirna": {
+          "reconstruction": "a8bb966fe75499b6385353df1f68b5be8931df3aae931b3af999fdb9f1a4cd52",
+          "incidence": "d4e355aa781b574f3202491afac2e284515762c0bf2334a71997f05e2b380193",
+          "propagation": "16e92b37d4cdf1a450486e6eb56bb684f3b396616d97351b130c2aefaa9fef88",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "cdd3ce51b6c9ee3c35036cfb82648a947645fc3ff8f9a46e97f528863b81e0c3",
+          "incidence": "ae6290ddf57b0a7a252992a253555c78b469fd529707a2f62eee828252760cbc",
+          "propagation": "3257b1c2b3b2e23aea67af3237e723fc78c027e5e8b1a9de72b701c4ef363132",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 130,
+        "training_forwards": [
+          131,
+          132,
+          133,
+          134,
+          135
+        ],
+        "mirna": {
+          "reconstruction": "048c7d92ff9926acfc2c7c6ddf99008e34a33f3e474cd5b5d56225efe0ddb585",
+          "incidence": "01c370fed736b5bd49c84b45ac79f527609f4fc0a69794316c8a87d2e68fc878",
+          "propagation": "7d027becbaabeb2385beabd9622e421d92511aed05832a94c4a8950dabb5fbfe",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "d31701d0b7398201e751d2d365ece96f16df7cb788987841575beeb6692f74fb",
+          "incidence": "cc9c1bf5595a866eb0cf7750a0bd50fb61fca6605ad4bdbbad3d217b5ba4d36d",
+          "propagation": "6a7ce6c0f8e6f0d6edb3079e46bb62149227870c6d846cc9928e2e03333e6e06",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 135,
+        "training_forwards": [
+          136,
+          137,
+          138,
+          139,
+          140
+        ],
+        "mirna": {
+          "reconstruction": "773bc323f76bdfbda12d2de910140c4903e850f45844935e57e5d3ef6147b40b",
+          "incidence": "0616dab71559f904835f29095e531682028d0f447f0a6f3c0974ab555ce5762f",
+          "propagation": "75bbcfd12656f5834edea00eb3b4548d1889425c68595df73547cf958f373e04",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "55139a91f5ca90e37fc027afee6cbaa5603f14f4092ff7294badd83f4fb233cc",
+          "incidence": "8b6de4fe2f827c680a2f054c0974a835af9085bdc867d4fcbf6958d148863723",
+          "propagation": "51d989091e103f630ded3514b34405d364771adcd9e4dfdfb4485bce5db8770b",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 140,
+        "training_forwards": [],
+        "mirna": {
+          "reconstruction": "63aeb0561322355340c5811607e2a541b4d24a022490561e5d70ed151f850530",
+          "incidence": "2377ee4cbf12223602ba8597f70d6656b88addfadde642879fbc3c71b5c6dabb",
+          "propagation": "82e0ee90bc03f87b2ac398d94915c0300577057e2fda11915aa6e573db010065",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "7aea41224cd779ff4bdb44524f868ccde569cdeb986f77c7f30882b4beaf0a5a",
+          "incidence": "2ed132204d71a77a282997766208e48392d08e4ebe7abf20eaaf88f281a02a62",
+          "propagation": "489c7714cc4df867438d86ff4ba81f797d6919723649d350aba153e0a7f067a8",
+          "tied_centers": 0
+        }
+      }
+    ],
+    "evaluated_graph_epochs": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120,
+      130,
+      140
+    ],
+    "rule": "Scalar fit labels concatenated with decoder similarity rows; cosine, 13 other nodes plus center, equal graph for both views on each axis; no min-max rescaling."
+  },
+  "verified_prefix_scores_sha256": "a6223c37328e92b6bc86acc285128be13f98b99008521de984b285c38b19cb27",
+  "release": "06f9ba3eed92e334d9a2b8003fc06d83596e5614",
+  "code_sha256": {
+    "Calculate_Metrics.py": "b034aa568b7fc19dfdb2ff70334155c96dac42538af6ce56db4021c72c081d68",
+    "ConstructHW.py": "1d402697eb630fbf3fe13b16f19244e8f58d86365c446908dc1df0a9da048e35",
+    "check_v2.0_495m383D.py": "7cfd5cc7ac780365651dbae291cd2a9c0a58950b53572334ba1086d9640ec1e9",
+    "create_hetero_data.py": "20b1436d4128ca6713f802a8e803d47ffef21d0af01adcdab722981922b28685",
+    "hetero_model.py": "3bdb46129fa89ddae08209696ae264540204dcc14a87eb6c351f251c8f19f2e0",
+    "hypergraph_construct_KNN.py": "e746c9cdef4d4a9d9a0c709dd7ab00a307d03d646b951840cc98fb1c69bcfcaf",
+    "hypergraph_construct_kmeans.py": "feb951fc8afe57d82c02098bfae9ea3d988f7e1025ef5d6253f10e5efded5167",
+    "layers.py": "637bac6958f912fd7617607a65b15bf3e08f095ea994286c92d7c504e03ccd0c",
+    "main_experiments_hetero1.py": "519d784db579683f0b2bc19702b151ca5f5ab2417db45ccce9caba7595797395",
+    "param.py": "4aee56a3bc9dd9476684803b179106c22a63adbc1ad291ea4110e020e50a0c66",
+    "prepareData.py": "10228435bb55c1dbeb5ff5efdd354b33ad9c87c89d12d84bfcc0bdf68d7e4544",
+    "trainData.py": "ae40078cbac0e6e5e452feab0f6e0f112e25060b95c5ad2b6445b544c2569899",
+    "utils.py": "d428baab161364a65f195bc540019bad07f4e1e76b39fac32cb7ee0e8be8f7a5",
+    "wieghts.py": "1dbec243739d5a2305ef009fe4fff0b706b2ff137b58106638013351736d3e53"
+  },
+  "split_sha256": "f79e9d6c78262bb89112bd2b9a52a9ed8d527b69daa3486e0e48c829d11eb761",
+  "native_sha256": "067d4d410560303aa9527746707a5cd0e59a643bf1cbce314f6c5211ec3a03ee",
+  "config_sha256": "48b55f36ecda4fc58704714fe66bd81b44e36fecc873f90c0a0b9be1300c7313",
+  "seed": 1235,
+  "fit_counts": [
+    1080,
+    137,
+    2246,
+    479,
+    2808
+  ],
+  "fit_weights": [
+    0.4178594946861267,
+    3.278616428375244,
+    0.20210276544094086,
+    0.939314603805542,
+    0.16210676729679108
+  ],
+  "release_channels": [
+    "circulation",
+    "epigenetics",
+    "target",
+    "genetics",
+    "tissue"
+  ],
+  "source_channels": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "fit_target_sha256": "2587c9c40239bb42cdccae06cda276f2dc37ee948aacbc385637eb0fc2a3e0a6",
+  "view_sha256": [
+    "04487c88851d744b1b80614ae11245fcd58ae5d0827a86630a8a4f530b410ada",
+    "31e31ee4d449839bdf4c6b80051b4577cff9491d3a3dee667baf236b23c3ba6f",
+    "7b1e2e4a6f5dbdfc6df38fb31099262ad7d44b60a69e857b4ea8bf517f595254",
+    "fd8654ba3ae129bb5b85c0cf42293f14204a06b3822665ea705a5a15dd6d92d8"
+  ],
+  "view_order": [
+    "sim_m1",
+    "sim_m2",
+    "sim_d1",
+    "sim_d2"
+  ],
+  "metrics": {
+    "selected": {
+      "validation": {
+        "auc": 0.8747600724309643,
+        "aupr": 0.871982667970017,
+        "f1": 0.802781917496136,
+        "precision": 0.7530288908897457,
+        "recall": 0.8595744679936623,
+        "threshold": 0.0467325896024704
+      },
+      "r4_draws": {
+        "auc": 0.8822304028972386,
+        "aupr": 0.8845376404986244,
+        "f1_validation": 0.8091227257787088
+      },
+      "native_draws": {
+        "auc": 0.8809325486645541,
+        "aupr": 0.882076574508545,
+        "f1_validation": 0.8083149307529632
+      },
+      "native_protected_auc": 0.8537962202582984,
+      "within_pair": 0.6251610133104336,
+      "within_comparisons": 7748,
+      "test_pair_argmax": [
+        0,
+        0,
+        773,
+        1415,
+        0
+      ]
+    },
+    "epoch30": {
+      "validation": {
+        "auc": 0.8758046627433228,
+        "aupr": 0.8700550736593552,
+        "f1": 0.8075584286023093,
+        "precision": 0.758169934569732,
+        "recall": 0.8638297871421458,
+        "threshold": 0.039461649954319
+      },
+      "r4_draws": {
+        "auc": 0.881990511543685,
+        "aupr": 0.8828130067114115,
+        "f1_validation": 0.8091327965179159
+      },
+      "native_draws": {
+        "auc": 0.8810669624264372,
+        "aupr": 0.8805876100213128,
+        "f1_validation": 0.8091131762504151
+      },
+      "native_protected_auc": 0.8531671674504613,
+      "within_pair": 0.6450908830685559,
+      "within_comparisons": 7748,
+      "test_pair_argmax": [
+        0,
+        1,
+        725,
+        1444,
+        18
+      ]
+    }
+  },
+  "scores_sha256": "f544f79f2a59fa2af1b980c81f92e48f148f77d760eff365a4e888593ede80b1"
+}

@@ -106,7 +106,7 @@ def packaged_views(views, labels, condition):
 
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
-          knn_probe=None, knn_refresh=None):
+          knn_probe=None, knn_refresh=None, reference_heads=None):
     target = batch[4]
     pos, neg = batch[2]
     author.seed_torch(cfg.seed)
@@ -188,6 +188,10 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         np.testing.assert_allclose(heads[:, 1:].sum(1), 1, atol=2e-6, rtol=0)
         val_scores = heads[val_rows, 0] * heads[val_rows, 1 + val_ids]
         history[steps] = binary(val_truth, val_scores)["aupr"]
+        if reference_heads is not None and steps in (10, 30):
+            np.testing.assert_array_equal(heads, reference_heads[f"epoch{steps}"])
+            np.testing.assert_array_equal(captures[f"static_eval{steps}"], reference_heads[f"static_eval{steps}"])
+            print(f"Verified epoch {steps} scores against fixed run", file=sys.stderr, flush=True)
         if knn_probe and steps == 10:
             assert edges_at == [0, 5, 10] and len(reconstructed) == 2
             with torch.random.fork_rng(devices=[]):
@@ -262,7 +266,7 @@ def direct_log_source(source):
 
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
-        knn_refresh=None, without_type_smoothing=False, direct_log=False):
+        knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -274,6 +278,9 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert fixed_hgt and knn_refresh and not knn_refresh.hold_first
     if direct_log:
         assert without_type_smoothing
+    reference_heads = None
+    if select_knn:
+        assert without_type_smoothing and not knn_probe
     if fixed_snapshots:
         assert not prefix_only
         if fixed_hgt:
@@ -290,7 +297,17 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             assert fold_index == 0
             stem = OUT / f"native-view-fold0-{view_condition}"
             views = packaged_views(views, labels, view_condition)
-        cfg.epoch = 30
+        if select_knn:
+            path = stem.with_suffix(".npz")
+            old_run = read_json(stem.with_suffix(".json"))
+            assert digest(path) == old_run["scores_sha256"] and old_run["split_sha256"] == prev["split_sha256"]
+            with np.load(path) as saved:
+                np.testing.assert_array_equal(saved["pairs"], pairs)
+                reference_heads = {k: saved[k] for k in ("epoch10", "static_eval10", "epoch30", "static_eval30")}
+            stem = stem.with_name(stem.name + "-selected")
+            fixed_snapshots = False
+        else:
+            cfg.epoch = 30
     cfg.seed = args.seed + fold_index
     counts = prev["fit_counts"]
     cfg.class_weights = prev["weights"]
@@ -335,11 +352,16 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         if knn_refresh:
             author.refresh_knn = knn_refresh.rebuild
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
-                                prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe, knn_refresh=knn_refresh)
+                                prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe,
+                                knn_refresh=knn_refresh, reference_heads=reference_heads)
         if knn_refresh:
-            audit["knn_refresh"] = knn_refresh.audit()
+            audit["knn_refresh"] = knn_refresh.audit(audit["stop_epoch"])
+        if select_knn:
+            assert old_run["code_sha256"] == generated
+            assert all(audit["validation_aupr"][int(e)] == v for e, v in old_run["validation_aupr"].items())
+            audit["verified_prefix_scores_sha256"] = old_run["scores_sha256"]
         if fixed_hgt:
-            assert audit["graph_epochs"] == list(range(0, 31, 5))
+            assert audit["graph_epochs"] == list(range(0, audit["stop_epoch"] + 1, 5))
     path = stem.with_suffix(".npz")
     if knn_probe:
         assert fixed_hgt and fixed_snapshots and fold_index == 0

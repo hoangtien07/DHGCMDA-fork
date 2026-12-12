@@ -59,13 +59,13 @@ class AugmentedKNN:
         self.active = tuple(graphs)
         return self.active
 
-    def audit(self):
-        assert self.forward_epochs == list(range(1, 31))
-        assert len(self.events) == 6
+    def audit(self, stop=30):
+        assert self.forward_epochs == list(range(1, stop + 1))
+        assert len(self.events) == stop // 5
         for event in self.events:
             e = event["epoch"]
-            assert event["training_forwards"] == list(range(e + 1, min(e + 5, 30) + 1))
-        return dict(initial_graphs=self.initial, updates=self.events, evaluated_graph_epochs=[10, 20, 30],
+            assert event["training_forwards"] == list(range(e + 1, min(e + 5, stop) + 1))
+        return dict(initial_graphs=self.initial, updates=self.events, evaluated_graph_epochs=list(range(10, stop + 1, 10)),
                     rule="Scalar fit labels concatenated with decoder similarity rows; cosine, 13 other "
                          "nodes plus center, equal graph for both views on each axis; no min-max rescaling.")
 

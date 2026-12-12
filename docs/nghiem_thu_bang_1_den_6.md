@@ -3816,3 +3816,36 @@ Bảng dùng bộ âm TDRC. AUC ở epoch 30 giảm ở bốn fold, tăng ở fo
 **Kiểm chứng và quyết định.** Chấm lại hai nhánh từ cùng ID bằng đếm thắng/hòa cho AUC và ngưỡng validation cho F1. Các chỉ số khớp số lưu trong sai số 10⁻¹². Mỗi bộ ba trong 11.748 bộ ba dương xuất hiện đúng một lần qua năm tập test. Phép thay log trực tiếp đưa hạng tử loại gần biểu thức công bố hơn nhưng chưa thu hẹp khoảng cách số đo tại hai mốc đã khóa. Giữ kết luận tái hiện một phần. Trong ba lần chấm validation ở epoch 10, 20 và 30, AUPR cao nhất của đối chứng nằm ở mốc cuối trên cả năm fold; nhánh log trực tiếp đạt cao nhất ở mốc cuối trên bốn fold, riêng fold 3 ở epoch 20. Do đó chưa thể đánh giá thứ hạng hai loss sau khi áp dụng trọn quy tắc chọn checkpoint. Ưu tiên tiếp theo là chạy hai nhánh với cùng quy tắc validation của thí nghiệm chính (chấm mỗi 10 epoch, patience 10 lần, trần 650), khóa checkpoint theo AUPR validation từng fold rồi chấm test. Phải giữ hai nhánh cùng điều kiện và kiểm quỹ đạo 30 epoch đầu với điểm lưu trước khi diễn giải.
 
 Dùng `python -B paper_repro/check_v32_knn_direct_log.py --train-fold N` để kiểm gradient và chạy một fold (N từ 0 đến 4); bỏ tham số để chấm lại cả năm. [Kết quả toàn bộ, bốn fold sau pilot và mốc validation](../paper_repro/evidence/table4-v32/native-knn-direct-log-cv.json)
+
+## Bảng 4 v3.2 · So sánh hai loss không làm trơn tại checkpoint do validation chọn
+
+**Câu hỏi.** Khi hai nhánh có thể đạt đỉnh ở các thời điểm khác nhau, thứ hạng quan sát tại epoch 30 có còn giữ được? Giữ nguyên hai điều kiện đã khóa, một nhánh dùng log-softmax(p), một nhánh dùng log(p) với p là xác suất sau softmax và ε=0. Dùng cùng năm fold, các seed 1234–1238, cách gộp nhãn scalar, trọng số lớp, lịch dựng lại KNN/HGT, bộ tối ưu và scorer của đối chứng ở mục trước.
+
+**Chọn epoch.** Mỗi 10 epoch, tính AUPR hình thang trên tập validation. Giữ lần đầu đạt AUPR cao nhất, dừng khi 100 epoch liên tiếp không vượt đỉnh hoặc khi đến epoch 650. Chọn riêng trong từng fold và từng nhánh. Chỉ số dùng để chọn epoch chỉ lấy từ các dòng validation. Ngưỡng F1 cũng lấy từ validation tại epoch được chọn. Khi chấm test, giữ nguyên điểm sáu kênh đã lưu tại epoch đó; nhân điểm tồn tại với xác suất đúng loại. Trung bình đều mười lượt âm trong từng fold rồi trung bình đều năm fold.
+
+Các tệp của lượt 30 epoch chỉ lưu điểm dự đoán. Để tiếp tục đúng quỹ đạo, khởi tạo lại từng nhánh bằng seed đã khóa và đối chiếu cả sáu kênh trên toàn bộ danh sách cặp ở epoch 10 và 30. Kiểm cả lượt suy luận với KNN cập nhật và với KNN ban đầu. Các lần kiểm dùng so sánh bằng nhau từng phần tử; đường AUPR validation ở epoch 10, 20, 30 và hash mã mô hình cũng được đối chiếu.
+
+**Khôi phục lượt chạy.** Sau khi ba lượt đã ghi kết quả, thử tăng số tiến trình huấn luyện đồng thời từ ba lên năm làm Windows ghi nhận cạn bộ nhớ. Các tiến trình đang chạy bị ngắt. Đã giữ các tệp hoàn chỉnh, khởi động lại những lượt còn thiếu với tối đa ba tiến trình và cùng cấu hình. Các lượt khởi động lại vẫn phải vượt qua kiểm tra điểm tại epoch 10 và 30.
+
+| Fold | Epoch chọn / dừng, log-softmax(p) | Epoch chọn / dừng, log(p) | AUC log-softmax(p) | AUC log(p) |
+|---:|---:|---:|---:|---:|
+| 0 | 50 / 150 | 30 / 130 | 0,87390 | 0,87189 |
+| 1 | 40 / 140 | 40 / 140 | 0,88093 | 0,87337 |
+| 2 | 50 / 150 | 30 / 130 | 0,87640 | 0,87726 |
+| 3 | 30 / 130 | 20 / 120 | 0,87242 | 0,87233 |
+| 4 | 30 / 130 | 30 / 130 | 0,86992 | 0,86382 |
+
+| Bộ âm, trung bình năm fold | Cách tính loss loại | AUC | AUPR | F1 | AUC khi cả cặp dương và âm chưa từng có liên kết dương trong fit |
+|---|---|---:|---:|---:|---:|
+| TDRC | log-softmax(p) | 0,87471 | 0,87415 | 0,80092 | 0,84150 |
+| TDRC | log(p) | 0,87174 | 0,87130 | 0,79819 | 0,83841 |
+| R4 | log-softmax(p) | 0,87465 | 0,87568 | 0,79991 | 0,84128 |
+| R4 | log(p) | 0,87167 | 0,87277 | 0,79745 | 0,83815 |
+
+Bảng theo fold dùng mẫu âm TDRC. Cả mười lượt đều dừng theo patience. Kiểm lại từ đường validation rằng checkpoint được chọn là lần đầu đạt AUPR cao nhất và lượt chạy dừng ngay khi đủ điều kiện. Điểm lưu của epoch được chọn tái tạo ngưỡng validation và ba chỉ số test trong sai số 10⁻¹². Ghép đủ 11.748 ID bộ ba dương test, mỗi ID xuất hiện ở một fold.
+
+**Kết quả.** Chọn riêng checkpoint thu hẹp hiệu AUC trung bình của log(p) trừ log-softmax(p) trên âm TDRC từ −0,00367 tại epoch 30 xuống −0,00298; fold 2 là fold duy nhất log(p) có AUC cao hơn trên cả hai bộ âm. Các chênh AUPR và F1 sau chọn checkpoint lần lượt là −0,00285 và −0,00273 trên âm TDRC. Đây là chênh mô tả trên một phân hoạch. Hai nhánh đều vượt AUC của TDRC một nhãn trên toàn bộ test (0,86728) nhưng thấp hơn TDRC một nhãn về AUPR, F1 và AUC của nhóm cặp chưa gặp. Cả hai còn thấp hơn AUC 0,88753 của TDRC đủ nhãn. So với Bảng 4 (0,91810 / 0,92710 / 0,86740), sai lệch tuyệt đối của nhánh log(p) là 0,04636 / 0,05580 / 0,06921. Dung sai 0,1 đạt trên cả ba chỉ số bằng giao thức độc lập này.
+
+**Quyết định.** Khép lại câu hỏi liệu giới hạn 30 epoch có làm đảo thứ hạng trung bình hai loss trong thí nghiệm này. Giữ kết luận tái hiện một phần. Hướng có căn cứ hơn để tiếp tục là kiểm cách phương trình 33 xử lý các cặp có nhiều loại bằng chứng. Bản chuyển hiện gộp mỗi cặp fit về một nhãn; phương trình viết tổng theo các chỉ báo từng loại. Trước một lượt huấn luyện mới, trên cùng đầu ra và ID fit, so loss và gradient khi giữ toàn bộ nhãn dương với khi chỉ giữ nhãn scalar, báo riêng cặp một loại và nhiều loại. Giữ nguyên các trọng số lớp và mẫu số để phân biệt tác động của nhãn bị bỏ với tác động đổi thang của loss.
+
+Để chấm lại mười lượt dùng `python -B paper_repro/check_v32_knn_selection.py`. Để tạo kết quả một lượt còn thiếu, thêm `--arm control` hoặc `--arm direct` và `--fold N` (0–4). [Điểm validation, epoch chọn/dừng, AUC và thứ hạng từng fold](../paper_repro/evidence/table4-v32/native-knn-validation-selected-cv.json)
