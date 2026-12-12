@@ -3394,3 +3394,21 @@ Trên fold 0 của R4, thay riêng hạng tử loss loại bằng hàm phát hà
 **Phạm vi kết luận.** Ở cùng epoch, thay loss theo mã phát hành đưa AUC của R4 trên fold này xa hơn mốc 0,91810 ở Bảng 4. Thí nghiệm dùng trọng số từ nhãn fit và kiến trúc R4 năm loại. Mốc công bố là trung bình qua fold; mức giảm trên đây chưa xác định kết quả của kiến trúc phát hành hoặc của một quy tắc chọn epoch riêng trên validation.
 
 Chạy `python -B paper_repro/check_v32_historical_release_loss.py` bằng môi trường của pilot R4. [Kết quả và phép ghép điểm theo từng lượt](../paper_repro/evidence/table4-v32/historical-release-loss-fold0.json) · [Điểm lưu theo ID](../paper_repro/evidence/table4-v32/historical-release-loss-fold0-scores.npz) · [Mã kiểm và huấn luyện](../paper_repro/check_v32_historical_release_loss.py)
+
+## Bảng 4 v3.2 · Chọn checkpoint riêng cho từng hàm loss bằng validation
+
+Phép thử dùng quy tắc đã có trong cấu hình R4 seed 1234. Cứ 10 epoch, tính diện tích dưới đường precision–recall bằng quy tắc hình thang trên cùng 940 bộ ba dương và 940 bộ ba chưa ghi nhận của validation. Giữ epoch đầu tiên đạt giá trị cao nhất đã thấy. Dừng khi qua 10 lần đánh giá liên tiếp không tăng, hoặc đến epoch 650. Ba nhánh dùng cùng fold 0, nhãn fit theo thứ tự HMDD và trọng số từ 6.731 cặp fit. Epoch được chọn riêng cho từng nhánh, trước khi chấm test của nhánh đó.
+
+| Hàm loss trên kiến trúc R4 | Epoch chọn / dừng | AUPR validation tại epoch chọn | AUC test ở epoch 30 | AUC test ở epoch chọn |
+|---|---:|---:|---:|---:|
+| R4 scalar | 30 / 130 | 0,88939 | 0,87448 | 0,87448 |
+| Thay riêng loss loại | 20 / 120 | 0,84008 | 0,83845 | 0,82628 |
+| Thay toàn bộ loss liên kết | 20 / 120 | 0,84619 | 0,84700 | 0,82997 |
+
+**Ảnh hưởng của thời điểm dừng.** Ở epoch 20, R4 scalar đạt AUC test 0,84795. Từ epoch 20 đến 30, riêng đối chứng này tăng 0,02653. Khi so cả ba ở epoch 20, phần hụt của hai nhánh loss phát hành so với R4 là 0,02168 và 0,01798; cả hai đều thấp hơn ở từng lượt âm. Khi cho mỗi nhánh chọn epoch theo validation, phần hụt thành 0,04821 và 0,04451. Mức chênh lớn hơn bao gồm cả việc R4 được huấn luyện thêm 10 epoch. Việc cho hai nhánh loss phát hành tự chọn checkpoint không khôi phục AUC trong phép thử này.
+
+**Kiểm đầu ra tại cùng epoch 20.** Giữ điểm tồn tại của R4 rồi ghép với điểm loại của hai nhánh loss phát hành cho AUC 0,82619 và 0,83014. Ghép theo chiều ngược lại cho 0,84793 và 0,84764, gần AUC 0,84795 của R4. Phần giảm ở cùng epoch đi theo điểm loại, nhất quán với phép ghép tại epoch 30. Việc ghép hai đầu ra mô tả thứ hạng sau huấn luyện.
+
+**Tập chấm.** Tập validation và test không trùng bộ ba dương. Có 115 cặp miRNA–bệnh mang các loại dương khác nhau ở hai tập, phù hợp đơn vị chia là bộ ba. Mười lượt âm TDRC trên test trùng với validation ở 41 bộ ba âm phân biệt, từ 1 đến 9 ID mỗi lượt. Sau khi loại chính các ID trùng và chấm lại ở checkpoint đã chọn, AUC ba nhánh theo thứ tự trong bảng là 0,87447 / 0,82631 / 0,83000. Mười lượt dùng chung mô hình và 2.350 bộ ba dương test. Kết quả chỉ áp dụng cho fold 0 của bản thích nghi R4.
+
+**Kiểm chứng.** Tại epoch 30, điểm tồn tại và cả năm kênh điểm loại của ba nhánh đều khớp từng phần tử với kho cũ trên 24.564 cặp. Tính lại AUPR tại từng lần validation cho đúng epoch mà trainer chọn, và khôi phục đúng toàn bộ tensor dự đoán khi trainer nạp lại trọng số và đồ thị. AUC test tính từ điểm lưu theo ID cũng khớp với phép đếm thắng/hòa trên từng lượt. Chạy `python -B paper_repro/check_v32_historical_release_loss.py --validation-selected`. [Đường validation, đối chứng cùng epoch và AUC từng lượt](../paper_repro/evidence/table4-v32/historical-release-loss-fold0-selected.json) · [Điểm theo ID](../paper_repro/evidence/table4-v32/historical-release-loss-fold0-selected-scores.npz) · [Mã kiểm checkpoint](../paper_repro/check_v32_validation_checkpoint.py)

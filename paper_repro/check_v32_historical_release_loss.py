@@ -1,5 +1,7 @@
 """Compare the scalar R4 and ported release losses on the same HMDD-derived fit targets."""
+import argparse
 from contextlib import redirect_stdout
+from copy import copy
 from hashlib import sha256
 from io import StringIO
 from pathlib import Path
@@ -17,7 +19,8 @@ from check_table4_test_draw_mask import sample_pairs
 from check_v20_release_loss import training_function
 from check_v32_label_order_lineage import collapse
 from check_v32_release_r4_contract import compare_scores, definition
-from check_v32_scalar_target_pilot import fit, r4
+from check_v32_scalar_target_pilot import fit, r4, scalar_training
+from check_v32_validation_checkpoint import check_validation_overlap, select_checkpoint
 from prepare_v32 import PORT, RELEASE_TYPES, SOURCE_TYPES
 from research_score import digest, read_json, write_json
 
@@ -61,15 +64,46 @@ def paired_readout(arrays, pairs, shape, positives, draws, rows):
             rows[arm]["crossed_auc"] = dict(scalar_existence_arm_type=new_type, arm_existence_scalar_type=new_existence)
 
 
-def run():
+def match_scalar_epochs(data, fold, args, control, pairs, selected_arrays, rows, positives, draws):
+    """Compare each release loss against scalar R4 at the epoch selected for that loss."""
+    scalar_epoch = rows["scalar"]["selection"]["best_epoch"]
+    epochs = {arm: row["selection"]["best_epoch"] for arm, row in rows.items() if arm != "scalar"}
+    priority = [SOURCE_TYPES.index(k) for k in reversed(control["order_first_to_last"])]
+    comparisons, extra = {}, {}
+    for epoch in sorted(set(epochs.values()) - {scalar_epoch}):
+        limit = copy(args)
+        limit.epochs = epoch
+        ex, tp, obs = fit(data, fold, limit, priority, recount=True)
+        assert obs["first_prediction_sha256"] == control["first_prediction_sha256"]
+        assert obs["retained_by_type"] == control["retained_by_type"]
+        m, d, k = np.vstack((fold["val"], fold["val_neg"])).T
+        truth = np.arange(len(m)) < len(fold["val"])
+        observed_val = r4.binary(truth, ex[m, d] * tp[m, d, k])["aupr"]
+        expected_val = rows["scalar"]["selection"]["validation_aupr"]
+        # On a rerun from saved JSON the epoch keys are strings.
+        np.testing.assert_allclose(observed_val, expected_val.get(epoch, expected_val.get(str(epoch))), atol=1e-12, rtol=0)
+        arrays = {arm: selected_arrays[arm] for arm in epochs if epochs[arm] == epoch}
+        matched = {arm: {"scores": rows[arm]["scores"]} for arm in arrays}
+        matched["scalar"] = {"scores": compare_scores(ex, tp, fold["test"], archived=False)}
+        arrays["scalar"] = ex[tuple(pairs.T)], tp[tuple(pairs.T)]
+        paired_readout(arrays, pairs, data["Y"].shape, positives, draws, matched)
+        comparisons[str(epoch)] = matched
+        extra[f"scalar_epoch{epoch}_existence"], extra[f"scalar_epoch{epoch}_type"] = arrays["scalar"]
+    return comparisons, extra
+
+
+def run(validation_selected=False):
     control = read_json(OUT / "historical-scalar-fold0.json")
     split = OUT / "r4-fold0-seed1234.npz"
     meta = read_json(split.with_suffix(".json"))
     assert digest(split) == control["split_sha256"] and digest(DATA) == meta["input_sha256"]
     assert digest(Path(r4.__file__)) == meta["code_sha256"] and digest(HISTORY) == meta["historical_sha256"]
     args = SimpleNamespace(**read_json(HISTORY)["args"])
-    args.epochs = control["epoch"]
-    assert args.epochs == 30 and args.seed == control["seed"]
+    if validation_selected:
+        assert (args.epochs, args.eval_every, args.patience, args.early_stop) == (650, 10, 10, 1)
+    else:
+        args.epochs = control["epoch"]
+    assert control["epoch"] == 30 and args.seed == control["seed"]
     torch.set_num_threads(args.threads)
     with np.load(DATA) as z:
         data = {k: z[k] for k in ("Y", "sim_m1", "sim_m2", "sim_d1", "sim_d2")}
@@ -142,32 +176,71 @@ def run():
     native_path = OUT / "tdrc-triplet-v32-scores.npz"
     assert digest(native_path) == control["native_sha256"]
     rows = {}
+    if validation_selected:
+        reference_path = OUT / "historical-release-loss-fold0-scores.npz"
+        fixed = read_json(OUT / "historical-release-loss-fold0.json")
+        assert digest(reference_path) == fixed["scores_sha256"]
+        assert fixed["first_prediction_sha256"] == control["first_prediction_sha256"]
+        references = dict(arrays)
+        with np.load(reference_path) as z:
+            np.testing.assert_array_equal(pairs, z["pairs"])
+            for arm in ("release_type", "release_association"):
+                references[arm] = z[arm + "_existence"], z[arm + "_type"]
+        first_hash = control["first_prediction_sha256"]
+        observed = {}
+        indices = [SOURCE_TYPES.index(kind) for kind in reversed(control["order_first_to_last"])]
+        train = scalar_training(r4.run_fold, indices, None, True, observed)
+        ex, tp, selection = select_checkpoint(train, data, fold, args, pairs, references["scalar"], first_hash, "scalar")
+        assert observed["retained_by_type"] == control["retained_by_type"]
+        arrays["scalar"] = ex[tuple(pairs.T)], tp[tuple(pairs.T)]
+        rows["scalar"] = dict(selection=selection, scores=compare_scores(ex, tp, fold["test"], archived=False))
     hook = criterion.register_forward_hook(check_joint)
     with patch.object(criterion, "_compute_type_loss", checked_type):
         for arm in ("release_type", "release_association"):
             checks, calls = {}, 0
             train = training_function(arm, criterion, targets)
-            ex, tp, observed = fit(data, fold, args, None, run=train)
-            assert calls == args.epochs and observed["first_prediction_sha256"] == control["first_prediction_sha256"]
+            if validation_selected:
+                ex, tp, selection = select_checkpoint(train, data, fold, args, pairs, references[arm], first_hash, arm)
+                assert calls == selection["epochs_run"]
+            else:
+                ex, tp, observed = fit(data, fold, args, None, run=train)
+                assert calls == args.epochs and observed["first_prediction_sha256"] == control["first_prediction_sha256"]
             arrays[arm] = (ex[tuple(pairs.T)], tp[tuple(pairs.T)])
             rows[arm] = dict(first_step=checks, scores=compare_scores(ex, tp, fold["test"], archived=False))
+            if validation_selected:
+                rows[arm]["selection"] = selection
     hook.remove()
-    rows["scalar"] = {"scores": control["scores"]}
+    if not validation_selected:
+        rows["scalar"] = {"scores": control["scores"]}
     with np.load(native_path) as z:
         positives, draws = z["b7_0_pos"], z["b7_0_native_neg"]
     np.testing.assert_array_equal(positives, np.ravel_multi_index(fold["test"].T, y_fit.shape))
     paired_readout(arrays, pairs, y_fit.shape, positives, draws, rows)
     result_arrays = dict(pairs=pairs)
     for arm, (ex, tp) in arrays.items():
-        if arm != "scalar":
+        if validation_selected or arm != "scalar":
             result_arrays[arm + "_existence"], result_arrays[arm + "_type"] = ex, tp
-    path = OUT / "historical-release-loss-fold0-scores.npz"
+    if validation_selected:
+        matched, extra = match_scalar_epochs(data, fold, args, control, pairs, arrays, rows, positives, draws)
+        result_arrays.update(extra)
+    stem = "historical-release-loss-fold0-selected" if validation_selected else "historical-release-loss-fold0"
+    path = OUT / (stem + "-scores.npz")
     np.savez_compressed(path, **result_arrays)
-    return dict(fold=0, epoch=args.epochs, seed=args.seed, release=REVISION, port_sha256=port_sha,
+    rule = dict(max_epochs=args.epochs, validation_every=args.eval_every, patience=args.patience,
+                fixed_epoch_scores_sha256=digest(reference_path)) if validation_selected else dict(epoch=args.epochs)
+    report = dict(fold=0, **rule, seed=args.seed, release=REVISION, port_sha256=port_sha,
                 control_score_sha256=digest(stored), split_sha256=digest(split), native_sha256=digest(native_path),
                 first_prediction_sha256=control["first_prediction_sha256"], class_order=RELEASE_TYPES,
                 weights=weights.tolist(), fit_counts=counts[take].astype(int).tolist(), scores_sha256=digest(path), arms=rows)
+    if validation_selected:
+        report["matched_epoch"] = matched
+        report["validation_test_overlap"] = check_validation_overlap(OUT, report, y_fit.shape)
+    return report
 
 
 if __name__ == "__main__":
-    write_json(OUT / "historical-release-loss-fold0.json", run())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--validation-selected", action="store_true")
+    selected = parser.parse_args().validation_selected
+    filename = "historical-release-loss-fold0-selected.json" if selected else "historical-release-loss-fold0.json"
+    write_json(OUT / filename, run(selected))

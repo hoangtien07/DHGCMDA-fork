@@ -24,10 +24,7 @@ sys.path.insert(0,str(ROOT/"code"))
 import faithful_r4 as r4
 
 
-def fit(data,fold,args,priority,ordered_target=None,recount=False,run=None):
-    observed = {}
-    saved = {}
-    calls = 0
+def scalar_training(run, priority, ordered_target, recount, observed):
     def scalar(y):
         idx = torch.tensor(priority)
         kept = idx[y[:,idx].long().argmax(1)] if ordered_target is None else ordered_target
@@ -36,8 +33,6 @@ def fit(data,fold,args,priority,ordered_target=None,recount=False,run=None):
         counts = one.sum(0).tolist()
         assert observed.setdefault("retained_by_type",counts) == counts
         return one
-    if run is None:
-        run = r4.run_fold
     if priority is not None:
         code = inspect.getsource(run)
         term = "w * yp * torch.log(tpp + 1e-9)"
@@ -50,6 +45,14 @@ def fit(data,fold,args,priority,ordered_target=None,recount=False,run=None):
             code = code.replace(original,"n_k = select_one(Yt[pos[:,0],pos[:,1]]).sum(0).numpy().astype(Ytr.dtype)")
         exec(compile(code, "r4-one-target", "exec"),scope)
         run = scope["run_fold"]
+    return run
+
+
+def fit(data,fold,args,priority,ordered_target=None,recount=False,run=None):
+    observed = {}
+    saved = {}
+    calls = 0
+    run = scalar_training(r4.run_fold if run is None else run, priority, ordered_target, recount, observed)
     forward = r4.DHGCMDA.forward
     def capture(model,*xs):
         nonlocal calls
