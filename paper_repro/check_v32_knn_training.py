@@ -1,12 +1,12 @@
-"""Rebuild the KNN graphs during fold-0 training on the five-epoch HGT schedule."""
+"""Rebuild the KNN graphs during triplet training on the five-epoch HGT schedule."""
 import argparse
 
 import numpy as np
 
 from check_v32_hgt_cadence import load_run
 from check_v32_knn_interpretations import incidence, row_cosine
-from check_v32_native_triplet import OUT, array_hash, inputs, run
-from research_score import write_json
+from check_v32_native_triplet import DATA, OUT, array_hash, inputs, run
+from research_score import mean, read_json, write_json
 from summarize_v32_native_triplet import PAPER, POOLS, score_checkpoint
 
 
@@ -61,10 +61,10 @@ class AugmentedKNN:
                          "nodes plus center, equal graph for both views on each axis; no min-max rescaling.")
 
 
-def compare():
-    _, labels, fold, _, _, native, pairs, lookup, contract = inputs(0)
-    control, a = load_run("native-hgt-five-fold0")
-    updated, b = load_run("native-knn-five-fold0")
+def compare(index=0):
+    _, labels, fold, _, _, native, pairs, lookup, contract = inputs(index)
+    control, a = load_run(f"native-hgt-five-fold{index}")
+    updated, b = load_run(f"native-knn-five-fold{index}")
     for key in ("seed", "fit_target_sha256", "fit_counts", "fit_weights", "fit_negative_ids", "config_sha256",
                 "split_sha256", "native_sha256", "view_sha256", "knn_input_sha256", "graph_epochs",
                 "release_channels", "source_channels", "parameters", "hgt_layers"):
@@ -94,9 +94,63 @@ def compare():
                 control_sha256=control["scores_sha256"], refreshed_sha256=updated["scores_sha256"])
 
 
+def summarize():
+    rows, held_out = [], []
+    rule = read_json(OUT / "native-knn-five-fold0.json")["knn_refresh"]["rule"]
+    for index in range(5):
+        row = compare(index)
+        assert row == read_json(OUT / f"native-knn-five-fold{index}-comparison.json")
+        meta = read_json(OUT / f"native-knn-five-fold{index}.json")
+        trace = meta["knn_refresh"]
+        epochs = list(range(5, 31, 5))
+        assert [e["epoch"] for e in trace["updates"]] == epochs
+        assert meta["graph_epochs"] == [0, *epochs] and meta["seed"] == 1234 + index
+        assert trace["evaluated_graph_epochs"] == [10, 20, 30] and trace["rule"] == rule
+        for e in trace["updates"]:
+            assert e["training_forwards"] == list(range(e["epoch"] + 1, min(e["epoch"] + 6, 31)))
+        with np.load(OUT / f"r4-fold{index}-seed1234.npz") as archive:
+            held_out.append(archive["test"])
+        rows.append(row)
+    with np.load(DATA) as z:
+        observed = np.sort(np.ravel_multi_index(np.vstack(held_out).T, z["Y"].shape))
+        np.testing.assert_array_equal(observed, np.flatnonzero(z["Y"]))
+    summaries = {}
+    for group, folds in (("all_five", rows), ("follow_up_four", rows[1:])):
+        summaries[group] = {}
+        for epoch in ("epoch10", "epoch30"):
+            summaries[group][epoch] = {}
+            for pool in POOLS:
+                values = [f["epochs"][epoch] for f in folds]
+                arms = {arm: mean([r[arm][pool] for r in values])
+                        for arm in ("static", "refreshed_training_static_inference", "refreshed")}
+                contrasts = {}
+                for label, left, right in (
+                    ("combined", "refreshed", "static"),
+                    ("switch_at_inference", "refreshed", "refreshed_training_static_inference"),
+                    ("with_original_at_inference", "refreshed_training_static_inference", "static"),
+                ):
+                    deltas = [{m: r[left][pool][m] - r[right][pool][m] for m in PAPER} for r in values]
+                    contrasts[label] = dict(mean=mean(deltas), by_fold=deltas,
+                                            positive_folds={m: sum(d[m] > 0 for d in deltas) for m in PAPER})
+                summaries[group][epoch][pool] = dict(arms=arms, contrasts=contrasts)
+    return dict(positives=len(observed), rule=rule, summaries=summaries,
+                aggregation="Equal weights for ten draws in each fold and then equal fold weights. "
+                            "Fold order is 0..4 for all_five, 1..4 for follow_up_four.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--score-only", action="store_true")
-    if not parser.parse_args().score_only:
-        run(False, fixed_hgt=True, knn_refresh=AugmentedKNN())
-    write_json(OUT / "native-knn-five-fold0-comparison.json", compare())
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--score-only", action="store_true")
+    modes.add_argument("--summary", action="store_true", help="verify and summarize the five saved comparisons")
+    parser.add_argument("--fold", type=int, choices=range(5))
+    cli = parser.parse_args()
+    if cli.summary:
+        if cli.fold is not None:
+            parser.error("--summary covers all five folds")
+        write_json(OUT / "native-knn-five-cv.json", summarize())
+    else:
+        index = cli.fold or 0
+        if not cli.score_only:
+            run(False, fold_index=index, fixed_hgt=True, knn_refresh=AugmentedKNN())
+        write_json(OUT / f"native-knn-five-fold{index}-comparison.json", compare(index))

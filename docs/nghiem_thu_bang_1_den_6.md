@@ -3675,3 +3675,26 @@ Tái tính bằng `python -B paper_repro/check_v32_knn_interpretations.py` với
 **Kiểm chứng và quyết định.** Hai lượt chạy cho cùng ID, cùng từng phần tử của sáu đầu điểm ở epoch 10 và 30 và cùng dấu vết sáu lần cập nhật. Chấm lại điểm trên hai bộ âm khớp các chỉ số gốc trong sai số 10⁻¹². Kết quả ủng hộ việc thử chính quy tắc đã khóa trên bốn fold còn lại, giữ hai mốc và phép đổi KNN khi suy luận. Điểm của một fold chưa đủ để thay số năm fold của Bảng 4 hoặc xác nhận quy tắc tác giả đã dùng. Mức tăng AUPR tại epoch 30 chỉ là 0,00038 trên bộ âm TDRC.
 
 Chạy `python -B paper_repro/check_v32_knn_training.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. Chấm lại từ tệp điểm bằng `--score-only`. [Kết quả đối chứng](../paper_repro/evidence/table4-v32/native-knn-five-fold0-comparison.json) · [Dấu vết dựng và sử dụng KNN](../paper_repro/evidence/table4-v32/native-knn-five-fold0.json)
+
+## Bảng 4 v3.2 · Đối chứng cập nhật KNN trên năm fold
+
+Cố định quy tắc đã thử ở fold 0 rồi chạy các fold 1–4, seed huấn luyện lần lượt 1235–1238. Hai nhánh đều dùng lịch dựng cạnh HGT mỗi 5 epoch. Nhánh đối chứng giữ bốn siêu đồ thị KNN khởi tạo. Nhánh thử nghiệm dùng hai ma trận tái dựng ở từng mốc, ghép thêm nhãn scalar trong fit, chọn 13 láng giềng bằng cosine rồi thêm tâm. Hai view cùng phía dùng chung đồ thị mới. Cách ghép, số láng giềng và cách phân phối cho các view là những giả định của bản tái lập độc lập.
+
+Mỗi nhánh dùng cùng split, seed, nhãn, bốn đầu vào KNN ban đầu và tập âm huấn luyện trong từng fold. Chấm hai mốc cố định 10 và 30 trên hai bộ âm đã khóa. Từng điều kiện dùng ngưỡng F1 do validation của chính điều kiện đó chọn. Để tách tác động lúc suy luận, chấm cùng trọng số và HGT của nhánh đã cập nhật KNN thêm một lần với bốn đồ thị KNN khởi tạo. Hiệu AUC giữa hai lượt chấm này đo riêng tác động tức thời của việc đổi KNN cho checkpoint đó. Phần chênh còn lại khi cả hai nhánh cùng suy luận bằng đồ thị khởi tạo bao gồm mọi thay đổi của trọng số và HGT trong quá trình học.
+
+Trên năm fold, 11.748 bộ ba dương xuất hiện đúng một lần trong test. Chấm lại từ tệp dự đoán đã đối chiếu SHA-256 cho kết quả khớp số lưu của cả hai nhánh ở cả hai mốc. Bảng dưới lấy trung bình 10 lượt lấy mẫu âm TDRC trong mỗi fold, sau đó lấy trung bình năm fold với trọng số bằng nhau.
+
+| Epoch | KNN trong huấn luyện | KNN lúc suy luận | AUC | AUPR | F1 (ngưỡng validation) |
+|---:|---|---|---:|---:|---:|
+| 10 | Khởi tạo | Khởi tạo | 0,84764 | 0,83801 | 0,76843 |
+| 10 | Cập nhật | Khởi tạo | 0,84849 | 0,84103 | 0,76456 |
+| 10 | Cập nhật | Cập nhật | 0,85150 | 0,84132 | 0,77586 |
+| 30 | Khởi tạo | Khởi tạo | 0,83619 | 0,80780 | 0,77001 |
+| 30 | Cập nhật | Khởi tạo | 0,82988 | 0,80614 | 0,76151 |
+| 30 | Cập nhật | Cập nhật | 0,84059 | 0,80689 | 0,77920 |
+
+**Kiểm tra trên bốn fold sau pilot.** Ở epoch 30, giữ nguyên checkpoint rồi đổi KNN khi suy luận làm AUC tăng trên cả bốn fold, lần lượt +0,00979, +0,01162, +0,01015 và +0,01083. Khi cả hai nhánh đều suy luận bằng KNN khởi tạo, nhánh đã huấn luyện với cập nhật KNN có AUC thấp hơn trên cả bốn fold, trung bình −0,00672. Tính chung thay đổi ở cả huấn luyện và suy luận, AUC tăng +0,00388, F1 tăng +0,00891, AUPR giảm −0,00123. Bộ âm R4 cho cùng chiều của cả ba chênh lệch trung bình. Hai bộ âm dùng cùng bộ ba dương và checkpoint. Ở epoch 10, đổi KNN khi suy luận làm AUC tăng trên 3/4 fold mới ở cả hai bộ âm, riêng fold 2 giảm.
+
+**Liên hệ Bảng 4 và quyết định.** Tại epoch 10 trên bộ âm TDRC, nhánh cập nhật còn thấp hơn bài báo 0,06660 AUC, 0,08578 AUPR và 0,09154 F1. Cả ba chênh lệch đều trong dung sai tuyệt đối 0,1 đã chấp nhận. Tại epoch 30, chênh AUPR là 0,12021. Đây là hai mốc chẩn đoán cố định. Kết quả chính chọn checkpoint bằng validation và trạng thái tái hiện một phần vẫn được ghi ở mục đối chiếu kiến trúc phát hành trên năm fold. Đối chứng mới cho thấy tác động của đồ thị khi suy luận lặp lại rõ ở epoch 30. Phép so hiện tại gộp việc chuyển từ bốn KNN khởi tạo sang hai KNN dùng chung với việc làm mới láng giềng theo từng ma trận tái dựng. Để phân biệt, phép thử kế tiếp trên fold 0 là giữ nguyên KNN dựng ở epoch 5 cho đến hết epoch 30, vẫn cập nhật HGT mỗi năm epoch. So với nhánh làm mới định kỳ ở hai mốc 10 và 30, cùng seed và scorer. Chênh lệch giữa hai nhánh sẽ đo tác động tổng hợp của các lần làm mới sau epoch 5 trong điều kiện này.
+
+Chạy từng fold bằng `python -B paper_repro/check_v32_knn_training.py --fold N` (N từ 0 đến 4). Dùng `--summary` để chấm lại và kiểm độ phủ trực tiếp từ các tệp dự đoán. [Bảng tổng hợp và chênh lệch theo từng fold](../paper_repro/evidence/table4-v32/native-knn-five-cv.json)
