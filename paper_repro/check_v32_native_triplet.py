@@ -1,7 +1,9 @@
 """Run the five-type release port on the triplet folds with HMDD scalar targets and R4 inputs."""
 import argparse
+import io
 import os
 import random
+import subprocess
 import sys
 from contextlib import chdir, redirect_stdout
 from copy import deepcopy
@@ -24,6 +26,7 @@ from research_score import binary, digest, read_json, write_json
 
 
 STEM = OUT / "native-triplet-fold0"
+FORK_REV = "eaa25003cb14d7230e801dd15c19aec7380bbdc9"
 
 
 def inputs(fold_index=0):
@@ -71,7 +74,38 @@ def inputs(fold_index=0):
     return args, labels, fold, views, target, native, pairs, lookup, contract
 
 
-def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None):
+def packaged_views(views, labels, condition):
+    files = ("M_GSM.txt", "M_FSM.txt", "D_SSM2.txt", "D_SSM1.txt")
+    if condition == "historical_fork":
+        result = []
+        for name in files:
+            blob = subprocess.check_output(["git", "show", f"{FORK_REV}:v3.2_spld_paper_pipeline/{name}"],
+                                           cwd=prep.ROOT)
+            result.append(np.loadtxt(io.BytesIO(blob)).astype(np.float32))
+        for index in (1, 3):
+            np.testing.assert_array_equal(result[index - 1], result[index])
+            np.testing.assert_allclose(result[index], views[index], rtol=0, atol=1e-7)
+        return result
+    manifest = read_json(prep.DATA / "manifest.json")["data"]["variants"]["standard"]
+    packaged = []
+    for name in files:
+        path = prep.DATA / "standard" / prep.DATASET / name
+        assert digest(path) == manifest[name]
+        packaged.append(np.loadtxt(path))
+    np.testing.assert_array_equal(packaged[0], prep.gip(labels.any(2).astype(float)))
+    np.testing.assert_array_equal(packaged[2], packaged[3])
+    packaged = [v.astype(np.float32) for v in packaged]
+    for index in (1, 3):
+        np.testing.assert_array_equal(packaged[index], views[index])
+    indices = {"full_mirna": (0,), "semantic_disease": (2,), "both": (0, 2)}[condition]
+    result = list(views)
+    for index in indices:
+        assert np.any(views[index] != packaged[index])
+        result[index] = packaged[index]
+    return result
+
+
+def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False):
     target = batch[4]
     pos, neg = batch[2]
     author.seed_torch(cfg.seed)
@@ -138,7 +172,11 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         val_scores = heads[val_rows, 0] * heads[val_rows, 1 + val_ids]
         history[steps] = binary(val_truth, val_scores)["aupr"]
         if not best or history[steps] > history[best]:
-            best, captures["selected"] = steps, heads
+            best = steps
+            if not fixed_epochs:
+                captures["selected"] = heads
+        if fixed_epochs and steps == 10:
+            captures["epoch10"] = heads
         if steps == 30:
             captures["epoch30"] = heads
         if steps % 50 == 0:
@@ -155,7 +193,7 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         try:
             result = author.train_epoch_optimized(model, batch, optimizer, cfg)
         except Finished:
-            assert not prefix_epochs and set(captures) == {"selected", "epoch30"}
+            assert not prefix_epochs and set(captures) == {"epoch10" if fixed_epochs else "selected", "epoch30"}
         else:
             assert prefix_epochs and steps == prefix_epochs
             captures["prefix"] = result[2].numpy()
@@ -165,13 +203,18 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
                           best_epoch=best, stop_epoch=steps, validation_aupr=history)
 
 
-def run(prefix_only, fold_index=0):
+def run(prefix_only, fold_index=0, view_condition=None):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
     cfg = SimpleNamespace(**read_json(config)["args"])
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
     assert (args.eval_every, args.patience, args.epochs) == (10, 10, cfg.epoch)
+    if view_condition:
+        assert not prefix_only and fold_index == 0
+        stem = OUT / f"native-view-fold0-{view_condition}"
+        views = packaged_views(views, labels, view_condition)
+        cfg.epoch = 30
     cfg.seed = args.seed + fold_index
     counts = prev["fit_counts"]
     cfg.class_weights = prev["weights"]
@@ -198,7 +241,8 @@ def run(prefix_only, fold_index=0):
         for name in ("main_experiments_hetero1", "hetero_model", "hypergraph_construct_KNN"):
             assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
         assert author.device.type == "cpu"
-        captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth, prefix_epochs)
+        captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
+                                prefix_epochs, fixed_epochs=bool(view_condition))
     path = stem.with_suffix(".npz")
     if prefix_only:
         assert digest(path) == read_json(stem.with_suffix(".json"))["scores_sha256"]
@@ -211,7 +255,8 @@ def run(prefix_only, fold_index=0):
     np.savez_compressed(path, pairs=pairs, **captures)
     metrics = {}
     with np.load(path) as z:
-        for key, epoch in (("selected", audit["best_epoch"]), ("epoch30", 30)):
+        first = ("epoch10", 10) if view_condition else ("selected", audit["best_epoch"])
+        for key, epoch in (first, ("epoch30", 30)):
             heads = z[key]
             metrics[key] = score(fold, labels, args, lookup, heads[:, 0], heads[:, 1 + to_port], native=native)
             np.testing.assert_allclose(metrics[key]["validation"]["aupr"], audit["validation_aupr"][epoch], atol=1e-12, rtol=0)
@@ -299,10 +344,13 @@ if __name__ == "__main__":
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--verify-prefix", action="store_true")
     options.add_argument("--compare", action="store_true")
+    options.add_argument("--view-condition", choices=("full_mirna", "semantic_disease", "both", "historical_fork"))
     cli = parser.parse_args()
     if cli.compare:
         if cli.fold:
             parser.error("--compare uses the three archived fold-0 comparison arms")
         compare()
     else:
-        run(cli.verify_prefix, cli.fold)
+        if cli.view_condition and cli.fold:
+            parser.error("--view-condition is a fold-0 pilot")
+        run(cli.verify_prefix, cli.fold, cli.view_condition)
