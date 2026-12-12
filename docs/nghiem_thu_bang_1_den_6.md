@@ -4201,3 +4201,27 @@ Khi buộc so hai loại trên **cùng cặp**, có 38.658 so sánh giữa một
 Khi giữ cột 0 và rút đều từ toàn bộ ứng viên âm, kể cả cho phép chọn một ngưỡng sau khi biết nhãn test ở từng fold, xác suất trung bình năm F1 đạt biên làm tròn 0,86735 có cận trên 1,40 × 10⁻⁷⁵ cho một lượt mỗi fold. Cận dùng phân phối siêu bội và cùng phép cộng cận qua các ngưỡng, fold như mục ngay trước. Nó chỉ áp dụng khi giữ nguyên điểm và tập dương.
 
 **Quyết định.** Giữ tích điểm tồn tại và xác suất loại làm phép chấm chính cho tái hiện độc lập CV bộ ba v3.2. Cách chấm này phân biệt được các loại trong cùng cặp và gần cả ba số Bảng 4 hơn cột 0 trong thí nghiệm đối ứng. Trên v2.0 từng thấy chiều ngược lại ở ba chỉ số toàn quần thể. Hai phiên bản dùng các checkpoint và dữ liệu khác nhau, nên sự khác biệt giữa chúng chưa xác định scorer của tác giả. Chạy `python -B paper_repro/check_v32_population_heads.py` để chấm lại từ năm tensor. [Kết quả theo fold và quần thể, kèm hash mã phát hành](../paper_repro/evidence/table4-v32/native-fit-only-population-heads.json)
+
+## Bảng 4 v3.2 · Ảnh hưởng của việc đếm một cặp nhiều lần trong CV bộ ba
+
+Trên phân hoạch 42, 11.748 bộ ba dương test tương ứng với 10.994 lượt cặp–fold và 8.735 cặp miRNA–bệnh phân biệt. Có 1.822 cặp xuất hiện ở nhiều fold test do mang nhiều loại bằng chứng, đóng góp 4.081 lượt cặp–fold. 6.913 cặp còn lại chỉ xuất hiện ở một fold test và vắng trong nhãn dương của cả train lẫn validation ở fold đó. Trong nhóm 4.081 lượt có trùng cặp, 3.810 lượt có nhãn dương khác trong train và 271 lượt chỉ có nhãn dương khác trong validation. Mọi bộ ba test riêng lẻ đều nằm ngoài nhãn dương train/validation.
+
+**Đối chiếu trực tiếp trên điểm liên hợp.** Giữ năm checkpoint, ngưỡng validation từng fold và quần thể 545.157 bộ ba âm. Ở phép chấm mỗi cặp một lần, chọn đều một loại trong các nhãn **dương test** của chính cặp đó, độc lập giữa các cặp. Rút đều âm không hoàn lại sao cho tỷ lệ 1:1 đúng với số dương được chấm. Hai hàng cuối dùng cùng quần thể âm và cùng ngưỡng, chỉ thay nhóm cặp dương. Trạng thái trùng cặp chỉ xét nhãn dương train và validation, không xét việc bộ lấy mẫu âm huấn luyện có rút cặp đó hay không.
+
+| Nhóm dương và đơn vị chấm | AUC | AUPR | F1 |
+|---|---:|---:|---:|
+| Bài báo, Bảng 4 v3.2 | 0,91810 | 0,92710 | 0,86740 |
+| Tất cả bộ ba dương test | 0,89125 | 0,88948 | 0,81415 |
+| Một loại dương test cho mỗi cặp trong fold | 0,88686 | 0,88518 | 0,80894 |
+| Một loại mỗi cặp, chỉ cặp vắng trong train và validation dương | 0,84476 | 0,83598 | 0,75893 |
+| Một loại mỗi cặp, chỉ cặp đã có loại khác trong train hoặc validation dương | 0,95818 | 0,95140 | 0,88482 |
+
+AUC kỳ vọng tính bằng cách cho các loại dương trong một cặp chia đều trọng số của cặp. Với F1, mỗi cặp có xác suất vượt ngưỡng bằng tỷ lệ loại dương test của nó vượt ngưỡng. Chập các phân phối Bernoulli này để lấy phân phối số dương đúng, sau đó tính kỳ vọng F1 cùng phân phối siêu bội của số dương giả. AUPR cho các hàng chọn một loại được ước lượng bằng 512 lượt mỗi fold, với sai số chuẩn Monte Carlo của trung bình năm fold lần lượt là 0,00010, 0,00016 và 0,00012. Kiểm độc lập các phép tính trên ví dụ có 120 kết quả lấy mẫu có thể liệt kê đủ và có điểm hòa.
+
+**Vì sao hai nhóm cặp có AUC khác nhau?** Ở cách đếm một loại mỗi cặp, AUC chênh 0,11343 giữa nhóm có và nhóm vắng nhãn dương trong train/validation. Hai nhóm có thành phần khác nhau rõ rệt. Trong 6.913 lượt cặp vắng, có 6.625 lượt chỉ có một loại được ghi nhận trong toàn bộ HMDD v3.2. Theo định nghĩa, cặp chỉ có một loại không thể thuộc nhóm trùng. Ngược lại, cả 611 lượt có từ bốn loại trở lên đều thuộc nhóm trùng.
+
+Chỉ các tầng hai và ba loại có cặp ở cả hai nhóm. Trong từng fold và tầng, tính chênh AUC trên cùng quần thể âm, rồi dùng số lượt cặp của nhóm nhỏ hơn làm trọng số chung cho hai nhóm. Trung bình đều năm fold cho chênh AUC **0,01501**. Chênh lệch riêng từng fold là +0,01228, +0,01891, +0,02779, +0,02001 và −0,00396. Tổng trọng số chung chỉ là 288 lượt cặp, gồm 269 lượt hai loại và 19 lượt ba loại ở nhóm vắng. Mức 0,01501 mô tả vùng mà hai nhóm có thể đối chiếu được. Dữ liệu này chưa tách được tác động nhân quả của việc mô hình từng gặp cặp đó, và việc điều chỉnh ở đây chỉ áp dụng cho AUC.
+
+**Đối chứng với điểm tồn tại.** Nếu giữ âm là các cặp chưa có loại nào được ghi nhận, mỗi cặp âm có năm bộ ba cùng điểm. Đếm bộ ba cho AUC/AUPR/F1 bằng 0,89154 / 0,90156 / 0,81318. Đếm mỗi cặp dương và âm đúng một lần trong quần thể của fold, giữ ngưỡng cũ, cho 0,88598 / 0,89574 / 0,80843. Chọn lại ngưỡng bằng các cặp validation phân biệt, sau khi loại các cặp âm validation đã có bằng chứng loại khác, chỉ đổi ngưỡng ở fold 1 và đưa F1 trung bình tới 0,80801. Hai phép dùng điểm tồn tại và điểm liên hợp có quần thể âm riêng như đã nêu trong từng phép.
+
+**Quyết định.** Giữ đơn vị bộ ba cho đối chiếu chính. Đếm mỗi cặp một lần làm F1 của điểm liên hợp giảm 0,00522 và không khép khoảng cách tới Bảng 4. Khi đổi mục tiêu sang các cặp vắng nhãn dương trong cả train và validation, F1 thấp hơn số công bố 0,10847, vượt dung sai 0,1. Cần ghi rõ nhóm dương khi diễn giải mức độ tái hiện. [Kết quả từng fold và theo số loại bằng chứng](../paper_repro/evidence/table4-v32/native-fit-only-pair-units.json) · [Mã chấm lại](../paper_repro/check_v32_triplet_pair_units.py)
