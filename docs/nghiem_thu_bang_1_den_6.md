@@ -4078,3 +4078,24 @@ Trên âm TDRC, bỏ bước đọc ID validation và test làm AUC trung bình 
 **Quyết định.** Khép đối chứng lấy âm huấn luyện trên phân hoạch 42. Cấu hình chỉ đọc ID train ở bước lấy âm vẫn đạt dung sai 0,1 cho cả ba chỉ số trên cả hai bộ âm. Riêng trên TDRC, khoảng cách tới số công bố là 0,02768 AUC, 0,03933 AUPR và 0,05362 F1. Kết luận chung vẫn là tái hiện một phần theo giao thức độc lập. Việc lựa chọn giữa hai chính sách lấy âm trong đối chứng này chỉ làm thay đổi một phần nhỏ của khoảng cách quan sát được.
 
 Chạy `python -B paper_repro/check_v32_fit_only_negatives.py` để chấm lại từ các tệp điểm của hai nhánh. Cờ `--fold N` huấn luyện nhánh chỉ dùng train nếu fold N chưa có kết quả. [Điểm từng fold, số cặp trùng, cận F1 và phân rã AUC](../paper_repro/evidence/table4-v32/native-fit-only-negatives-split42.json)
+
+## Bảng 4 v3.2 · Năm ngưỡng theo loại có giải thích được F1 công bố?
+
+Giữ nguyên tích xác suất tồn tại và xác suất của loại được truy vấn, ID test và checkpoint do validation chọn trong từng fold. Nhánh chính là phân hoạch 42 với bộ lấy mẫu âm huấn luyện chỉ đọc train. Hai đối chứng là cấu hình dùng mặt nạ R4 trên phân hoạch 42 và 1234. Với mỗi cấu hình, chấm đủ năm fold, mười lượt âm TDRC và mười lượt R4 mỗi fold. Đoạn mô tả CVtriplet ở trang 14 liệt kê F1 nhưng chưa xác định ngưỡng hay cách gộp theo loại. [Bản xuất bản, trang 14](../paper_repro/evidence/public-artifacts/PMC13169815.1.pdf#page=14)
+
+| Cách tính F1 trên nhánh chính | TDRC, ngưỡng validation | TDRC, cận dùng nhãn test | R4, ngưỡng validation | R4, cận dùng nhãn test |
+|---|---:|---:|---:|---:|
+| Gộp TP, FP, FN, một ngưỡng chung | 0,81378 | 0,81721 | 0,81346 | 0,81671 |
+| Gộp TP, FP, FN, năm ngưỡng cùng tối ưu F1 gộp | 0,81686 | 0,82567 | 0,81660 | 0,82577 |
+| Trung bình đều F1 năm loại, năm ngưỡng | 0,77144 | 0,78742 | 0,76910 | 0,78684 |
+| Trung bình F1 theo số bộ ba dương từng loại, năm ngưỡng | 0,81616 | 0,82559 | 0,81592 | 0,82574 |
+
+Ở hai dòng cuối, mỗi ngưỡng tối ưu F1 của loại tương ứng. Cả bốn dòng giữ nguyên thành phần loại trong từng lượt test 1:1, sau đó lấy trung bình đều theo lượt rồi theo fold. Các cột dùng nhãn test cho phép chọn lại ngưỡng riêng ở từng lượt. Mọi ngưỡng phân biệt, kể cả dự đoán rỗng, đều được xét và các mẫu đồng điểm luôn nhận cùng quyết định trong một loại. Cực đại F1 gộp dùng phép quy hoạch động đã kiểm trên v2.0, kèm chứng nhận tối ưu bằng số nguyên cho từng lượt. Kiểm thêm trên 32 bộ điểm nhỏ gồm năm loại có điểm hòa cho cùng F1 với vét cạn mọi tổ hợp ngưỡng.
+
+Nếu còn cho chọn lượt âm thuận lợi nhất trong 20 lượt của mỗi fold, cận của nhánh chính là 0,83182 với F1 gộp, 0,79645 với trung bình đều và 0,83183 với trung bình theo số dương. Trên hai đối chứng dùng mặt nạ, giá trị lớn nhất trong các cận cùng cách tính là 0,83181 (seed 42) và 0,83232 (seed 1234). Do đó **khoảng cách nhỏ nhất đến 0,86740 trong ba cấu hình là 0,03508 sau khi làm tròn** khi chọn một cách gộp cố định trong các cách đã kiểm. Kết luận bao phủ cả phép đổi thang điểm tăng nghiêm ngặt riêng cho từng loại rồi áp ngưỡng chung, vì quyết định cuối vẫn tương đương một ngưỡng trong mỗi loại.
+
+**Vị trí sai số.** Với năm ngưỡng tối ưu F1 gộp trên validation, tissue chiếm 31,05% tổng FP + FN trên TDRC và 30,46% trên R4. Circulation lần lượt chiếm 26,33% và 26,59%. Epigenetics có F1 khi dùng ngưỡng tối ưu riêng trên validation thấp nhất (0,64523 trên TDRC), nhưng chỉ chiếm 5,69% tổng lỗi ở phép chấm F1 gộp trên TDRC. Tỷ trọng tính từ tổng số lỗi năm fold sau khi lấy trung bình mười lượt âm trong fold. Tổng này mô tả gánh nặng lỗi quan sát, không quy đổi trực tiếp thành phần đóng góp vào độ lệch F1 so với tác giả.
+
+Trong các dương giả tissue, 91,86% trên TDRC và 91,24% trên R4 đến từ cặp miRNA–bệnh chưa có bất kỳ loại liên kết nào được ghi nhận trong HMDD v3.2. Mẫu số ở đây là số dương giả tissue. Nếu lấy mẫu số là toàn bộ truy vấn âm tissue trên các cặp chưa ghi nhận, tỷ lệ bị gọi dương tương ứng là 44,84% và 43,09%. Với circulation, tỷ lệ bị gọi dương cùng cách tính là 24,84% và 25,20%. Trạng thái cặp dùng toàn bộ nhãn HMDD để mô tả lỗi sau khi chấm. “Dương giả” ở đây được xác định theo nhãn của bộ đánh giá, vốn dùng các bộ ba chưa ghi nhận làm âm.
+
+**Quyết định.** Khép giả thuyết chỉ thay ngưỡng theo loại hoặc cách trung bình F1 là đủ để đạt số công bố trên các dự đoán hiện có. Cận trên phụ thuộc vào thứ hạng trong từng loại, tập ID và các checkpoint đã lưu. Phép thử chưa xác định F1 của scorer gốc hoặc kết quả trên mẫu âm khác. Câu hỏi tiếp theo là hai đầu xác suất tồn tại và xác suất loại đóng góp thế nào vào điểm tissue trên những cặp chưa ghi nhận bị gọi dương. Chạy `python -B paper_repro/check_v32_triplet_type_thresholds.py` để chấm lại. [Kết quả 300 lượt, cận từng fold và sai số theo loại](../paper_repro/evidence/table4-v32/native-type-threshold-bounds.json)
