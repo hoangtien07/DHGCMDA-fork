@@ -1,0 +1,1558 @@
+{
+  "reference_sha256": "9dfabe4a2a904060dfb52d5b3ea9ea4ce0022464b0ecfd549e8fcb75c8f4573c",
+  "states": [
+    "outside",
+    "validation_only",
+    "fit"
+  ],
+  "transitions_1234_to_42": [
+    [
+      6748,
+      67,
+      427
+    ],
+    [
+      50,
+      20,
+      222
+    ],
+    [
+      422,
+      215,
+      3577
+    ]
+  ],
+  "negative_draws_sha256": "965772b3919db38a0a4170d71a08a01b1d4d4e485c6745cbd2f3aec76199ed18",
+  "matched_test_ids_sha256": "62f50599a71fa3d075419fea97d515d59890c8c3df4aaa0784e7b4f06e5e9ff6",
+  "negative_draws_shape": [
+    10,
+    2349,
+    3
+  ],
+  "sources": {
+    "seed1234": [
+      {
+        "fold": 0,
+        "epoch": 50,
+        "seed": 1234,
+        "split_sha256": "0cc219c71e54d740dc62fa44556c1958d04236fcf1dd9221463edb552b34437e",
+        "scores_sha256": "d1410ba23007d117cba2caeba2b6fe10046491d773940d06bd3ab87c38014e16"
+      },
+      {
+        "fold": 1,
+        "epoch": 40,
+        "seed": 1235,
+        "split_sha256": "f79e9d6c78262bb89112bd2b9a52a9ed8d527b69daa3486e0e48c829d11eb761",
+        "scores_sha256": "5efcb6845022a6d11ca1728e1b3ab682a863176659d2cf4a2e8bc652df397c67"
+      },
+      {
+        "fold": 2,
+        "epoch": 30,
+        "seed": 1236,
+        "split_sha256": "ed3aa3ecf1654ad45d78a42aa15949a12a8ee1a0a9a347babf95f32a96d98d77",
+        "scores_sha256": "a9a5b674e85e5f58dacadc6f36a6d41d33544e022ccb43e08ea2e6c0f7b06cd8"
+      },
+      {
+        "fold": 3,
+        "epoch": 30,
+        "seed": 1237,
+        "split_sha256": "68881299ce259637f01345d1e1e12a038093a10178c7cacc6db090aa2eb2d2d6",
+        "scores_sha256": "7c15be3909b1def61be7fe91cfc52ebfc82bc9a7fc089b509891942b557048c9"
+      },
+      {
+        "fold": 4,
+        "epoch": 30,
+        "seed": 1238,
+        "split_sha256": "9ad016907ad3bdc8ee8445f3d6d80371f52d0a5e72db23b5cb84622d514918f8",
+        "scores_sha256": "43db2b902ea8f7c10927288cdbc36280954c0e8bbb71301c1ced304527d1cea3"
+      }
+    ],
+    "seed42": [
+      {
+        "fold": 0,
+        "epoch": 40,
+        "seed": 1234,
+        "split_sha256": "9959ce3dde661feabe7b132abafb102b3ff41acb779efa9eeb4167bf4af29c58",
+        "scores_sha256": "90a52681214b7d6be33de58cecfcf6d405174d9942789583b38d6f118efd95a7"
+      },
+      {
+        "fold": 1,
+        "epoch": 40,
+        "seed": 1235,
+        "split_sha256": "1a104e3c472e70b47ce8cca4e8bccfcf72cc0db00903843bf5fd3be5970bdda8",
+        "scores_sha256": "940489f404dcf3e80aff245508262d4d3f06c7686db67b392cfb9c0ff27888bd"
+      },
+      {
+        "fold": 2,
+        "epoch": 30,
+        "seed": 1236,
+        "split_sha256": "88c028f459ddd4588aee8f364ea9cd24025d895b9305a4c37cffabdeb7f4ebd4",
+        "scores_sha256": "2979770e6916f393ae4c54bc99b04b9db6e14a6b541d19a6bb12def3e4b0b914"
+      },
+      {
+        "fold": 3,
+        "epoch": 30,
+        "seed": 1237,
+        "split_sha256": "666a9085c7a5d2d8d62f415e8bae8b28ee83299bdb0b979797b268a17daee00d",
+        "scores_sha256": "e6a52348e2084c4571363f696efa274badeeb5ecea4adc5a1833cd4ce490dad0"
+      },
+      {
+        "fold": 4,
+        "epoch": 50,
+        "seed": 1238,
+        "split_sha256": "a010add3372d751ecaf149626233a3b9da1f3198dd3115f17b2209703deebd3a",
+        "scores_sha256": "9629044b52e0bbcf55b3320d9da709c1340b211600a612b7914f62d02ba3d0c0"
+      }
+    ]
+  },
+  "results": {
+    "selected": {
+      "all": {
+        "triplets": 849,
+        "pairs": 455,
+        "metrics": {
+          "joint": {
+            "outside": 0.9375316965693744,
+            "fit": 0.9448610816521679,
+            "difference": 0.007329385082793419,
+            "positive_fraction": 0.5441696113074205,
+            "equal_pair_difference": 0.008181331936121208
+          },
+          "existence": {
+            "outside": 0.9327679221942925,
+            "fit": 0.9415855480190802,
+            "difference": 0.008817625824787732,
+            "positive_fraction": 0.5759717314487632,
+            "equal_pair_difference": 0.00958457889492372
+          },
+          "conditional_type": {
+            "outside": 0.6755260865837203,
+            "fit": 0.6755405277337774,
+            "difference": 1.4441150057085492e-05,
+            "positive_fraction": 0.5288574793875147,
+            "equal_pair_difference": 0.0018975809205694248
+          },
+          "joint_same_type": {
+            "outside": 0.9328661156796308,
+            "fit": 0.9417410133347248,
+            "difference": 0.008874897655093781,
+            "positive_fraction": 0.5700824499411072,
+            "equal_pair_difference": 0.009273205590298705
+          }
+        }
+      },
+      "fit_in_42": {
+        "triplets": 427,
+        "pairs": 232,
+        "metrics": {
+          "joint": {
+            "outside": 0.9452820124762842,
+            "fit": 0.9490324748285931,
+            "difference": 0.0037504623523089684,
+            "positive_fraction": 0.531615925058548,
+            "equal_pair_difference": 0.005044852786463302
+          },
+          "existence": {
+            "outside": 0.9393419692270267,
+            "fit": 0.9453168072915578,
+            "difference": 0.005974838064530919,
+            "positive_fraction": 0.5690866510538641,
+            "equal_pair_difference": 0.0073142215078071835
+          },
+          "conditional_type": {
+            "outside": 0.6853154414205855,
+            "fit": 0.6878658315911,
+            "difference": 0.002550390170514534,
+            "positive_fraction": 0.5526932084309133,
+            "equal_pair_difference": 0.005028643883677573
+          },
+          "joint_same_type": {
+            "outside": 0.9404069211350379,
+            "fit": 0.9473681622819554,
+            "difference": 0.006961241146917568,
+            "positive_fraction": 0.5690866510538641,
+            "equal_pair_difference": 0.00832416135160441
+          }
+        }
+      },
+      "fit_in_1234": {
+        "triplets": 422,
+        "pairs": 223,
+        "metrics": {
+          "joint": {
+            "outside": 0.9296895522749419,
+            "fit": 0.9406402643859744,
+            "difference": 0.010950712111032422,
+            "positive_fraction": 0.556872037914692,
+            "equal_pair_difference": 0.011444395446079204
+          },
+          "existence": {
+            "outside": 0.926115983609038,
+            "fit": 0.9378100795135169,
+            "difference": 0.011694095904478865,
+            "positive_fraction": 0.5829383886255924,
+            "equal_pair_difference": 0.011946565055511327
+          },
+          "conditional_type": {
+            "outside": 0.6656207441303046,
+            "fit": 0.6630691894705623,
+            "difference": -0.0025515546597422753,
+            "positive_fraction": 0.504739336492891,
+            "equal_pair_difference": -0.0013598478123502632
+          },
+          "joint_same_type": {
+            "outside": 0.9252359641880225,
+            "fit": 0.9360471920066025,
+            "difference": 0.010811227818580136,
+            "positive_fraction": 0.5710900473933649,
+            "equal_pair_difference": 0.010260552062841651
+          }
+        }
+      },
+      "same_model_seed": {
+        "triplets": 163,
+        "pairs": 161,
+        "metrics": {
+          "joint": {
+            "outside": 0.933083651312267,
+            "fit": 0.9423534881048455,
+            "difference": 0.009269836792578475,
+            "positive_fraction": 0.5276073619631901,
+            "equal_pair_difference": 0.00962640372935224
+          },
+          "existence": {
+            "outside": 0.9309843374154776,
+            "fit": 0.9413546294337494,
+            "difference": 0.010370292018271717,
+            "positive_fraction": 0.5398773006134969,
+            "equal_pair_difference": 0.010640314763253302
+          },
+          "conditional_type": {
+            "outside": 0.6856767140174516,
+            "fit": 0.679625059090541,
+            "difference": -0.006051654926910549,
+            "positive_fraction": 0.5030674846625767,
+            "equal_pair_difference": -0.0055344682156276345
+          },
+          "joint_same_type": {
+            "outside": 0.9314199616921459,
+            "fit": 0.9414261043207258,
+            "difference": 0.0100061426285798,
+            "positive_fraction": 0.5644171779141104,
+            "equal_pair_difference": 0.010246122311216622
+          }
+        }
+      },
+      "by_type": {
+        "genetics": {
+          "triplets": 98,
+          "pairs": 98,
+          "metrics": {
+            "joint": {
+              "outside": 0.9061172361664973,
+              "fit": 0.911038566128878,
+              "difference": 0.004921329962380875,
+              "positive_fraction": 0.5102040816326531,
+              "equal_pair_difference": 0.004921329962380875
+            },
+            "existence": {
+              "outside": 0.9412878689151266,
+              "fit": 0.9454620290006167,
+              "difference": 0.004174160085490131,
+              "positive_fraction": 0.4897959183673469,
+              "equal_pair_difference": 0.004174160085490131
+            },
+            "conditional_type": {
+              "outside": 0.3445198130337705,
+              "fit": 0.3565763981199121,
+              "difference": 0.01205658508614173,
+              "positive_fraction": 0.5306122448979592,
+              "equal_pair_difference": 0.01205658508614173
+            },
+            "joint_same_type": {
+              "outside": 0.9365250450734222,
+              "fit": 0.9409795912385975,
+              "difference": 0.004454546165175664,
+              "positive_fraction": 0.5102040816326531,
+              "equal_pair_difference": 0.004454546165175664
+            }
+          }
+        },
+        "epigenetics": {
+          "triplets": 32,
+          "pairs": 32,
+          "metrics": {
+            "joint": {
+              "outside": 0.8464080459770116,
+              "fit": 0.8490448063005535,
+              "difference": 0.0026367603235419087,
+              "positive_fraction": 0.46875,
+              "equal_pair_difference": 0.0026367603235419087
+            },
+            "existence": {
+              "outside": 0.9131591900808855,
+              "fit": 0.9252614144316731,
+              "difference": 0.012102224350787602,
+              "positive_fraction": 0.6875,
+              "equal_pair_difference": 0.012102224350787602
+            },
+            "conditional_type": {
+              "outside": 0.09899159216687953,
+              "fit": 0.08655278842060452,
+              "difference": -0.012438803746275014,
+              "positive_fraction": 0.4375,
+              "equal_pair_difference": -0.012438803746275014
+            },
+            "joint_same_type": {
+              "outside": 0.9093767486468263,
+              "fit": 0.9217318206539082,
+              "difference": 0.01235507200708196,
+              "positive_fraction": 0.625,
+              "equal_pair_difference": 0.01235507200708196
+            }
+          }
+        },
+        "circulation": {
+          "triplets": 147,
+          "pairs": 147,
+          "metrics": {
+            "joint": {
+              "outside": 0.8745484400656816,
+              "fit": 0.8936076431423997,
+              "difference": 0.019059203076718146,
+              "positive_fraction": 0.54421768707483,
+              "equal_pair_difference": 0.019059203076718146
+            },
+            "existence": {
+              "outside": 0.8911836850534169,
+              "fit": 0.9121639545558539,
+              "difference": 0.020980269502436994,
+              "positive_fraction": 0.6326530612244898,
+              "equal_pair_difference": 0.020980269502436994
+            },
+            "conditional_type": {
+              "outside": 0.3514645108788514,
+              "fit": 0.3328198712435166,
+              "difference": -0.018644639635334772,
+              "positive_fraction": 0.48299319727891155,
+              "equal_pair_difference": -0.018644639635334772
+            },
+            "joint_same_type": {
+              "outside": 0.8810302689719309,
+              "fit": 0.9022575537166552,
+              "difference": 0.02122728474472435,
+              "positive_fraction": 0.5578231292517006,
+              "equal_pair_difference": 0.02122728474472435
+            }
+          }
+        },
+        "target": {
+          "triplets": 300,
+          "pairs": 300,
+          "metrics": {
+            "joint": {
+              "outside": 0.9540113523485172,
+              "fit": 0.9599226621257272,
+              "difference": 0.005911309777210153,
+              "positive_fraction": 0.57,
+              "equal_pair_difference": 0.005911309777210153
+            },
+            "existence": {
+              "outside": 0.9415921668795232,
+              "fit": 0.947795657726692,
+              "difference": 0.006203490847169004,
+              "positive_fraction": 0.6166666666666667,
+              "equal_pair_difference": 0.006203490847169004
+            },
+            "conditional_type": {
+              "outside": 0.7401221796509153,
+              "fit": 0.7436580814531006,
+              "difference": 0.003535901802185332,
+              "positive_fraction": 0.5466666666666666,
+              "equal_pair_difference": 0.003535901802185332
+            },
+            "joint_same_type": {
+              "outside": 0.9478105737436415,
+              "fit": 0.9539139639448464,
+              "difference": 0.006103390201204605,
+              "positive_fraction": 0.6066666666666667,
+              "equal_pair_difference": 0.006103390201204605
+            }
+          }
+        },
+        "tissue": {
+          "triplets": 272,
+          "pairs": 272,
+          "metrics": {
+            "joint": {
+              "outside": 0.9754332256529686,
+              "fit": 0.9794070693411465,
+              "difference": 0.003973843688177692,
+              "positive_fraction": 0.5367647058823529,
+              "equal_pair_difference": 0.003973843688177692
+            },
+            "existence": {
+              "outside": 0.9447463563969649,
+              "fit": 0.9511606159066437,
+              "difference": 0.006414259509678708,
+              "positive_fraction": 0.5183823529411765,
+              "equal_pair_difference": 0.006414259509678708
+            },
+            "conditional_type": {
+              "outside": 0.9665038157664088,
+              "fit": 0.9698448025442616,
+              "difference": 0.003340986777852897,
+              "positive_fraction": 0.5441176470588235,
+              "equal_pair_difference": 0.003340986777852897
+            },
+            "joint_same_type": {
+              "outside": 0.9458426477064208,
+              "fit": 0.9522818108054096,
+              "difference": 0.00643916309898868,
+              "positive_fraction": 0.5514705882352942,
+              "equal_pair_difference": 0.00643916309898868
+            }
+          }
+        }
+      },
+      "conditional_cluster_resampling": {
+        "pair": {
+          "clusters": 455,
+          "percentile_95": [
+            0.0030352868255814932,
+            0.011778459721596893
+          ]
+        },
+        "mirna": {
+          "clusters": 205,
+          "percentile_95": [
+            0.002861716194786026,
+            0.012181433222934353
+          ]
+        },
+        "disease": {
+          "clusters": 106,
+          "percentile_95": [
+            0.003135064211896835,
+            0.012661408562654474
+          ]
+        }
+      },
+      "direction_balanced": {
+        "cells": [
+          {
+            "folds": [
+              0,
+              0
+            ],
+            "gain": 15,
+            "loss": 15,
+            "weight": 15,
+            "differences": {
+              "joint": 0.012412374059883637,
+              "existence": 0.014899247906910721,
+              "conditional_type": 0.010288065843621389,
+              "joint_same_type": 0.00886318586894961
+            }
+          },
+          {
+            "folds": [
+              0,
+              1
+            ],
+            "gain": 17,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": 0.006505271329476861,
+              "existence": 0.009110259684972316,
+              "conditional_type": 0.01238741558777617,
+              "joint_same_type": 0.006974075925709297
+            }
+          },
+          {
+            "folds": [
+              0,
+              2
+            ],
+            "gain": 14,
+            "loss": 22,
+            "weight": 14,
+            "differences": {
+              "joint": 0.0060114002642738355,
+              "existence": 0.016176474653486154,
+              "conditional_type": -0.027766167421339864,
+              "joint_same_type": 0.008382111754574536
+            }
+          },
+          {
+            "folds": [
+              0,
+              3
+            ],
+            "gain": 13,
+            "loss": 22,
+            "weight": 13,
+            "differences": {
+              "joint": 0.006797268291521182,
+              "existence": 0.005909745852274588,
+              "conditional_type": 0.001328790409250196,
+              "joint_same_type": 0.01222933319187491
+            }
+          },
+          {
+            "folds": [
+              0,
+              4
+            ],
+            "gain": 15,
+            "loss": 25,
+            "weight": 15,
+            "differences": {
+              "joint": 0.004846033773236816,
+              "existence": 0.014304242940258277,
+              "conditional_type": -0.005366822761458784,
+              "joint_same_type": 0.008710391837838118
+            }
+          },
+          {
+            "folds": [
+              1,
+              0
+            ],
+            "gain": 18,
+            "loss": 19,
+            "weight": 18,
+            "differences": {
+              "joint": 0.014080957680137627,
+              "existence": 0.016209460788340933,
+              "conditional_type": -0.006978955832891446,
+              "joint_same_type": 0.01738432049243197
+            }
+          },
+          {
+            "folds": [
+              1,
+              1
+            ],
+            "gain": 20,
+            "loss": 13,
+            "weight": 13,
+            "differences": {
+              "joint": 0.013703212496315918,
+              "existence": 0.014123031077054109,
+              "conditional_type": -0.012130857648099017,
+              "joint_same_type": 0.016345246379737097
+            }
+          },
+          {
+            "folds": [
+              1,
+              2
+            ],
+            "gain": 21,
+            "loss": 21,
+            "weight": 21,
+            "differences": {
+              "joint": 0.005107543230148584,
+              "existence": 0.004073161831782516,
+              "conditional_type": -0.0040153864866508526,
+              "joint_same_type": 0.006663309156332378
+            }
+          },
+          {
+            "folds": [
+              1,
+              3
+            ],
+            "gain": 25,
+            "loss": 15,
+            "weight": 15,
+            "differences": {
+              "joint": -0.005132396764580662,
+              "existence": -0.006685681850432824,
+              "conditional_type": 0.005096636866751831,
+              "joint_same_type": -0.005018784358773767
+            }
+          },
+          {
+            "folds": [
+              1,
+              4
+            ],
+            "gain": 20,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.0007922645431097117,
+              "existence": 0.0010903262965467142,
+              "conditional_type": -0.01273545689029124,
+              "joint_same_type": 0.003102117054484937
+            }
+          },
+          {
+            "folds": [
+              2,
+              0
+            ],
+            "gain": 17,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": -0.015331513618644566,
+              "existence": -0.010702823061962121,
+              "conditional_type": -0.0012858517182948084,
+              "joint_same_type": -0.01715920590404426
+            }
+          },
+          {
+            "folds": [
+              2,
+              1
+            ],
+            "gain": 17,
+            "loss": 13,
+            "weight": 13,
+            "differences": {
+              "joint": 0.018414498130522504,
+              "existence": 0.016333608794731114,
+              "conditional_type": 0.011100998017833708,
+              "joint_same_type": 0.01815728506635065
+            }
+          },
+          {
+            "folds": [
+              2,
+              2
+            ],
+            "gain": 17,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.012569804422407519,
+              "existence": 0.01569754338517012,
+              "conditional_type": -0.009520321538577124,
+              "joint_same_type": 0.014819242103326333
+            }
+          },
+          {
+            "folds": [
+              2,
+              3
+            ],
+            "gain": 14,
+            "loss": 22,
+            "weight": 14,
+            "differences": {
+              "joint": 0.02298145660214624,
+              "existence": 0.023939311008276547,
+              "conditional_type": -0.0022182000630276578,
+              "joint_same_type": 0.02887766082784598
+            }
+          },
+          {
+            "folds": [
+              2,
+              4
+            ],
+            "gain": 18,
+            "loss": 22,
+            "weight": 18,
+            "differences": {
+              "joint": 0.019626017518737778,
+              "existence": 0.021892939613246107,
+              "conditional_type": -0.00017732669392951823,
+              "joint_same_type": 0.01881051843934526
+            }
+          },
+          {
+            "folds": [
+              3,
+              0
+            ],
+            "gain": 23,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.001958606753268291,
+              "existence": 0.002715363451172026,
+              "conditional_type": -0.006385206089765573,
+              "joint_same_type": 0.0016487537117007914
+            }
+          },
+          {
+            "folds": [
+              3,
+              1
+            ],
+            "gain": 15,
+            "loss": 9,
+            "weight": 9,
+            "differences": {
+              "joint": 0.003378742727401704,
+              "existence": 0.0004555129842485936,
+              "conditional_type": 0.02874083534364505,
+              "joint_same_type": 0.0033041347936623067
+            }
+          },
+          {
+            "folds": [
+              3,
+              2
+            ],
+            "gain": 15,
+            "loss": 21,
+            "weight": 15,
+            "differences": {
+              "joint": 0.014417685337225573,
+              "existence": 0.012800989276085056,
+              "conditional_type": 0.0119191550609175,
+              "joint_same_type": 0.014810602179627482
+            }
+          },
+          {
+            "folds": [
+              3,
+              3
+            ],
+            "gain": 15,
+            "loss": 15,
+            "weight": 15,
+            "differences": {
+              "joint": 0.005652050517950877,
+              "existence": 0.004289768695898994,
+              "conditional_type": -0.00760891159358593,
+              "joint_same_type": 0.004018502974564188
+            }
+          },
+          {
+            "folds": [
+              3,
+              4
+            ],
+            "gain": 11,
+            "loss": 18,
+            "weight": 11,
+            "differences": {
+              "joint": 0.0067244389402754375,
+              "existence": 0.00679367106570168,
+              "conditional_type": 0.014322342195905391,
+              "joint_same_type": 0.009304303305199473
+            }
+          },
+          {
+            "folds": [
+              4,
+              0
+            ],
+            "gain": 19,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": 0.004990925589836673,
+              "existence": 0.007481533762033854,
+              "conditional_type": -0.00031937816017266543,
+              "joint_same_type": 0.01143421928073912
+            }
+          },
+          {
+            "folds": [
+              4,
+              1
+            ],
+            "gain": 17,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": -0.0023443434419319112,
+              "existence": 0.002223411714622024,
+              "conditional_type": -0.007272076561573943,
+              "joint_same_type": -0.0006058669613266407
+            }
+          },
+          {
+            "folds": [
+              4,
+              2
+            ],
+            "gain": 17,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.01948889389727798,
+              "existence": 0.01936744046277518,
+              "conditional_type": -0.004310970876217688,
+              "joint_same_type": 0.01834598836010294
+            }
+          },
+          {
+            "folds": [
+              4,
+              3
+            ],
+            "gain": 15,
+            "loss": 17,
+            "weight": 15,
+            "differences": {
+              "joint": 0.0030567867845307847,
+              "existence": 0.004786767836125522,
+              "conditional_type": 0.03640723211379062,
+              "joint_same_type": 0.006534499814738717
+            }
+          },
+          {
+            "folds": [
+              4,
+              4
+            ],
+            "gain": 19,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.004136599857392705,
+              "existence": 0.0040232521051709325,
+              "conditional_type": -0.012702427882492633,
+              "joint_same_type": 0.006623275368142245
+            }
+          }
+        ],
+        "common_weight": 367,
+        "differences": {
+          "joint": 0.007757147578605952,
+          "existence": 0.00920182278511522,
+          "conditional_type": -0.0005062420629441643,
+          "joint_same_type": 0.009227074234363747
+        }
+      },
+      "unchanged_state_delta_42_minus_1234": {
+        "outside": -0.0005710535805446826,
+        "validation_only": -0.0039974457215836475,
+        "fit": -0.0005795327105806858
+      }
+    },
+    "epoch30": {
+      "all": {
+        "triplets": 849,
+        "pairs": 455,
+        "metrics": {
+          "joint": {
+            "outside": 0.9392387357775983,
+            "fit": 0.9457081453602039,
+            "difference": 0.006469409582605635,
+            "positive_fraction": 0.5453474676089517,
+            "equal_pair_difference": 0.006424992631889184
+          },
+          "existence": {
+            "outside": 0.9335016629886863,
+            "fit": 0.9415812858740983,
+            "difference": 0.008079622885411987,
+            "positive_fraction": 0.5795053003533569,
+            "equal_pair_difference": 0.008006415324422991
+          },
+          "conditional_type": {
+            "outside": 0.6748215540181749,
+            "fit": 0.6752768764594713,
+            "difference": 0.0004553224412964727,
+            "positive_fraction": 0.5265017667844523,
+            "equal_pair_difference": 0.001310681655509241
+          },
+          "joint_same_type": {
+            "outside": 0.9358406236392052,
+            "fit": 0.9436609431485331,
+            "difference": 0.007820319509327774,
+            "positive_fraction": 0.5759717314487632,
+            "equal_pair_difference": 0.007774671240698871
+          }
+        }
+      },
+      "fit_in_42": {
+        "triplets": 427,
+        "pairs": 232,
+        "metrics": {
+          "joint": {
+            "outside": 0.9447863608312073,
+            "fit": 0.9503528832339837,
+            "difference": 0.005566522402776405,
+            "positive_fraction": 0.5784543325526932,
+            "equal_pair_difference": 0.005956374196894738
+          },
+          "existence": {
+            "outside": 0.938410485103532,
+            "fit": 0.9464749063580796,
+            "difference": 0.008064421254547505,
+            "positive_fraction": 0.6088992974238876,
+            "equal_pair_difference": 0.008209901009478233
+          },
+          "conditional_type": {
+            "outside": 0.6869832496363495,
+            "fit": 0.6855718163990258,
+            "difference": -0.0014114332373235728,
+            "positive_fraction": 0.5573770491803278,
+            "equal_pair_difference": 0.0003491948151084094
+          },
+          "joint_same_type": {
+            "outside": 0.9415418407935608,
+            "fit": 0.9493292048957108,
+            "difference": 0.007787364102150075,
+            "positive_fraction": 0.6042154566744731,
+            "equal_pair_difference": 0.008034421279737197
+          }
+        }
+      },
+      "fit_in_1234": {
+        "triplets": 422,
+        "pairs": 223,
+        "metrics": {
+          "joint": {
+            "outside": 0.9336253805693256,
+            "fit": 0.9410083750471613,
+            "difference": 0.00738299447783569,
+            "positive_fraction": 0.5118483412322274,
+            "equal_pair_difference": 0.006912523918520177
+          },
+          "existence": {
+            "outside": 0.9285346794743754,
+            "fit": 0.9366296841047618,
+            "difference": 0.008095004630386237,
+            "positive_fraction": 0.5497630331753555,
+            "equal_pair_difference": 0.007794717212616641
+          },
+          "conditional_type": {
+            "outside": 0.6625157624803536,
+            "fit": 0.6648599585585476,
+            "difference": 0.0023441960781940057,
+            "positive_fraction": 0.495260663507109,
+            "equal_pair_difference": 0.0023109728975405997
+          },
+          "joint_same_type": {
+            "outside": 0.9300718565185657,
+            "fit": 0.9379255219019809,
+            "difference": 0.00785366538341516,
+            "positive_fraction": 0.54739336492891,
+            "equal_pair_difference": 0.007504438016228502
+          }
+        }
+      },
+      "same_model_seed": {
+        "triplets": 163,
+        "pairs": 161,
+        "metrics": {
+          "joint": {
+            "outside": 0.9334993091956634,
+            "fit": 0.9441699509254688,
+            "difference": 0.010670641729805388,
+            "positive_fraction": 0.5337423312883436,
+            "equal_pair_difference": 0.011037074055564798
+          },
+          "existence": {
+            "outside": 0.9301594204034088,
+            "fit": 0.9425756163045493,
+            "difference": 0.012416195901140563,
+            "positive_fraction": 0.5828220858895705,
+            "equal_pair_difference": 0.012706609658133913
+          },
+          "conditional_type": {
+            "outside": 0.6885043106712947,
+            "fit": 0.677481084497515,
+            "difference": -0.01102322617377973,
+            "positive_fraction": 0.4723926380368098,
+            "equal_pair_difference": -0.011132132346525148
+          },
+          "joint_same_type": {
+            "outside": 0.93318766369845,
+            "fit": 0.9446680577558955,
+            "difference": 0.011480394057445317,
+            "positive_fraction": 0.6073619631901841,
+            "equal_pair_difference": 0.011742077312015533
+          }
+        }
+      },
+      "by_type": {
+        "genetics": {
+          "triplets": 98,
+          "pairs": 98,
+          "metrics": {
+            "joint": {
+              "outside": 0.9069100181579656,
+              "fit": 0.9093852355757117,
+              "difference": 0.002475217417746164,
+              "positive_fraction": 0.4489795918367347,
+              "equal_pair_difference": 0.002475217417746164
+            },
+            "existence": {
+              "outside": 0.9409264472072353,
+              "fit": 0.9436918445539134,
+              "difference": 0.0027653973466781256,
+              "positive_fraction": 0.5204081632653061,
+              "equal_pair_difference": 0.0027653973466781256
+            },
+            "conditional_type": {
+              "outside": 0.3164796569968984,
+              "fit": 0.34025898993058273,
+              "difference": 0.023779332933684325,
+              "positive_fraction": 0.5714285714285714,
+              "equal_pair_difference": 0.023779332933684325
+            },
+            "joint_same_type": {
+              "outside": 0.9371430988012326,
+              "fit": 0.9394698757531197,
+              "difference": 0.002326776951887235,
+              "positive_fraction": 0.5306122448979592,
+              "equal_pair_difference": 0.002326776951887235
+            }
+          }
+        },
+        "epigenetics": {
+          "triplets": 32,
+          "pairs": 32,
+          "metrics": {
+            "joint": {
+              "outside": 0.8584011813537675,
+              "fit": 0.8618534482758621,
+              "difference": 0.0034522669220944917,
+              "positive_fraction": 0.375,
+              "equal_pair_difference": 0.0034522669220944917
+            },
+            "existence": {
+              "outside": 0.9161232173265219,
+              "fit": 0.926744758407833,
+              "difference": 0.010621541081311225,
+              "positive_fraction": 0.65625,
+              "equal_pair_difference": 0.010621541081311225
+            },
+            "conditional_type": {
+              "outside": 0.11589639208173691,
+              "fit": 0.09850867390378884,
+              "difference": -0.01738771817794807,
+              "positive_fraction": 0.4375,
+              "equal_pair_difference": -0.01738771817794807
+            },
+            "joint_same_type": {
+              "outside": 0.9131060929299265,
+              "fit": 0.923372767378976,
+              "difference": 0.01026667444904961,
+              "positive_fraction": 0.65625,
+              "equal_pair_difference": 0.01026667444904961
+            }
+          }
+        },
+        "circulation": {
+          "triplets": 147,
+          "pairs": 147,
+          "metrics": {
+            "joint": {
+              "outside": 0.8728273429422855,
+              "fit": 0.8897707231040565,
+              "difference": 0.016943380161770966,
+              "positive_fraction": 0.6258503401360545,
+              "equal_pair_difference": 0.016943380161770966
+            },
+            "existence": {
+              "outside": 0.8887310564924139,
+              "fit": 0.9082300182738059,
+              "difference": 0.019498961781392005,
+              "positive_fraction": 0.6394557823129252,
+              "equal_pair_difference": 0.019498961781392005
+            },
+            "conditional_type": {
+              "outside": 0.3340471991265642,
+              "fit": 0.31717607434629874,
+              "difference": -0.016871124780265458,
+              "positive_fraction": 0.43537414965986393,
+              "equal_pair_difference": -0.016871124780265458
+            },
+            "joint_same_type": {
+              "outside": 0.8904895502258572,
+              "fit": 0.9088391717471059,
+              "difference": 0.018349621521248707,
+              "positive_fraction": 0.564625850340136,
+              "equal_pair_difference": 0.018349621521248707
+            }
+          }
+        },
+        "target": {
+          "triplets": 300,
+          "pairs": 300,
+          "metrics": {
+            "joint": {
+              "outside": 0.956186958989641,
+              "fit": 0.963387966510572,
+              "difference": 0.007201007520930893,
+              "positive_fraction": 0.57,
+              "equal_pair_difference": 0.007201007520930893
+            },
+            "existence": {
+              "outside": 0.9428981836242372,
+              "fit": 0.9504738186462324,
+              "difference": 0.007575635021995179,
+              "positive_fraction": 0.5966666666666667,
+              "equal_pair_difference": 0.007575635021995179
+            },
+            "conditional_type": {
+              "outside": 0.7415590322122889,
+              "fit": 0.7452931744004541,
+              "difference": 0.0037341421881651785,
+              "positive_fraction": 0.5633333333333334,
+              "equal_pair_difference": 0.0037341421881651785
+            },
+            "joint_same_type": {
+              "outside": 0.9490908122437969,
+              "fit": 0.9568103695319936,
+              "difference": 0.00771955728819675,
+              "positive_fraction": 0.62,
+              "equal_pair_difference": 0.00771955728819675
+            }
+          }
+        },
+        "tissue": {
+          "triplets": 272,
+          "pairs": 272,
+          "metrics": {
+            "joint": {
+              "outside": 0.9775954411138656,
+              "fit": 0.97939141812536,
+              "difference": 0.001795977011494256,
+              "positive_fraction": 0.5294117647058824,
+              "equal_pair_difference": 0.001795977011494256
+            },
+            "existence": {
+              "outside": 0.9467031496506649,
+              "fit": 0.9507827955575588,
+              "difference": 0.004079645906894054,
+              "positive_fraction": 0.5404411764705882,
+              "equal_pair_difference": 0.004079645906894054
+            },
+            "conditional_type": {
+              "outside": 0.9802469135802471,
+              "fit": 0.9801454937019509,
+              "difference": -0.00010141987829614829,
+              "positive_fraction": 0.5294117647058824,
+              "equal_pair_difference": -0.00010141987829614829
+            },
+            "joint_same_type": {
+              "outside": 0.9479414090333336,
+              "fit": 0.9518738795836353,
+              "difference": 0.003932470550302049,
+              "positive_fraction": 0.5404411764705882,
+              "equal_pair_difference": 0.003932470550302049
+            }
+          }
+        }
+      },
+      "conditional_cluster_resampling": {
+        "pair": {
+          "clusters": 455,
+          "percentile_95": [
+            0.00224056833319057,
+            0.0109548656310146
+          ]
+        },
+        "mirna": {
+          "clusters": 205,
+          "percentile_95": [
+            0.0020431846103617954,
+            0.011123542198531141
+          ]
+        },
+        "disease": {
+          "clusters": 106,
+          "percentile_95": [
+            0.0024182812201914315,
+            0.01156916327520175
+          ]
+        }
+      },
+      "direction_balanced": {
+        "cells": [
+          {
+            "folds": [
+              0,
+              0
+            ],
+            "gain": 15,
+            "loss": 15,
+            "weight": 15,
+            "differences": {
+              "joint": 0.008551156520505155,
+              "existence": 0.012334326663828617,
+              "conditional_type": -0.01538952745849296,
+              "joint_same_type": 0.011660533913382558
+            }
+          },
+          {
+            "folds": [
+              0,
+              1
+            ],
+            "gain": 17,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": 0.017778007328942642,
+              "existence": 0.017884852962044753,
+              "conditional_type": 0.003575259392816308,
+              "joint_same_type": 0.017737465491741475
+            }
+          },
+          {
+            "folds": [
+              0,
+              2
+            ],
+            "gain": 14,
+            "loss": 22,
+            "weight": 14,
+            "differences": {
+              "joint": 0.00230714368645399,
+              "existence": 0.008358419996351068,
+              "conditional_type": -0.02010899913198765,
+              "joint_same_type": 0.005109877889624772
+            }
+          },
+          {
+            "folds": [
+              0,
+              3
+            ],
+            "gain": 13,
+            "loss": 22,
+            "weight": 13,
+            "differences": {
+              "joint": -0.007694763729246448,
+              "existence": -0.002314182199239661,
+              "conditional_type": -0.023715939233180588,
+              "joint_same_type": -0.005050588442478463
+            }
+          },
+          {
+            "folds": [
+              0,
+              4
+            ],
+            "gain": 15,
+            "loss": 25,
+            "weight": 15,
+            "differences": {
+              "joint": 0.004064708386547408,
+              "existence": 0.006557684120902516,
+              "conditional_type": 0.0023597275436355765,
+              "joint_same_type": 0.005440130195436974
+            }
+          },
+          {
+            "folds": [
+              1,
+              0
+            ],
+            "gain": 18,
+            "loss": 19,
+            "weight": 18,
+            "differences": {
+              "joint": 0.013632154033444678,
+              "existence": 0.01315304011412095,
+              "conditional_type": 0.013402928706753432,
+              "joint_same_type": 0.013795527742300452
+            }
+          },
+          {
+            "folds": [
+              1,
+              1
+            ],
+            "gain": 20,
+            "loss": 13,
+            "weight": 13,
+            "differences": {
+              "joint": 0.019544118610210583,
+              "existence": 0.021042260208926897,
+              "conditional_type": -0.012689278580083155,
+              "joint_same_type": 0.019131518593248596
+            }
+          },
+          {
+            "folds": [
+              1,
+              2
+            ],
+            "gain": 21,
+            "loss": 21,
+            "weight": 21,
+            "differences": {
+              "joint": -0.0006294471811713119,
+              "existence": -0.0004880496259806336,
+              "conditional_type": -0.0014200571671835818,
+              "joint_same_type": -0.0008167661688494774
+            }
+          },
+          {
+            "folds": [
+              1,
+              3
+            ],
+            "gain": 25,
+            "loss": 15,
+            "weight": 15,
+            "differences": {
+              "joint": -0.011462466297715353,
+              "existence": -0.010408116929189748,
+              "conditional_type": 0.003997729530296564,
+              "joint_same_type": -0.01055427476240359
+            }
+          },
+          {
+            "folds": [
+              1,
+              4
+            ],
+            "gain": 20,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": -0.00012946685698541661,
+              "existence": 0.0023198232038665026,
+              "conditional_type": 0.0068136002804697945,
+              "joint_same_type": 0.002449508568773073
+            }
+          },
+          {
+            "folds": [
+              2,
+              0
+            ],
+            "gain": 17,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": 0.0076408192055025526,
+              "existence": 0.012410370704262976,
+              "conditional_type": 0.00883354618986803,
+              "joint_same_type": 0.011116293325470615
+            }
+          },
+          {
+            "folds": [
+              2,
+              1
+            ],
+            "gain": 17,
+            "loss": 13,
+            "weight": 13,
+            "differences": {
+              "joint": 0.01795208897981043,
+              "existence": 0.019771289987652332,
+              "conditional_type": 0.012681241078806993,
+              "joint_same_type": 0.02143373341070509
+            }
+          },
+          {
+            "folds": [
+              2,
+              2
+            ],
+            "gain": 17,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.012569804422407519,
+              "existence": 0.01569754338517012,
+              "conditional_type": -0.009520321538577124,
+              "joint_same_type": 0.014819242103326333
+            }
+          },
+          {
+            "folds": [
+              2,
+              3
+            ],
+            "gain": 14,
+            "loss": 22,
+            "weight": 14,
+            "differences": {
+              "joint": 0.02298145660214624,
+              "existence": 0.023939311008276547,
+              "conditional_type": -0.0022182000630276578,
+              "joint_same_type": 0.02887766082784598
+            }
+          },
+          {
+            "folds": [
+              2,
+              4
+            ],
+            "gain": 18,
+            "loss": 22,
+            "weight": 18,
+            "differences": {
+              "joint": 0.007706374085684371,
+              "existence": 0.011167872853696605,
+              "conditional_type": -0.007724004626942057,
+              "joint_same_type": 0.009889239616170803
+            }
+          },
+          {
+            "folds": [
+              3,
+              0
+            ],
+            "gain": 23,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.00549360396054698,
+              "existence": 0.005777503405160167,
+              "conditional_type": 0.004011501874335174,
+              "joint_same_type": 0.003719827648229873
+            }
+          },
+          {
+            "folds": [
+              3,
+              1
+            ],
+            "gain": 15,
+            "loss": 9,
+            "weight": 9,
+            "differences": {
+              "joint": -0.0045650631474385955,
+              "existence": -0.007893193321034981,
+              "conditional_type": 0.03378458918688804,
+              "joint_same_type": -0.006591259254859655
+            }
+          },
+          {
+            "folds": [
+              3,
+              2
+            ],
+            "gain": 15,
+            "loss": 21,
+            "weight": 15,
+            "differences": {
+              "joint": 0.014417685337225573,
+              "existence": 0.012800989276085056,
+              "conditional_type": 0.0119191550609175,
+              "joint_same_type": 0.014810602179627482
+            }
+          },
+          {
+            "folds": [
+              3,
+              3
+            ],
+            "gain": 15,
+            "loss": 15,
+            "weight": 15,
+            "differences": {
+              "joint": 0.005652050517950877,
+              "existence": 0.004289768695898994,
+              "conditional_type": -0.00760891159358593,
+              "joint_same_type": 0.004018502974564188
+            }
+          },
+          {
+            "folds": [
+              3,
+              4
+            ],
+            "gain": 11,
+            "loss": 18,
+            "weight": 11,
+            "differences": {
+              "joint": 0.0012077995794470718,
+              "existence": 0.001702099754462454,
+              "conditional_type": -0.016845767165052008,
+              "joint_same_type": 0.0005965587452435605
+            }
+          },
+          {
+            "folds": [
+              4,
+              0
+            ],
+            "gain": 19,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": 0.004338072191974213,
+              "existence": 0.006765476910667461,
+              "conditional_type": -0.009588626739261972,
+              "joint_same_type": 0.007894993623121955
+            }
+          },
+          {
+            "folds": [
+              4,
+              1
+            ],
+            "gain": 17,
+            "loss": 12,
+            "weight": 12,
+            "differences": {
+              "joint": -0.009023134583761118,
+              "existence": -0.003534357548894387,
+              "conditional_type": -0.009927148807586089,
+              "joint_same_type": -0.0055163717197695104
+            }
+          },
+          {
+            "folds": [
+              4,
+              2
+            ],
+            "gain": 17,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.01948889389727798,
+              "existence": 0.01936744046277518,
+              "conditional_type": -0.004310970876217688,
+              "joint_same_type": 0.01834598836010294
+            }
+          },
+          {
+            "folds": [
+              4,
+              3
+            ],
+            "gain": 15,
+            "loss": 17,
+            "weight": 15,
+            "differences": {
+              "joint": 0.0030567867845307847,
+              "existence": 0.004786767836125522,
+              "conditional_type": 0.03640723211379062,
+              "joint_same_type": 0.006534499814738717
+            }
+          },
+          {
+            "folds": [
+              4,
+              4
+            ],
+            "gain": 19,
+            "loss": 17,
+            "weight": 17,
+            "differences": {
+              "joint": 0.008001560508588718,
+              "existence": 0.008819048221560629,
+              "conditional_type": -0.010294545996122463,
+              "joint_same_type": 0.007440527942372476
+            }
+          }
+        ],
+        "common_weight": 367,
+        "differences": {
+          "joint": 0.0067295728498799525,
+          "existence": 0.008363194211285788,
+          "conditional_type": -0.0007246601293227127,
+          "joint_same_type": 0.008017835956727528
+        }
+      },
+      "unchanged_state_delta_42_minus_1234": {
+        "outside": -0.0005440711443000756,
+        "validation_only": -0.00628139633886757,
+        "fit": 0.0003295676114354809
+      }
+    }
+  }
+}
