@@ -3555,3 +3555,29 @@ AUC trong mỗi hàng là xác suất dương xếp trên âm thuộc nhóm đó
 **Quyết định.** Đã trả lời được hai câu hỏi riêng. Lợi thế TDRC trên cặp chưa gặp còn tồn tại khi chỉ so cùng loại. Việc đặt điểm các loại lên thang chung bằng validation thu hẹp đáng kể phần chênh tổng thể. Các kết quả này chưa xác định được tác giả đã dùng cách gộp điểm nào. Nếu tiếp tục truy phần cùng loại, ưu tiên kiểm xem chênh ở tissue còn tồn tại khi giữ cố định cả bệnh của dương và âm, đồng thời công bố số dương và số bệnh có đủ đối chứng. Phép kiểm đó phân biệt xếp hạng miRNA trong một bệnh với khác biệt điểm giữa các bệnh.
 
 Tái tính bằng `python -B paper_repro/check_v32_unseen_type_auc.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Kết quả từng fold, từng lượt và 25 ô theo loại](../paper_repro/evidence/table4-v32/unseen-scalar-type-auc.json)
+
+## Bảng 4 v3.2 · Xếp miRNA trong cùng bệnh, riêng loại tissue
+
+Trên 2.678 bộ ba dương tissue ngoài fold thuộc 209 bệnh, chênh AUC TDRC một nhãn trừ bản chuyển DHGCMDA là +0,04615 nếu cho phép so mọi bệnh. Khi giữ cùng bệnh của dương và âm, chênh còn +0,01151 với trọng số theo số phép so và −0,00136 với trọng số bằng nhau cho từng bệnh đủ đối chứng. Phép thử dùng nguyên điểm, ID và quy tắc lọc cặp chưa có liên kết dương trong fit của lượt trước.
+
+| Cách chấm trên bộ âm TDRC | TDRC một nhãn | DHGCMDA | Hiệu AUC |
+|---|---:|---:|---:|
+| Mọi phép so tissue dương với tissue chưa ghi nhận | 0,83067 | 0,78452 | +0,04615 |
+| Dương và âm khác bệnh | 0,83108 | 0,78481 | +0,04626 |
+| Cùng bệnh, mỗi phép so có cùng trọng số | 0,70711 | 0,69560 | +0,01151 |
+| Cùng bệnh, mỗi bệnh đủ đối chứng có cùng trọng số | 0,70588 | 0,70724 | −0,00136 |
+
+Mỗi lượt, đếm đủ các phép so có tính hòa giữa hai nhóm miRNA. Để tính AUC cho một bệnh cần ít nhất một miRNA dương và một miRNA đối chứng cho loại tissue. Sau đó lấy trung bình đều mười lượt trong fold và đều năm fold. Các phép so cùng bệnh chỉ chiếm 0,332% số phép so của thiết kế lấy mẫu TDRC. Đóng góp của chúng vào chênh AUC chung là +0,00004, của các phép so khác bệnh là +0,04611. Phân rã này mô tả mẫu số của chỉ số và chưa xác định nguyên nhân tạo ra thứ hạng giữa các bệnh.
+
+**Độ phủ và độ nhạy.** Một lượt TDRC trung bình có đối chứng cùng bệnh cho 407,2/535,6 dương tissue (76,0%) và 117,2/147,6 bệnh có dương. Với R4, tỷ lệ dương có đối chứng là 74,4%. Chênh AUC cùng bệnh theo số phép so dương ở 4/5 fold trên bộ âm TDRC và 3/5 trên R4. Trên R4, chênh trung bình là +0,00836 theo số phép so, −0,00283 khi cho mỗi bệnh cùng trọng số. Sau khi loại thêm khỏi bộ âm TDRC các cặp đã dùng làm âm huấn luyện, hai hiệu là +0,00532 và −0,00170.
+
+Gộp mười lượt âm trong từng fold, khử trùng bộ ba âm rồi chấm lại. Cả hai bộ âm đều có đối chứng cho đủ 2.678 dương thuộc 209 bệnh qua năm fold. Bảng sau ghi chênh AUC trong cùng bệnh trên tập gộp. Khoảng 95% lấy từ 5.000 lần bootstrap theo ID bệnh, seed 1234, dùng cùng trọng số lấy mẫu cho bệnh đó ở cả hai mô hình và mọi fold. Khoảng này đo độ nhạy với thành phần bệnh khi giữ cố định fold, dự đoán và tập đối chứng.
+
+| Bộ âm gộp | Theo số phép so, hiệu [khoảng 95%] | Đều theo bệnh trong fold, hiệu [khoảng 95%] |
+|---|---:|---:|
+| TDRC | +0,01231 [+0,00145; +0,02294] | +0,00188 [−0,01278; +0,01584] |
+| R4 | +0,00795 [−0,00186; +0,01700] | −0,00319 [−0,01791; +0,01055] |
+
+**Quyết định.** Có một lợi thế nhỏ cho TDRC theo số phép so trong cùng bệnh trên bộ âm TDRC. Khi cho từng bệnh trọng số bằng nhau, độ lớn và chiều của chênh lệch phụ thuộc cách lấy mẫu. Vì vậy AUC gộp tissue của Bảng 4 chưa đủ căn cứ để kết luận TDRC xếp miRNA tốt hơn cho một bệnh điển hình. Khép phép kiểm tissue tại đây. Các kết quả theo bệnh bổ sung cách diễn giải Bảng 4; việc xác nhận giao thức công bố vẫn cần bằng chứng trực tiếp về fold, điểm và cách chấm của tác giả.
+
+AUC gộp từng lượt khớp phép tính ROC độc lập, và hiệu AUC của ô tissue–tissue khớp kết quả đã lưu ở từng fold cho cả ba bộ âm. Tensor TDRC tính lại khớp SHA-256 đã khóa. Chạy `python -B paper_repro/check_v32_tissue_by_disease.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Kết quả từng fold, lượt và bệnh](../paper_repro/evidence/table4-v32/unseen-tissue-by-disease.json)
