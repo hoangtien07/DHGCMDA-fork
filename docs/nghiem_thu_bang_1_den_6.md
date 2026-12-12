@@ -4177,3 +4177,27 @@ Ghép theo loại làm F1 kỳ vọng trên toàn bộ ứng viên giảm thêm 
 **Kiểm chứng và quyết định.** Các tensor khớp đúng sáu kênh ở 206.213 lượt cặp–fold đã lưu tại epoch 40, 40, 30, 30, 40. Kiểm công thức F1 cố định ngưỡng và cận chọn ngưỡng test với toàn bộ 210 lượt rút trên một ví dụ nhỏ có điểm hòa. Kiểm thêm AUC và F1 ghép theo loại bằng vét cạn 243 lượt trên năm loại. Trong phép kiểm này, đổi số học trọng số đối chiếu sang float64 để bộ đếm của scikit-learn trên Windows chứa được tổng trọng số của quần thể v3.2.
 
 Khép giả thuyết chỉ đổi seed rút âm đều là đủ giải thích F1 Bảng 4 trên cấu hình và phân hoạch này. Quy tắc tạo quần thể âm có ảnh hưởng đáng kể và cần đi kèm mọi kết quả tái hiện. Các phép kiểm vẫn để mở khả năng tác giả dùng quần thể, checkpoint, fold hoặc cách tính điểm khác. Chạy `python -B paper_repro/check_v32_negative_population.py` để chấm cả năm tensor. Cờ `--fold N` khôi phục tensor của fold còn thiếu. [Kết quả và cận xác suất theo fold](../paper_repro/evidence/table4-v32/native-fit-only-negative-population.json) · [Mã khôi phục và chấm](../paper_repro/check_v32_negative_population.py)
+
+## Bảng 4 v3.2 · Chấm điểm tồn tại của cặp hay điểm của từng bộ ba?
+
+Nhánh nhị phân của evaluator phát hành dùng cột 0 khi tính AUC, AUPR và F1. Khi áp vào CV bộ ba, lựa chọn này gán cùng điểm tồn tại cho cả năm loại của một cặp. Phép đối chiếu giữ năm checkpoint đã chọn theo AUPR validation của điểm liên hợp trên phân hoạch 42, 11.748 dương test và nhãn của từng bộ ba. Mỗi cách chấm chọn ngưỡng F1 riêng trên cùng validation. Bảng dưới lấy kỳ vọng trên một lượt rút âm đều 1:1 trong fold rồi trung bình đều năm fold. [Evaluator phát hành, nhánh chấm nhị phân](../faithful_repro/independent_v20_release_20261116/pinned_release/main_experiments_hetero1.py#L1072)
+
+| Quần thể âm | Điểm dùng để chấm | AUC | AUPR | F1 |
+|---|---|---:|---:|---:|
+| Bảng 4 công bố | Chưa xác minh | 0,91810 | 0,92710 | 0,86740 |
+| Mọi bộ ba chưa ghi nhận | Tồn tại × xác suất loại | 0,89125 | 0,88948 | 0,81415 |
+| Mọi bộ ba chưa ghi nhận | Tồn tại | 0,87356 | 0,87459 | 0,80052 |
+| Cặp chưa ghi nhận loại nào | Tồn tại × xác suất loại | 0,90463 | 0,90662 | 0,82619 |
+| Cặp chưa ghi nhận loại nào | Tồn tại | 0,89154 | 0,90156 | 0,81318 |
+| Cặp đã có loại khác | Tồn tại × xác suất loại | 0,67613 | 0,68833 | 0,65965 |
+| Cặp đã có loại khác | Tồn tại | 0,58447 | 0,59615 | 0,64030 |
+
+Trên toàn bộ ứng viên âm, bỏ thành phần xác suất loại làm giảm cả ba chỉ số ở từng fold. AUC trung bình giảm 0,01769, AUPR giảm 0,01489, F1 giảm 0,01363. Nhóm cặp đã có loại khác chứa 31.927/545.157 ứng viên (5,86%), nhưng đóng góp 30,34% mức giảm AUC. Tỷ lệ đóng góp tính từ mức giảm AUC trong nhóm nhân tỷ trọng ứng viên, chia cho mức giảm toàn bộ. Trên mỗi fold, chênh AUC cũng đã được khôi phục độc lập từ thay đổi số so sánh thắng và hòa với từng ứng viên âm.
+
+Khi buộc so hai loại trên **cùng cặp**, có 38.658 so sánh giữa một bộ ba dương test và một loại chưa ghi nhận cho chính cặp đó. Điểm tồn tại hòa trong mọi so sánh. Điểm liên hợp xếp loại dương cao hơn loại chưa ghi nhận với tỷ lệ 74,14% trung bình đều theo fold, tính nửa điểm khi hòa. AUC 0,58447 trong hàng cuối dùng điểm tồn tại là phép so với quần thể âm trên các cặp đã có loại khác, trong đó dương và âm có thể thuộc hai cặp khác nhau.
+
+**Kiểm bằng mã phát hành.** Gọi trực tiếp `Metric_fun.get_metrics` từ Git `06f9ba3` trên cột 0, với vector nhãn bộ ba của từng lượt test đã khóa. SHA-256 của mã khớp manifest phát hành. Trung bình 5 fold × 10 lượt TDRC cho AUC/AUPR/F1 bằng 0,87310 / 0,87352 / 0,80330. Trên R4, ba số tương ứng là 0,87267 / 0,87352 / 0,80258. Hai chỉ số diện tích khớp phép tính từ thứ hạng trong sai số 10⁻¹² trên cả 100 lượt. Hàm phát hành chọn ngưỡng F1 bằng nhãn test của từng lượt. Nếu dùng ngưỡng chọn trên validation, F1 của chính cột 0 là 0,80045 trên TDRC và 0,79960 trên R4.
+
+Khi giữ cột 0 và rút đều từ toàn bộ ứng viên âm, kể cả cho phép chọn một ngưỡng sau khi biết nhãn test ở từng fold, xác suất trung bình năm F1 đạt biên làm tròn 0,86735 có cận trên 1,40 × 10⁻⁷⁵ cho một lượt mỗi fold. Cận dùng phân phối siêu bội và cùng phép cộng cận qua các ngưỡng, fold như mục ngay trước. Nó chỉ áp dụng khi giữ nguyên điểm và tập dương.
+
+**Quyết định.** Giữ tích điểm tồn tại và xác suất loại làm phép chấm chính cho tái hiện độc lập CV bộ ba v3.2. Cách chấm này phân biệt được các loại trong cùng cặp và gần cả ba số Bảng 4 hơn cột 0 trong thí nghiệm đối ứng. Trên v2.0 từng thấy chiều ngược lại ở ba chỉ số toàn quần thể. Hai phiên bản dùng các checkpoint và dữ liệu khác nhau, nên sự khác biệt giữa chúng chưa xác định scorer của tác giả. Chạy `python -B paper_repro/check_v32_population_heads.py` để chấm lại từ năm tensor. [Kết quả theo fold và quần thể, kèm hash mã phát hành](../paper_repro/evidence/table4-v32/native-fit-only-population-heads.json)
