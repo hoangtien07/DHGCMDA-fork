@@ -3319,3 +3319,27 @@ Trên cùng 11.748 bộ ba dương ngoài fold và 50 lượt âm đã lưu, đ�
 **Phạm vi loại trừ.** Hai cực đại cho phép mỗi lượt test dùng một phép biến đổi riêng, kể cả khi mười lượt có cùng checkpoint. Nếu còn được chọn lượt thuận lợi nhất trong mười lượt ở từng fold, AUC trung bình tối đa là 0,91121 khi giữ thứ tự nghiêm ngặt và 0,91235 khi được tạo thêm hòa. Cả hai vẫn dưới số công bố. Nếu mục tiêu chỉ là hiệu với TDRC gốc, chọn lượt thuận lợi nhất riêng cho hiệu đó có thể đưa hiệu tối đa lên +0,02193 và +0,02309 tương ứng. Vì thế riêng dấu hoặc độ lớn của hiệu giữa hai mô hình chưa xác nhận tái hiện được hai hàng của bảng. Kết quả giữ cố định checkpoint, tập ID và điểm đầu vào; các cách đổi thứ hạng bên trong một loại nằm ngoài cận này.
 
 Chạy `python -B paper_repro/check_v32_type_scale_auc.py`. Đã khôi phục AUC gốc theo từng fold cho cả hai mô hình. [Kết quả và hai cực đại theo từng lượt](../paper_repro/evidence/table4-v32/type-scale-auc-bound.json) · [Mã chấm](../paper_repro/check_v32_type_scale_auc.py)
+
+## Bảng 4 v3.2 · Đổi nhãn huấn luyện làm đổi thứ hạng ở đâu trên fold 0?
+
+Với cùng trọng số tính từ toàn bộ nhãn fit, giữ dòng cuối CSV thay cho đa nhãn làm AUC tăng 0,01711. Trong đó, 0,01702 đến từ các phép so dương–âm khác loại (99,47% mức tăng ròng). Thứ hạng ngay trong từng loại cũng thay đổi. Phần tăng và phần giảm ở đó gần bù nhau.
+
+**Thiết kế.** Chấm lại sáu bộ điểm đã lưu ở epoch 30, trên cùng 2.350 bộ ba dương của fold 0 và đúng mười lượt rút 2.350 bộ ba chưa ghi nhận của pilot. Mỗi phép so dương với âm nhận 1 điểm nếu thắng, 0,5 nếu hòa và 0 nếu thua. Hai cột đóng góp dùng cùng mẫu số là toàn bộ so sánh dương–âm trong lượt. Tổng hai cột bằng hiệu AUC với R4 đa nhãn trước khi làm tròn. Cột cuối cho phép dùng nhãn test để chọn riêng ở mỗi lượt năm phép đổi thang điểm không giảm, mỗi loại một phép và được tạo thêm điểm hòa. Cột này chỉ đo mức cao nhất từ các thứ hạng đã lưu.
+
+| Nhãn dùng khi fit | Nguồn trọng số | AUC | Δ do so cùng loại | Δ do so khác loại | Cận trên AUC, trung bình 10 lượt |
+|---|---|---:|---:|---:|---:|
+| R4 đa nhãn | Toàn bộ nhãn fit | 0,87581 | 0 | 0 | 0,90424 |
+| Mã lớn nhất | Toàn bộ nhãn fit | 0,88579 | +0,00010 | +0,00989 | 0,90494 |
+| Mã nhỏ nhất | Toàn bộ nhãn fit | 0,87450 | +0,00020 | −0,00151 | 0,90533 |
+| Dòng cuối CSV cục bộ | Toàn bộ nhãn fit | 0,89292 | +0,00009 | +0,01702 | 0,90488 |
+| Mã lớn nhất | Nhãn scalar còn giữ | 0,87506 | +0,00021 | −0,00096 | 0,90545 |
+| Dòng cuối CSV cục bộ | Nhãn scalar còn giữ | 0,87437 | +0,00021 | −0,00165 | 0,90541 |
+| TDRC, cùng tập fit với R4 | Theo mã TDRC | 0,89070 | +0,00039 | +0,01450 | 0,90744 |
+
+**Kiểm thứ hạng trong từng loại.** So với đa nhãn, nhánh dòng cuối CSV giữ trọng số cũ làm 194.532/10.935.098 phép so cùng loại đổi kết quả thắng, hòa hoặc thua. Số đếm gộp mười lượt, trong đó ID có thể lặp giữa các lượt. AUC khi chỉ xét genetics tăng từ 0,90969 lên 0,91354, target tăng từ 0,89903 lên 0,89998. Epigenetics giảm từ 0,89083 xuống 0,88951, circulation từ 0,84437 xuống 0,84407 và tissue từ 0,85723 xuống 0,85683. Như vậy AUC tổng tăng trong khi khả năng xếp hạng ở ba trong năm loại giảm nhẹ.
+
+**Đối chứng.** TDRC dùng đúng 8.458 dương fit của R4. Điểm tính lại khớp từng phần tử với kho TDRC cùng fit trên toàn bộ ID validation, dương test và mười lượt âm R4 đã lưu. Sau đó mới lấy điểm của mô hình này trên mười lượt âm gốc TDRC mà pilot dùng. AUC là 0,89070. TDRC B7 từng đạt 0,89544 trên cùng ID với tập fit lớn hơn, bao gồm phần R4 dành cho validation. Cả sáu AUC của R4 khớp phép chấm chính xác đã lưu với sai số dưới 1e−12.
+
+**Quyết định.** Nhánh dòng cuối CSV cao hơn TDRC cùng fit 0,00222 trên fold này. Đổi riêng nguồn trọng số sang nhãn còn giữ đưa AUC xuống 0,87437. Ngay cả cận thuận lợi nhất trong cả 60 tổ hợp nhánh R4 và lượt âm cũng chỉ đạt 0,90881. Mốc 0,91810 là trung bình công bố, nên kết quả trên fold 0 chưa loại trừ mốc đó ở trung bình năm fold của các nhánh scalar. Giữ kết luận tái hiện một phần và khép phép dò thứ tự CSV trên pilot. Việc mở rộng sang năm fold cần một lý do độc lập để chọn quy tắc nhãn và nguồn trọng số của v3.2. Mức gần số báo cáo trên chính fold này chưa cung cấp lý do đó.
+
+Chạy `python -B paper_repro/check_v32_scalar_rank_changes.py` bằng Python của workspace với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` và `OMP_NUM_THREADS=1` để dựng đúng điểm đối chứng TDRC. [Số liệu từng lượt và bảng chuyển thắng/hòa/thua cho từng loại](../paper_repro/evidence/table4-v32/scalar-rank-changes-fold0.json) · [Mã chấm](../paper_repro/check_v32_scalar_rank_changes.py)

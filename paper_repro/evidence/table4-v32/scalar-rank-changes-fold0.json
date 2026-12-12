@@ -1,0 +1,1447 @@
+{
+  "fold": 0,
+  "epoch": 30,
+  "positives": 2350,
+  "negative_draws": 10,
+  "split_sha256": "0cc219c71e54d740dc62fa44556c1958d04236fcf1dd9221463edb552b34437e",
+  "score_sha256": "794e41957892b5e3845d68dca38b216ba0c381ca504f425afbe7dc9493525bf8",
+  "native_ids_sha256": "067d4d410560303aa9527746707a5cd0e59a643bf1cbce314f6c5211ec3a03ee",
+  "design": "Fixed native negative IDs. TDRC uses R4 fit positives only. Per-draw exact AUC, ties half. Shares use all positive-negative comparisons as denominator. Ceilings use test labels.",
+  "arms": {
+    "multi": {
+      "mean": {
+        "auc": 0.8758093979176097,
+        "same_type_share": 0.17318207333635133,
+        "different_type_share": 0.7026273245812584,
+        "strict_ceiling": 0.9030802897238569,
+        "weak_ceiling": 0.9042435762788591
+      },
+      "draws": [
+        {
+          "auc": 0.8730372114078769,
+          "same_type_share": 0.17405685830692622,
+          "different_type_share": 0.6989803531009507,
+          "strict_ceiling": 0.8994111362607514,
+          "weak_ceiling": 0.9006457220461748
+        },
+        {
+          "auc": 0.8704135808057946,
+          "same_type_share": 0.1702205522861023,
+          "different_type_share": 0.7001930285196922,
+          "strict_ceiling": 0.8999033046627434,
+          "weak_ceiling": 0.9010816659121774
+        },
+        {
+          "auc": 0.8828307831598009,
+          "same_type_share": 0.17906690810321413,
+          "different_type_share": 0.7037638750565868,
+          "strict_ceiling": 0.9052758714350385,
+          "weak_ceiling": 0.9063945676776822
+        },
+        {
+          "auc": 0.8792373019465821,
+          "same_type_share": 0.1753790855590765,
+          "different_type_share": 0.7038582163875056,
+          "strict_ceiling": 0.9054748755092802,
+          "weak_ceiling": 0.9066677229515618
+        },
+        {
+          "auc": 0.8803621548211861,
+          "same_type_share": 0.17336985061113627,
+          "different_type_share": 0.7069923042100498,
+          "strict_ceiling": 0.9063445903123585,
+          "weak_ceiling": 0.9075529198732458
+        },
+        {
+          "auc": 0.8763134449977364,
+          "same_type_share": 0.17270783159800815,
+          "different_type_share": 0.7036056133997283,
+          "strict_ceiling": 0.9045368945224084,
+          "weak_ceiling": 0.9057080126754188
+        },
+        {
+          "auc": 0.8718871887732005,
+          "same_type_share": 0.17506672702580353,
+          "different_type_share": 0.696820461747397,
+          "strict_ceiling": 0.8976514259846085,
+          "weak_ceiling": 0.898963060208239
+        },
+        {
+          "auc": 0.8700802172928926,
+          "same_type_share": 0.16939103666817565,
+          "different_type_share": 0.700689180624717,
+          "strict_ceiling": 0.9004065187867814,
+          "weak_ceiling": 0.9015695789950203
+        },
+        {
+          "auc": 0.8777803531009506,
+          "same_type_share": 0.17209977365323675,
+          "different_type_share": 0.7056805794477139,
+          "strict_ceiling": 0.9057421457673155,
+          "weak_ceiling": 0.90677863286555
+        },
+        {
+          "auc": 0.876151742870077,
+          "same_type_share": 0.1704621095518334,
+          "different_type_share": 0.7056896333182436,
+          "strict_ceiling": 0.9060561339972838,
+          "weak_ceiling": 0.9070738795835219
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              97069,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              977776
+            ]
+          ],
+          "changed_fraction": 0.0,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.909690234405891
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              37506,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              306063
+            ]
+          ],
+          "changed_fraction": 0.0,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8908341555844678
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              353217,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1916403
+            ]
+          ],
+          "changed_fraction": 0.0,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.8443717450498321
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              365592,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              3255228
+            ]
+          ],
+          "changed_fraction": 0.0,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.8990306063267437
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              517734,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              3108510
+            ]
+          ],
+          "changed_fraction": 0.0,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.8572258237448996
+        }
+      },
+      "delta_vs_multi": {
+        "auc": 0.0,
+        "same_type_share": 0.0,
+        "different_type_share": 0.0,
+        "strict_ceiling": 0.0,
+        "weak_ceiling": 0.0
+      }
+    },
+    "last_release_type": {
+      "mean": {
+        "auc": 0.885790393843368,
+        "same_type_share": 0.17327720235400634,
+        "different_type_share": 0.7125131914893618,
+        "strict_ceiling": 0.9037625441376187,
+        "weak_ceiling": 0.9049395382526031
+      },
+      "draws": [
+        {
+          "auc": 0.8821937528293345,
+          "same_type_share": 0.17411951109099139,
+          "different_type_share": 0.7080742417383432,
+          "strict_ceiling": 0.8996184698958805,
+          "weak_ceiling": 0.9007825260298777
+        },
+        {
+          "auc": 0.8827340878225441,
+          "same_type_share": 0.17052168401991852,
+          "different_type_share": 0.7122124038026256,
+          "strict_ceiling": 0.9011089180624717,
+          "weak_ceiling": 0.9022884563150747
+        },
+        {
+          "auc": 0.8906991398822997,
+          "same_type_share": 0.1791998189225894,
+          "different_type_share": 0.7114993209597102,
+          "strict_ceiling": 0.9064159348121322,
+          "weak_ceiling": 0.9075963784517881
+        },
+        {
+          "auc": 0.8889177003168853,
+          "same_type_share": 0.17551036668175646,
+          "different_type_share": 0.7134073336351289,
+          "strict_ceiling": 0.9064528746038931,
+          "weak_ceiling": 0.9076101403349932
+        },
+        {
+          "auc": 0.8903281122679947,
+          "same_type_share": 0.17339918515165234,
+          "different_type_share": 0.7169289271163424,
+          "strict_ceiling": 0.906941964689905,
+          "weak_ceiling": 0.9081738343141693
+        },
+        {
+          "auc": 0.8853763693979174,
+          "same_type_share": 0.17256695337256678,
+          "different_type_share": 0.7128094160253506,
+          "strict_ceiling": 0.9043579900407425,
+          "weak_ceiling": 0.905543503847895
+        },
+        {
+          "auc": 0.8806370303304663,
+          "same_type_share": 0.17528510638297873,
+          "different_type_share": 0.7053519239474875,
+          "strict_ceiling": 0.8985519239474875,
+          "weak_ceiling": 0.8998320507016749
+        },
+        {
+          "auc": 0.882162154821186,
+          "same_type_share": 0.16959067451335447,
+          "different_type_share": 0.7125714803078316,
+          "strict_ceiling": 0.9011242191036668,
+          "weak_ceiling": 0.9022133091896786
+        },
+        {
+          "auc": 0.8884760525124491,
+          "same_type_share": 0.1722390221819828,
+          "different_type_share": 0.7162370303304663,
+          "strict_ceiling": 0.907143503847895,
+          "weak_ceiling": 0.9083527387958352
+        },
+        {
+          "auc": 0.886379538252603,
+          "same_type_share": 0.17033970122227252,
+          "different_type_share": 0.7160398370303305,
+          "strict_ceiling": 0.9059096423721141,
+          "weak_ceiling": 0.907002444545043
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              87845,
+              0,
+              9224
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              5550,
+              0,
+              972226
+            ]
+          ],
+          "changed_fraction": 0.013745237685433714,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.9131084016765209
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              34164,
+              0,
+              3342
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3482,
+              0,
+              302581
+            ]
+          ],
+          "changed_fraction": 0.019862094659296968,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8904266682966158
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              331424,
+              1,
+              21792
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              24578,
+              0,
+              1891825
+            ]
+          ],
+          "changed_fraction": 0.02043117350040976,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.8431444470880588
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              337739,
+              0,
+              27853
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              23874,
+              0,
+              3231354
+            ]
+          ],
+          "changed_fraction": 0.014285990466247976,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.9001295286703012
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              480213,
+              0,
+              37521
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              36995,
+              0,
+              3071515
+            ]
+          ],
+          "changed_fraction": 0.02054908605157292,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.8573708774147575
+        }
+      },
+      "delta_vs_multi": {
+        "auc": 0.009980995925758296,
+        "same_type_share": 9.512901765501569e-05,
+        "different_type_share": 0.009885866908103336,
+        "strict_ceiling": 0.0006822544137617959,
+        "weak_ceiling": 0.000695961973743997
+      }
+    },
+    "first_release_type": {
+      "mean": {
+        "auc": 0.8745013128112268,
+        "same_type_share": 0.17338388411045721,
+        "different_type_share": 0.7011174287007697,
+        "strict_ceiling": 0.904153644182888,
+        "weak_ceiling": 0.9053334087822545
+      },
+      "draws": [
+        {
+          "auc": 0.8715952919873245,
+          "same_type_share": 0.17414884563150748,
+          "different_type_share": 0.6974464463558171,
+          "strict_ceiling": 0.9002209144409234,
+          "weak_ceiling": 0.9014870982344952
+        },
+        {
+          "auc": 0.8684762335898597,
+          "same_type_share": 0.17052892711634224,
+          "different_type_share": 0.6979473064735174,
+          "strict_ceiling": 0.9012945224083295,
+          "weak_ceiling": 0.9025118153010412
+        },
+        {
+          "auc": 0.881168854685378,
+          "same_type_share": 0.17934105930285196,
+          "different_type_share": 0.701827795382526,
+          "strict_ceiling": 0.9068362154821186,
+          "weak_ceiling": 0.9079667722951562
+        },
+        {
+          "auc": 0.8793680398370303,
+          "same_type_share": 0.17556704391127206,
+          "different_type_share": 0.7038009959257582,
+          "strict_ceiling": 0.906323042100498,
+          "weak_ceiling": 0.9074628338614757
+        },
+        {
+          "auc": 0.8784347668628338,
+          "same_type_share": 0.17355110909913987,
+          "different_type_share": 0.704883657763694,
+          "strict_ceiling": 0.9072740606609325,
+          "weak_ceiling": 0.9084736079674061
+        },
+        {
+          "auc": 0.8757635129017655,
+          "same_type_share": 0.17272014486192847,
+          "different_type_share": 0.703043368039837,
+          "strict_ceiling": 0.9047208691715708,
+          "weak_ceiling": 0.905900769578995
+        },
+        {
+          "auc": 0.8697949298325034,
+          "same_type_share": 0.17535645088275237,
+          "different_type_share": 0.6944384789497511,
+          "strict_ceiling": 0.8988796740606609,
+          "weak_ceiling": 0.9001098234495247
+        },
+        {
+          "auc": 0.8681180624717065,
+          "same_type_share": 0.16969669533725668,
+          "different_type_share": 0.6984213671344499,
+          "strict_ceiling": 0.9016400181077411,
+          "weak_ceiling": 0.9028401991851517
+        },
+        {
+          "auc": 0.8771446808510638,
+          "same_type_share": 0.17243223177908557,
+          "different_type_share": 0.7047124490719783,
+          "strict_ceiling": 0.9075748302399276,
+          "weak_ceiling": 0.9086944318696243
+        },
+        {
+          "auc": 0.8751487550928022,
+          "same_type_share": 0.17049633318243548,
+          "different_type_share": 0.7046524219103667,
+          "strict_ceiling": 0.9067722951561793,
+          "weak_ceiling": 0.9078867360796741
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              88922,
+              0,
+              8147
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              4852,
+              0,
+              972924
+            ]
+          ],
+          "changed_fraction": 0.012093836785769111,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.912755792695691
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              35272,
+              0,
+              2234
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2948,
+              0,
+              303115
+            ]
+          ],
+          "changed_fraction": 0.015082850897490752,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8887559704164228
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              331259,
+              0,
+              21958
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              18611,
+              0,
+              1897792
+            ]
+          ],
+          "changed_fraction": 0.017874798424405848,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.8458464412544832
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              341057,
+              0,
+              24535
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              19852,
+              0,
+              3235376
+            ]
+          ],
+          "changed_fraction": 0.012258825348954104,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.9003239597660199
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              488350,
+              0,
+              29384
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              28850,
+              0,
+              3079660
+            ]
+          ],
+          "changed_fraction": 0.01605904070437621,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.857373083554223
+        }
+      },
+      "delta_vs_multi": {
+        "auc": -0.0013080851063829169,
+        "same_type_share": 0.00020181077410588721,
+        "different_type_share": -0.0015098958804887763,
+        "strict_ceiling": 0.0010733544590311173,
+        "weak_ceiling": 0.0010898325033954492
+      }
+    },
+    "local_csv": {
+      "mean": {
+        "auc": 0.892922100497963,
+        "same_type_share": 0.17327250339520145,
+        "different_type_share": 0.7196495971027613,
+        "strict_ceiling": 0.9037232775011317,
+        "weak_ceiling": 0.9048776641014034
+      },
+      "draws": [
+        {
+          "auc": 0.8890683567224988,
+          "same_type_share": 0.17411009506564057,
+          "different_type_share": 0.7149582616568583,
+          "strict_ceiling": 0.8997944771389769,
+          "weak_ceiling": 0.9009431416930738
+        },
+        {
+          "auc": 0.8895422363060209,
+          "same_type_share": 0.17052313263920327,
+          "different_type_share": 0.7190191036668176,
+          "strict_ceiling": 0.901422000905387,
+          "weak_ceiling": 0.9026519692168402
+        },
+        {
+          "auc": 0.8962982344952468,
+          "same_type_share": 0.17916143051154368,
+          "different_type_share": 0.7171368039837032,
+          "strict_ceiling": 0.9062009959257583,
+          "weak_ceiling": 0.9073594386600271
+        },
+        {
+          "auc": 0.8964646446355818,
+          "same_type_share": 0.17549262109551833,
+          "different_type_share": 0.7209720235400635,
+          "strict_ceiling": 0.9062698053417836,
+          "weak_ceiling": 0.9074498868266184
+        },
+        {
+          "auc": 0.8970730647351741,
+          "same_type_share": 0.17344499773653238,
+          "different_type_share": 0.7236280669986417,
+          "strict_ceiling": 0.9070864644635581,
+          "weak_ceiling": 0.9082825712992304
+        },
+        {
+          "auc": 0.8931856948845631,
+          "same_type_share": 0.17257655047532822,
+          "different_type_share": 0.7206091444092348,
+          "strict_ceiling": 0.9045388863739249,
+          "weak_ceiling": 0.9056611136260752
+        },
+        {
+          "auc": 0.8866853779990945,
+          "same_type_share": 0.1752677229515618,
+          "different_type_share": 0.7114176550475327,
+          "strict_ceiling": 0.8981906745133544,
+          "weak_ceiling": 0.8994430964237211
+        },
+        {
+          "auc": 0.8899636034404708,
+          "same_type_share": 0.1696050701674966,
+          "different_type_share": 0.7203585332729742,
+          "strict_ceiling": 0.9010310547759167,
+          "weak_ceiling": 0.9020777727478497
+        },
+        {
+          "auc": 0.8962026256224537,
+          "same_type_share": 0.1722439112720688,
+          "different_type_share": 0.7239587143503848,
+          "strict_ceiling": 0.906941059302852,
+          "weak_ceiling": 0.9080796740606609
+        },
+        {
+          "auc": 0.8947371661385242,
+          "same_type_share": 0.17029950203712088,
+          "different_type_share": 0.7244376641014033,
+          "strict_ceiling": 0.9057573562698054,
+          "weak_ceiling": 0.9068279764599366
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              87858,
+              0,
+              9211
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              5076,
+              0,
+              972700
+            ]
+          ],
+          "changed_fraction": 0.01329214910056799,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.9135373007270816
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              34423,
+              0,
+              3083
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3539,
+              0,
+              302524
+            ]
+          ],
+          "changed_fraction": 0.019274148715396323,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8895069112754643
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              330682,
+              0,
+              22535
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              23221,
+              0,
+              1893182
+            ]
+          ],
+          "changed_fraction": 0.020160203029582043,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.8440694918092015
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              337537,
+              0,
+              28055
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              24619,
+              0,
+              3230609
+            ]
+          ],
+          "changed_fraction": 0.014547533431653603,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.8999795626405068
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              480855,
+              0,
+              36879
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              38314,
+              0,
+              3070196
+            ]
+          ],
+          "changed_fraction": 0.020735780603842433,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.8568300974782723
+        }
+      },
+      "delta_vs_multi": {
+        "auc": 0.017112702580353245,
+        "same_type_share": 9.043005885012168e-05,
+        "different_type_share": 0.0170222725215029,
+        "strict_ceiling": 0.0006429877772747838,
+        "weak_ceiling": 0.0006340878225442603
+      }
+    },
+    "last_recount": {
+      "mean": {
+        "auc": 0.8750614033499321,
+        "same_type_share": 0.17339643277501132,
+        "different_type_share": 0.7016649705749208,
+        "strict_ceiling": 0.9042830058850159,
+        "weak_ceiling": 0.9054513626075146
+      },
+      "draws": [
+        {
+          "auc": 0.8717329108193753,
+          "same_type_share": 0.17419918515165234,
+          "different_type_share": 0.697533725667723,
+          "strict_ceiling": 0.9003588954277953,
+          "weak_ceiling": 0.9016037120869171
+        },
+        {
+          "auc": 0.8699333635129018,
+          "same_type_share": 0.17056496152105025,
+          "different_type_share": 0.6993684019918516,
+          "strict_ceiling": 0.9015976459936623,
+          "weak_ceiling": 0.9027366229062924
+        },
+        {
+          "auc": 0.8825921231326392,
+          "same_type_share": 0.17934214576731553,
+          "different_type_share": 0.7032499773653237,
+          "strict_ceiling": 0.9068646446355817,
+          "weak_ceiling": 0.9079927569035763
+        },
+        {
+          "auc": 0.8788615663196018,
+          "same_type_share": 0.17558116794929832,
+          "different_type_share": 0.7032803983703034,
+          "strict_ceiling": 0.9065530104119511,
+          "weak_ceiling": 0.9077230421004979
+        },
+        {
+          "auc": 0.8795543684925305,
+          "same_type_share": 0.1735404255319149,
+          "different_type_share": 0.7060139429606156,
+          "strict_ceiling": 0.9072785875961974,
+          "weak_ceiling": 0.9084395654142146
+        },
+        {
+          "auc": 0.8752257129923042,
+          "same_type_share": 0.1727739248528746,
+          "different_type_share": 0.7024517881394297,
+          "strict_ceiling": 0.9053895880488909,
+          "weak_ceiling": 0.9066318696242643
+        },
+        {
+          "auc": 0.8711364418288818,
+          "same_type_share": 0.17537311000452693,
+          "different_type_share": 0.6957633318243549,
+          "strict_ceiling": 0.8991963784517881,
+          "weak_ceiling": 0.9004496152105025
+        },
+        {
+          "auc": 0.8691641466727026,
+          "same_type_share": 0.1696751471253961,
+          "different_type_share": 0.6994889995473065,
+          "strict_ceiling": 0.9014435491172477,
+          "weak_ceiling": 0.90253435943866
+        },
+        {
+          "auc": 0.8778567677682209,
+          "same_type_share": 0.17242788592123132,
+          "different_type_share": 0.7054288818469896,
+          "strict_ceiling": 0.9076557718424626,
+          "weak_ceiling": 0.9088145767315527
+        },
+        {
+          "auc": 0.874556631960163,
+          "same_type_share": 0.17048637392485289,
+          "different_type_share": 0.7040702580353101,
+          "strict_ceiling": 0.9064919873245812,
+          "weak_ceiling": 0.9075875056586691
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              89225,
+              0,
+              7844
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              4353,
+              0,
+              973423
+            ]
+          ],
+          "changed_fraction": 0.011347682689131921,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.9129381445696821
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              34737,
+              0,
+              2769
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2471,
+              0,
+              303592
+            ]
+          ],
+          "changed_fraction": 0.015251667059600836,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8917015213828954
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              332740,
+              0,
+              20477
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              17063,
+              0,
+              1899340
+            ]
+          ],
+          "changed_fraction": 0.0165402137802804,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.8458759616147197
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              341292,
+              0,
+              24300
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              18814,
+              0,
+              3236414
+            ]
+          ],
+          "changed_fraction": 0.011907247529565125,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.900545732734574
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              487457,
+              0,
+              30277
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              31128,
+              0,
+              3077382
+            ]
+          ],
+          "changed_fraction": 0.01693349923502114,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.8569911456592552
+        }
+      },
+      "delta_vs_multi": {
+        "auc": -0.0007479945676776012,
+        "same_type_share": 0.00021435943865999452,
+        "different_type_share": -0.0009623540063375957,
+        "strict_ceiling": 0.0012027161611589676,
+        "weak_ceiling": 0.0012077863286554802
+      }
+    },
+    "local_recount": {
+      "mean": {
+        "auc": 0.8743671706654595,
+        "same_type_share": 0.17339012222725214,
+        "different_type_share": 0.7009770484382074,
+        "strict_ceiling": 0.9042477953825261,
+        "weak_ceiling": 0.9054132367587144
+      },
+      "draws": [
+        {
+          "auc": 0.8711420552286102,
+          "same_type_share": 0.17420751471253962,
+          "different_type_share": 0.6969345405160706,
+          "strict_ceiling": 0.9003454956994115,
+          "weak_ceiling": 0.9015458578542327
+        },
+        {
+          "auc": 0.8692430964237211,
+          "same_type_share": 0.1705551833408782,
+          "different_type_share": 0.698687913082843,
+          "strict_ceiling": 0.9016773200543232,
+          "weak_ceiling": 0.9028672702580353
+        },
+        {
+          "auc": 0.8818893617021277,
+          "same_type_share": 0.1793144409234948,
+          "different_type_share": 0.7025749207786329,
+          "strict_ceiling": 0.9066600271616115,
+          "weak_ceiling": 0.9077862381167949
+        },
+        {
+          "auc": 0.8781446808510638,
+          "same_type_share": 0.1755641466727026,
+          "different_type_share": 0.7025805341783612,
+          "strict_ceiling": 0.9065751018560435,
+          "weak_ceiling": 0.9077326392032594
+        },
+        {
+          "auc": 0.8788463558171118,
+          "same_type_share": 0.1735299230421005,
+          "different_type_share": 0.7053164327750113,
+          "strict_ceiling": 0.9072545043005885,
+          "weak_ceiling": 0.9084188320507017
+        },
+        {
+          "auc": 0.8746169307378904,
+          "same_type_share": 0.17277030330466275,
+          "different_type_share": 0.7018466274332276,
+          "strict_ceiling": 0.9054120416478044,
+          "weak_ceiling": 0.9066168401991852
+        },
+        {
+          "auc": 0.8703587143503848,
+          "same_type_share": 0.1753533725667723,
+          "different_type_share": 0.6950053417836125,
+          "strict_ceiling": 0.8989265731100046,
+          "weak_ceiling": 0.9001752829334541
+        },
+        {
+          "auc": 0.8685122679945677,
+          "same_type_share": 0.16968456315074695,
+          "different_type_share": 0.6988277048438207,
+          "strict_ceiling": 0.9015357175192394,
+          "weak_ceiling": 0.9026614757808963
+        },
+        {
+          "auc": 0.8771594386600271,
+          "same_type_share": 0.17242969669533725,
+          "different_type_share": 0.7047297419646898,
+          "strict_ceiling": 0.9075127206880942,
+          "weak_ceiling": 0.9086343141693074
+        },
+        {
+          "auc": 0.8737588048890901,
+          "same_type_share": 0.17049207786328655,
+          "different_type_share": 0.7032667270258035,
+          "strict_ceiling": 0.9065784517881394,
+          "weak_ceiling": 0.9076936170212766
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              88824,
+              0,
+              8245
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              4374,
+              0,
+              973402
+            ]
+          ],
+          "changed_fraction": 0.01174029743823528,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.9132916839172159
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              34796,
+              0,
+              2710
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2382,
+              0,
+              303681
+            ]
+          ],
+          "changed_fraction": 0.014820894783871653,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8917888400874351
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              333434,
+              0,
+              19783
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              17123,
+              0,
+              1899280
+            ]
+          ],
+          "changed_fraction": 0.01626087186401248,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.845543747411461
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              341870,
+              0,
+              23722
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              17909,
+              0,
+              3237319
+            ]
+          ],
+          "changed_fraction": 0.011497671798100982,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.900636043769091
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              487390,
+              1,
+              30343
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              31526,
+              0,
+              3076984
+            ]
+          ],
+          "changed_fraction": 0.01706173109145441,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.8568997287551527
+        }
+      },
+      "delta_vs_multi": {
+        "auc": -0.0014422272521501522,
+        "same_type_share": 0.0002080488909008138,
+        "different_type_share": -0.0016502761430510215,
+        "strict_ceiling": 0.0011675056586691879,
+        "weak_ceiling": 0.001169660479855339
+      }
+    },
+    "tdrc_same_fit": {
+      "mean": {
+        "auc": 0.890702000905387,
+        "same_type_share": 0.17357133544590314,
+        "different_type_share": 0.7171306654594839,
+        "strict_ceiling": 0.906113318243549,
+        "weak_ceiling": 0.9074441466727026
+      },
+      "draws": [
+        {
+          "auc": 0.8889843368039837,
+          "same_type_share": 0.17478515165233138,
+          "different_type_share": 0.7141991851516523,
+          "strict_ceiling": 0.9035654142145767,
+          "weak_ceiling": 0.9049238569488456
+        },
+        {
+          "auc": 0.8898676324128565,
+          "same_type_share": 0.1714650973291082,
+          "different_type_share": 0.7184025350837483,
+          "strict_ceiling": 0.9055083748302399,
+          "weak_ceiling": 0.9067919420552286
+        },
+        {
+          "auc": 0.8916669986419195,
+          "same_type_share": 0.178747487550928,
+          "different_type_share": 0.7129195110909914,
+          "strict_ceiling": 0.9059369850611136,
+          "weak_ceiling": 0.9072278859212314
+        },
+        {
+          "auc": 0.893479402444545,
+          "same_type_share": 0.17568619284744227,
+          "different_type_share": 0.7177932095971028,
+          "strict_ceiling": 0.9088143051154368,
+          "weak_ceiling": 0.910133725667723
+        },
+        {
+          "auc": 0.8905651425984609,
+          "same_type_share": 0.1729841557265731,
+          "different_type_share": 0.7175809868718878,
+          "strict_ceiling": 0.9060899954730647,
+          "weak_ceiling": 0.9073923947487551
+        },
+        {
+          "auc": 0.8907190583974649,
+          "same_type_share": 0.1726545948392938,
+          "different_type_share": 0.7180644635581711,
+          "strict_ceiling": 0.9061588048890901,
+          "weak_ceiling": 0.9074340425531915
+        },
+        {
+          "auc": 0.8868776822091444,
+          "same_type_share": 0.17612114078768673,
+          "different_type_share": 0.7107565414214577,
+          "strict_ceiling": 0.9022844726120417,
+          "weak_ceiling": 0.9037531914893617
+        },
+        {
+          "auc": 0.8898631054775916,
+          "same_type_share": 0.1703952919873246,
+          "different_type_share": 0.719467813490267,
+          "strict_ceiling": 0.905050973291082,
+          "weak_ceiling": 0.9063882299683115
+        },
+        {
+          "auc": 0.891735264825713,
+          "same_type_share": 0.17203947487550927,
+          "different_type_share": 0.7196957899502037,
+          "strict_ceiling": 0.9072114078768674,
+          "weak_ceiling": 0.9085307378904481
+        },
+        {
+          "auc": 0.893261385242191,
+          "same_type_share": 0.17083476686283386,
+          "different_type_share": 0.7224266183793572,
+          "strict_ceiling": 0.9105124490719783,
+          "weak_ceiling": 0.9118654594839294
+        }
+      ],
+      "within_type": {
+        "genetics": {
+          "comparisons": 1074845,
+          "transition_counts": [
+            [
+              59219,
+              0,
+              37850
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              31492,
+              0,
+              946284
+            ]
+          ],
+          "changed_fraction": 0.06451348799129177,
+          "baseline_auc": 0.909690234405891,
+          "arm_auc": 0.9156055059101544
+        },
+        "epigenetics": {
+          "comparisons": 343569,
+          "transition_counts": [
+            [
+              25937,
+              0,
+              11569
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              20919,
+              0,
+              285144
+            ]
+          ],
+          "changed_fraction": 0.09456033576952519,
+          "baseline_auc": 0.8908341555844678,
+          "arm_auc": 0.8636198260029281
+        },
+        "circulation": {
+          "comparisons": 2269620,
+          "transition_counts": [
+            [
+              193260,
+              0,
+              159957
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              113831,
+              0,
+              1802572
+            ]
+          ],
+          "changed_fraction": 0.12063164758858311,
+          "baseline_auc": 0.8443717450498321,
+          "arm_auc": 0.8646949709643024
+        },
+        "target": {
+          "comparisons": 3620820,
+          "transition_counts": [
+            [
+              220573,
+              0,
+              145019
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              168053,
+              0,
+              3087175
+            ]
+          ],
+          "changed_fraction": 0.08646439204379118,
+          "baseline_auc": 0.8990306063267437,
+          "arm_auc": 0.8926690639136992
+        },
+        "tissue": {
+          "comparisons": 3626244,
+          "transition_counts": [
+            [
+              306018,
+              0,
+              211716
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              210319,
+              0,
+              2898191
+            ]
+          ],
+          "changed_fraction": 0.11638350866626736,
+          "baseline_auc": 0.8572258237448996,
+          "arm_auc": 0.8576110708490658
+        }
+      },
+      "delta_vs_multi": {
+        "auc": 0.014892602987777281,
+        "same_type_share": 0.0003892621095518134,
+        "different_type_share": 0.014503340878225468,
+        "strict_ceiling": 0.003033028519692116,
+        "weak_ceiling": 0.0032005703938434715
+      }
+    }
+  }
+}
