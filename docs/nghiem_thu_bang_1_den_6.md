@@ -3374,3 +3374,23 @@ Chạy `python -B paper_repro/check_v32_label_order_lineage.py` và `python -B p
 Hiệu AUC nằm trong khoảng −0,000685 đến −0,000524 trên cả mười lượt âm. Các lượt dùng lại cùng mô hình và tập dương, nên khoảng trên chỉ mô tả độ nhạy với mẫu âm của fold này. Đổi 148 nhãn làm cách xếp hạng trong cùng cặp dịch chuyển khác chiều giữa target và tissue, dù AUC gộp thay đổi ít. Kết quả xác lập một quy tắc dữ liệu có thể dùng cho lượt tái lập độc lập. Nó chưa xác minh cách đặt trọng số, hàm loss năm loại hoặc kết quả năm fold của tác giả.
 
 Chạy `python -B paper_repro/check_v32_historical_scalar_pilot.py` bằng môi trường của pilot R4. [Điểm, chỉ số và hiệu từng lượt](../paper_repro/evidence/table4-v32/historical-scalar-fold0.json) · [Điểm lưu theo ID](../paper_repro/evidence/table4-v32/historical-scalar-fold0-scores.npz) · [Mã huấn luyện và chấm](../paper_repro/check_v32_historical_scalar_pilot.py)
+
+## Bảng 4 v3.2 · Ảnh hưởng của hàm loss khi đã cố định nhãn từ HMDD
+
+Trên fold 0 của R4, thay riêng hạng tử loss loại bằng hàm phát hành đã chuyển sang năm loại làm AUC giảm từ 0,87448 xuống 0,83845. Dùng cả hàm loss liên kết của bản chuyển cho AUC 0,84700. Cả hai mức giảm chủ yếu đi theo điểm dự đoán loại khi ghép chéo hai đầu ra.
+
+**Thiết kế.** Cùng kiến trúc R4, seed 1234, epoch 30 và cùng thứ tự giữ nhãn từ bản ghi HMDD. Cả ba nhánh dùng đúng 6.731 nhãn scalar trên các cặp fit, lần lượt 1.053/139/2.256/482/2.801 theo các kênh circulation/epigenetics/target/genetics/tissue. Giữ trọng số từ số đếm fit của R4 ở cả ba nhánh. Đầu ra đầu tiên của hai lượt mới khớp hash với đối chứng. Hai nhánh mới dùng đúng các ID dương fit tại cả 30 bước; ở nhánh gọi toàn bộ loss liên kết, ID âm và thứ tự của chúng cũng khớp ở mọi bước. Thước đo chính là AUC chính xác từ tích điểm tồn tại và điểm loại, trên cùng 2.350 bộ ba dương và mười lượt âm gốc TDRC.
+
+| Cấu hình tại epoch 30 | AUC | AUC sau khi loại cặp âm fit khỏi test | Tỷ lệ thắng khi so các loại trong cùng cặp |
+|---|---:|---:|---:|
+| R4, loss scalar theo thứ tự HMDD | 0,87448 | 0,84650 | 0,58666 |
+| Chỉ thay loss loại, hệ số loại 1 như R4 | 0,83845 | 0,80552 | 0,33935 |
+| Gọi toàn bộ loss liên kết, hệ số loại 0,7 và tồn tại 0,3 | 0,84700 | 0,81475 | 0,35120 |
+
+**Hàm nào thực sự được gọi?** Thân hàm tính loss loại của bản chuyển khớp mã phát hành `06f9ba3` sau khi bổ sung đúng một dòng ánh xạ nhãn 5. Đầu vào là năm xác suất sau softmax của mô hình. Hàm gọi weighted cross entropy, làm trơn nhãn 0,1 và chia cho tổng trọng số của các nhãn đích. Đối chứng R4 lấy log xác suất tại nhãn scalar, nhân trọng số rồi chia cho số cặp. Đã kiểm giá trị và gradient bằng biểu thức tường minh ở bước đầu. Trên cùng dự đoán và cùng trọng số, hai loss là 0,54466 (R4) và 1,92227 (bản chuyển). Gradient theo logit sau điều chỉnh nhiệt độ của bản chuyển có độ lớn bằng 0,54993 lần đối chứng và cosine 0,98991. Các đại lượng này chỉ mô tả trạng thái khởi tạo. [Hàm loss trong mã phát hành](https://github.com/CDMBlab/DHGCMDA/blob/06f9ba3eed92e334d9a2b8003fc06d83596e5614/main_experiments_hetero1.py)
+
+**Kiểm trên điểm lưu theo ID.** Khi giữ điểm tồn tại của R4 và thay điểm loại từ nhánh chỉ đổi loss loại, AUC còn 0,83998. Ghép theo chiều ngược lại cho 0,87316. Với nhánh dùng toàn bộ loss liên kết, hai phép ghép cho 0,84787 và 0,87362. So với AUC gốc 0,87448, cả mười lượt đều giảm khi dùng cả hai đầu ra của từng nhánh mới. Biên độ hiệu là −0,03970 đến −0,03171 khi chỉ thay loss loại và −0,03056 đến −0,02401 khi dùng toàn bộ loss liên kết. Các lượt dùng chung tập dương và mô hình, nên biên độ chỉ mô tả thay đổi do mẫu âm.
+
+**Phạm vi kết luận.** Ở cùng epoch, thay loss theo mã phát hành đưa AUC của R4 trên fold này xa hơn mốc 0,91810 ở Bảng 4. Thí nghiệm dùng trọng số từ nhãn fit và kiến trúc R4 năm loại. Mốc công bố là trung bình qua fold; mức giảm trên đây chưa xác định kết quả của kiến trúc phát hành hoặc của một quy tắc chọn epoch riêng trên validation.
+
+Chạy `python -B paper_repro/check_v32_historical_release_loss.py` bằng môi trường của pilot R4. [Kết quả và phép ghép điểm theo từng lượt](../paper_repro/evidence/table4-v32/historical-release-loss-fold0.json) · [Điểm lưu theo ID](../paper_repro/evidence/table4-v32/historical-release-loss-fold0-scores.npz) · [Mã kiểm và huấn luyện](../paper_repro/check_v32_historical_release_loss.py)
