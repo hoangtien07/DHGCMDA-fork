@@ -247,7 +247,7 @@ def fixed_hgt_cadence(path):
 
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
-        knn_refresh=None):
+        knn_refresh=None, without_type_smoothing=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -255,12 +255,16 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
     assert (args.eval_every, args.patience, args.epochs) == (10, 10, cfg.epoch)
     fixed_snapshots = bool(view_condition or fixed_hgt or release_snapshots)
+    if without_type_smoothing:
+        assert fixed_hgt and knn_refresh and not knn_refresh.hold_first
     if fixed_snapshots:
         assert not prefix_only
         if fixed_hgt:
             stem = OUT / f"native-hgt-five-fold{fold_index}"
             if knn_refresh:
                 stem = OUT / f"{knn_refresh.run_name}-fold{fold_index}"
+                if without_type_smoothing:
+                    stem = OUT / f"native-knn-no-smoothing-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
@@ -293,6 +297,9 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             name = "main_experiments_hetero1.py"
             main_file = scratch / "port" / name
             fixed_hgt_cadence(main_file)
+            if without_type_smoothing:
+                main_file.write_text(prep.replace_once(main_file.read_text(encoding="utf-8"),
+                    "self.label_smoothing = 0.1", "self.label_smoothing = 0.0"), encoding="utf-8")
             if knn_refresh:
                 old = "                last_mi_sim_recon = mi_sim_recon.clone()"
                 update = ("                G_mi_view1, G_mi_view2, G_dis_view1, G_dis_view2 = refresh_knn("
