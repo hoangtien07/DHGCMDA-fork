@@ -3299,3 +3299,23 @@ Giữ 1.217 cặp dương, 25 nhóm fold, điểm tồn tại, hai quần thể 
 **Quyết định.** Khép câu hỏi về F1 còn lệch sau khi che C1 trên tập giao này. Ngưỡng validation của mô hình bộ ba hụt xa mức tối đa của chính nó hơn. Dấu của chênh lệch F1 cũng đổi trong một phần các lượt thay trọng số. Vì vậy, mức +0,02134 chưa đủ để xếp C1 đã che cao hơn một cách ổn định. Kết luận về ảnh hưởng của nhãn test trong đồ thị C1 gốc vẫn dựa trên so sánh AUC và AUPR độc lập với ngưỡng.
 
 Chạy `python -B paper_repro/check_v20_matched_f1_thresholds.py`. Đã khôi phục kết quả cũ của cả 25 nhóm và đối chiếu phép tìm cực đại cùng phép chọn ngưỡng có trọng số bằng duyệt trực tiếp trên 48 bộ điểm nhỏ có hòa điểm. [Số liệu theo nhóm và kết quả thay trọng số](../paper_repro/evidence/table4-v20/release-triplet-cv/matched-f1-thresholds.json) · [Mã chấm](../paper_repro/check_v20_matched_f1_thresholds.py)
+
+## Bảng 4 v3.2 · Đổi thang điểm từng loại có khôi phục được AUC công bố?
+
+Trên cùng 11.748 bộ ba dương ngoài fold và 50 lượt âm đã lưu, đổi thang điểm theo loại có thể đảo chiều thứ hạng R4–TDRC. Tuy nhiên, ngay cả khi dùng nhãn test để chọn thang điểm tăng theo từng loại thuận lợi nhất cho R4, AUC trung bình vẫn thấp hơn 0,91810 công bố. R4 là bản tái lập thích nghi năm loại. Đối chứng TDRC dùng cùng bộ ba fit và cùng ID chấm.
+
+| Cách tính AUC (các phép chấm của dự án lấy trung bình đều mười lượt rồi năm fold) | DHGCMDA công bố hoặc R4 | TDRC | Chênh lệch |
+|---|---:|---:|---:|
+| Bảng 4 công bố (hàng DHGCMDA và TDRC) | 0,91810 | 0,89620 | +0,02190 |
+| Điểm gốc của từng mô hình | 0,88167 | 0,88813 | −0,00646 |
+| Cả hai hiệu chỉnh riêng trên validation của từng fold | 0,89692 | 0,89492 | +0,00200 |
+| Cực đại hồi cứu của R4, giữ nguyên thứ tự và các điểm hòa trong từng loại, TDRC giữ điểm gốc | 0,90761 | 0,88813 | +0,01948 |
+| Như trên, cho phép gộp thêm điểm thành hòa trong từng loại | 0,90877 | 0,88813 | +0,02064 |
+
+**Phép kiểm bằng validation.** Trong mỗi fold, với mỗi mô hình, fit năm hàm hồi quy đẳng điệu trên chính phần validation 1:1 của fold, mỗi loại một hàm. Điểm nằm ngoài khoảng validation nhận giá trị của đầu mút gần nhất. Khi hai điểm sau hiệu chỉnh bằng nhau, dùng điểm trước hiệu chỉnh để xếp thứ tự. Do đó từng loại giữ nguyên toàn bộ thứ hạng nội bộ. Quy tắc dùng chung cho mười lượt test trong fold. R4 thấp hơn TDRC ở cả năm fold trước hiệu chỉnh và cao hơn ở bốn fold sau hiệu chỉnh. Hiệu mới theo thứ tự fold là −0,00219 / +0,00104 / +0,00204 / +0,00107 / +0,00803. Đây là đối chứng hồi cứu về độ nhạy của phép chấm. Nó chưa xác định tác giả có hiệu chỉnh thang điểm hay không.
+
+**Cách xác định cực đại.** Mỗi loại tạo một danh sách các mức điểm theo thứ tự giảm dần. Các mẫu đồng điểm gốc trong một loại luôn đi cùng nhau. Chọn một thang điểm tăng cho mỗi loại tương đương với chọn cách đan xen năm danh sách. Với từng cặp loại, dùng quy hoạch động để tìm số so sánh dương–âm thắng lớn nhất qua mọi cách đan xen hai danh sách đó. Tổng mười cực đại cộng với phần thắng nội bộ là cận trên. Sau đó dựng một thứ tự cụ thể cho cả năm danh sách bằng cách gộp các khối liền kề cho đến khi tỷ lệ dương của các khối trong mỗi loại giảm dần, rồi xếp các khối của năm loại theo tỷ lệ đó. Điểm hòa tính nửa lần thắng. Đã đối chiếu bằng số nguyên rằng thứ tự dựng được đạt đúng cận trên ở cả 50 lượt. Khi cho phép tạo thêm điểm hòa, dùng phép duyệt các cách chia đoạn liên tiếp để kiểm phần nội bộ. Cả hai cực đại còn khớp với vét cạn trên 48 ví dụ nhỏ có hòa điểm.
+
+**Phạm vi loại trừ.** Hai cực đại cho phép mỗi lượt test dùng một phép biến đổi riêng, kể cả khi mười lượt có cùng checkpoint. Nếu còn được chọn lượt thuận lợi nhất trong mười lượt ở từng fold, AUC trung bình tối đa là 0,91121 khi giữ thứ tự nghiêm ngặt và 0,91235 khi được tạo thêm hòa. Cả hai vẫn dưới số công bố. Nếu mục tiêu chỉ là hiệu với TDRC gốc, chọn lượt thuận lợi nhất riêng cho hiệu đó có thể đưa hiệu tối đa lên +0,02193 và +0,02309 tương ứng. Vì thế riêng dấu hoặc độ lớn của hiệu giữa hai mô hình chưa xác nhận tái hiện được hai hàng của bảng. Kết quả giữ cố định checkpoint, tập ID và điểm đầu vào; các cách đổi thứ hạng bên trong một loại nằm ngoài cận này.
+
+Chạy `python -B paper_repro/check_v32_type_scale_auc.py`. Đã khôi phục AUC gốc theo từng fold cho cả hai mô hình. [Kết quả và hai cực đại theo từng lượt](../paper_repro/evidence/table4-v32/type-scale-auc-bound.json) · [Mã chấm](../paper_repro/check_v32_type_scale_auc.py)
