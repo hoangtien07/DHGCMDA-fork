@@ -1,4 +1,4 @@
-"""Run the five-type release port on fold 0 using the HMDD scalar targets and R4 inputs."""
+"""Run the five-type release port on the triplet folds with HMDD scalar targets and R4 inputs."""
 import argparse
 import os
 import random
@@ -26,17 +26,18 @@ from research_score import binary, digest, read_json, write_json
 STEM = OUT / "native-triplet-fold0"
 
 
-def inputs():
-    prev = read_json(OUT / "historical-release-loss-fold0-selected.json")
+def inputs(fold_index=0):
+    lineage = read_json(OUT / "scalar-label-order-lineage.json")["v32"]["fit_folds"][fold_index]
     scalar = read_json(OUT / "historical-scalar-fold0.json")
-    split = OUT / "r4-fold0-seed1234.npz"
+    split = OUT / f"r4-fold{fold_index}-seed1234.npz"
     meta = read_json(split.with_suffix(".json"))
-    assert digest(split) == prev["split_sha256"] and digest(DATA) == meta["input_sha256"]
+    assert lineage["fold"] == fold_index and digest(split) == lineage["split_sha256"] == meta["scores_sha256"]
+    assert digest(DATA) == meta["input_sha256"]
     assert digest(HISTORY) == meta["historical_sha256"] and digest(Path(r4.__file__)) == meta["code_sha256"]
     args = SimpleNamespace(**read_json(HISTORY)["args"])
     with np.load(DATA) as z:
         labels = z["Y"].astype(bool)
-        fold = r4.make_splits(z["Y"], args, np.random.default_rng(args.seed))[0]
+        fold = r4.make_splits(z["Y"], args, np.random.default_rng(args.seed))[fold_index]
         with np.load(split) as s:
             for key, ids in fold.items():
                 np.testing.assert_array_equal(ids, s[key])
@@ -53,17 +54,21 @@ def inputs():
         assert not fit[m, d, k].any() and labels[m, d, k].all()
         assert not (target[m, d].numpy() == 1 + np.argsort(take)[k]).any()
     counts = np.bincount(target.numpy().astype(int).ravel())[1:].tolist()
-    assert counts == prev["fit_counts"] and np.array_equal(target.numpy() > 0, mask)
+    assert counts == lineage["supports"]["historical_names_tissue_5"] and np.array_equal(target.numpy() > 0, mask)
+    source_counts = np.asarray(counts, dtype=np.float32)[np.argsort(take)]
+    w = (1 - args.beta) / (1 - args.beta ** np.maximum(source_counts, 1))
+    weights = (w * len(w) / w.sum())[take].tolist()
     path = OUT / "tdrc-triplet-v32-scores.npz"
-    assert digest(path) == prev["native_sha256"]
+    assert digest(path) == scalar["native_sha256"]
     with np.load(path) as z:
-        np.testing.assert_array_equal(z["b7_0_pos"], np.ravel_multi_index(fold["test"].T, labels.shape))
-        native = np.stack(np.unravel_index(z["b7_0_native_neg"], labels.shape), axis=-1)
+        np.testing.assert_array_equal(z[f"b7_{fold_index}_pos"], np.ravel_multi_index(fold["test"].T, labels.shape))
+        native = np.stack(np.unravel_index(z[f"b7_{fold_index}_native_neg"], labels.shape), axis=-1)
     pairs = np.unique(np.vstack([ids.reshape(-1, 3)[:, :2] for ids in
                                  (fold["val"], fold["val_neg"], fold["test"], fold["test_negs"], native)]), axis=0)
     lookup = np.full(mask.shape, -1)
     lookup[tuple(pairs.T)] = np.arange(len(pairs))
-    return args, labels, fold, views, target, native, pairs, lookup, prev
+    contract = dict(fit_counts=counts, weights=weights, split_sha256=lineage["split_sha256"], native_sha256=scalar["native_sha256"])
+    return args, labels, fold, views, target, native, pairs, lookup, contract
 
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None):
@@ -160,12 +165,14 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
                           best_epoch=best, stop_epoch=steps, validation_aupr=history)
 
 
-def run(prefix_only):
-    args, labels, fold, views, target, native, pairs, lookup, prev = inputs()
+def run(prefix_only, fold_index=0):
+    stem = OUT / f"native-triplet-fold{fold_index}"
+    args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
     cfg = SimpleNamespace(**read_json(config)["args"])
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
     assert (args.eval_every, args.patience, args.epochs) == (10, 10, cfg.epoch)
+    cfg.seed = args.seed + fold_index
     counts = prev["fit_counts"]
     cfg.class_weights = prev["weights"]
     weights = torch.tensor(cfg.class_weights)
@@ -180,7 +187,7 @@ def run(prefix_only):
     truth = np.arange(len(val)) < len(fold["val"])
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
-    prefix_epochs = read_json(STEM.with_suffix(".json"))["best_epoch"] if prefix_only else None
+    prefix_epochs = read_json(stem.with_suffix(".json"))["best_epoch"] if prefix_only else None
     with TemporaryDirectory(prefix="dhg32-triplet-") as tmp, chdir(tmp), open(os.devnull, "w", encoding="utf8") as quiet, redirect_stdout(quiet):
         scratch = Path(tmp)
         (scratch / "release_manifest.json").write_bytes((prep.HERE / "release_manifest.json").read_bytes())
@@ -192,13 +199,13 @@ def run(prefix_only):
             assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
         assert author.device.type == "cpu"
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth, prefix_epochs)
-    path = STEM.with_suffix(".npz")
+    path = stem.with_suffix(".npz")
     if prefix_only:
-        assert digest(path) == read_json(STEM.with_suffix(".json"))["scores_sha256"]
+        assert digest(path) == read_json(stem.with_suffix(".json"))["scores_sha256"]
         with np.load(path) as z:
             np.testing.assert_array_equal(pairs, z["pairs"])
             np.testing.assert_array_equal(captures["prefix"], z["selected"])
-        write_json(OUT / "native-triplet-fold0-prefix.json", dict(epoch=prefix_epochs, pairs=len(pairs), heads=6,
+        write_json(OUT / f"native-triplet-fold{fold_index}-prefix.json", dict(epoch=prefix_epochs, pairs=len(pairs), heads=6,
                    heads_sha256=array_hash(captures["prefix"]), scores_sha256=digest(path)))
         return
     np.savez_compressed(path, pairs=pairs, **captures)
@@ -208,7 +215,7 @@ def run(prefix_only):
             heads = z[key]
             metrics[key] = score(fold, labels, args, lookup, heads[:, 0], heads[:, 1 + to_port], native=native)
             np.testing.assert_allclose(metrics[key]["validation"]["aupr"], audit["validation_aupr"][epoch], atol=1e-12, rtol=0)
-    write_json(STEM.with_suffix(".json"), dict(**audit, release=prep.REVISION, code_sha256=generated,
+    write_json(stem.with_suffix(".json"), dict(**audit, release=prep.REVISION, code_sha256=generated,
                split_sha256=prev["split_sha256"], native_sha256=prev["native_sha256"], config_sha256=digest(config),
                seed=cfg.seed, fit_counts=counts, fit_weights=cfg.class_weights, release_channels=prep.RELEASE_TYPES,
                source_channels=prep.SOURCE_TYPES, fit_target_sha256=array_hash(target), view_sha256=list(map(array_hash, views)),
@@ -216,7 +223,8 @@ def run(prefix_only):
 
 
 def compare():
-    _, labels, fold, _, _, native, pairs, lookup, selected = inputs()
+    _, labels, fold, _, _, native, pairs, lookup, _ = inputs()
+    selected = read_json(OUT / "historical-release-loss-fold0-selected.json")
     port = read_json(STEM.with_suffix(".json"))
     history = {int(k): v for k, v in port["validation_aupr"].items()}
     assert list(history) == list(range(10, port["stop_epoch"] + 1, 10))
@@ -287,11 +295,14 @@ def compare():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fold", type=int, choices=range(5), default=0)
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--verify-prefix", action="store_true")
     options.add_argument("--compare", action="store_true")
     cli = parser.parse_args()
     if cli.compare:
+        if cli.fold:
+            parser.error("--compare uses the three archived fold-0 comparison arms")
         compare()
     else:
-        run(cli.verify_prefix)
+        run(cli.verify_prefix, cli.fold)
