@@ -290,7 +290,7 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
     if full_weight_denominator:
         assert all_fit_types
     if recount_type_weights:
-        assert full_weight_denominator
+        assert direct_log and (not all_fit_types or full_weight_denominator)
     reference_heads = None
     if select_knn:
         assert without_type_smoothing and not knn_probe
@@ -309,7 +309,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                 if full_weight_denominator:
                     stem = OUT / f"native-knn-all-fit-weight-sum-fold{fold_index}"
                 if recount_type_weights:
-                    stem = OUT / f"native-knn-full-count-weights-fold{fold_index}"
+                    name = "native-knn-full-count-weights" if all_fit_types else "native-knn-scalar-full-count-weights"
+                    stem = OUT / f"{name}-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
@@ -396,9 +397,11 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                 m, d, k = fold[split].T
                 assert not mask[m, d, to_port[k]].any()
             author.fit_type_mask = mask
-            if recount_type_weights:
-                loss_counts = mask.sum(dim=(0, 1)).tolist()
-                type_loss_weights = torch.tensor(effective_weights(loss_counts, args.beta))
+        if recount_type_weights:
+            loss_counts = np.bincount(to_port[fold["train"][:, 2]], minlength=len(to_port)).tolist()
+            if all_fit_types:
+                assert loss_counts == mask.sum(dim=(0, 1)).tolist()
+            type_loss_weights = torch.tensor(effective_weights(loss_counts, args.beta))
         if knn_refresh:
             author.refresh_knn = knn_refresh.rebuild
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,

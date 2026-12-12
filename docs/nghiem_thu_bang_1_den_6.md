@@ -3983,3 +3983,24 @@ Ghép ID giữa hai mô hình trong cùng lượt âm cho thấy các ID đã g�
 **Diễn giải.** Chênh lệch đầu ra xác suất loại tái tạo phần lớn thay đổi precision ở đầu danh sách, tập trung vào truy vấn âm epigenetics và genetics. Tissue giảm phần hụt trên mẫu âm nhưng cũng mất nhiều bộ ba dương xếp đầu. Phép ghép chéo thực hiện sau huấn luyện, trên các checkpoint đã chọn. Nó phân rã tác động của hai đầu ra lên phép chấm. Các checkpoint khác nhau cả về nhãn học, trọng số lớp và có thể cả epoch nên chưa thể quy kết riêng kết quả này cho phương trình 34. Trạng thái Bảng 4 vẫn là tái hiện một phần theo giao thức độc lập.
 
 Chạy `python -B paper_repro/check_v32_early_precision.py` để tính từ điểm lưu. [Kết quả theo fold và nhóm](../paper_repro/evidence/table4-v32/native-first-quarter-attribution.json) · [Đóng góp của từng ID âm theo fold và bộ âm](../paper_repro/evidence/table4-v32/native-first-quarter-negative-ids.csv)
+
+## Bảng 4 v3.2 · Tách tác động của nhãn học và trọng số lớp ở đầu danh sách
+
+Thí nghiệm trước tìm được các loại đóng góp vào phần hụt precision ở các checkpoint chọn riêng bằng validation. Để kiểm tra phần nào có thể quy cho cách đếm ở phương trình 34, dùng thiết kế 2×2 ở cùng epoch 10 và 30. Yếu tố thứ nhất là dùng một nhãn hay đủ nhãn dương của mỗi cặp trong hạng tử phân loại. Yếu tố thứ hai là tính năm trọng số lớp từ số nhãn sau khi gộp hay từ tất cả bộ ba dương trong fit. Ở mỗi ô, mẫu số của loss là tổng trọng số trên chính các nhãn dùng để học. Chỉ cần chạy thêm ô học một nhãn nhưng đếm đủ nhãn. Trong ô này, các nhãn còn lại của cặp chỉ góp vào năm số đếm toàn tập fit.
+
+Dùng cùng seed của từng fold, cùng đầu vào, khởi tạo đồ thị, lịch KNN/HGT và các ID chấm. So sánh precision trung bình theo trục recall 0–0,25 (bằng bốn lần diện tích hình thang trong khoảng). Hiệu ứng tương tác là mức thay đổi khi đếm lại ở mô hình học đủ nhãn trừ mức thay đổi khi đếm lại ở mô hình học một nhãn. Từng hiệu được tính trong cùng fold, trên cùng mười lượt âm. Hai mốc epoch đã được ấn định trước khi chấm ô thứ tư.
+
+| Nhãn dùng để học | Nhãn dùng để đếm trọng số | Precision ở recall 0–0,25, epoch 10 | Precision ở recall 0–0,25, epoch 30 | AUC toàn dải, epoch 30 | AUPR toàn dải, epoch 30 | F1, epoch 30 |
+|---|---|---:|---:|---:|---:|---:|
+| Một nhãn/cặp | Một nhãn/cặp | 95,59% | 96,89% | 0,87115 | 0,87081 | 0,79832 |
+| Một nhãn/cặp | Đủ nhãn | 97,38% | 97,34% | 0,89043 | 0,88828 | 0,81295 |
+| Đủ nhãn | Một nhãn/cặp | 85,99% | 82,38% | 0,83820 | 0,79844 | 0,78129 |
+| Đủ nhãn | Đủ nhãn | 93,55% | 92,19% | 0,87751 | 0,86252 | 0,80483 |
+
+**Tác động ở đầu danh sách.** Bảng dùng âm TDRC và trung bình đều năm fold. Ở epoch 30, đếm lại khi học đủ nhãn nâng precision 9,81 điểm phần trăm, thu lại 67,6% mức hụt so với mốc 96,89% của mô hình học và đếm một nhãn. Cùng phép đếm lại khi học một nhãn chỉ nâng trung bình 0,45 điểm, với hai fold tăng và ba fold giảm nhẹ. Hiệu ứng tương tác là +9,36 điểm trên TDRC và +9,50 điểm trên R4. Ở epoch 10, các hiệu ứng tương ứng là +5,78 và +6,32 điểm. Hiệu ứng tương tác dương ở từng fold, trên cả hai bộ âm và ở cả hai mốc. Khi cố định cùng bộ trọng số đếm đủ nhãn, chuyển từ học một nhãn sang học đủ nhãn vẫn làm precision đầu danh sách giảm 5,15 điểm trên TDRC ở epoch 30.
+
+**Phần phục hồi đến từ đâu?** Trong hai nhánh cùng học đủ nhãn ở epoch 30, đếm lại giúp lấy lại 0,02453 diện tích dưới đường precision–recall ở khoảng đầu trên TDRC. Mức hụt gắn với các truy vấn âm epigenetics giảm 0,01754, chiếm 71,5% phần phục hồi ròng. Trên R4, tỷ lệ này là 71,3%. Ghép chéo điểm tồn tại và xác suất loại trên cùng ID của riêng hai nhánh đủ nhãn, rồi lấy trung bình hai thứ tự thay thế, cho thấy thay đổi đầu ra xác suất loại chiếm 97,5% phần phục hồi trên TDRC và 97,6% trên R4. Các tỷ lệ mô tả thứ hạng đã đo ở epoch 30.
+
+**Ý nghĩa cho việc tái hiện.** Ô đối chứng mới (học một nhãn, đếm đủ nhãn) đạt cả AUC, AUPR và F1 cao hơn ô học và đếm một nhãn trên 5/5 fold ở epoch 30, với cả hai bộ âm. So với Bảng 4 v3.2, sai lệch tuyệt đối trên TDRC tương ứng là 0,02767, 0,03882 và 0,05445. Tổ hợp này được chạy để tách hai yếu tố. Khoảng cách nhỏ hơn tại epoch cố định chưa xác nhận tác giả đã dùng tổ hợp này, và checkpoint chọn bằng validation của ô mới vẫn chưa được đo. Kết luận tái hiện một phần giữ nguyên.
+
+Chạy `python -B paper_repro/check_v32_first_quarter_weights.py` để chấm lại bốn ô. Thêm `--train-fold N` để huấn luyện ô học một nhãn, đếm đủ nhãn trên fold N (0–4). Đã đối chiếu AUPR tích phân trên cả bốn khoảng recall với AUPR lưu của từng ô. Với ô mới, chấm lại từ điểm lưu tái tạo ngưỡng validation, AUC, AUPR và F1 trong sai số 10⁻¹². [Bốn ô, phân rã theo loại, hiệu ứng từng fold và hai bộ âm](../paper_repro/evidence/table4-v32/native-first-quarter-fixed-weight-contrast.json)
