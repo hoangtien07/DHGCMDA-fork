@@ -3654,3 +3654,24 @@ Với cặp cách đọc ở hàng thứ hai, không một tâm nào trong 411 m
 Cách diễn giải có căn cứ để thử tiếp là bám theo phép ghép ở phương trình 1–2 và cosine ở phần dựng KNN, rồi dùng chung một đồ thị mới mỗi phía. Ghi rõ giả định dùng đặc trưng liên kết scalar của bản chuyển và một ma trận tái dựng cho hai view. Nên đối chiếu với lịch HGT đã khóa trên fold 0 ở epoch 10 và 30 khi thực sự cập nhật trong huấn luyện, đồng thời xác nhận epoch mà KNN mới lần đầu đi vào forward. Ưu tiên này dựa trên mô tả toán học và tiền lệ R4. Chỉ số tại một checkpoint chưa đủ để chọn cách dựng cho Bảng 4 chính.
 
 Tái tính bằng `python -B paper_repro/check_v32_knn_interpretations.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Ma trận đối chiếu láng giềng, hash và số đo validation](../paper_repro/evidence/table4-v32/native-knn-interpretations-fold0.json)
+
+## Bảng 4 v3.2 · Dựng lại KNN trong huấn luyện trên fold 0
+
+**Câu hỏi.** Khi đồ thị HGT đã được cập nhật mỗi năm epoch, việc dựng lại cả siêu đồ thị KNN theo cách đọc đã chọn ở lượt trước làm thay đổi kết quả thế nào? So cùng fold 0, seed 1234, cùng các ID fit, validation, test và cùng bốn đồ thị khởi tạo. Ở nhánh thử nghiệm, mỗi năm epoch lấy hai ma trận tái dựng từ lượt forward huấn luyện. Ghép từng hàng tái dựng với hàng liên kết scalar trong fit (chuyển vị cho bệnh), lấy cosine giữa các hàng, chọn 13 nút khác tâm rồi thêm tâm. Khi hòa chọn ID nhỏ hơn. Mỗi phía dùng chung đồ thị mới cho hai view. Giữ thang điểm của decoder. Quy tắc này đã được chọn trước khi chấm test, dựa trên phương trình ghép đặc trưng và tiền lệ của R4.
+
+**Đơn vị so sánh.** Cả hai nhánh giữ lịch HGT 5 epoch và cùng quy tắc tính loss. Các cạnh HGT kể từ lúc hai quỹ đạo tách nhau có thể khác do mỗi nhánh có embedding và ma trận tái dựng riêng. Việc thay KNN bao gồm đổi metric dựng đồ thị, đổi quy ước đếm tâm (từ 13 thành viên kể cả tâm sang 13 láng giềng cộng tâm) và chia sẻ đồ thị giữa hai view. Phép so đo tác động tổng hợp của quy tắc cập nhật đã chọn. Hai mốc 10 và 30 đều đánh giá sau bước optimizer, dùng HGT và KNN vừa dựng tại mốc đó. Điểm gộp là tích của điểm tồn tại và điểm loại. Ngưỡng F1 được chọn trên validation riêng cho từng điều kiện.
+
+| Epoch, bộ âm TDRC | KNN trong huấn luyện và đánh giá | AUC | AUPR | F1 |
+|---|---|---:|---:|---:|
+| 10 | Giữ KNN khởi tạo | 0,83414 | 0,83217 | 0,74402 |
+| 10 | Dựng lại KNN mỗi 5 epoch | 0,83922 | 0,83519 | 0,74988 |
+| 30 | Giữ KNN khởi tạo | 0,83890 | 0,80890 | 0,76605 |
+| 30 | Dựng lại KNN mỗi 5 epoch | 0,84536 | 0,80928 | 0,77636 |
+
+Đã xác nhận lượt forward huấn luyện 1–5 dùng đúng bốn đồ thị khởi tạo. Đồ thị dựng sau forward epoch 5 đi vào huấn luyện từ epoch 6 đến 10. Tương tự, các lần dựng ở epoch 10, 15, 20 và 25 lần đầu vào forward huấn luyện ở 11, 16, 21 và 26. Đồ thị ở epoch 30 chỉ dùng để đánh giá trong lần chạy kết thúc tại mốc đó. Ở cả sáu lần dựng đều không có tâm nào hòa điểm tại biên chọn láng giềng. Hai nhánh chấm chung 2.350 bộ ba dương test và mười lượt âm cho mỗi bộ lấy mẫu. Trên bộ âm R4, hiệu AUC/AUPR/F1 lần lượt là +0,00461 / +0,00263 / +0,00514 ở epoch 10 và +0,00762 / +0,00193 / +0,01214 ở epoch 30.
+
+**Huấn luyện và suy luận.** Chấm lại trọng số của nhánh có cập nhật, giữ cùng đồ thị HGT và trạng thái ngẫu nhiên, chỉ trả bốn đối số KNN về đồ thị khởi tạo khi suy luận. Trên bộ âm TDRC, AUC khi đó là 0,83788 ở epoch 10 và 0,83420 ở epoch 30. Việc dùng KNN mới thay cho KNN khởi tạo lúc suy luận làm tăng AUC tương ứng 0,00134 và 0,01116. Ở epoch 30, khi cùng chấm bằng KNN khởi tạo, nhánh đã cập nhật trong huấn luyện thấp hơn đối chứng 0,00470. Hai hiệu −0,00470 và +0,01116 cộng thành +0,00646 của phép so tổng. Dấu của hai hiệu tương ứng cũng giữ trên bộ âm R4. Phần còn lại khi dùng chung KNN khởi tạo bao gồm cả thay đổi trọng số và HGT dọc theo quỹ đạo huấn luyện.
+
+**Kiểm chứng và quyết định.** Hai lượt chạy cho cùng ID, cùng từng phần tử của sáu đầu điểm ở epoch 10 và 30 và cùng dấu vết sáu lần cập nhật. Chấm lại điểm trên hai bộ âm khớp các chỉ số gốc trong sai số 10⁻¹². Kết quả ủng hộ việc thử chính quy tắc đã khóa trên bốn fold còn lại, giữ hai mốc và phép đổi KNN khi suy luận. Điểm của một fold chưa đủ để thay số năm fold của Bảng 4 hoặc xác nhận quy tắc tác giả đã dùng. Mức tăng AUPR tại epoch 30 chỉ là 0,00038 trên bộ âm TDRC.
+
+Chạy `python -B paper_repro/check_v32_knn_training.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. Chấm lại từ tệp điểm bằng `--score-only`. [Kết quả đối chứng](../paper_repro/evidence/table4-v32/native-knn-five-fold0-comparison.json) · [Dấu vết dựng và sử dụng KNN](../paper_repro/evidence/table4-v32/native-knn-five-fold0.json)

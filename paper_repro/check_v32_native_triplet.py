@@ -106,7 +106,7 @@ def packaged_views(views, labels, condition):
 
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
-          knn_probe=None):
+          knn_probe=None, knn_refresh=None):
     target = batch[4]
     pos, neg = batch[2]
     author.seed_torch(cfg.seed)
@@ -156,6 +156,8 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         if module is model:
             prefix = xs[:-1]
             assert xs[-1] is graph
+            if knn_refresh:
+                knn_refresh.observe(steps + 1, prefix[2:])
 
     def after(*_):
         nonlocal steps, best
@@ -165,7 +167,19 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         prng, nrng = random.getstate(), np.random.get_state()
         try:
             with torch.random.fork_rng(devices=[]):
-                _, _, scores, _ = author.test_optimized(deepcopy(model), batch, *prefix, graph.clone().detach())
+                evaluation = (*prefix[:2], *knn_refresh.active) if knn_refresh else prefix
+                if knn_refresh:
+                    eval_rng = torch.get_rng_state()
+                _, _, scores, _ = author.test_optimized(deepcopy(model), batch, *evaluation, graph.clone().detach())
+                if knn_refresh and steps in (10, 30):
+                    # Keep the same RNG, trained weights, HGT and query IDs when replacing the inference KNN.
+                    with torch.random.fork_rng(devices=[]):
+                        torch.set_rng_state(eval_rng)
+                        random.setstate(prng)
+                        np.random.set_state(nrng)
+                        _, _, static, _ = author.test_optimized(deepcopy(model), batch, *prefix[:2],
+                                                               *knn_refresh.original, graph.clone().detach())
+                    captures[f"static_eval{steps}"] = static.numpy().copy()
         finally:
             random.setstate(prng)
             np.random.set_state(nrng)
@@ -209,6 +223,8 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
             expected_keys = {"epoch10" if fixed_epochs else "selected", "epoch30"}
             if knn_probe:
                 expected_keys.add("knn_probe")
+            if knn_refresh:
+                expected_keys.update(("static_eval10", "static_eval30"))
             assert not prefix_epochs and set(captures) == expected_keys
         else:
             assert prefix_epochs and steps == prefix_epochs
@@ -230,7 +246,8 @@ def fixed_hgt_cadence(path):
     path.write_text(after, encoding="utf-8")
 
 
-def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None):
+def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
+        knn_refresh=None):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -242,6 +259,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert not prefix_only
         if fixed_hgt:
             stem = OUT / f"native-hgt-five-fold{fold_index}"
+            if knn_refresh:
+                stem = OUT / f"native-knn-five-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
@@ -274,14 +293,24 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             name = "main_experiments_hetero1.py"
             main_file = scratch / "port" / name
             fixed_hgt_cadence(main_file)
+            if knn_refresh:
+                old = "                last_mi_sim_recon = mi_sim_recon.clone()"
+                update = ("                G_mi_view1, G_mi_view2, G_dis_view1, G_dis_view2 = refresh_knn("
+                          "epoch, association_matrix, mi_sim_recon, dis_sim_recon, hypergraph_construct_KNN)")
+                main_file.write_text(prep.replace_once(main_file.read_text(encoding="utf-8"), old, update + "\n" + old),
+                                     encoding="utf-8")
             generated[name] = prep.sha(main_file)
         sys.path.insert(0, str(scratch / "port"))
         import main_experiments_hetero1 as author
         for name in ("main_experiments_hetero1", "hetero_model", "hypergraph_construct_KNN"):
             assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
         assert author.device.type == "cpu"
+        if knn_refresh:
+            author.refresh_knn = knn_refresh.rebuild
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
-                                prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe)
+                                prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe, knn_refresh=knn_refresh)
+        if knn_refresh:
+            audit["knn_refresh"] = knn_refresh.audit()
         if fixed_hgt:
             assert audit["graph_epochs"] == list(range(0, 31, 5))
     path = stem.with_suffix(".npz")
