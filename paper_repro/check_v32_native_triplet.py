@@ -283,11 +283,13 @@ def direct_log_source(source):
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
-        full_weight_denominator=False, recount_type_weights=False, split_seed=None):
+        full_weight_denominator=False, recount_type_weights=False, split_seed=None, fit_only_negatives=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index, split_seed)
     if split_seed is not None:
         assert select_knn and split_seed != args.seed
+    if fit_only_negatives:
+        assert split_seed is not None
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
     cfg = SimpleNamespace(**read_json(config)["args"])
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
@@ -331,6 +333,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             views = packaged_views(views, labels, view_condition)
         if split_seed is not None:
             stem = stem.with_name(f"{stem.name}-split{split_seed}-selected")
+            if fit_only_negatives:
+                stem = stem.with_name(stem.name + "-fit-only-negatives")
             fixed_snapshots = False
         elif select_knn:
             path = stem.with_suffix(".npz")
@@ -348,7 +352,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
     cfg.class_weights = prev["weights"]
     weights = torch.tensor(cfg.class_weights)
     pos = torch.nonzero(target)
-    neg = torch.from_numpy(sample_pairs(fold, target.shape, args)[1])
+    sampler_inputs = {"train": fold["train"]} if fit_only_negatives else fold
+    neg = torch.from_numpy(sample_pairs(sampler_inputs, target.shape, args, fit_only=fit_only_negatives)[1])
     assert not target[tuple(neg.T)].any()
     m1, m2, d1, d2 = map(torch.from_numpy, views)
     batch = [d2, m2, (pos, neg), (torch.from_numpy(pairs), pos[:0]), target, target, None, None, d1, m1]
@@ -426,6 +431,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             audit["knn_refresh"] = knn_refresh.audit(audit["stop_epoch"])
         if split_seed is not None:
             audit.update(split_seed=split_seed, split_arrays_sha256=prev["split_arrays_sha256"])
+            if fit_only_negatives:
+                audit["negative_sampler"] = "pairs with no positive in train; train IDs only"
         elif select_knn:
             assert old_run["code_sha256"] == generated
             assert all(audit["validation_aupr"][int(e)] == v for e, v in old_run["validation_aupr"].items())
@@ -462,7 +469,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         first = ("epoch10", 10) if fixed_snapshots else ("selected", audit["best_epoch"])
         for key, epoch in (first, ("epoch30", 30)):
             heads = z[key]
-            metrics[key] = score(fold, labels, args, lookup, heads[:, 0], heads[:, 1 + to_port], native=native)
+            metrics[key] = score(fold, labels, args, lookup, heads[:, 0], heads[:, 1 + to_port], native=native,
+                                 fit_only_negatives=fit_only_negatives)
             np.testing.assert_allclose(metrics[key]["validation"]["aupr"], audit["validation_aupr"][epoch], atol=1e-12, rtol=0)
     write_json(stem.with_suffix(".json"), dict(**audit, release=prep.REVISION, code_sha256=generated,
                split_sha256=prev["split_sha256"], native_sha256=prev["native_sha256"], config_sha256=digest(config),

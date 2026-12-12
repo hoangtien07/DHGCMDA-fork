@@ -113,7 +113,7 @@ def native_draws(fold_index, test, shape):
         return np.stack(np.unravel_index(z[f"b7_{fold_index}_native_neg"],shape),axis=-1)
 
 
-def score(fold,labels,args,lookup,exist,types,fold_index=0,*,native=None):
+def score(fold,labels,args,lookup,exist,types,fold_index=0,*,native=None,fit_only_negatives=False):
     joint = exist[:,None]*types
     def gather(ids):
         i,j,k = ids.T
@@ -127,13 +127,14 @@ def score(fold,labels,args,lookup,exist,types,fold_index=0,*,native=None):
     r4_draws = draw_metrics(p,[gather(n) for n in fold["test_negs"]],val["threshold"])
     if native is None:
         native = native_draws(fold_index,test,labels.shape)
-    _, fit_neg = sample_pairs(fold,labels.shape[:2],args)
+    _, fit_neg = sample_pairs(fold,labels.shape[:2],args,fit_only=fit_only_negatives)
     safe = np.ones(labels.shape[:2],bool)
     safe[tuple(fit_neg.T)] = False
     assert labels[tuple(test.T)].all()
     for draws in (native,fold["test_negs"]):
         assert draws.shape == (10,len(test),3) and not labels[tuple(draws.reshape(-1,3).T)].any()
-    assert safe[tuple(fold["test_negs"].reshape(-1,3)[:,:2].T)].all()
+    if not fit_only_negatives:
+        assert safe[tuple(fold["test_negs"].reshape(-1,3)[:,:2].T)].all()
     protected_auc = []
     for ids in native:
         neg = gather(ids[safe[tuple(ids[:,:2].T)]])

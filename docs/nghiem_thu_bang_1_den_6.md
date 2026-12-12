@@ -4052,3 +4052,29 @@ Trên phân hoạch 42, năm fold chọn epoch 40, 40, 30, 30, 50 và dừng ở
 **Kết luận.** Khi đổi phân hoạch từ seed 1234 sang 42, trên âm TDRC, AUC giảm 0,00079, AUPR giảm 0,00093 và F1 giảm 0,00364. Khoảng cách với bài báo vẫn lớn hơn mức thay đổi giữa hai phân hoạch. Hai lần chia lại củng cố kết luận thực nghiệm rằng cấu hình đã chốt đạt dung sai 0,1 trên HMDD v3.2. Bằng chứng này chỉ bao phủ hai phân hoạch của cùng dữ liệu, với cùng quy tắc lấy âm và chọn checkpoint. Kết luận về giao thức của tác giả vẫn là tái hiện một phần vì chưa có fold và scorer gốc.
 
 Chạy `python -B paper_repro/check_v32_second_partition.py` để chấm lại. Cờ `--check-split` kiểm ID và cờ `--fold N` chạy một fold nếu chưa có tệp kết quả (N từ 0 đến 4). [Ma trận giao giữa hai phân hoạch, chỉ số từng fold và phép chấm bỏ âm chung](../paper_repro/evidence/table4-v32/native-scalar-full-count-second-partition.json)
+
+## Bảng 4 v3.2 · Ảnh hưởng của việc dùng ID validation và test khi lấy âm huấn luyện
+
+Trong phép thử trên phân hoạch 42, bộ lấy mẫu R4 loại các cặp dương fit rồi loại thêm mọi cặp thuộc validation, test dương, các lượt test âm R4 và các danh sách âm validation/test đơn. Câu hỏi là cấu hình DHGCMDA đã chốt đạt kết quả nào khi bộ lấy mẫu chỉ biết tập fit. Nhánh mới chỉ nhận danh sách bộ ba train và rút đều không hoàn lại từ các cặp chưa có nhãn dương trong danh sách đó. Giữ nguyên tỷ lệ mười cặp âm cho một cặp dương fit, seed rút mẫu, seed mô hình, đồ thị khởi tạo và các tham số huấn luyện. Mỗi nhánh tự chọn epoch và ngưỡng F1 trên cùng tập validation. Mốc epoch 30 là đối chứng phụ.
+
+Đơn vị lấy âm trong hạng tử tồn tại là cặp miRNA–bệnh. Đơn vị chấm là bộ ba gồm cả loại bằng chứng. Khi bỏ mặt nạ, một cặp có thể được học như âm ở hạng tử tồn tại rồi xuất hiện ở một bộ ba dương test. Báo cáo phép chấm chính trên tất cả ID và phép chấm phụ chỉ giữ các bộ ba dương và âm có cặp chưa bị nhánh nào lấy làm âm huấn luyện. Ở phép phụ, dùng cùng tập con cho hai nhánh, giữ ngưỡng validation riêng và cân lại tổng trọng số âm bằng số dương trong từng lượt chấm. Thành phần các loại và độ khó có thể thay đổi khi lọc, nên cần đọc riêng hai phép chấm.
+
+Bài báo mô tả CVtriplet bằng cách lấy số bộ ba chưa ghi nhận bằng số bộ ba dương test và dùng các mẫu chưa ghi nhận khác trong tập huấn luyện. Đoạn mô tả ở trang 14 phân biệt các mẫu ở cấp bộ ba nhưng để ngỏ cách xử lý hai bộ ba khác loại cùng một cặp miRNA–bệnh khi tạo nhãn âm cho hạng tử tồn tại. Đây là giới hạn khi dùng đối chứng này để suy ra quy trình của tác giả. [Bản xuất bản, trang 14](../paper_repro/evidence/public-artifacts/PMC13169815.1.pdf#page=14)
+
+| ID mà bộ lấy mẫu âm huấn luyện sử dụng | Bộ âm test | AUC | AUPR | F1 theo ngưỡng validation |
+|---|---|---:|---:|---:|
+| Train, validation và test R4 | TDRC | 0,88975 | 0,88712 | 0,81195 |
+| Chỉ train | TDRC | 0,89042 | 0,88777 | 0,81378 |
+| Train, validation và test R4 | R4 | 0,88986 | 0,88799 | 0,81165 |
+| Chỉ train | R4 | 0,89059 | 0,88885 | 0,81346 |
+| Bảng 4 v3.2 | Bộ âm gốc chưa xác minh | 0,91810 | 0,92710 | 0,86740 |
+
+Giá trị là trung bình đều năm fold sau khi lấy trung bình mười lượt âm mỗi fold. Nhánh chỉ dùng train chọn epoch 40, 40, 30, 30, 40 và dừng ở 140, 140, 130, 130, 140. Bốn fold đầu chọn cùng epoch với đối chứng. Hai nhánh dùng chung 218.114 trong 337.700 lượt cặp âm mỗi nhánh, tính theo cặp trong từng fold. Ở nhánh chỉ dùng train, 4.773/11.748 bộ ba dương test (40,63%) có cặp được lấy làm âm cho hạng tử tồn tại. Nhánh đối chứng có 0 trường hợp như vậy.
+
+Trên âm TDRC, bỏ bước đọc ID validation và test làm AUC trung bình tăng 0,00068, AUPR tăng 0,00065 và F1 tăng 0,00183. AUC và AUPR giảm ở hai trong năm fold. Tại epoch 30 cố định, F1 đổi chiều, giảm 0,00079 trên TDRC và 0,00104 trên R4. Riêng trên 6.975 bộ ba dương còn lại và các âm test có cặp chưa bị nhánh nào lấy làm âm huấn luyện, mức chênh AUC/AUPR/F1 ở checkpoint được chọn là +0,00073/+0,00051/+0,00116 trên TDRC. Cả hai phép chấm đo tác động của việc thay toàn bộ chính sách lấy mẫu ở một phân hoạch và một seed lấy mẫu. Chúng chưa tách riêng tác động của 4.773 trường hợp chồng lấn.
+
+**Giới hạn của cách giải thích bằng ngưỡng.** Giữ nguyên checkpoint, điểm tích xác suất và từng lượt test. Khi dùng nhãn test để duyệt mọi ngưỡng phân loại, giữ nguyên các nhóm đồng điểm và chọn ngưỡng thuận lợi nhất riêng cho từng lượt, F1 trung bình tối đa của nhánh chỉ dùng train đạt 0,81721 trên TDRC và 0,81671 trên R4. Số công bố 0,86740 vẫn cao hơn các cận lần lượt 0,05019 và 0,05069. Kết luận về ngưỡng chỉ áp dụng cho các điểm, ID và cách gộp trong phép thử này.
+
+**Quyết định.** Khép đối chứng lấy âm huấn luyện trên phân hoạch 42. Cấu hình chỉ đọc ID train ở bước lấy âm vẫn đạt dung sai 0,1 cho cả ba chỉ số trên cả hai bộ âm. Riêng trên TDRC, khoảng cách tới số công bố là 0,02768 AUC, 0,03933 AUPR và 0,05362 F1. Kết luận chung vẫn là tái hiện một phần theo giao thức độc lập. Việc lựa chọn giữa hai chính sách lấy âm trong đối chứng này chỉ làm thay đổi một phần nhỏ của khoảng cách quan sát được.
+
+Chạy `python -B paper_repro/check_v32_fit_only_negatives.py` để chấm lại từ các tệp điểm của hai nhánh. Cờ `--fold N` huấn luyện nhánh chỉ dùng train nếu fold N chưa có kết quả. [Điểm từng fold, số cặp trùng, cận F1 và phân rã AUC](../paper_repro/evidence/table4-v32/native-fit-only-negatives-split42.json)

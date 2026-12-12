@@ -61,8 +61,10 @@ def verify_partition():
                 distinct_validation_negatives_in_any_test_draw=val_neg_overlap)
 
 
-def run_fold(index):
+def run_fold(index, fit_only_negatives=False):
     key = f"{SCALAR_FULL_COUNTS}-fold{index}-split{SPLIT_SEED}-selected"
+    if fit_only_negatives:
+        key += "-fit-only-negatives"
     path = OUT / (key + ".json")
     lock_id = sha256(str(path.resolve()).encode()).hexdigest()
     with FileLock(Path(gettempdir()) / f"dhgcmda-{lock_id}.lock"):
@@ -72,7 +74,8 @@ def run_fold(index):
             print(f"Verified saved fold {index}", flush=True)
             return
         run(False, fold_index=index, fixed_hgt=True, knn_refresh=AugmentedKNN(), without_type_smoothing=True,
-            direct_log=True, select_knn=True, recount_type_weights=True, split_seed=SPLIT_SEED)
+            direct_log=True, select_knn=True, recount_type_weights=True, split_seed=SPLIT_SEED,
+            fit_only_negatives=fit_only_negatives)
 
 
 def balanced_metrics(positive, negative, threshold):
