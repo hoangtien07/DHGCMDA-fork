@@ -1,0 +1,701 @@
+{
+  "reference_sha256": "84d80785cf530ca4af9b4d93c29d3b6866dc186e0c28e56c54d00cd5035d6614",
+  "positives": 7534,
+  "folds": [
+    {
+      "fold": 0,
+      "positives": 1544,
+      "scores_sha256": "215e62f88e239edfa02be109a1163c1e68f450401a75352402dc3c5e0de97256",
+      "epochs": {
+        "epoch10": {
+          "native_draws": {
+            "same_change": 5.337565097114916e-05,
+            "cross_change": -0.0010906366791611278,
+            "all_change": -0.0010372610281899509,
+            "existence_auc": 0.8016422694883681,
+            "joint_auc": 0.8006050084601781,
+            "improved_fraction": 0.005585444747419909,
+            "worsened_fraction": 0.006623165820080365,
+            "tdrc_minus_existence": 0.05240322006354749,
+            "tdrc_minus_joint": 0.053440481091737435
+          },
+          "r4_draws": {
+            "same_change": 4.9379418233891356e-05,
+            "cross_change": -0.0012529804474957552,
+            "all_change": -0.0012036010292618804,
+            "existence_auc": 0.8029628997698699,
+            "joint_auc": 0.8017592987406083,
+            "improved_fraction": 0.005528637946005573,
+            "worsened_fraction": 0.006732685547811421,
+            "tdrc_minus_existence": 0.05421749763726218,
+            "tdrc_minus_joint": 0.05542109866652406
+          }
+        },
+        "epoch30": {
+          "native_draws": {
+            "same_change": 0.00018137004930288413,
+            "cross_change": -0.026273874267716733,
+            "all_change": -0.02609250421841387,
+            "existence_auc": 0.8391064055223211,
+            "joint_auc": 0.8130139013039072,
+            "improved_fraction": 0.007056234222201916,
+            "worsened_fraction": 0.03314988964003573,
+            "tdrc_minus_existence": 0.014939084029594586,
+            "tdrc_minus_joint": 0.041031588248008455
+          },
+          "r4_draws": {
+            "same_change": 0.00014052279930004962,
+            "cross_change": -0.02582687332145258,
+            "all_change": -0.025686350522152523,
+            "existence_auc": 0.84147782750139,
+            "joint_auc": 0.8157914769792376,
+            "improved_fraction": 0.006910356965726923,
+            "worsened_fraction": 0.032597675515340395,
+            "tdrc_minus_existence": 0.015702569905742137,
+            "tdrc_minus_joint": 0.04138892042789466
+          }
+        }
+      },
+      "fixed_type_control": {
+        "epoch10": {
+          "validation_pairs": 1489,
+          "test_positives": 1468,
+          "mean_type_probability": [
+            0.19210647989272112,
+            0.21111614033429713,
+            0.20744002779071327,
+            0.19278269686940694,
+            0.1965546538419096
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.797692648184321,
+              "fixed_auc": 0.7955200258161941,
+              "joint_auc": 0.7966266474166529,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.0021726223681269082,
+              "joint_minus_fixed_same": 5.359851231670079e-05,
+              "joint_minus_fixed_cross": 0.0010530230881422018
+            },
+            "r4_draws": {
+              "existence_auc": 0.7982002085786288,
+              "fixed_auc": 0.7960611063076122,
+              "joint_auc": 0.7969937050704136,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.002139102271016436,
+              "joint_minus_fixed_same": 5.041831211629101e-05,
+              "joint_minus_fixed_cross": 0.0008821804506849301
+            }
+          }
+        },
+        "epoch30": {
+          "validation_pairs": 1489,
+          "test_positives": 1468,
+          "mean_type_probability": [
+            0.1829895248863023,
+            0.2904663057416137,
+            0.1853655142981066,
+            0.16842230745135256,
+            0.172756348333157
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8360054225705079,
+              "fixed_auc": 0.8073501918552706,
+              "joint_auc": 0.8099115260601784,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.02865523071523725,
+              "joint_minus_fixed_same": 0.0001939392760494087,
+              "joint_minus_fixed_cross": 0.0023673949288581853
+            },
+            "r4_draws": {
+              "existence_auc": 0.8376615449868249,
+              "fixed_auc": 0.809713281120698,
+              "joint_auc": 0.8119239774470044,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.027948263866126942,
+              "joint_minus_fixed_same": 0.0001582186342136694,
+              "joint_minus_fixed_cross": 0.002052477692092734
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "positives": 1515,
+      "scores_sha256": "ec59de87ef59876b6af6904a27ecb6269c2569d1c4d2dd32676e662ffe31940a",
+      "epochs": {
+        "epoch10": {
+          "native_draws": {
+            "same_change": -8.272640599287783e-05,
+            "cross_change": 0.0029838836933872128,
+            "all_change": 0.0029011572873943402,
+            "existence_auc": 0.8240654867318102,
+            "joint_auc": 0.8269666440192045,
+            "improved_fraction": 0.00993699417317818,
+            "worsened_fraction": 0.0070355439107492295,
+            "tdrc_minus_existence": 0.025672714239285643,
+            "tdrc_minus_joint": 0.022771556951891304
+          },
+          "r4_draws": {
+            "same_change": -7.825925156325353e-05,
+            "cross_change": 0.0030495881052584163,
+            "all_change": 0.0029713288536951767,
+            "existence_auc": 0.8261998940984828,
+            "joint_auc": 0.8291712229521779,
+            "improved_fraction": 0.009933014327690684,
+            "worsened_fraction": 0.006961612871882116,
+            "tdrc_minus_existence": 0.02561626887680395,
+            "tdrc_minus_joint": 0.022644940023108774
+          }
+        },
+        "epoch30": {
+          "native_draws": {
+            "same_change": 2.3911805539053588e-05,
+            "cross_change": -0.022117444222511006,
+            "all_change": -0.02209353241697194,
+            "existence_auc": 0.84551130496312,
+            "joint_auc": 0.823417772546148,
+            "improved_fraction": 0.00706855588504079,
+            "worsened_fraction": 0.029162733537702462,
+            "tdrc_minus_existence": 0.004226896007975966,
+            "tdrc_minus_joint": 0.026320428424947907
+          },
+          "r4_draws": {
+            "same_change": 2.360742310112407e-05,
+            "cross_change": -0.021653348908301052,
+            "all_change": -0.02162974148519996,
+            "existence_auc": 0.8473327806490634,
+            "joint_auc": 0.8257030391638635,
+            "improved_fraction": 0.007145348226836967,
+            "worsened_fraction": 0.028775383559264935,
+            "tdrc_minus_existence": 0.004483382326223339,
+            "tdrc_minus_joint": 0.0261131238114233
+          }
+        }
+      },
+      "fixed_type_control": {
+        "epoch10": {
+          "validation_pairs": 1489,
+          "test_positives": 1444,
+          "mean_type_probability": [
+            0.17306471054108852,
+            0.2077041464495611,
+            0.21178705765145828,
+            0.19163530145298321,
+            0.21580878429520123
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.820486156108822,
+              "fixed_auc": 0.8231289243541259,
+              "joint_auc": 0.8235021932217235,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": 0.0026427682453040607,
+              "joint_minus_fixed_same": -8.774820547617556e-05,
+              "joint_minus_fixed_cross": 0.00046101707307370944
+            },
+            "r4_draws": {
+              "existence_auc": 0.8229528757628124,
+              "fixed_auc": 0.8256095135839037,
+              "joint_auc": 0.82604657100385,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": 0.0026566378210913385,
+              "joint_minus_fixed_same": -8.035246551827924e-05,
+              "joint_minus_fixed_cross": 0.0005174098854646466
+            }
+          }
+        },
+        "epoch30": {
+          "validation_pairs": 1489,
+          "test_positives": 1444,
+          "mean_type_probability": [
+            0.17093932644643586,
+            0.2842957988291318,
+            0.19049012171613683,
+            0.17518425466151266,
+            0.17909049849689526
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8421083138474772,
+              "fixed_auc": 0.8193664386973574,
+              "joint_auc": 0.8198306726833318,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.022741875150120012,
+              "joint_minus_fixed_same": 1.2400051610422228e-05,
+              "joint_minus_fixed_cross": 0.000451833934363751
+            },
+            "r4_draws": {
+              "existence_auc": 0.8441497810927785,
+              "fixed_auc": 0.8217153349555231,
+              "joint_auc": 0.8221933272246302,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.022434446137255436,
+              "joint_minus_fixed_same": 1.3597892742966532e-05,
+              "joint_minus_fixed_cross": 0.0004643943763641857
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "positives": 1487,
+      "scores_sha256": "3c8096da733fcca99abc1f69b5d1bf2e4e7c5662ae4d7462f4b62d5cfdde5d8a",
+      "epochs": {
+        "epoch10": {
+          "native_draws": {
+            "same_change": 0.00010448361189436816,
+            "cross_change": -0.00919781742706447,
+            "all_change": -0.009093333815170135,
+            "existence_auc": 0.8231469732341292,
+            "joint_auc": 0.8140536394189593,
+            "improved_fraction": 0.003160837626450288,
+            "worsened_fraction": 0.012255813613265342,
+            "tdrc_minus_existence": 0.0391409952267458,
+            "tdrc_minus_joint": 0.048234329041915935
+          },
+          "r4_draws": {
+            "same_change": 9.373676994786917e-05,
+            "cross_change": -0.009074757416500535,
+            "all_change": -0.008981020646552661,
+            "existence_auc": 0.8203099030759026,
+            "joint_auc": 0.81132888242935,
+            "improved_fraction": 0.003209250374386218,
+            "worsened_fraction": 0.01219203480038165,
+            "tdrc_minus_existence": 0.04065486025839542,
+            "tdrc_minus_joint": 0.04963588090494808
+          }
+        },
+        "epoch30": {
+          "native_draws": {
+            "same_change": 0.0002072897394079426,
+            "cross_change": -0.04877964386017308,
+            "all_change": -0.048572354120765174,
+            "existence_auc": 0.8383941867684312,
+            "joint_auc": 0.789821832647666,
+            "improved_fraction": 0.008550548517266578,
+            "worsened_fraction": 0.05712467943766941,
+            "tdrc_minus_existence": 0.023893781692443918,
+            "tdrc_minus_joint": 0.07246613581320908
+          },
+          "r4_draws": {
+            "same_change": 0.00019853849056720996,
+            "cross_change": -0.04952422140322201,
+            "all_change": -0.04932568291265486,
+            "existence_auc": 0.8375815463782624,
+            "joint_auc": 0.7882558634656075,
+            "improved_fraction": 0.008650893941962483,
+            "worsened_fraction": 0.05797846017637169,
+            "tdrc_minus_existence": 0.02338321695603568,
+            "tdrc_minus_joint": 0.07270889986869053
+          }
+        }
+      },
+      "fixed_type_control": {
+        "epoch10": {
+          "validation_pairs": 1491,
+          "test_positives": 1426,
+          "mean_type_probability": [
+            0.22678787381676202,
+            0.21237462730035137,
+            0.19874989283836422,
+            0.1812589310764227,
+            0.18082867604745945
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8194263483489082,
+              "fixed_auc": 0.8100194558437817,
+              "joint_auc": 0.8103218983163665,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.00940689250512632,
+              "joint_minus_fixed_same": 0.00010871512712566831,
+              "joint_minus_fixed_cross": 0.00019372734545907168
+            },
+            "r4_draws": {
+              "existence_auc": 0.8170839641107701,
+              "fixed_auc": 0.8077353083873033,
+              "joint_auc": 0.8080795074120118,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.009348655723466683,
+              "joint_minus_fixed_same": 9.571050055229859e-05,
+              "joint_minus_fixed_cross": 0.0002484885241562368
+            }
+          }
+        },
+        "epoch30": {
+          "validation_pairs": 1491,
+          "test_positives": 1426,
+          "mean_type_probability": [
+            0.2129162573158781,
+            0.3121456791097729,
+            0.17882982019327537,
+            0.14483134432537775,
+            0.15127689834611677
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8349448983690358,
+              "fixed_auc": 0.7859783533817611,
+              "joint_auc": 0.7861014078682713,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.048966544987274666,
+              "joint_minus_fixed_same": 0.0002064051570795172,
+              "joint_minus_fixed_cross": -8.335067056922784e-05
+            },
+            "r4_draws": {
+              "existence_auc": 0.8346510726996721,
+              "fixed_auc": 0.7850878127234402,
+              "joint_auc": 0.7850412350958875,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.04956325997623191,
+              "joint_minus_fixed_same": 0.00020315653887440624,
+              "joint_minus_fixed_cross": -0.0002497341664270219
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "positives": 1484,
+      "scores_sha256": "4a64ec12e338b2b536b93dc4987dfc56a0cb56dc8261f90497557bc1b2ff3a36",
+      "epochs": {
+        "epoch10": {
+          "native_draws": {
+            "same_change": -0.00011916221143969951,
+            "cross_change": -0.008071932452390351,
+            "all_change": -0.008191094663830056,
+            "existence_auc": 0.8283203736867432,
+            "joint_auc": 0.8201292790229132,
+            "improved_fraction": 0.003998411155544099,
+            "worsened_fraction": 0.01219127491390555,
+            "tdrc_minus_existence": 0.018380159524206307,
+            "tdrc_minus_joint": 0.026571254188036363
+          },
+          "r4_draws": {
+            "same_change": -0.00011684340484736655,
+            "cross_change": -0.00816204889285913,
+            "all_change": -0.008278892297706508,
+            "existence_auc": 0.8257700021246096,
+            "joint_auc": 0.8174911098269029,
+            "improved_fraction": 0.0040599674497682125,
+            "worsened_fraction": 0.012340727935388731,
+            "tdrc_minus_existence": 0.020814019922697914,
+            "tdrc_minus_joint": 0.029092912220404422
+          }
+        },
+        "epoch30": {
+          "native_draws": {
+            "same_change": -7.113441839717849e-06,
+            "cross_change": -0.061121710825506825,
+            "all_change": -0.061128824267346546,
+            "existence_auc": 0.8435340740587811,
+            "joint_auc": 0.7824052497914347,
+            "improved_fraction": 0.014269420600820867,
+            "worsened_fraction": 0.07540002829604435,
+            "tdrc_minus_existence": 0.0031664591521684215,
+            "tdrc_minus_joint": 0.06429528341951497
+          },
+          "r4_draws": {
+            "same_change": -5.92912317959271e-05,
+            "cross_change": -0.062244058541037775,
+            "all_change": -0.06230334977283366,
+            "existence_auc": 0.8406960478375011,
+            "joint_auc": 0.7783926980646674,
+            "improved_fraction": 0.014361067405038194,
+            "worsened_fraction": 0.07666628511746891,
+            "tdrc_minus_existence": 0.00588797420980629,
+            "tdrc_minus_joint": 0.06819132398263995
+          }
+        }
+      },
+      "fixed_type_control": {
+        "epoch10": {
+          "validation_pairs": 1495,
+          "test_positives": 1428,
+          "mean_type_probability": [
+            0.196750977256625,
+            0.22431572079658507,
+            0.20813340870632377,
+            0.1829765468237791,
+            0.18782334643662174
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8249896970730571,
+              "fixed_auc": 0.8179527486770182,
+              "joint_auc": 0.8167353950326106,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.007036948396038911,
+              "joint_minus_fixed_same": -0.00012131522531732786,
+              "joint_minus_fixed_cross": -0.0010960384190903626
+            },
+            "r4_draws": {
+              "existence_auc": 0.8225190225620296,
+              "fixed_auc": 0.8153767731395387,
+              "joint_auc": 0.8141959004566918,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.007142249422490759,
+              "joint_minus_fixed_same": -0.00012080251185271626,
+              "joint_minus_fixed_cross": -0.0010600701709943187
+            }
+          }
+        },
+        "epoch30": {
+          "validation_pairs": 1495,
+          "test_positives": 1428,
+          "mean_type_probability": [
+            0.1918974150782046,
+            0.3140285278044417,
+            0.2003993187760031,
+            0.13905467534543678,
+            0.15462006382320237
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8404703373092819,
+              "fixed_auc": 0.7792850217093719,
+              "joint_auc": 0.7787402133030108,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.06118531559991016,
+              "joint_minus_fixed_same": -5.6867724836380095e-06,
+              "joint_minus_fixed_cross": -0.0005391216338774009
+            },
+            "r4_draws": {
+              "existence_auc": 0.8376629179314575,
+              "fixed_auc": 0.7755111901086904,
+              "joint_auc": 0.7747655435573227,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.0621517278227669,
+              "joint_minus_fixed_same": -5.393531005130465e-05,
+              "joint_minus_fixed_cross": -0.0006917112413165509
+            }
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "positives": 1504,
+      "scores_sha256": "76996479bdb95d79d3c54634b83f13ddc8db5192680c407b2f48b48c3d4f7752",
+      "epochs": {
+        "epoch10": {
+          "native_draws": {
+            "same_change": 1.4996896839730711e-05,
+            "cross_change": -0.002741040480906942,
+            "all_change": -0.002726043584067195,
+            "existence_auc": 0.8117688461729751,
+            "joint_auc": 0.809042802588908,
+            "improved_fraction": 0.004116207420310774,
+            "worsened_fraction": 0.006842413281253369,
+            "tdrc_minus_existence": 0.030911469357327182,
+            "tdrc_minus_joint": 0.033637512941394374
+          },
+          "r4_draws": {
+            "same_change": 9.17802994363781e-06,
+            "cross_change": -0.0028115606896500387,
+            "all_change": -0.002802382659706404,
+            "existence_auc": 0.8121727359865216,
+            "joint_auc": 0.8093703533268153,
+            "improved_fraction": 0.0040641697165018555,
+            "worsened_fraction": 0.0068666846925266225,
+            "tdrc_minus_existence": 0.02905340880125864,
+            "tdrc_minus_joint": 0.031855791460965045
+          }
+        },
+        "epoch30": {
+          "native_draws": {
+            "same_change": 0.00026626231590732853,
+            "cross_change": -0.025939318150215718,
+            "all_change": -0.02567305583430838,
+            "existence_auc": 0.8322869641182112,
+            "joint_auc": 0.806613908283903,
+            "improved_fraction": 0.008713638401963934,
+            "worsened_fraction": 0.034387610571288675,
+            "tdrc_minus_existence": 0.010393351412090945,
+            "tdrc_minus_joint": 0.036066407246399326
+          },
+          "r4_draws": {
+            "same_change": 0.00026218485730461206,
+            "cross_change": -0.025382144645891135,
+            "all_change": -0.025119959788586534,
+            "existence_auc": 0.8321820319453683,
+            "joint_auc": 0.8070620721567818,
+            "improved_fraction": 0.008794675199173508,
+            "worsened_fraction": 0.033915817463032745,
+            "tdrc_minus_existence": 0.009044112842411888,
+            "tdrc_minus_joint": 0.034164072630998424
+          }
+        }
+      },
+      "fixed_type_control": {
+        "epoch10": {
+          "validation_pairs": 1495,
+          "test_positives": 1426,
+          "mean_type_probability": [
+            0.1827466248070516,
+            0.22850903113151474,
+            0.19680476853480705,
+            0.19607441069489737,
+            0.195865166416535
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8090032381890537,
+              "fixed_auc": 0.8058278925929041,
+              "joint_auc": 0.8063091629248378,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.003175345596149686,
+              "joint_minus_fixed_same": 1.4105025383694818e-05,
+              "joint_minus_fixed_cross": 0.0004671653065500001
+            },
+            "r4_draws": {
+              "existence_auc": 0.8096921550884844,
+              "fixed_auc": 0.8065502166174878,
+              "joint_auc": 0.8068859350459144,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.0031419384709964458,
+              "joint_minus_fixed_same": 1.2920004372011986e-05,
+              "joint_minus_fixed_cross": 0.00032279842405460665
+            }
+          }
+        },
+        "epoch30": {
+          "validation_pairs": 1495,
+          "test_positives": 1426,
+          "mean_type_probability": [
+            0.17568029598846882,
+            0.302566791796764,
+            0.18593535507004397,
+            0.1608797653363301,
+            0.1749377921572497
+          ],
+          "pools": {
+            "native_draws": {
+              "existence_auc": 0.8302413486909819,
+              "fixed_auc": 0.8016380692734302,
+              "joint_auc": 0.8043587922366825,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.028603279417551593,
+              "joint_minus_fixed_same": 0.0002509145245770419,
+              "joint_minus_fixed_cross": 0.0024698084386751908
+            },
+            "r4_draws": {
+              "existence_auc": 0.8304007544892222,
+              "fixed_auc": 0.8022411157760331,
+              "joint_auc": 0.8049592071854113,
+              "fixed_minus_existence_same": 0.0,
+              "fixed_minus_existence_cross": -0.02815963871318907,
+              "joint_minus_fixed_same": 0.0002526788956259651,
+              "joint_minus_fixed_cross": 0.0024654125137521027
+            }
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "epoch10": {
+      "native_draws": {
+        "same_change": -5.806491545465862e-06,
+        "cross_change": -0.0036235086692271356,
+        "all_change": -0.003629315160772599,
+        "existence_auc": 0.817788789862805,
+        "joint_auc": 0.8141594747020328,
+        "improved_fraction": 0.005359579024580651,
+        "worsened_fraction": 0.00898964230785077,
+        "tdrc_minus_existence": 0.033301711682222485,
+        "tdrc_minus_joint": 0.03693102684299508
+      },
+      "r4_draws": {
+        "same_change": -8.561687657044347e-06,
+        "cross_change": -0.0036503518682494086,
+        "all_change": -0.003658913555906455,
+        "existence_auc": 0.8174830870110773,
+        "joint_auc": 0.8138241734551709,
+        "improved_fraction": 0.005359007962870509,
+        "worsened_fraction": 0.00901874916959811,
+        "tdrc_minus_existence": 0.03407121109928362,
+        "tdrc_minus_joint": 0.03773012465519007
+      }
+    },
+    "epoch30": {
+      "native_draws": {
+        "same_change": 0.0001343440936634982,
+        "cross_change": -0.03684639826522467,
+        "all_change": -0.036712054171561176,
+        "existence_auc": 0.8397665870861729,
+        "joint_auc": 0.8030545329146117,
+        "improved_fraction": 0.009131679525458816,
+        "worsened_fraction": 0.04584498829654812,
+        "tdrc_minus_existence": 0.011323914458854768,
+        "tdrc_minus_joint": 0.04803596863041595
+      },
+      "r4_draws": {
+        "same_change": 0.00011311246769541371,
+        "cross_change": -0.03692612936398092,
+        "all_change": -0.03681301689628551,
+        "existence_auc": 0.8398540468623169,
+        "joint_auc": 0.8030410299660315,
+        "improved_fraction": 0.009172468347747615,
+        "worsened_fraction": 0.045986724366295736,
+        "tdrc_minus_existence": 0.011700251248043867,
+        "tdrc_minus_joint": 0.048513268144329366
+      }
+    }
+  },
+  "fixed_type_control": {
+    "epoch10": {
+      "native_draws": {
+        "existence_auc": 0.8143196175808324,
+        "fixed_auc": 0.8104898094568048,
+        "joint_auc": 0.8106990593824384,
+        "fixed_minus_existence_same": 0.0,
+        "fixed_minus_existence_cross": -0.0038298081240275526,
+        "joint_minus_fixed_same": -6.528953193487899e-06,
+        "joint_minus_fixed_cross": 0.00021577887882692407
+      },
+      "r4_draws": {
+        "existence_auc": 0.8140896452205449,
+        "fixed_auc": 0.8102665836071692,
+        "joint_auc": 0.8104403237977763,
+        "fixed_minus_existence_same": 0.0,
+        "fixed_minus_existence_cross": -0.003823061613375797,
+        "joint_minus_fixed_same": -8.421232066078786e-06,
+        "joint_minus_fixed_cross": 0.00018216142267322028
+      }
+    },
+    "epoch30": {
+      "native_draws": {
+        "existence_auc": 0.8367540641574569,
+        "fixed_auc": 0.7987236149834382,
+        "joint_auc": 0.799788522430295,
+        "fixed_minus_existence_same": 0.0,
+        "fixed_minus_existence_cross": -0.03803044917401874,
+        "joint_minus_fixed_same": 0.0001315944473665504,
+        "joint_minus_fixed_cross": 0.0009333129994900998
+      },
+      "r4_draws": {
+        "existence_auc": 0.8369052142399911,
+        "fixed_auc": 0.7988537469368769,
+        "joint_auc": 0.7997766581020512,
+        "fixed_minus_existence_same": 0.0,
+        "fixed_minus_existence_cross": -0.03805146730311405,
+        "joint_minus_fixed_same": 0.00011474333028114053,
+        "joint_minus_fixed_cross": 0.00080816783489309
+      }
+    }
+  },
+  "types": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "aggregation": "Equal weight per draw then per fold. Changes are joint minus existence. Same/cross contributions use all positive-negative comparisons as denominator. Improved/worsened fractions count changes including to or from ties; ties earn half credit."
+}

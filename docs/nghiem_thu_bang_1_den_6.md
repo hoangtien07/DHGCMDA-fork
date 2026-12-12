@@ -3740,3 +3740,31 @@ So bản chuyển DHGCMDA cập nhật HGT và KNN mỗi 5 epoch với TDRC nh�
 **Kiểm chứng và quyết định.** Đối chiếu hash kho điểm, nhãn fit, danh sách cặp, split, nguồn của bảng TDRC và độ phủ của test. Tái lập AUC từng checkpoint trong sai số 10⁻¹². Tổng các đóng góp khớp AUC ở từng lượt âm trong cùng sai số. Vị trí của chênh lệch gợi ý một phép kiểm trực tiếp trên điểm đã lưu: trên cùng ID cặp chưa gặp, so thứ hạng khi dùng đầu tồn tại riêng với thứ hạng khi nhân thêm xác suất loại. Giữ riêng phần cùng loại và khác loại, kiểm cả hai mốc trước khi quy phần hụt cho cách phối hợp hai đầu điểm. Giao thức chấm của lần công bố vẫn chưa xác định.
 
 Tái tính bằng `python -B paper_repro/check_v32_knn_pair_history.py`. [Đóng góp và AUC từng nhóm theo fold](../paper_repro/evidence/table4-v32/native-knn-pair-history.json)
+
+## Bảng 4 v3.2 · Đầu xác suất loại thay đổi thứ hạng trên cặp chưa gặp như thế nào?
+
+Giữ nguyên năm checkpoint của nhánh cập nhật KNN định kỳ ở mỗi mốc 10 và 30, cùng 7.534 bộ ba dương và các lượt âm của phép phân rã trước. Cả cặp dương lẫn cặp âm đều chưa có liên kết dương trong fit. Với từng bộ ba, lấy điểm tồn tại của cặp rồi nhân với xác suất ứng với đúng tên loại. Đếm chuyển hạng của từng phép so dương–âm từ thua/hòa/thắng sang thua/hòa/thắng, tính nửa điểm khi hòa. Cột đóng góp cùng loại và khác loại đều chia cho tổng số phép so trong lượt. Lấy trung bình mười lượt trong fold rồi trung bình đều năm fold.
+
+| Bộ âm | Epoch | AUC tồn tại | AUC tích hai đầu | Đóng góp cùng loại vào thay đổi | Đóng góp khác loại vào thay đổi | TDRC trừ AUC tồn tại |
+|---|---:|---:|---:|---:|---:|---:|
+| TDRC | 10 | 0,81779 | 0,81416 | −0,000006 | −0,003624 | +0,03330 |
+| TDRC | 30 | 0,83977 | 0,80305 | +0,000134 | −0,036846 | +0,01132 |
+| R4 | 10 | 0,81748 | 0,81382 | −0,000009 | −0,003650 | +0,03407 |
+| R4 | 30 | 0,83985 | 0,80304 | +0,000113 | −0,036926 | +0,01170 |
+
+Trên bộ âm TDRC, từ epoch 10 sang 30, điểm tồn tại xếp hạng tốt hơn còn tích hai đầu xếp hạng kém hơn. Ở epoch 30, phép nhân làm 4,58% phép so chuyển hạng bất lợi và 0,91% chuyển hạng có lợi. AUC giảm trên cả 5 fold ở cả hai bộ âm. Ở epoch 10, AUC giảm ở 4/5 fold. Nếu giữ nguyên checkpoint epoch 30 và chỉ dùng điểm tồn tại, chênh với TDRC giảm từ 0,04804 xuống 0,01132 trên bộ âm TDRC, tương đương 76,43% chênh ròng. Ở epoch 10, tỷ lệ chỉ là 9,83%. TDRC một nhãn vẫn dẫn đầu tồn tại ở từng fold, ở cả hai mốc và cả hai bộ âm. Điểm tồn tại gán cùng một giá trị cho mọi loại của một cặp, nên chỉ có vai trò đối chứng cho cách chấm bộ ba.
+
+**Đối chứng thang điểm từng loại.** Tại mỗi fold và epoch, lấy trung bình vector năm xác suất trên các cặp validation chưa có liên kết dương trong fit. Mỗi cặp chỉ được tính một lần; tính cả năm kênh cho từng cặp, không dùng nhãn để ước lượng hệ số. Loại các cặp validation này khỏi cả dương và âm test, còn 7.192 bộ ba dương. Trên cùng tập con, chấm ba cách: đầu tồn tại, đầu tồn tại nhân hằng số của loại tương ứng, và tích hai đầu theo từng cặp.
+
+| Bộ âm | Epoch | AUC tồn tại | AUC nhân hằng số theo loại | AUC nhân xác suất theo cặp |
+|---|---:|---:|---:|---:|
+| TDRC | 10 | 0,81432 | 0,81049 | 0,81070 |
+| TDRC | 30 | 0,83675 | 0,79872 | 0,79979 |
+| R4 | 10 | 0,81409 | 0,81027 | 0,81044 |
+| R4 | 30 | 0,83691 | 0,79885 | 0,79978 |
+
+Ở epoch 30 trên bộ âm TDRC, riêng chênh lệch giữa các hằng số theo loại đã tạo mức giảm 0,03803 AUC. Thay các hằng số bằng xác suất riêng của từng cặp lấy lại trung bình 0,00106. Bộ âm R4 cho mức giảm 0,03805 và lấy lại 0,00092. Đây là so sánh mức thay đổi AUC ròng; hai cách chấm vẫn có thể đổi thứ tự những phép so riêng lẻ khác nhau. Kênh epigenetics có xác suất trung bình validation cao nhất ở cả năm fold tại epoch 30 (0,284–0,314). Giá trị này mô tả đầu ra của mô hình, chưa xác định được nguyên nhân tạo ra thang điểm đó.
+
+**Kiểm và quyết định.** Đã đối chiếu ID, thứ tự kênh theo tên loại, hash điểm và split. AUC tính từ bảng chuyển hạng khớp ROC AUC ở từng lượt và phần đóng góp cộng đúng trong sai số 10⁻¹². AUC tích hai đầu và chênh so với TDRC khớp kết quả lần trước ở từng fold. Giữ nguyên scorer dùng cho Bảng 4 và kết luận tái hiện một phần. Để truy nguồn chênh thang điểm, bước tiếp theo là kiểm tra cách gán trọng số và làm trơn nhãn theo tên loại trong loss đang thực thi. Dùng lại các đối chứng loss đã lưu khi chúng có cùng dữ liệu và cách gộp nhãn; ghi riêng mọi khác biệt về kiến trúc hoặc checkpoint trước khi diễn giải.
+
+Tái tính bằng `python -B paper_repro/check_v32_knn_head_ranks.py`. [AUC, tỷ lệ chuyển hạng và năm hệ số từng fold](../paper_repro/evidence/table4-v32/native-knn-unseen-head-ranks.json)
