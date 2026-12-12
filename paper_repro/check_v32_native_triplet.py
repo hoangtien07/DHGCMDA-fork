@@ -1,0 +1,297 @@
+"""Run the five-type release port on fold 0 using the HMDD scalar targets and R4 inputs."""
+import argparse
+import os
+import random
+import sys
+from contextlib import chdir, redirect_stdout
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import numpy as np
+import torch
+from torch_geometric.nn import HGTConv
+
+import prepare_v32 as prep
+from check_r4_tdrc_v32_axes import DATA, HISTORY, OUT
+from check_table4_test_draw_mask import sample_pairs
+from check_v20_release_loss import draw_metrics, r4, score
+from check_v20_release_triplet import Finished, array_hash
+from check_v32_label_order_lineage import collapse
+from research_score import binary, digest, read_json, write_json
+
+
+STEM = OUT / "native-triplet-fold0"
+
+
+def inputs():
+    prev = read_json(OUT / "historical-release-loss-fold0-selected.json")
+    scalar = read_json(OUT / "historical-scalar-fold0.json")
+    split = OUT / "r4-fold0-seed1234.npz"
+    meta = read_json(split.with_suffix(".json"))
+    assert digest(split) == prev["split_sha256"] and digest(DATA) == meta["input_sha256"]
+    assert digest(HISTORY) == meta["historical_sha256"] and digest(Path(r4.__file__)) == meta["code_sha256"]
+    args = SimpleNamespace(**read_json(HISTORY)["args"])
+    with np.load(DATA) as z:
+        labels = z["Y"].astype(bool)
+        fold = r4.make_splits(z["Y"], args, np.random.default_rng(args.seed))[0]
+        with np.load(split) as s:
+            for key, ids in fold.items():
+                np.testing.assert_array_equal(ids, s[key])
+        fit = np.zeros_like(labels)
+        fit[tuple(fold["train"].T)] = True
+        mask = fit.any(2).astype(np.float32)
+        views = [r4.gip(mask), z["sim_m2"], r4.gip(mask.T), z["sim_d2"]]
+        assert str(z["sim_m1"].item()).lower() == str(z["sim_d1"].item()).lower() == "gip"
+    take = [prep.SOURCE_TYPES.index(k) for k in prep.RELEASE_TYPES]
+    priority = [prep.RELEASE_TYPES.index(k) for k in scalar["order_first_to_last"]]
+    target = torch.from_numpy(collapse(fit[:, :, take], priority)).float()
+    for key in ("val", "test"):
+        m, d, k = fold[key].T
+        assert not fit[m, d, k].any() and labels[m, d, k].all()
+        assert not (target[m, d].numpy() == 1 + np.argsort(take)[k]).any()
+    counts = np.bincount(target.numpy().astype(int).ravel())[1:].tolist()
+    assert counts == prev["fit_counts"] and np.array_equal(target.numpy() > 0, mask)
+    path = OUT / "tdrc-triplet-v32-scores.npz"
+    assert digest(path) == prev["native_sha256"]
+    with np.load(path) as z:
+        np.testing.assert_array_equal(z["b7_0_pos"], np.ravel_multi_index(fold["test"].T, labels.shape))
+        native = np.stack(np.unravel_index(z["b7_0_native_neg"], labels.shape), axis=-1)
+    pairs = np.unique(np.vstack([ids.reshape(-1, 3)[:, :2] for ids in
+                                 (fold["val"], fold["val_neg"], fold["test"], fold["test_negs"], native)]), axis=0)
+    lookup = np.full(mask.shape, -1)
+    lookup[tuple(pairs.T)] = np.arange(len(pairs))
+    return args, labels, fold, views, target, native, pairs, lookup, prev
+
+
+def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None):
+    target = batch[4]
+    pos, neg = batch[2]
+    author.seed_torch(cfg.seed)
+    author.hypergraph_builder.cache.clear()
+    author.hypergraph_builder.access_count.clear()
+    model = author.HeterogenousGraphCLAMIR(cfg.mi_num, cfg.dis_num, [256, 256], 64, cfg)
+    hgt = sum(isinstance(m, HGTConv) for m in model.modules())
+    assert hgt == 2
+    params = sum(p.numel() for p in model.parameters())
+    optimizer = torch.optim.AdamW(model.parameters(), lr=.0001, weight_decay=1e-5)
+    graph_builder, knn = author.create_hetero_data_optimized, author.constructHW_knn
+    loss = author.SimplifiedMultiTypeAssociationLoss.forward
+    expected = [array_hash(torch.cat((a, batch[i]), dim=1)) for a, i in
+                ((target, 9), (target, 1), (target.T, 8), (target.T, 0))]
+    graph = prefix = None
+    steps = best = loss_calls = 0
+    edges_at, knn_hashes, history, captures = [], [], {}, {}
+
+    def check_graph(items, *extra):
+        nonlocal graph
+        graph = graph_builder(items, *extra)
+        for src, dst, ids in (("miRNA", "disease", pos), ("disease", "miRNA", pos.flip([1]))):
+            edge = graph[src, "associates", dst]
+            assert torch.equal(edge.edge_index.T, ids) and torch.equal(edge.edge_attr.ravel(), target[tuple(pos.T)])
+        edges_at.append(steps + (1 if extra else 0))
+        return graph
+
+    def check_knn(x, *args, **kw):
+        knn_hashes.append(array_hash(x))
+        assert knn_hashes[-1] == expected[len(knn_hashes) - 1]
+        return knn(x, *args, **kw)
+
+    def check_loss(criterion, p, n, pred, gold):
+        nonlocal loss_calls
+        assert torch.equal(p, pos) and torch.equal(n, neg) and torch.equal(gold, target)
+        if not loss_calls:
+            torch.testing.assert_close(criterion.class_weights, weights, rtol=1e-4, atol=1e-6)
+            criterion.class_weights.copy_(weights)  # Match the float32 fit weights used in the R4 comparison.
+        assert torch.equal(criterion.class_weights, weights) and pred.shape == (*target.shape, 6)
+        loss_calls += 1
+        return loss(criterion, p, n, pred, gold)
+
+    def before(module, xs):
+        nonlocal prefix
+        if module is model:
+            prefix = xs[:-1]
+            assert xs[-1] is graph
+
+    def after(*_):
+        nonlocal steps, best
+        steps += 1
+        if steps % 10 or prefix_epochs:
+            return
+        prng, nrng = random.getstate(), np.random.get_state()
+        try:
+            with torch.random.fork_rng(devices=[]):
+                _, _, scores, _ = author.test_optimized(deepcopy(model), batch, *prefix, graph.clone().detach())
+        finally:
+            random.setstate(prng)
+            np.random.set_state(nrng)
+        heads = scores.numpy().copy()
+        assert heads.shape == (len(batch[3][0]), 6) and np.isfinite(heads).all()
+        np.testing.assert_allclose(heads[:, 1:].sum(1), 1, atol=2e-6, rtol=0)
+        val_scores = heads[val_rows, 0] * heads[val_rows, 1 + val_ids]
+        history[steps] = binary(val_truth, val_scores)["aupr"]
+        if not best or history[steps] > history[best]:
+            best, captures["selected"] = steps, heads
+        if steps == 30:
+            captures["epoch30"] = heads
+        if steps % 50 == 0:
+            print(f"epoch {steps}, best validation epoch {best}", file=sys.stderr, flush=True)
+        if steps - best >= 100 or steps == cfg.epoch:
+            raise Finished
+
+    if prefix_epochs:
+        cfg.epoch = prefix_epochs
+    with (patch.object(author, "create_hetero_data_optimized", check_graph),
+          patch.object(author, "constructHW_knn", check_knn),
+          patch.object(author.SimplifiedMultiTypeAssociationLoss, "forward", check_loss),
+          model.register_forward_pre_hook(before), optimizer.register_step_post_hook(after)):
+        try:
+            result = author.train_epoch_optimized(model, batch, optimizer, cfg)
+        except Finished:
+            assert not prefix_epochs and set(captures) == {"selected", "epoch30"}
+        else:
+            assert prefix_epochs and steps == prefix_epochs
+            captures["prefix"] = result[2].numpy()
+    assert expected == knn_hashes and loss_calls == steps
+    return captures, dict(parameters=params, hgt_layers=hgt, fit_pairs=len(pos), fit_negatives=len(neg),
+                          fit_negative_ids=array_hash(neg), graph_epochs=edges_at, knn_input_sha256=knn_hashes,
+                          best_epoch=best, stop_epoch=steps, validation_aupr=history)
+
+
+def run(prefix_only):
+    args, labels, fold, views, target, native, pairs, lookup, prev = inputs()
+    config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
+    cfg = SimpleNamespace(**read_json(config)["args"])
+    assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
+    assert (args.eval_every, args.patience, args.epochs) == (10, 10, cfg.epoch)
+    counts = prev["fit_counts"]
+    cfg.class_weights = prev["weights"]
+    weights = torch.tensor(cfg.class_weights)
+    pos = torch.nonzero(target)
+    neg = torch.from_numpy(sample_pairs(fold, target.shape, args)[1])
+    assert not target[tuple(neg.T)].any()
+    m1, m2, d1, d2 = map(torch.from_numpy, views)
+    batch = [d2, m2, (pos, neg), (torch.from_numpy(pairs), pos[:0]), target, target, None, None, d1, m1]
+    val = np.vstack((fold["val"], fold["val_neg"]))
+    val_rows = lookup[tuple(val[:, :2].T)]
+    to_port = np.array([prep.RELEASE_TYPES.index(k) for k in prep.SOURCE_TYPES])
+    truth = np.arange(len(val)) < len(fold["val"])
+    torch.set_num_threads(2)
+    torch.set_num_interop_threads(1)
+    prefix_epochs = read_json(STEM.with_suffix(".json"))["best_epoch"] if prefix_only else None
+    with TemporaryDirectory(prefix="dhg32-triplet-") as tmp, chdir(tmp), open(os.devnull, "w", encoding="utf8") as quiet, redirect_stdout(quiet):
+        scratch = Path(tmp)
+        (scratch / "release_manifest.json").write_bytes((prep.HERE / "release_manifest.json").read_bytes())
+        with patch.multiple(prep, HERE=scratch, PORT=scratch / "port"):
+            generated = prep.materialize_port(counts)
+        sys.path.insert(0, str(scratch / "port"))
+        import main_experiments_hetero1 as author
+        for name in ("main_experiments_hetero1", "hetero_model", "hypergraph_construct_KNN"):
+            assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
+        assert author.device.type == "cpu"
+        captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth, prefix_epochs)
+    path = STEM.with_suffix(".npz")
+    if prefix_only:
+        assert digest(path) == read_json(STEM.with_suffix(".json"))["scores_sha256"]
+        with np.load(path) as z:
+            np.testing.assert_array_equal(pairs, z["pairs"])
+            np.testing.assert_array_equal(captures["prefix"], z["selected"])
+        write_json(OUT / "native-triplet-fold0-prefix.json", dict(epoch=prefix_epochs, pairs=len(pairs), heads=6,
+                   heads_sha256=array_hash(captures["prefix"]), scores_sha256=digest(path)))
+        return
+    np.savez_compressed(path, pairs=pairs, **captures)
+    metrics = {}
+    with np.load(path) as z:
+        for key, epoch in (("selected", audit["best_epoch"]), ("epoch30", 30)):
+            heads = z[key]
+            metrics[key] = score(fold, labels, args, lookup, heads[:, 0], heads[:, 1 + to_port], native=native)
+            np.testing.assert_allclose(metrics[key]["validation"]["aupr"], audit["validation_aupr"][epoch], atol=1e-12, rtol=0)
+    write_json(STEM.with_suffix(".json"), dict(**audit, release=prep.REVISION, code_sha256=generated,
+               split_sha256=prev["split_sha256"], native_sha256=prev["native_sha256"], config_sha256=digest(config),
+               seed=cfg.seed, fit_counts=counts, fit_weights=cfg.class_weights, release_channels=prep.RELEASE_TYPES,
+               source_channels=prep.SOURCE_TYPES, fit_target_sha256=array_hash(target), view_sha256=list(map(array_hash, views)),
+               view_order=["sim_m1", "sim_m2", "sim_d1", "sim_d2"], metrics=metrics, scores_sha256=digest(path)))
+
+
+def compare():
+    _, labels, fold, _, _, native, pairs, lookup, selected = inputs()
+    port = read_json(STEM.with_suffix(".json"))
+    history = {int(k): v for k, v in port["validation_aupr"].items()}
+    assert list(history) == list(range(10, port["stop_epoch"] + 1, 10))
+    assert max(history, key=history.get) == port["best_epoch"]
+    for epoch in history:
+        prefix = [e for e in history if e <= epoch]
+        best = max(prefix, key=history.get)
+        assert (epoch - best >= 100 or epoch == 650) == (epoch == port["stop_epoch"])
+    fixed = read_json(OUT / "historical-release-loss-fold0.json")
+    val = np.vstack((fold["val"], fold["val_neg"]))
+    val_truth = np.arange(len(val)) < len(fold["val"])
+    val_neg = np.ravel_multi_index(fold["val_neg"].T, labels.shape)
+    excluded = np.isin(np.ravel_multi_index(native.transpose(2, 0, 1), labels.shape), val_neg)
+    pos = fold["test"]
+    to_port = [prep.RELEASE_TYPES.index(k) + 1 for k in prep.SOURCE_TYPES]
+
+    def measure(index, ex, tp):
+        def points(ids):
+            m, d, k = np.moveaxis(ids, -1, 0)
+            ix = index[m, d]
+            assert ix.min() >= 0
+            return ex[ix] * tp[ix, k]
+        validation = binary(val_truth, points(val), drop_intermediate=False)
+        p, n = points(pos), points(native)
+        metrics = draw_metrics(p, n, validation["threshold"])
+        ordered = np.sort(p)
+        wins = 2 * len(p) - np.searchsorted(ordered, n, "right") - np.searchsorted(ordered, n, "left")
+        credit = wins / (2 * len(p))
+        np.testing.assert_allclose(credit.mean(1).mean(), metrics["auc"], atol=1e-12, rtol=0)
+        return dict(**metrics, draw_auc=credit.mean(1).tolist(), validation_aupr=validation["aupr"],
+                    auc_without_validation_negatives=float(np.mean([c[~e].mean() for c, e in zip(credit, excluded, strict=True)])))
+
+    def r4_result(file, expected, key):
+        assert digest(file) == expected
+        with np.load(file) as z:
+            index = np.full(labels.shape[:2], -1)
+            index[tuple(z["pairs"].T)] = np.arange(len(z["pairs"]))
+            return measure(index, z[key + "existence"], z[key + "type"])
+
+    path = STEM.with_suffix(".npz")
+    assert digest(path) == port["scores_sha256"]
+    rows = {}
+    with np.load(path) as z:
+        np.testing.assert_array_equal(z["pairs"], pairs)
+        for checkpoint in ("selected", "epoch30"):
+            heads = z[checkpoint]
+            observed = measure(lookup, heads[:, 0], heads[:, to_port])
+            expected = port["metrics"][checkpoint]["native_draws"]
+            for metric, value in expected.items():
+                np.testing.assert_allclose(observed[metric], value, atol=1e-12, rtol=0)
+            rows[checkpoint] = {"port": observed}
+    selection_path = OUT / "historical-release-loss-fold0-selected-scores.npz"
+    for arm in ("scalar", "release_association"):
+        chosen = r4_result(selection_path, selected["scores_sha256"], arm + "_")
+        np.testing.assert_allclose(chosen["draw_auc"], selected["arms"][arm]["draw_auc"], atol=1e-12, rtol=0)
+        rows["selected"][arm] = chosen
+    rows["epoch30"]["scalar"] = r4_result(OUT / "historical-scalar-fold0-scores.npz", fixed["control_score_sha256"], "")
+    rows["epoch30"]["release_association"] = r4_result(OUT / "historical-release-loss-fold0-scores.npz",
+                                                        fixed["scores_sha256"], "release_association_")
+    for arm in ("scalar", "release_association"):
+        np.testing.assert_allclose(rows["epoch30"][arm]["draw_auc"], fixed["arms"][arm]["draw_auc"], atol=1e-12, rtol=0)
+    write_json(OUT / "native-triplet-fold0-comparison.json", dict(
+        selected_epochs={"port": port["best_epoch"], **{arm: selected["arms"][arm]["selection"]["best_epoch"]
+                         for arm in ("scalar", "release_association")}}, metrics=rows,
+        repeated_validation_negatives=excluded.sum(1).tolist(), split_sha256=port["split_sha256"],
+        port_scores_sha256=port["scores_sha256"], r4_selected_scores_sha256=selected["scores_sha256"]))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--verify-prefix", action="store_true")
+    options.add_argument("--compare", action="store_true")
+    cli = parser.parse_args()
+    if cli.compare:
+        compare()
+    else:
+        run(cli.verify_prefix)

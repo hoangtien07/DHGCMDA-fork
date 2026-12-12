@@ -113,7 +113,7 @@ def native_draws(fold_index, test, shape):
         return np.stack(np.unravel_index(z[f"b7_{fold_index}_native_neg"],shape),axis=-1)
 
 
-def score(fold,labels,args,lookup,exist,types,fold_index=0):
+def score(fold,labels,args,lookup,exist,types,fold_index=0,*,native=None):
     joint = exist[:,None]*types
     def gather(ids):
         i,j,k = ids.T
@@ -125,7 +125,8 @@ def score(fold,labels,args,lookup,exist,types,fold_index=0):
     test = fold["test"]
     p = gather(test)
     r4_draws = draw_metrics(p,[gather(n) for n in fold["test_negs"]],val["threshold"])
-    native = native_draws(fold_index,test,labels.shape)
+    if native is None:
+        native = native_draws(fold_index,test,labels.shape)
     _, fit_neg = sample_pairs(fold,labels.shape[:2],args)
     safe = np.ones(labels.shape[:2],bool)
     safe[tuple(fit_neg.T)] = False
@@ -143,7 +144,7 @@ def score(fold,labels,args,lookup,exist,types,fold_index=0):
     return dict(validation=val,r4_draws=r4_draws,native_draws=draw_metrics(p,[gather(n) for n in native],val["threshold"]),
                 native_protected_auc=float(np.mean(protected_auc)),within_pair=float(rates[unknown.any(1)].mean()),
                 within_comparisons=int(unknown.sum()),test_pair_argmax=np.bincount(
-                    types[np.unique(lookup[m,d])].argmax(1),minlength=4).tolist())
+                    types[np.unique(lookup[m,d])].argmax(1),minlength=types.shape[1]).tolist())
 
 
 def fit_selected(run,data,fold,args,reference):
