@@ -3504,3 +3504,32 @@ Trên cùng 2.350 bộ ba dương test và mười lượt lấy mẫu âm của
 **Quyết định.** TDRC đạt AUC 0,89070 trên cùng fold và bộ âm. Cả hai gói đầu vào lịch sử đều làm khoảng cách lớn hơn ở hai epoch này. Giữ kết quả năm fold của đối chứng làm số liệu chính. Nguồn ma trận, fold và scorer của chính tác giả v3.2 vẫn chưa xác minh được. Hướng đối chứng kế tiếp là đo tác động của việc thu gọn nhiều loại bằng chứng trên cùng cặp thành một nhãn. Cho TDRC lần lượt nhận tensor fit đủ loại và tensor fit chỉ giữ loại giống bản chuyển DHGCMDA. Kiểm tra trước rằng hai tensor cho cùng ma trận cặp dương và đầu vào tương đồng, giữ đủ năm loại và giữ nguyên nhãn đánh giá. Hiệu AUC của TDRC khi mất các loại phụ sẽ giúp đánh giá mức độ công bằng của phép so trước khi cân nhắc chạy thêm mạng.
 
 Để chạy các nhánh dùng `python -B paper_repro/check_v32_native_triplet.py --view-condition <tên>` với `full_mirna`, `semantic_disease`, `both` hoặc `historical_fork`. Để kiểm từ điểm lưu dùng `python -B paper_repro/check_v32_view_pilot.py`. [Kết quả và hiệu AUC theo fold 0](../paper_repro/evidence/table4-v32/native-view-fold0-comparison.json)
+
+## Bảng 4 v3.2 · TDRC khi mỗi cặp fit chỉ giữ cùng một loại như bản chuyển DHGCMDA
+
+**Câu hỏi.** TDRC đã được huấn luyện bằng tất cả bộ ba dương trong tập fit. Bản chuyển năm loại của DHGCMDA gộp các loại trên cùng cặp thành một nhãn theo thứ tự ưu tiên từ hồ sơ HMDD. Đối chứng này thay riêng tensor nhãn của TDRC. Với từng fold, giải mã tensor mục tiêu đã dùng để huấn luyện DHGCMDA theo tên loại. Kiểm tra mỗi cặp fit giữ đúng một nhãn thuộc tập nhãn cũ, cả năm loại đều còn support, mặt nạ cặp dương và ma trận chức năng miRNA tính từ mặt nạ đó giống hệt. Hai lượt TDRC dùng cùng ma trận ngữ nghĩa bệnh, khởi tạo và tham số.
+
+| Mô hình và nhãn dương trong fit | AUC | AUPR | F1 ở ngưỡng chọn trên validation |
+|---|---:|---:|---:|
+| TDRC, đủ loại | 0,88753 | 0,89905 | 0,81942 |
+| TDRC, một loại theo HMDD | 0,86728 | 0,87806 | 0,80557 |
+| Bản chuyển DHGCMDA, cùng một loại theo HMDD | 0,84608 | 0,83774 | 0,76833 |
+
+Bảng dùng bộ âm TDRC, lấy trung bình mười lượt trong fold rồi trung bình đều năm fold. Tổng cộng 11.748 bộ ba dương ngoài fit được chấm đúng một lần theo fold. Mỗi fold thu gọn 8.458–8.459 bộ ba fit thành 6.731–6.760 cặp dương. TDRC thu gọn hội tụ sau 137–139 vòng. Điểm của TDRC đủ loại khớp kho điểm đã lưu trên validation, dương test và âm R4. AUC từng lượt ở cả hai bộ âm khớp phép kiểm đã lưu. Đọc lại điểm từ năm checkpoint đã chọn của DHGCMDA khôi phục cả ba chỉ số.
+
+**Kết quả đối chứng.** Chênh AUC giữa TDRC và bản chuyển giảm từ 0,04145 xuống 0,02120 khi hai mô hình nhận cùng nhãn dương. Mức giảm chiếm 48,85% khoảng cách ban đầu trong phép so này. Trên bộ âm R4, chênh giảm từ 0,04202 xuống 0,02163 (48,54%). TDRC một nhãn vẫn cao hơn về AUC, AUPR và F1 trong từng fold trên cả hai bộ âm. Đây là tác động quan sát khi bớt nhãn trong TDRC. Muốn suy ra tác động của việc bổ sung nhãn cho DHGCMDA cần một thí nghiệm khác.
+
+**Thứ hạng đổi chiều theo lịch sử cặp.** Trong 11.748 bộ ba dương test có 4.214 bộ ba mà cặp miRNA–bệnh từng xuất hiện trong fit với một loại khác và 7.534 bộ ba thuộc cặp chưa gặp. Giữ nguyên toàn bộ âm của mỗi lượt và chỉ chia dương thành hai nhóm.
+
+| Nhóm dương test so với cùng bộ âm TDRC | TDRC đủ loại | TDRC một loại | Bản chuyển DHGCMDA |
+|---|---:|---:|---:|
+| Cặp đã xuất hiện trong fit | 0,96592 | 0,90908 | 0,94287 |
+| Cặp chưa xuất hiện trong fit | 0,84365 | 0,84389 | 0,79194 |
+
+Sau khi khớp nhãn, DHGCMDA cao hơn ở nhóm cặp đã gặp và thấp hơn ở nhóm cặp chưa gặp trong cả năm fold trên cả hai bộ âm. Với bộ âm TDRC, nhân hiệu AUC từng nhóm với tỷ lệ dương tương ứng trong từng fold rồi lấy trung bình cho −0,01216 từ cặp đã gặp và +0,03336 từ cặp chưa gặp, tổng đúng bằng +0,02120 cho TDRC một nhãn trừ DHGCMDA. Phân nhóm ở đây xét cặp miRNA–bệnh. Các nút miRNA hoặc bệnh riêng lẻ vẫn có thể đã xuất hiện trong fit.
+
+Khi lọc cả **dương và âm** để chỉ giữ các cặp chưa xuất hiện trong fit, AUC trên mẫu âm TDRC là 0,85109 cho TDRC một nhãn và 0,80722 cho DHGCMDA. Hiệu +0,04387 tồn tại ở cả năm fold. Trên mẫu âm R4, hiệu là +0,04412. Vì thế thành phần âm thuộc cặp đã gặp cũng chưa giải thích hết kết quả ở nhóm này.
+
+**Quyết định.** Giữ số năm fold của DHGCMDA cho Bảng 4. Khi báo cáo thứ hạng so với TDRC, trình bày cả điều kiện đủ nhãn và điều kiện một nhãn. Để truy phần chênh còn lại trên cặp chưa gặp, phép đối chiếu kế tiếp có thể giữ loại của dương và âm giống nhau, sau đó đối chiếu các phép so khác loại trên cùng quần thể. Kiểm tra này dùng lại điểm và giữ nguyên mô hình. Giao thức của lần công bố vẫn chưa xác định.
+
+Chạy `python -B paper_repro/check_v32_tdrc_scalar_fit.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` và `OMP_NUM_THREADS=1`. [Kết quả từng fold và từng lượt âm](../paper_repro/evidence/table4-v32/tdrc-scalar-fit-comparison.json)
