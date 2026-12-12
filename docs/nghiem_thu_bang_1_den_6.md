@@ -3849,3 +3849,36 @@ Bảng theo fold dùng mẫu âm TDRC. Cả mười lượt đều dừng theo p
 **Quyết định.** Khép lại câu hỏi liệu giới hạn 30 epoch có làm đảo thứ hạng trung bình hai loss trong thí nghiệm này. Giữ kết luận tái hiện một phần. Hướng có căn cứ hơn để tiếp tục là kiểm cách phương trình 33 xử lý các cặp có nhiều loại bằng chứng. Bản chuyển hiện gộp mỗi cặp fit về một nhãn; phương trình viết tổng theo các chỉ báo từng loại. Trước một lượt huấn luyện mới, trên cùng đầu ra và ID fit, so loss và gradient khi giữ toàn bộ nhãn dương với khi chỉ giữ nhãn scalar, báo riêng cặp một loại và nhiều loại. Giữ nguyên các trọng số lớp và mẫu số để phân biệt tác động của nhãn bị bỏ với tác động đổi thang của loss.
 
 Để chấm lại mười lượt dùng `python -B paper_repro/check_v32_knn_selection.py`. Để tạo kết quả một lượt còn thiếu, thêm `--arm control` hoặc `--arm direct` và `--fold N` (0–4). [Điểm validation, epoch chọn/dừng, AUC và thứ hạng từng fold](../paper_repro/evidence/table4-v32/native-knn-validation-selected-cv.json)
+
+## Bảng 4 v3.2 · Gradient của các nhãn dương bị bỏ khi gộp cặp
+
+Dùng nhánh log trực tiếp của xác suất loại, không làm trơn và checkpoint do validation chọn trong lượt trước. Trên mỗi cặp dương fit, so hai cách lập hạng tử loại của phương trình 33. Một cách giữ nhãn scalar theo thứ tự HMDD đã khóa; cách còn lại lấy tổng trên tất cả loại dương thuộc fit của chính cặp đó. Cả hai cách dùng chung dự đoán, trọng số năm lớp và mẫu số D bằng tổng trọng số của nhãn scalar. Chỉ phục hồi nhãn từ danh sách bộ ba train của fold. Kiểm mọi bộ ba dương validation và test đều vắng mặt trong tensor nhãn dùng cho loss.
+
+Các kho điểm trước đây lưu sáu kênh ở danh sách cặp cần cho validation/test. Để đo trên **toàn bộ** cặp dương fit, tái chạy quỹ đạo scalar đến đúng epoch validation đã chọn, giữ nguyên tham số và dữ liệu của nhánh đó. Tại lượt đánh giá đúng epoch, lấy thêm sáu kênh ở tất cả cặp dương fit từ cùng một tensor dự đoán. So bằng nhau từng phần tử trên toàn bộ danh sách cặp đã lưu; sau khi ghi tệp, so lại những cặp fit có mặt ở cả hai kho. Hai loss trong phép đo được tính ở cùng trạng thái suy luận.
+
+Gọi p là softmax trên năm loại, y là vector chỉ báo và w là trọng số lớp. Đạo hàm của loss loại đối với logit sau khi chia nhiệt độ, trước softmax, là [p × tổng(wy) − wy]/D cho từng cặp. Kiểm biểu thức này với autograd ở độ chính xác kép, đồng thời đối chiếu loss scalar với weighted cross entropy trên logit. Với loại bị bỏ, đạo hàm scalar dương, nên bước giảm gradient theo tọa độ đó tạo áp lực hạ logit. Đếm số tọa độ chuyển sang đạo hàm âm khi phục hồi nhãn. Dấu và cosine giúp phân biệt đổi hướng với chỉ tăng độ lớn của gradient. Phép đo giữ riêng hạng tử loại, chưa bao gồm tác động của mạng dùng chung tham số, AdamW hoặc việc cập nhật đồ thị.
+
+| Fold | Epoch | Cặp fit nhiều loại | Nhãn bị bỏ | Số nhãn bị bỏ có gradient đổi dấu | Cosine gradient trên cặp nhiều loại | Tỷ số chuẩn, đủ nhãn / scalar |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 30 | 1.297 | 1.727 | 1.493 | 0,2224 | 3,013 |
+| 1 | 40 | 1.288 | 1.708 | 1.484 | 0,1798 | 3,370 |
+| 2 | 30 | 1.307 | 1.698 | 1.475 | 0,2411 | 2,928 |
+| 3 | 20 | 1.324 | 1.702 | 1.494 | 0,2052 | 3,185 |
+| 4 | 30 | 1.356 | 1.714 | 1.524 | 0,2153 | 3,061 |
+
+Loss và gradient trùng từng phần tử trên cặp một loại. Với nhóm nhiều loại, cosine trong bảng dùng toàn bộ logit của nhóm ghép thành một vector. Nếu tính riêng từng cặp, có 465–487 cặp mỗi fold có cosine âm. Trên các nhãn bị bỏ, 86,45–88,91% đổi từ gradient dương sang âm khi được phục hồi. Cả năm fold đều mất nhãn ở bốn loại circulation, epigenetics, target và genetics; thứ tự ưu tiên scalar giữ được mọi nhãn tissue trong fit. Tập fit của các fold có chồng lấp nên không cộng số nhãn giữa các fold như các quan sát độc lập.
+
+**Pilot sau khi kiểm gradient.** Trên fold 0, seed 1234, giữ nguyên nhãn scalar cho mọi đặc trưng và đồ thị ban đầu, đủ năm trọng số từ đối chứng, hệ số loss và mẫu số D. Chỉ hạng tử loại của loss nhận toàn bộ 8.458 bộ ba dương fit trên 6.731 cặp. Giữ nguyên hai mốc chấm 10 và 30, cách tính điểm bộ ba, các tập âm và cách chọn ngưỡng F1 từ validation. Nhãn validation/test không được đưa vào hạng tử loại. Các lần dựng lại đồ thị về sau phụ thuộc quỹ đạo học của từng nhánh.
+
+| Epoch | Nhãn cho loss loại | AUC | AUPR | F1 | AUC khi cả cặp dương và âm chưa gặp trong fit dương |
+|---:|---|---:|---:|---:|---:|
+| 10 | Scalar | 0,84148 | 0,84624 | 0,74866 | 0,80288 |
+| 10 | Đủ loại fit | 0,82243 | 0,80272 | 0,74029 | 0,78185 |
+| 30 | Scalar | 0,87189 | 0,86188 | 0,79651 | 0,84446 |
+| 30 | Đủ loại fit | 0,83744 | 0,78703 | 0,78706 | 0,81003 |
+
+Bảng dùng trung bình mười lượt âm TDRC. Ở epoch 30, hiệu AUC/AUPR/F1 khi phục hồi nhãn là −0,03445 / −0,07485 / −0,00945. Bộ âm R4 cho cùng chiều ở cả hai mốc; AUC ở epoch 30 giảm từ 0,87168 xuống 0,83697. Ba chỉ số mỗi nhánh đều được chấm lại từ điểm lưu trong sai số 10⁻¹². Số đo test chỉ thuộc một fold và hai mốc cố định.
+
+**Quyết định.** Việc gộp cặp thực sự bỏ các tín hiệu gradient khác hướng. Trong pilot, chỉ thêm lại nhãn với nguyên trọng số và mẫu số của scalar làm kết quả xa Bảng 4 hơn. Hai quan sát này có thể cùng đúng. Đặc biệt ở fold 0, tổng hệ số nhân log xác suất tăng 1,54035 lần. Tỷ trọng của epigenetics trong tổng hệ số tăng từ 19,88% lên 27,67%. Chưa thể quy mức giảm test riêng cho thông tin nhãn hoặc khái quát sang các fold khác. Giữ kết luận tái hiện một phần. Trước khi lặp huấn luyện đủ năm fold, ưu tiên một đối chứng fold 0 giữ nguyên toàn bộ nhãn và các trọng số, chỉ đổi mẫu số sang tổng trọng số của mọi nhãn dương fit. Phép so với pilot hiện tại tách thay đổi độ lớn chung của loss loại so với các hạng tử còn lại. Tái tính trọng số từ support đủ loại theo phương trình 34 là câu hỏi riêng.
+
+Để lấy lại điểm trên cặp fit, chạy `python -B paper_repro/check_v32_fit_label_gradient.py --capture-fold N` với N từ 0 đến 4. Dùng `--train-pilot` để chạy fold 0 đủ nhãn và bỏ tham số để kiểm lại cả gradient lẫn pilot. [Số liệu theo loại, fold và hai bộ âm](../paper_repro/evidence/table4-v32/native-direct-fit-label-gradient.json)

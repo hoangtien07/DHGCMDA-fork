@@ -266,7 +266,7 @@ def direct_log_source(source):
 
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
-        knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False):
+        knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -278,6 +278,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert fixed_hgt and knn_refresh and not knn_refresh.hold_first
     if direct_log:
         assert without_type_smoothing
+    if all_fit_types:
+        assert direct_log and not select_knn
     reference_heads = None
     if select_knn:
         assert without_type_smoothing and not knn_probe
@@ -291,6 +293,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                     stem = OUT / f"native-knn-no-smoothing-fold{fold_index}"
                 if direct_log:
                     stem = OUT / f"native-knn-direct-log-fold{fold_index}"
+                if all_fit_types:
+                    stem = OUT / f"native-knn-all-fit-types-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
@@ -336,7 +340,22 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             if without_type_smoothing:
                 source = prep.replace_once(main_file.read_text(encoding="utf-8"),
                                            "self.label_smoothing = 0.1", "self.label_smoothing = 0.0")
-                main_file.write_text(direct_log_source(source) if direct_log else source, encoding="utf-8")
+                if direct_log:
+                    source = direct_log_source(source)
+                if all_fit_types:
+                    start = "        selected = type_logits.gather(1, valid_type_indices[:, None]).flatten()"
+                    end = "        return -(weights * selected.log()).sum() / weights.sum()"
+                    assert source.count(start) == source.count(end) == 1
+                    old = source[source.index(start):source.index(end) + len(end)]
+                    new = """        labels = fit_type_mask[valid_indices[:, 0], valid_indices[:, 1]]
+        assert labels.gather(1, valid_type_indices[:, None]).all()
+        row, channel = torch.where(labels)
+        selected = type_logits[row, channel]
+        assert torch.all(torch.isfinite(selected) & (selected > 0))
+        denominator = self.class_weights[valid_type_indices].sum()
+        return -(self.class_weights[channel] * selected.log()).sum() / denominator"""
+                    source = prep.replace_once(source, old, new)
+                main_file.write_text(source, encoding="utf-8")
             if knn_refresh:
                 old = "                last_mi_sim_recon = mi_sim_recon.clone()"
                 update = ("                G_mi_view1, G_mi_view2, G_dis_view1, G_dis_view2 = refresh_knn("
@@ -349,6 +368,15 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         for name in ("main_experiments_hetero1", "hetero_model", "hypergraph_construct_KNN"):
             assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
         assert author.device.type == "cpu"
+        if all_fit_types:
+            mask = torch.zeros(labels.shape, dtype=torch.bool)
+            m, d, k = fold["train"].T
+            mask[m, d, to_port[k]] = True
+            assert mask.sum() == len(k) and torch.equal(mask.any(2), target > 0)
+            for split in ("val", "test"):
+                m, d, k = fold[split].T
+                assert not mask[m, d, to_port[k]].any()
+            author.fit_type_mask = mask
         if knn_refresh:
             author.refresh_knn = knn_refresh.rebuild
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
@@ -362,6 +390,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             audit["verified_prefix_scores_sha256"] = old_run["scores_sha256"]
         if fixed_hgt:
             assert audit["graph_epochs"] == list(range(0, audit["stop_epoch"] + 1, 5))
+        if all_fit_types:
+            audit["fit_type_mask_sha256"] = array_hash(mask)
     path = stem.with_suffix(".npz")
     if knn_probe:
         assert fixed_hgt and fixed_snapshots and fold_index == 0
