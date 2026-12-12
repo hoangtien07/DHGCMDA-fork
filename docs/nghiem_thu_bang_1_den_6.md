@@ -3533,3 +3533,25 @@ Khi lọc cả **dương và âm** để chỉ giữ các cặp chưa xuất hi�
 **Quyết định.** Giữ số năm fold của DHGCMDA cho Bảng 4. Khi báo cáo thứ hạng so với TDRC, trình bày cả điều kiện đủ nhãn và điều kiện một nhãn. Để truy phần chênh còn lại trên cặp chưa gặp, phép đối chiếu kế tiếp có thể giữ loại của dương và âm giống nhau, sau đó đối chiếu các phép so khác loại trên cùng quần thể. Kiểm tra này dùng lại điểm và giữ nguyên mô hình. Giao thức của lần công bố vẫn chưa xác định.
 
 Chạy `python -B paper_repro/check_v32_tdrc_scalar_fit.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` và `OMP_NUM_THREADS=1`. [Kết quả từng fold và từng lượt âm](../paper_repro/evidence/table4-v32/tdrc-scalar-fit-comparison.json)
+
+## Bảng 4 v3.2 · Xếp hạng trên cặp chưa gặp khi cố định loại bằng chứng
+
+So TDRC một nhãn với checkpoint DHGCMDA đã khóa trên năm fold. Ở mỗi fold, chỉ giữ các bộ ba dương và âm mà cặp miRNA–bệnh chưa có bất kỳ loại liên kết dương nào trong tập fit. Còn tổng cộng 7.534 bộ ba dương ngoài fold. Điểm DHGCMDA đọc từ checkpoint lưu. Kho TDRC một nhãn trước đó chỉ lưu hash của tensor dự đoán và chỉ số từng lượt. Đã tính lại tensor cho từng fold và xác minh SHA-256 khớp cả năm.
+
+| Hai bộ ba đem so, dùng bộ âm TDRC | Tỷ lệ phép so | AUC TDRC một nhãn | AUC DHGCMDA | Đóng góp vào hiệu AUC chung |
+|---|---:|---:|---:|---:|
+| Dương và âm cùng loại | 19,91% | 0,83074 | 0,81435 | +0,00326 |
+| Dương và âm khác loại | 80,09% | 0,85615 | 0,80547 | +0,04060 |
+| Tất cả | 100% | 0,85109 | 0,80722 | +0,04387 |
+
+AUC trong mỗi hàng là xác suất dương xếp trên âm thuộc nhóm đó, với nửa điểm khi hòa. Cột cuối lấy hiệu điểm thắng của nhóm chia cho tổng số phép so của lượt, rồi lấy trung bình mười lượt và năm fold. Tổng 25 ô theo loại khôi phục AUC từng mô hình của tất cả các lượt gốc, sai số dưới 10⁻¹². Ở lượt đầu từng fold và bộ âm, đếm độc lập toàn bộ phép so dương–âm cùng loại cũng khớp cả năm ô đường chéo.
+
+**Cùng loại.** Hiệu AUC có điều kiện +0,01639 nghiêng về TDRC ở cả năm fold. Khi cho mỗi loại trọng số bằng nhau, hai AUC là 0,83951 và 0,82663. Có khác biệt giữa các loại. TDRC cao hơn 0,04615 ở tissue, trong khi DHGCMDA cao hơn 0,01742 ở circulation. Các số theo loại dùng mẫu số riêng của từng ô.
+
+**Khác loại.** Các phép so này đóng góp 92,56% phần chênh ròng trên bộ âm TDRC và 92,39% trên bộ âm R4. Ô dương tissue so với âm epigenetics đóng góp nhiều nhất, +0,01245 AUC trên bộ âm TDRC. Sau khi loại thêm khỏi bộ âm TDRC mọi cặp DHGCMDA đã dùng làm mẫu âm huấn luyện, chênh chung là +0,04786 và tỷ lệ từ khác loại là 92,99%. Diễn giải theo điểm dự đoán cũng có giới hạn. Nếu chỉ dùng đầu tồn tại của DHGCMDA, AUC trên bộ âm TDRC là 0,81438, so với 0,80722 khi nhân với điểm loại. Tỷ lệ 92,56% định vị các phép so đóng góp vào khoảng cách giữa hai mô hình.
+
+**Kiểm tác động của thang điểm theo loại.** Với mỗi mô hình và mỗi fold, fit năm hàm hồi quy đẳng điệu trên các cặp validation chưa có liên kết dương trong fit. Khi hai giá trị sau hiệu chỉnh bằng nhau, dùng điểm ban đầu để giữ thứ tự trong từng loại. Loại mọi cặp đã dùng để hiệu chỉnh khỏi cả dương và âm test, còn 7.192 bộ ba dương. Cùng các ID này, trên bộ âm TDRC, AUC DHGCMDA tăng từ 0,80341 lên 0,85047 và TDRC từ 0,84861 lên 0,86247. Chênh giảm từ 0,04520 xuống 0,01200. Trên bộ âm R4, chênh còn 0,01207. TDRC vẫn cao hơn sau hiệu chỉnh ở cả năm fold trên cả hai bộ âm. Đây là phép kiểm độ nhạy của xếp hạng trên quần thể đã lọc. Giữ kết quả năm fold theo cách chấm ban đầu cho hàng Bảng 4.
+
+**Quyết định.** Đã trả lời được hai câu hỏi riêng. Lợi thế TDRC trên cặp chưa gặp còn tồn tại khi chỉ so cùng loại. Việc đặt điểm các loại lên thang chung bằng validation thu hẹp đáng kể phần chênh tổng thể. Các kết quả này chưa xác định được tác giả đã dùng cách gộp điểm nào. Nếu tiếp tục truy phần cùng loại, ưu tiên kiểm xem chênh ở tissue còn tồn tại khi giữ cố định cả bệnh của dương và âm, đồng thời công bố số dương và số bệnh có đủ đối chứng. Phép kiểm đó phân biệt xếp hạng miRNA trong một bệnh với khác biệt điểm giữa các bệnh.
+
+Tái tính bằng `python -B paper_repro/check_v32_unseen_type_auc.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Kết quả từng fold, từng lượt và 25 ô theo loại](../paper_repro/evidence/table4-v32/unseen-scalar-type-auc.json)
