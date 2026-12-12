@@ -105,7 +105,8 @@ def packaged_views(views, labels, condition):
     return result
 
 
-def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False):
+def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
+          knn_probe=None):
     target = batch[4]
     pos, neg = batch[2]
     author.seed_torch(cfg.seed)
@@ -120,17 +121,19 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
     loss = author.SimplifiedMultiTypeAssociationLoss.forward
     expected = [array_hash(torch.cat((a, batch[i]), dim=1)) for a, i in
                 ((target, 9), (target, 1), (target.T, 8), (target.T, 0))]
-    graph = prefix = None
+    graph = prefix = reconstructed = None
     steps = best = loss_calls = 0
     edges_at, knn_hashes, history, captures = [], [], {}, {}
 
     def check_graph(items, *extra):
-        nonlocal graph
+        nonlocal graph, reconstructed
         graph = graph_builder(items, *extra)
         for src, dst, ids in (("miRNA", "disease", pos), ("disease", "miRNA", pos.flip([1]))):
             edge = graph[src, "associates", dst]
             assert torch.equal(edge.edge_index.T, ids) and torch.equal(edge.edge_attr.ravel(), target[tuple(pos.T)])
         edges_at.append(steps + (1 if extra else 0))
+        if knn_probe and edges_at[-1] == 10:
+            reconstructed = tuple(x.detach().clone() for x in extra)
         return graph
 
     def check_knn(x, *args, **kw):
@@ -171,6 +174,16 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         np.testing.assert_allclose(heads[:, 1:].sum(1), 1, atol=2e-6, rtol=0)
         val_scores = heads[val_rows, 0] * heads[val_rows, 1 + val_ids]
         history[steps] = binary(val_truth, val_scores)["aupr"]
+        if knn_probe and steps == 10:
+            assert edges_at == [0, 5, 10] and len(reconstructed) == 2
+            with torch.random.fork_rng(devices=[]):
+                try:
+                    audit_probe = knn_probe(author, model, batch, prefix, graph, reconstructed, val_rows,
+                                            val_ids, val_truth, heads)
+                    captures["knn_probe"] = audit_probe
+                finally:
+                    random.setstate(prng)
+                    np.random.set_state(nrng)
         if not best or history[steps] > history[best]:
             best = steps
             if not fixed_epochs:
@@ -193,7 +206,10 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         try:
             result = author.train_epoch_optimized(model, batch, optimizer, cfg)
         except Finished:
-            assert not prefix_epochs and set(captures) == {"epoch10" if fixed_epochs else "selected", "epoch30"}
+            expected_keys = {"epoch10" if fixed_epochs else "selected", "epoch30"}
+            if knn_probe:
+                expected_keys.add("knn_probe")
+            assert not prefix_epochs and set(captures) == expected_keys
         else:
             assert prefix_epochs and steps == prefix_epochs
             captures["prefix"] = result[2].numpy()
@@ -214,7 +230,7 @@ def fixed_hgt_cadence(path):
     path.write_text(after, encoding="utf-8")
 
 
-def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False):
+def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -265,10 +281,21 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
         assert author.device.type == "cpu"
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
-                                prefix_epochs, fixed_epochs=fixed_snapshots)
+                                prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe)
         if fixed_hgt:
             assert audit["graph_epochs"] == list(range(0, 31, 5))
     path = stem.with_suffix(".npz")
+    if knn_probe:
+        assert fixed_hgt and fixed_snapshots and fold_index == 0
+        old = read_json(stem.with_suffix(".json"))
+        assert digest(path) == old["scores_sha256"] and generated == old["code_sha256"]
+        with np.load(path) as z:
+            for key in ("epoch10", "epoch30"):
+                np.testing.assert_array_equal(captures[key], z[key])
+            np.testing.assert_array_equal(pairs, z["pairs"])
+        write_json(OUT / "native-knn-interpretations-fold0.json", dict(fold=fold_index, epoch=10,
+                   baseline_sha256=digest(path), split_sha256=prev["split_sha256"], **captures["knn_probe"]))
+        return
     if prefix_only:
         assert digest(path) == read_json(stem.with_suffix(".json"))["scores_sha256"]
         with np.load(path) as z:

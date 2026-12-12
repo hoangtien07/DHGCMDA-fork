@@ -3625,3 +3625,32 @@ Trên riêng bốn fold bổ sung, lịch định kỳ tăng AUC trung bình 0,0
 **Quyết định.** Có đủ bằng chứng để ghi nhận lịch cập nhật cạnh HGT là một khác biệt giao thức có ảnh hưởng nhất quán đến AUC trong năm fold này. Với lịch định kỳ ở epoch 10, ba chỉ số trung bình trên bộ âm TDRC nằm trong dung sai tuyệt đối 0,1 của Bảng 4 (AUC 0,9181, AUPR 0,9271, F1 0,8674). F1 cách số công bố khoảng 0,09897. Đây là đối chứng ở epoch cố định và trên một phân hoạch độc lập. Hàng chính dùng checkpoint chọn theo validation vẫn được giữ riêng. Cần làm rõ cách cập nhật bốn siêu đồ thị KNN từ hai ma trận tái dựng trước khi diễn giải đầy đủ mục cập nhật đồ thị trong paper.
 
 Chạy từng fold bằng `python -B paper_repro/check_v32_native_triplet.py --fixed-hgt --fold N`; đối chứng bổ sung dùng `--release-snapshots --fold 1`. Chấm lại bằng `python -B paper_repro/check_v32_hgt_cadence.py`, với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Bảng kết quả từng fold và trung bình riêng bốn fold bổ sung](../paper_repro/evidence/table4-v32/native-hgt-five-cv.json)
+
+## Bảng 4 v3.2 · Hai ma trận tái dựng được dùng cho bốn siêu đồ thị KNN như thế nào?
+
+**Thông tin xác định được.** Các phương trình 1–4 mô tả bốn siêu đồ thị ban đầu và dùng cosine giữa các hàng đặc trưng ghép từ tương đồng và liên kết. Phương trình 19–21 nhận embedding đã hợp nhất, cho một ma trận tái dựng phía miRNA và một phía bệnh. Mục cập nhật đồ thị yêu cầu dựng lại KNN từ các ma trận mới. Phần này chưa chỉ rõ có ghép lại ma trận liên kết ở bước cập nhật hay cách phân phối kết quả cho hai view cùng phía. Ngưỡng 0,5 ở phương trình 30–31 áp dụng cho cạnh tương đồng trong đồ thị HGT. [Phương pháp trong bản xuất bản](https://link.springer.com/article/10.1186/s12859-026-06436-w)
+
+**Bằng chứng từ triển khai.** Trong mã phát hành, bốn ma trận lan truyền KNN được dựng trước vòng huấn luyện bằng khoảng cách Euclid. Khi K=13, hàm chọn đủ 13 thành viên kể cả tâm. Decoder huấn luyện cho hai ma trận từ embedding hợp nhất và tính loss so với view chức năng miRNA và view ngữ nghĩa bệnh. Ở chế độ đánh giá decoder trả ma trận đơn vị. Vì vậy đối chứng phải lấy ma trận tái dựng từ forward huấn luyện thật. Bản R4 độc lập đã có một lựa chọn cụ thể: chuẩn hóa min–max, ghép với liên kết, dùng cosine, rồi gán chung đồ thị mới cho hai view cùng phía. Đây là tiền lệ của bản tái lập độc lập. [Mã phát hành](https://github.com/CDMBlab/DHGCMDA/tree/06f9ba3eed92e334d9a2b8003fc06d83596e5614) · [Mã R4](../faithful_repro/code/faithful_r4.py)
+
+**Đối chứng tại trạng thái cố định.** Dùng fold 0 seed 1234, với lịch HGT mỗi năm epoch đã kiểm. Lấy hai ma trận tái dựng từ forward huấn luyện epoch 10, dùng trọng số sau bước tối ưu epoch 10 và cùng đồ thị HGT cho tất cả phép đánh giá. So ba cách tính láng giềng: lấy trực tiếp 13 giá trị cao nhất ngoài đường chéo của ma trận tái dựng, lấy cosine giữa các hàng của ma trận đó, và lấy cosine sau khi ghép mỗi hàng với hàng nhãn scalar phía fit (chuyển vị cho bệnh). Giữ giá trị tái dựng của decoder trong cả ba cách. Mỗi cách thêm tâm thành thành viên thứ 14. Khi hòa tại biên, chọn ID nhỏ hơn. Thử dùng chung đồ thị mới cho hai view hoặc chỉ thay view thứ hai tương ứng với mục tiêu loss tái dựng. Phép thử chỉ đọc điểm validation. Mọi so sánh giữa các cách dựng mới dùng cùng số láng giềng; so với đồ thị release ban đầu còn khác quy ước đếm tâm.
+
+| Hai cách tính được so | Láng giềng chung trung bình trên 13, miRNA | Láng giềng chung trung bình trên 13, bệnh |
+|---|---:|---:|
+| Điểm tương đồng trực tiếp và cosine giữa các hàng | 5,98 | 6,27 |
+| Điểm tương đồng trực tiếp và cosine sau ghép liên kết | 1,89 | 2,19 |
+| Cosine giữa các hàng và cosine sau ghép liên kết | 1,44 | 1,82 |
+
+Với cặp cách đọc ở hàng thứ hai, không một tâm nào trong 411 miRNA và 271 bệnh giữ nguyên đủ 13 láng giềng. Không có hòa ở biên chọn láng giềng cho bất kỳ cách nào trên hai ma trận tại thời điểm này.
+
+| KNN đem đánh giá tại cùng trạng thái | AUC nếu thay cả hai view mỗi phía | AUC nếu chỉ thay view thứ hai | AUPR nếu thay cả hai | AUPR nếu chỉ thay view thứ hai |
+|---|---:|---:|---:|---:|
+| Giữ đồ thị ban đầu (đối chứng chung) | 0,84424 | 0,84424 | 0,85680 | 0,85680 |
+| Dùng điểm tương đồng trực tiếp | 0,85802 | 0,85145 | 0,86136 | 0,85961 |
+| Cosine giữa các hàng tái dựng | 0,86634 | 0,85448 | 0,86862 | 0,86175 |
+| Cosine sau ghép liên kết fit | 0,84603 | 0,85153 | 0,85714 | 0,86072 |
+
+**Kiểm chứng và quyết định.** Có 940 bộ ba dương và 940 bộ ba chưa ghi nhận trên validation. Dựng lại bốn ma trận lan truyền gốc bằng mã KNN release cho kết quả khớp từng phần tử. Chạy forward đối chứng trước và sau sáu phép thay đồ thị cho cùng điểm liên hợp như bản lưu. Khi tiếp tục quỹ đạo huấn luyện gốc, cả sáu đầu điểm ở epoch 10 và 30 khớp từng phần tử với hiện vật lịch HGT cố định. Tác động quan sát được là tác động tức thời của thay đồ thị ở một bộ trọng số và một fold. Các giá trị validation chưa xác định giao thức của tác giả hoặc hiệu quả khi huấn luyện xuyên suốt.
+
+Cách diễn giải có căn cứ để thử tiếp là bám theo phép ghép ở phương trình 1–2 và cosine ở phần dựng KNN, rồi dùng chung một đồ thị mới mỗi phía. Ghi rõ giả định dùng đặc trưng liên kết scalar của bản chuyển và một ma trận tái dựng cho hai view. Nên đối chiếu với lịch HGT đã khóa trên fold 0 ở epoch 10 và 30 khi thực sự cập nhật trong huấn luyện, đồng thời xác nhận epoch mà KNN mới lần đầu đi vào forward. Ưu tiên này dựa trên mô tả toán học và tiền lệ R4. Chỉ số tại một checkpoint chưa đủ để chọn cách dựng cho Bảng 4 chính.
+
+Tái tính bằng `python -B paper_repro/check_v32_knn_interpretations.py` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Ma trận đối chiếu láng giềng, hash và số đo validation](../paper_repro/evidence/table4-v32/native-knn-interpretations-fold0.json)
