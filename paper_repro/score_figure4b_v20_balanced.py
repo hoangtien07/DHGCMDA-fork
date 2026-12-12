@@ -43,7 +43,7 @@ def balanced_metrics(pos, neg, threshold):
     weighted_f1 = 2 * hits / (n + hits + n * fp_total / size)
     expected_f1 = np.dot(hypergeom.pmf(k, size, fp_total, n), 2 * hits / (n + hits + k))
     truth = np.repeat([True, False], [n, size])
-    weights = np.repeat([size, n], [n, size])
+    weights = np.repeat(np.array([size, n], dtype=np.float64), [n, size])
     scores = np.r_[pos, neg]
     p, r, _ = precision_recall_curve(truth, scores, sample_weight=weights)
     np.testing.assert_allclose([weighted_aupr, weighted_f1],

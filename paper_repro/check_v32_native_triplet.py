@@ -6,7 +6,7 @@ import os
 import random
 import subprocess
 import sys
-from contextlib import chdir, redirect_stdout
+from contextlib import chdir, nullcontext, redirect_stdout
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -121,7 +121,7 @@ def packaged_views(views, labels, condition):
 
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
-          knn_probe=None, knn_refresh=None, reference_heads=None, type_loss_weights=None):
+          knn_probe=None, knn_refresh=None, reference_heads=None, type_loss_weights=None, population_epoch=None):
     active_weights = weights if type_loss_weights is None else type_loss_weights
     target = batch[4]
     pos, neg = batch[2]
@@ -175,6 +175,10 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
             if knn_refresh:
                 knn_refresh.observe(steps + 1, prefix[2:])
 
+    def collect_population(module, xs, result):
+        assert not module.training and "population" not in captures
+        captures["population"] = result[0].detach().cpu().numpy().copy()
+
     def after(*_):
         nonlocal steps, best
         steps += 1
@@ -186,7 +190,11 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
                 evaluation = (*prefix[:2], *knn_refresh.active) if knn_refresh else prefix
                 if knn_refresh:
                     eval_rng = torch.get_rng_state()
-                _, _, scores, _ = author.test_optimized(deepcopy(model), batch, *evaluation, graph.clone().detach())
+                eval_model = deepcopy(model)
+                hook = eval_model.register_forward_hook(collect_population) if steps == population_epoch else nullcontext()
+                with hook:
+                    _, _, scores, _ = author.test_optimized(eval_model, batch, *evaluation, graph.clone().detach())
+                del eval_model
                 if knn_refresh and steps in (10, 30):
                     # Keep the same RNG, trained weights, HGT and query IDs when replacing the inference KNN.
                     with torch.random.fork_rng(devices=[]):
@@ -228,7 +236,7 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
             captures["epoch30"] = heads
         if steps % 50 == 0:
             print(f"epoch {steps}, best validation epoch {best}", file=sys.stderr, flush=True)
-        if steps - best >= 100 or steps == cfg.epoch:
+        if steps - best >= 100 or steps == cfg.epoch or steps == population_epoch:
             raise Finished
 
     if prefix_epochs:
@@ -245,6 +253,11 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
                 expected_keys.add("knn_probe")
             if knn_refresh:
                 expected_keys.update(("static_eval10", "static_eval30"))
+            if population_epoch is not None:
+                assert steps == best == population_epoch
+                expected_keys.add("population")
+                if steps < 30:
+                    expected_keys -= {"epoch30", "static_eval30"}
             assert not prefix_epochs and set(captures) == expected_keys
         else:
             assert prefix_epochs and steps == prefix_epochs
@@ -283,13 +296,16 @@ def direct_log_source(source):
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
-        full_weight_denominator=False, recount_type_weights=False, split_seed=None, fit_only_negatives=False):
+        full_weight_denominator=False, recount_type_weights=False, split_seed=None, fit_only_negatives=False,
+        capture_population=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index, split_seed)
     if split_seed is not None:
         assert select_knn and split_seed != args.seed
     if fit_only_negatives:
         assert split_seed is not None
+    if capture_population:
+        assert fit_only_negatives and select_knn and not prefix_only
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
     cfg = SimpleNamespace(**read_json(config)["args"])
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
@@ -424,9 +440,24 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             type_loss_weights = torch.tensor(effective_weights(loss_counts, args.beta))
         if knn_refresh:
             author.refresh_knn = knn_refresh.rebuild
+        reference = read_json(stem.with_suffix(".json")) if capture_population else None
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
                                 prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe,
-                                knn_refresh=knn_refresh, reference_heads=reference_heads, type_loss_weights=type_loss_weights)
+                                knn_refresh=knn_refresh, reference_heads=reference_heads, type_loss_weights=type_loss_weights,
+                                population_epoch=reference["best_epoch"] if capture_population else None)
+        if capture_population:
+            path = stem.with_suffix(".npz")
+            assert reference["code_sha256"] == generated and reference["scores_sha256"] == digest(path)
+            assert reference["split_sha256"] == prev["split_sha256"] and reference["fit_negative_ids"] == audit["fit_negative_ids"]
+            population = captures["population"]
+            assert population.shape == (*target.shape, 6) and np.isfinite(population).all()
+            assert np.all((0 <= population) & (population <= 1))
+            np.testing.assert_allclose(population[:, :, 1:].sum(2), 1, rtol=0, atol=2e-6)
+            with np.load(path) as archive:
+                np.testing.assert_array_equal(archive["pairs"], pairs)
+                np.testing.assert_array_equal(population[tuple(pairs.T)], archive["selected"])
+                np.testing.assert_array_equal(captures["selected"], archive["selected"])
+            return population
         if knn_refresh:
             audit["knn_refresh"] = knn_refresh.audit(audit["stop_epoch"])
         if split_seed is not None:

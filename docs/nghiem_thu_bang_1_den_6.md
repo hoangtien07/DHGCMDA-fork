@@ -4143,3 +4143,37 @@ Trên phân hoạch 42, cố định lần lượt mọi số lượt gọi tiss
 **Đối chứng epoch.** Ở epoch 30 của cùng hai lượt huấn luyện, fold 1 chọn 401 và 403 lượt, fold 4 chọn 393 và 386 lượt (thứ tự mặt nạ rồi chỉ dùng train). Tới epoch 40, fold 1 tách thành 342 và 399 dù hai nhánh vẫn ở cùng epoch. Fold 4 dùng hai epoch khác nhau ở checkpoint được chọn, nên độ lệch 64 lượt ở đó bao gồm cả khả năng ảnh hưởng của việc chọn epoch. Ba fold còn lại chỉ chênh một lượt tại checkpoint được chọn.
 
 **Kết luận.** Trên hai fold đã nêu, thay đổi nhỏ trong thứ tự các nhãn quanh ngưỡng đủ làm cực đại F1 chuyển sang một số lượt gọi khác xa. Việc chuyển sang số lượt của nhánh kia làm F1 gộp giảm 0,00152–0,00468. Kết quả giải thích sự thay đổi số lượt tissue của scorer nội bộ và khép câu hỏi này trên phân hoạch 42. Điểm F1 test của bài báo vẫn là đại lượng khác. [Đường F1 chính xác và giao ID ở từng fold](../paper_repro/evidence/table4-v32/native-tissue-validation-profile.json) · [Mã chấm lại](../paper_repro/check_v32_tissue_validation_profile.py)
+
+## Bảng 4 v3.2 · Một lượt âm mới từ toàn bộ bộ ba chưa ghi nhận có thể giải thích khoảng cách không?
+
+Trang 14 mô tả tập test CVtriplet gồm các bộ ba dương của fold và số bộ ba chưa ghi nhận được lấy ngẫu nhiên bằng số dương. Phân tích này xét cách hiểu cụ thể là rút đều, không hoàn lại trong từng lượt. Giữ phân hoạch 42, nhánh chỉ dùng train khi lấy âm huấn luyện, checkpoint do validation chọn và điểm bằng tích xác suất tồn tại với xác suất loại. Xét thêm hai tập con để phân biệt bộ ba chưa ghi nhận trên cặp hoàn toàn chưa có loại nào với bộ ba chưa ghi nhận trên cặp đã có bằng chứng loại khác. Mọi phép chấm đều giữ nguyên các dương test của fold. [Bản xuất bản, trang 14](../paper_repro/evidence/public-artifacts/PMC13169815.1.pdf#page=14)
+
+Khôi phục toàn bộ sáu kênh bằng cách chạy đúng tiền tố huấn luyện đến epoch đã chọn. Ở lượt suy luận theo đúng lịch cập nhật đồ thị, lấy tensor trước khi evaluator lọc theo danh sách ID. Kiểm khớp từng phần tử với sáu kênh đã lưu, chấm lại ngưỡng validation và cả hai bộ mười lượt âm. Mỗi tensor phủ 411 miRNA × 271 bệnh. Năm tập dương test hợp thành đúng 11.748 bộ ba đã ghi nhận, mỗi bộ ba xuất hiện một lần.
+
+Với ngưỡng cố định, mỗi lượt rút âm cho số dương giả có phân phối siêu bội. Lấy kỳ vọng F1 trên các số dương giả khả thi. AUC kỳ vọng bằng tỷ lệ thắng của các dương trước toàn bộ ứng viên âm, hòa được nửa điểm. AUPR kỳ vọng lấy tích phân hình thang sau khi tính kỳ vọng precision tại các mức điểm dương. Các kết quả dưới đây lấy kỳ vọng trên lượt rút có tỷ lệ 1:1 trong từng fold, rồi trung bình đều năm fold.
+
+| Quần thể rút âm đều | Số ứng viên | AUC kỳ vọng | AUPR kỳ vọng | F1 kỳ vọng, ngưỡng validation |
+|---|---:|---:|---:|---:|
+| Bảng 4 HMDD v3.2 | Chưa xác minh | 0,91810 | 0,92710 | 0,86740 |
+| Mọi bộ ba chưa ghi nhận | 545.157 | 0,89125 | 0,88948 | 0,81415 |
+| Cặp chưa ghi nhận bất kỳ loại nào | 513.230 | 0,90463 | 0,90662 | 0,82619 |
+| Cặp đã có loại khác, loại truy vấn chưa ghi nhận | 31.927 | 0,67613 | 0,68833 | 0,65965 |
+
+Trên 20 lượt âm gốc của hai nguồn, F1 của nhánh này là 0,81378 (TDRC) và 0,81346 (R4), đều gần kỳ vọng 0,81415. Bỏ các cặp đã có bằng chứng loại khác giúp F1 kỳ vọng tăng 0,01204, vẫn còn cách số công bố 0,04121. Hai tập con phân hoạch toàn bộ ứng viên. Do AUC là trung bình theo ứng viên âm khi giữ nguyên dương, cho phép thay tỷ trọng hai tập con tùy ý riêng từng fold vẫn chỉ đạt AUC kỳ vọng cao nhất 0,90463 nếu giữ cách rút đều bên trong mỗi tập con. Mức này còn cách AUC công bố 0,01347.
+
+**Cận xác suất của một lượt mới.** Sự kiện cần xét là F1 trung bình năm fold đạt ít nhất 0,86735, biên dưới để làm tròn thành 0,8674. Phân bổ một mức đích cho từng fold sao cho trung bình đúng bằng 0,86735. Nếu F1 trung bình đạt đích, ít nhất một fold phải đạt mức riêng của nó. Cộng các xác suất đuôi siêu bội cho một cận trên, không cần giả định các fold độc lập. Với ngưỡng validation và toàn bộ 545.157 ứng viên, xác suất này nhỏ hơn **4,93 × 10⁻⁵³**.
+
+Ngay cả khi được chọn lại một ngưỡng chung thuận lợi nhất bằng nhãn test trong từng lượt, cận vẫn nhỏ hơn **1,21 × 10⁻⁴⁷** với một lượt mỗi fold và **1,21 × 10⁻⁴⁶** nếu được chọn một trong mười lượt mỗi fold. Phép tính xét mọi mức điểm có dương test, giữ nguyên các nhóm đồng điểm và cộng cận trên trên các ngưỡng khả thi. Đây là cận cho việc rút mẫu đều. Nếu cố ý chọn các âm có điểm thấp, số lượng ứng viên cho phép F1 trung bình đạt đến 0,91130 ngay tại ngưỡng validation. Vì vậy 0,8674 vẫn khả thi về số học trên các điểm này.
+
+**Nếu ghép theo loại bằng chứng.** Giữ số âm mỗi loại bằng đúng số dương của loại đó trong fold, rút đều không hoàn lại riêng từng loại, rồi gộp mọi bộ ba và dùng cùng một ngưỡng validation. AUC kỳ vọng tính theo tỷ trọng từng loại âm. Với F1, lấy phân phối số dương giả bằng phép chập năm phân phối siêu bội độc lập trong một fold. AUPR được ước lượng riêng từ 512 lượt mô phỏng mỗi fold và mỗi quần thể.
+
+| Quần thể rút âm khi ghép theo loại | AUC kỳ vọng | AUPR mô phỏng (sai số chuẩn Monte Carlo) | F1 kỳ vọng |
+|---|---:|---:|---:|
+| Mọi bộ ba chưa ghi nhận | 0,86838 | 0,86192 (0,00010) | 0,79763 |
+| Cặp chưa ghi nhận bất kỳ loại nào | 0,88245 | 0,88237 (0,00009) | 0,80799 |
+
+Ghép theo loại làm F1 kỳ vọng trên toàn bộ ứng viên giảm thêm 0,01652 so với rút đều không phân loại. Cả hai cách hiểu tỷ lệ 1:1 vẫn đạt dung sai tuyệt đối 0,1 trên toàn bộ ứng viên. Khi buộc mọi âm phải lấy từ cặp đã có loại khác, cả ba chỉ số đều vượt dung sai. Sai số Monte Carlo trong bảng chỉ phản ánh số lượt mô phỏng khi giữ điểm cố định.
+
+**Kiểm chứng và quyết định.** Các tensor khớp đúng sáu kênh ở 206.213 lượt cặp–fold đã lưu tại epoch 40, 40, 30, 30, 40. Kiểm công thức F1 cố định ngưỡng và cận chọn ngưỡng test với toàn bộ 210 lượt rút trên một ví dụ nhỏ có điểm hòa. Kiểm thêm AUC và F1 ghép theo loại bằng vét cạn 243 lượt trên năm loại. Trong phép kiểm này, đổi số học trọng số đối chiếu sang float64 để bộ đếm của scikit-learn trên Windows chứa được tổng trọng số của quần thể v3.2.
+
+Khép giả thuyết chỉ đổi seed rút âm đều là đủ giải thích F1 Bảng 4 trên cấu hình và phân hoạch này. Quy tắc tạo quần thể âm có ảnh hưởng đáng kể và cần đi kèm mọi kết quả tái hiện. Các phép kiểm vẫn để mở khả năng tác giả dùng quần thể, checkpoint, fold hoặc cách tính điểm khác. Chạy `python -B paper_repro/check_v32_negative_population.py` để chấm cả năm tensor. Cờ `--fold N` khôi phục tensor của fold còn thiếu. [Kết quả và cận xác suất theo fold](../paper_repro/evidence/table4-v32/native-fit-only-negative-population.json) · [Mã khôi phục và chấm](../paper_repro/check_v32_negative_population.py)
