@@ -37,6 +37,18 @@ def aupr_quarters(positive, negative):
     return areas
 
 
+def checked_selection(meta):
+    history = {int(e): v for e, v in meta["validation_aupr"].items()}
+    best, stop = meta["best_epoch"], meta["stop_epoch"]
+    assert best == max(history, key=history.get) and list(history) == list(range(10, stop + 1, 10))
+    earlier = {}
+    for e, aupr in history.items():
+        earlier[e] = aupr
+        should_stop = e - max(earlier, key=earlier.get) >= 100 or e == 650
+        assert should_stop == (e == stop)
+    return best, stop, history
+
+
 def compare_fold(index, arms=None):
     if arms is None:
         arms = ARMS
@@ -58,14 +70,7 @@ def compare_fold(index, arms=None):
             assert ("fit_type_mask_sha256" in meta) == (stem == FULL_COUNTS)
         assert meta["fit_target_sha256"] == array_hash(target) and meta["split_sha256"] == contract["split_sha256"]
         np.testing.assert_array_equal(archive["pairs"], pairs)
-        history = {int(e): v for e, v in meta["validation_aupr"].items()}
-        best, stop = meta["best_epoch"], meta["stop_epoch"]
-        assert best == max(history, key=history.get) and list(history) == list(range(10, stop + 1, 10))
-        earlier = {}
-        for e, aupr in history.items():
-            earlier[e] = aupr
-            should_stop = e - max(earlier, key=earlier.get) >= 100 or e == 650
-            assert should_stop == (e == stop)
+        best, stop, history = checked_selection(meta)
         scores = archive["selected"]
         if best in (10, 30):
             with np.load(OUT / (key + ".npz")) as reference:

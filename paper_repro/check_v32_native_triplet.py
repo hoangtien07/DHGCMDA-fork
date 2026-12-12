@@ -1,5 +1,6 @@
 """Run the five-type release port on the triplet folds with HMDD scalar targets and R4 inputs."""
 import argparse
+import hashlib
 import io
 import os
 import random
@@ -36,7 +37,7 @@ def effective_weights(counts, beta):
     return (w * len(w) / w.sum())[take].tolist()
 
 
-def inputs(fold_index=0):
+def inputs(fold_index=0, split_seed=None):
     lineage = read_json(OUT / "scalar-label-order-lineage.json")["v32"]["fit_folds"][fold_index]
     scalar = read_json(OUT / "historical-scalar-fold0.json")
     split = OUT / f"r4-fold{fold_index}-seed1234.npz"
@@ -47,10 +48,11 @@ def inputs(fold_index=0):
     args = SimpleNamespace(**read_json(HISTORY)["args"])
     with np.load(DATA) as z:
         labels = z["Y"].astype(bool)
-        fold = r4.make_splits(z["Y"], args, np.random.default_rng(args.seed))[fold_index]
-        with np.load(split) as s:
-            for key, ids in fold.items():
-                np.testing.assert_array_equal(ids, s[key])
+        fold = r4.make_splits(z["Y"], args, np.random.default_rng(args.seed if split_seed is None else split_seed))[fold_index]
+        if split_seed is None:
+            with np.load(split) as s:
+                for key, ids in fold.items():
+                    np.testing.assert_array_equal(ids, s[key])
         fit = np.zeros_like(labels)
         fit[tuple(fold["train"].T)] = True
         mask = fit.any(2).astype(np.float32)
@@ -64,18 +66,26 @@ def inputs(fold_index=0):
         assert not fit[m, d, k].any() and labels[m, d, k].all()
         assert not (target[m, d].numpy() == 1 + np.argsort(take)[k]).any()
     counts = np.bincount(target.numpy().astype(int).ravel())[1:].tolist()
-    assert counts == lineage["supports"]["historical_names_tissue_5"] and np.array_equal(target.numpy() > 0, mask)
+    assert np.array_equal(target.numpy() > 0, mask)
+    if split_seed is None:
+        assert counts == lineage["supports"]["historical_names_tissue_5"]
     weights = effective_weights(counts, args.beta)
     path = OUT / "tdrc-triplet-v32-scores.npz"
     assert digest(path) == scalar["native_sha256"]
     with np.load(path) as z:
-        np.testing.assert_array_equal(z[f"b7_{fold_index}_pos"], np.ravel_multi_index(fold["test"].T, labels.shape))
+        if split_seed is None:
+            np.testing.assert_array_equal(z[f"b7_{fold_index}_pos"], np.ravel_multi_index(fold["test"].T, labels.shape))
         native = np.stack(np.unravel_index(z[f"b7_{fold_index}_native_neg"], labels.shape), axis=-1)
+        assert native.shape == (10, len(fold["test"]), 3) and not labels[tuple(native.reshape(-1, 3).T)].any()
     pairs = np.unique(np.vstack([ids.reshape(-1, 3)[:, :2] for ids in
                                  (fold["val"], fold["val_neg"], fold["test"], fold["test_negs"], native)]), axis=0)
     lookup = np.full(mask.shape, -1)
     lookup[tuple(pairs.T)] = np.arange(len(pairs))
     contract = dict(fit_counts=counts, weights=weights, split_sha256=lineage["split_sha256"], native_sha256=scalar["native_sha256"])
+    if split_seed is not None:
+        parts = {k: array_hash(fold[k]) for k in sorted(fold)}
+        split_digest = hashlib.sha256(repr(sorted(parts.items())).encode("ascii")).hexdigest()
+        contract.update(split_sha256=split_digest, split_seed=split_seed, split_arrays_sha256=parts)
     return args, labels, fold, views, target, native, pairs, lookup, contract
 
 
@@ -273,9 +283,11 @@ def direct_log_source(source):
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
-        full_weight_denominator=False, recount_type_weights=False):
+        full_weight_denominator=False, recount_type_weights=False, split_seed=None):
     stem = OUT / f"native-triplet-fold{fold_index}"
-    args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
+    args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index, split_seed)
+    if split_seed is not None:
+        assert select_knn and split_seed != args.seed
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
     cfg = SimpleNamespace(**read_json(config)["args"])
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
@@ -317,7 +329,10 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             assert fold_index == 0
             stem = OUT / f"native-view-fold0-{view_condition}"
             views = packaged_views(views, labels, view_condition)
-        if select_knn:
+        if split_seed is not None:
+            stem = stem.with_name(f"{stem.name}-split{split_seed}-selected")
+            fixed_snapshots = False
+        elif select_knn:
             path = stem.with_suffix(".npz")
             old_run = read_json(stem.with_suffix(".json"))
             assert digest(path) == old_run["scores_sha256"] and old_run["split_sha256"] == prev["split_sha256"]
@@ -409,7 +424,9 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                                 knn_refresh=knn_refresh, reference_heads=reference_heads, type_loss_weights=type_loss_weights)
         if knn_refresh:
             audit["knn_refresh"] = knn_refresh.audit(audit["stop_epoch"])
-        if select_knn:
+        if split_seed is not None:
+            audit.update(split_seed=split_seed, split_arrays_sha256=prev["split_arrays_sha256"])
+        elif select_knn:
             assert old_run["code_sha256"] == generated
             assert all(audit["validation_aupr"][int(e)] == v for e, v in old_run["validation_aupr"].items())
             audit["verified_prefix_scores_sha256"] = old_run["scores_sha256"]

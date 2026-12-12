@@ -4029,3 +4029,26 @@ So với chính cấu hình này ở epoch 30, chọn epoch theo validation làm
 **Kết luận cho Bảng 4 v3.2.** Độ gần quan sát ở epoch 30 vẫn giữ khi chọn checkpoint bằng validation. So với số công bố 0,9181 / 0,9271 / 0,8674, khoảng cách trên âm TDRC là 0,02756 AUC, 0,03905 AUPR và 0,05181 F1, đều trong dung sai 0,1. Đây là kết quả tái hiện một phần theo giao thức độc lập. Phân hoạch này đã được dùng để khảo sát nhiều cách đọc bài báo, và vẫn thiếu fold, scorer cùng quy tắc tạo nhãn học của tác giả cho v3.2.
 
 Chạy `python -B paper_repro/check_v32_knn_selection.py --compare-scalar-recount` để chấm điểm lưu. Dùng `--arm scalar_full_counts --fold N` để chạy một fold. [Kết quả từng fold, so sánh với epoch 30 và hai đối chứng](../paper_repro/evidence/table4-v32/native-scalar-full-count-selected-cv.json)
+
+## Bảng 4 v3.2 · Thử cấu hình đã chốt trên phân hoạch năm fold thứ hai
+
+Nhiều cách đọc phương trình 33–34 đã được khảo sát trên phân hoạch seed 1234. Trước khi xem điểm của phân hoạch thứ hai, khóa cấu hình học một nhãn mỗi cặp, đếm trọng số từ đủ nhãn fit và chọn checkpoint theo AUPR validation. Đổi seed chia dữ liệu thành 42. Tiêu chí chính là cả AUC, AUPR và F1 trung bình năm fold trên mỗi bộ âm đều cách Bảng 4 không quá 0,1. Epoch 30 là mốc đối chiếu phụ. Câu hỏi là độ gần của chính cấu hình này khi đổi cách chia tập.
+
+Seed huấn luyện vẫn là 1234–1238 theo chỉ số fold. Mỗi fold dựng lại nhãn, trọng số lớp, GIP, đồ thị và mẫu âm huấn luyện theo dữ liệu của phân hoạch tương ứng. Phương pháp chọn checkpoint và ngưỡng F1 dùng cùng quy tắc với phân hoạch đầu. Các lượt âm R4 được sinh lại theo bộ chia. Với TDRC, thứ tự âm do seed của lượt rút và tập bộ ba chưa ghi nhận quyết định, nên giữ cùng ID âm cho hai phân hoạch có cùng cỡ fold. Đã kiểm trực tiếp thứ tự ID từ bộ sinh số ngẫu nhiên của TDRC.
+
+Trên mỗi phân hoạch, tập fit, validation và test dương trong từng fold rời nhau và phủ đủ 11.748 bộ ba. Mỗi ID dương xuất hiện đúng một lần trong test qua năm fold. Chỉ 2.309/11.748 ID (19,65%) giữ cùng chỉ số fold test giữa hai phân hoạch. Đây là hai lần chia lại cùng tập quan sát HMDD v3.2. Phép so sánh dùng trung bình đều qua fold và không coi hai fold cùng số là hai mẫu độc lập hay một cặp có cùng test.
+
+**Mẫu âm dùng chung giữa validation và test.** Bộ chia rút các bộ ba chưa ghi nhận cho validation và cho từng lượt test. Trên phân hoạch 42, trong một fold có 34–44 ID âm validation xuất hiện trong hợp mười lượt âm TDRC và 31–43 ID trong hợp mười lượt âm R4. Để đo ảnh hưởng trực tiếp lên phép chấm, giữ checkpoint và ngưỡng validation đã chọn, loại đúng các ID trùng khỏi từng lượt test. Mỗi âm còn lại nhận cùng trọng số sao cho tổng trọng số âm bằng số dương. Chấm AUC, AUPR hình thang và F1 theo ngưỡng với trọng số này. Phép chấm trước khi loại ID khớp scorer chính trên từng lượt trong sai số 10⁻¹². Bộ lấy mẫu âm huấn luyện vẫn theo quy tắc R4 trước đây, trong đó mặt nạ loại cả các cặp có trong danh sách validation và các lượt test R4.
+
+| Seed chia dữ liệu | Bộ âm | AUC | AUPR | F1 |
+|---:|---|---:|---:|---:|
+| 1234 | TDRC | 0,89054 | 0,88805 | 0,81559 |
+| 42 | TDRC | 0,88975 | 0,88712 | 0,81195 |
+| 1234 | R4 | 0,89052 | 0,88934 | 0,81479 |
+| 42 | R4 | 0,88986 | 0,88799 | 0,81165 |
+
+Trên phân hoạch 42, năm fold chọn epoch 40, 40, 30, 30, 50 và dừng ở 140, 140, 130, 130, 150. Chấm lại điểm lưu khớp chỉ số chính của từng fold trong sai số 10⁻¹². So với Bảng 4 (0,91810 / 0,92710 / 0,86740), sai lệch tuyệt đối lần lượt là 0,02835 / 0,03998 / 0,05545 trên TDRC và 0,02824 / 0,03911 / 0,05575 trên R4. Cả ba chỉ số đạt tiêu chí đã chốt trên cả hai bộ âm. Nếu dùng epoch 30, kết quả TDRC là 0,89006 / 0,88772 / 0,81427. Khi bỏ ID âm chung với validation, thay đổi tuyệt đối lớn nhất trên hai bộ âm của phân hoạch 42 nhỏ hơn 0,00003.
+
+**Kết luận.** Khi đổi phân hoạch từ seed 1234 sang 42, trên âm TDRC, AUC giảm 0,00079, AUPR giảm 0,00093 và F1 giảm 0,00364. Khoảng cách với bài báo vẫn lớn hơn mức thay đổi giữa hai phân hoạch. Hai lần chia lại củng cố kết luận thực nghiệm rằng cấu hình đã chốt đạt dung sai 0,1 trên HMDD v3.2. Bằng chứng này chỉ bao phủ hai phân hoạch của cùng dữ liệu, với cùng quy tắc lấy âm và chọn checkpoint. Kết luận về giao thức của tác giả vẫn là tái hiện một phần vì chưa có fold và scorer gốc.
+
+Chạy `python -B paper_repro/check_v32_second_partition.py` để chấm lại. Cờ `--check-split` kiểm ID và cờ `--fold N` chạy một fold nếu chưa có tệp kết quả (N từ 0 đến 4). [Ma trận giao giữa hai phân hoạch, chỉ số từng fold và phép chấm bỏ âm chung](../paper_repro/evidence/table4-v32/native-scalar-full-count-second-partition.json)
