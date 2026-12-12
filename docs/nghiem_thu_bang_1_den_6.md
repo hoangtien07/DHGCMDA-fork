@@ -3960,3 +3960,26 @@ Khoảng recall đầu đóng góp mức hụt lớn nhất ở từng fold trê
 **Kết luận cho Bảng 4.** Chiều chênh AUC và AUPR giữa hai cách dùng nhãn vẫn giữ sau khi mỗi nhánh tự chọn epoch bằng validation. So với Bảng 4 v3.2 (0,91810 / 0,92710 / 0,86740), nhánh đủ nhãn trên âm TDRC còn thiếu 0,04069 AUC, 0,06481 AUPR và 0,06314 F1. Cả ba đạt dung sai 0,1 của dự án. Kết quả là tái hiện một phần theo giao thức độc lập, với một phân hoạch năm fold. Chưa có fold và scorer gốc để đồng nhất phép đo với lần công bố.
 
 Chấm lại hai nhánh bằng `python -B paper_repro/check_v32_knn_selection.py --compare-full-counts`. Để chạy một fold đủ nhãn, dùng `--arm full_counts --fold N` với N từ 0 đến 4. [Điểm từng fold, các epoch chọn/dừng và diện tích theo khoảng recall](../paper_repro/evidence/table4-v32/native-fit-weight-recount-selected-cv.json)
+
+## Bảng 4 v3.2 · Những bộ ba nào đóng góp vào mức hụt precision ở recall 0–0,25?
+
+Chấm cùng ID test bằng hai checkpoint do validation chọn của từng fold. Định nghĩa phần diện tích hụt là 0,25 trừ diện tích dưới đường precision–recall ở khoảng recall đầu tiên. Tại một ngưỡng xếp hạng đã lấy K bộ ba, mỗi bộ ba âm đã lọt vào danh sách đóng góp 1/K vào đại lượng 1 − precision. Tích phân từng đóng góp theo cùng quy tắc hình thang của scorer, cắt tại recall 0,25 và cho tất cả điểm đồng hạng vào cùng một lượt. Tổng theo ID khôi phục phần diện tích hụt của từng mô hình trong từng lượt âm với sai số tuyệt đối dưới 10⁻¹². Trung bình đều mười lượt âm trong fold rồi trung bình đều năm fold. “Đã gặp” nghĩa là cặp miRNA–bệnh có ít nhất một loại dương trong tập huấn luyện của fold. Với bộ ba âm, tên loại là kênh được truy vấn của một bộ ba chưa ghi nhận trong dữ liệu.
+
+| Loại được truy vấn trên mẫu âm | Mức tăng diện tích hụt trên âm TDRC | Tỷ lệ của mức tăng ròng | Mức tăng diện tích hụt trên âm R4 | Tỷ lệ của mức tăng ròng |
+|---|---:|---:|---:|---:|
+| Epigenetics | +0,00803 | 68,7% | +0,00804 | 70,6% |
+| Genetics | +0,00456 | 39,0% | +0,00377 | 33,2% |
+| Circulation | +0,00042 | 3,6% | +0,00042 | 3,7% |
+| Target | < +0,00001 | < 0,1% | +0,00003 | 0,2% |
+| Tissue | −0,00132 | −11,3% | −0,00087 | −7,7% |
+| **Tổng** | **+0,01169** | **100%** | **+0,01139** | **100%** |
+
+Epigenetics có đóng góp lớn nhất ở cả năm fold trên cả hai bộ âm, dù chỉ chiếm 20,59% lượt âm TDRC và 20,34% lượt âm R4. Xét tất cả loại, cặp đã gặp chiếm 4,25% và 4,31% lượt âm nhưng đóng góp 58,4% và 58,9% mức tăng ròng. Riêng epigenetics trên cặp đã gặp chiếm 38,8% và 41,8% tổng mức tăng. Đây là nhóm đóng góp lớn nhất tại bốn fold. Ở fold 0, epigenetics trên cặp chưa gặp đứng đầu ở cả hai bộ âm.
+
+Ghép ID giữa hai mô hình trong cùng lượt âm cho thấy các ID đã góp vào diện tích hụt ở cả hai mô hình chiếm 70,2% phần tăng ròng trên TDRC và 66,1% trên R4. Trên TDRC, các ID chỉ góp ở mô hình đủ nhãn thêm 0,00409 diện tích hụt, các ID chỉ góp ở mô hình một nhãn bù 0,00061 và các ID góp ở cả hai thêm 0,00821. Về phía nhãn dương, khi đổi sang mô hình đủ nhãn, trung bình 115,7 bộ ba mỗi fold đi vào nhóm 25% dương xếp đầu và số tương ứng rời nhóm. Riêng tissue giảm ròng 89,05 bộ ba dương trong nhóm này. Các số đếm cho phép chia phần tại biên đồng hạng.
+
+**Thành phần điểm gây thay đổi thứ hạng.** Trên cùng ID, ghép chéo điểm tồn tại và xác suất loại của hai checkpoint, tính lại diện tích cho cả bốn tích. Khi chuyển từ mô hình một nhãn sang đủ nhãn trên âm TDRC, thay xác suất loại trước làm phần hụt tăng 0,01284. Nếu thay điểm tồn tại trước, phần tăng do thay xác suất loại sau đó là 0,01174. Trung bình hai thứ tự, xác suất loại đóng góp +0,01229 còn điểm tồn tại bù −0,00060, tổng bằng +0,01169. Trên âm R4, hai phần tương ứng là +0,01207 và −0,00068. Phần do xác suất loại có dấu dương ở cả năm fold trên cả hai bộ âm. Phần do điểm tồn tại bù một phần mức hụt ở bốn fold và làm tăng nhẹ ở fold 4.
+
+**Diễn giải.** Chênh lệch đầu ra xác suất loại tái tạo phần lớn thay đổi precision ở đầu danh sách, tập trung vào truy vấn âm epigenetics và genetics. Tissue giảm phần hụt trên mẫu âm nhưng cũng mất nhiều bộ ba dương xếp đầu. Phép ghép chéo thực hiện sau huấn luyện, trên các checkpoint đã chọn. Nó phân rã tác động của hai đầu ra lên phép chấm. Các checkpoint khác nhau cả về nhãn học, trọng số lớp và có thể cả epoch nên chưa thể quy kết riêng kết quả này cho phương trình 34. Trạng thái Bảng 4 vẫn là tái hiện một phần theo giao thức độc lập.
+
+Chạy `python -B paper_repro/check_v32_early_precision.py` để tính từ điểm lưu. [Kết quả theo fold và nhóm](../paper_repro/evidence/table4-v32/native-first-quarter-attribution.json) · [Đóng góp của từng ID âm theo fold và bộ âm](../paper_repro/evidence/table4-v32/native-first-quarter-negative-ids.csv)
