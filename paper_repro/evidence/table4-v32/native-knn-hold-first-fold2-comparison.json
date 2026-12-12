@@ -1,0 +1,87 @@
+{
+  "fold": 2,
+  "seed": 1236,
+  "test_positives": 2350,
+  "epochs": {
+    "epoch10": {
+      "hold_first": {
+        "native_draws": {
+          "auc": 0.8544208872793119,
+          "aupr": 0.8380579753651183,
+          "f1_validation": 0.7823678107009894
+        },
+        "r4_draws": {
+          "auc": 0.8522994114984155,
+          "aupr": 0.8399551929766368,
+          "f1_validation": 0.7792772485641845
+        }
+      },
+      "periodic": {
+        "native_draws": {
+          "auc": 0.8529465097329109,
+          "aupr": 0.8374647395450344,
+          "f1_validation": 0.7811721878974891
+        },
+        "r4_draws": {
+          "auc": 0.85107247623359,
+          "aupr": 0.8395155249611058,
+          "f1_validation": 0.7788173099108702
+        }
+      },
+      "periodic_minus_hold_first": {
+        "native_draws": {
+          "auc": -0.0014743775464010067,
+          "aupr": -0.0005932358200838594,
+          "f1_validation": -0.0011956228035002736
+        },
+        "r4_draws": {
+          "auc": -0.001226935264825535,
+          "aupr": -0.00043966801553096957,
+          "f1_validation": -0.00045993865331428463
+        }
+      }
+    },
+    "epoch30": {
+      "hold_first": {
+        "native_draws": {
+          "auc": 0.8269736079674062,
+          "aupr": 0.7886093348824467,
+          "f1_validation": 0.7687999976086017
+        },
+        "r4_draws": {
+          "auc": 0.8253844726120416,
+          "aupr": 0.7898059836165666,
+          "f1_validation": 0.7664655339001933
+        }
+      },
+      "periodic": {
+        "native_draws": {
+          "auc": 0.8310354549569942,
+          "aupr": 0.7902944927845434,
+          "f1_validation": 0.7790676983814864
+        },
+        "r4_draws": {
+          "auc": 0.8297270710728837,
+          "aupr": 0.7901168849092529,
+          "f1_validation": 0.77736865402809
+        }
+      },
+      "periodic_minus_hold_first": {
+        "native_draws": {
+          "auc": 0.004061846989588003,
+          "aupr": 0.0016851579020967788,
+          "f1_validation": 0.010267700772884636
+        },
+        "r4_draws": {
+          "auc": 0.004342598460842062,
+          "aupr": 0.0003109012926862942,
+          "f1_validation": 0.010903120127896626
+        }
+      }
+    }
+  },
+  "split_sha256": "ed3aa3ecf1654ad45d78a42aa15949a12a8ee1a0a9a347babf95f32a96d98d77",
+  "hold_first_scores_sha256": "f691cf1e15c56160185237a4beb87a9fec809c9c9bf878552c52250f93991233",
+  "periodic_scores_sha256": "3c8096da733fcca99abc1f69b5d1bf2e4e7c5662ae4d7462f4b62d5cfdde5d8a",
+  "epoch10_common_initial_knn_scores_identical": true
+}

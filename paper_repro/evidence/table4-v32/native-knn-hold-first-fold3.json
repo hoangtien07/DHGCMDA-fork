@@ -1,0 +1,281 @@
+{
+  "parameters": 2347461,
+  "hgt_layers": 2,
+  "fit_pairs": 6757,
+  "fit_negatives": 67570,
+  "fit_negative_ids": "4804bb7e1a0d73a9dc44eb14825e4828190c7ac188af5eaf4a1a78aaee93c19d",
+  "graph_epochs": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+  ],
+  "knn_input_sha256": [
+    "c86f12c4e8166c783974a2fb14655399361d8f19de0d88018fd80ccefb256a42",
+    "37798216d06f93a146398874516096766ab01cec503f89a5434961b5da45d6ee",
+    "c8b9af77443b7dd6aa034c346ef9234d75c51a27385de1ec6ab93c47da06b69a",
+    "9f1998b8e173496c2bffb68ed2d1eb3b909d54b1f3359f7a9d8f9defc525cfad"
+  ],
+  "best_epoch": 10,
+  "stop_epoch": 30,
+  "validation_aupr": {
+    "10": 0.8360447061155667,
+    "20": 0.8155044480794649,
+    "30": 0.7753820119929786
+  },
+  "knn_refresh": {
+    "initial_graphs": [
+      "ac04c66598f927a7cdf9dd7758685db820e5ac295f3a31921b2ea3a34e4a212a",
+      "b680020ba5af8adf190c3cc553d39543da5edcd79b9dfde04ea3f7e57260a087",
+      "843594e263324137a5d2c125dad96b01e8e42bf36a996035114bb93ee5fa51c7",
+      "b9fc433b793805f0711b5606c79f26c7b7b1d9ae216e3c2fe92d3d8f9162b1a7"
+    ],
+    "updates": [
+      {
+        "epoch": 5,
+        "training_forwards": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "mirna": {
+          "reconstruction": "f16a8ca69d0b080c925203b0e0de13079d57511e15b6cc6cce54ffcfc082254a",
+          "incidence": "c12b13574acfab729b9ccf36016aace9b15c8b2ec156ab1803aa836014108f3b",
+          "propagation": "e0b3aeffe974c853f17e237a045d41b3df702c7e4e6627da3c7c359c9f3d6e84",
+          "tied_centers": 0
+        },
+        "disease": {
+          "reconstruction": "7daf3f781d279ed10599445ed907bbcaab6f66cf14bed433002893cc47046690",
+          "incidence": "1333539e3face3ae95eb31d51d0c086924b92142449fc2906d8e6a39d3242e72",
+          "propagation": "734a0935160a46a9edbee8ca171dfbeea6e62ab64bbfa9947db68ce785b1012b",
+          "tied_centers": 0
+        }
+      },
+      {
+        "epoch": 10,
+        "training_forwards": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "mirna": {
+          "reconstruction": "54e8a273bb8cfce5f03f56476966256af645d75a666cfd87e0c0c1bfe19eec7f",
+          "propagation": "e0b3aeffe974c853f17e237a045d41b3df702c7e4e6627da3c7c359c9f3d6e84"
+        },
+        "disease": {
+          "reconstruction": "1a0546d41575ce622852aa98bedd09ef97ed2d2b8c73cc8b7eaa4aa890ee0f1f",
+          "propagation": "734a0935160a46a9edbee8ca171dfbeea6e62ab64bbfa9947db68ce785b1012b"
+        },
+        "retained_from_epoch": 5
+      },
+      {
+        "epoch": 15,
+        "training_forwards": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "mirna": {
+          "reconstruction": "dd9232452b38a8b0f4c659aee6c5345be51df48e75c940901fad3c38a1b33653",
+          "propagation": "e0b3aeffe974c853f17e237a045d41b3df702c7e4e6627da3c7c359c9f3d6e84"
+        },
+        "disease": {
+          "reconstruction": "24b82556efeccee676c0ce419b7e66e333a76365a963f51aee93515a8776effd",
+          "propagation": "734a0935160a46a9edbee8ca171dfbeea6e62ab64bbfa9947db68ce785b1012b"
+        },
+        "retained_from_epoch": 5
+      },
+      {
+        "epoch": 20,
+        "training_forwards": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "mirna": {
+          "reconstruction": "204e29795f7b16c2f3f3a55665049e96b42079b136fe5afdc8df9c0a01017cd2",
+          "propagation": "e0b3aeffe974c853f17e237a045d41b3df702c7e4e6627da3c7c359c9f3d6e84"
+        },
+        "disease": {
+          "reconstruction": "22f1e6a1f8c90e76ef4897cb9ab3cc09370849cfcf1c40cdb9bdca451260a559",
+          "propagation": "734a0935160a46a9edbee8ca171dfbeea6e62ab64bbfa9947db68ce785b1012b"
+        },
+        "retained_from_epoch": 5
+      },
+      {
+        "epoch": 25,
+        "training_forwards": [
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "mirna": {
+          "reconstruction": "6826146093156d9ccb961db6384eafcb8d552ca6f04ef0879688a006b3ef919c",
+          "propagation": "e0b3aeffe974c853f17e237a045d41b3df702c7e4e6627da3c7c359c9f3d6e84"
+        },
+        "disease": {
+          "reconstruction": "7d276e9c93e8ed9b87ee77b7332acda77bedea5eaaf43a66e14c042b8c9f063a",
+          "propagation": "734a0935160a46a9edbee8ca171dfbeea6e62ab64bbfa9947db68ce785b1012b"
+        },
+        "retained_from_epoch": 5
+      },
+      {
+        "epoch": 30,
+        "training_forwards": [],
+        "mirna": {
+          "reconstruction": "0120625e87aec53d40ac2a38246968308d6b214e2ed47e952d1ecf87592e04f8",
+          "propagation": "e0b3aeffe974c853f17e237a045d41b3df702c7e4e6627da3c7c359c9f3d6e84"
+        },
+        "disease": {
+          "reconstruction": "d0f53c6354f445c74bbeb94393ae7d826fbe761a2a1ed99f214bb82462c23770",
+          "propagation": "734a0935160a46a9edbee8ca171dfbeea6e62ab64bbfa9947db68ce785b1012b"
+        },
+        "retained_from_epoch": 5
+      }
+    ],
+    "evaluated_graph_epochs": [
+      10,
+      20,
+      30
+    ],
+    "rule": "Scalar fit labels concatenated with decoder similarity rows; cosine, 13 other nodes plus center, equal graph for both views on each axis; no min-max rescaling."
+  },
+  "release": "06f9ba3eed92e334d9a2b8003fc06d83596e5614",
+  "code_sha256": {
+    "Calculate_Metrics.py": "b034aa568b7fc19dfdb2ff70334155c96dac42538af6ce56db4021c72c081d68",
+    "ConstructHW.py": "1d402697eb630fbf3fe13b16f19244e8f58d86365c446908dc1df0a9da048e35",
+    "check_v2.0_495m383D.py": "7cfd5cc7ac780365651dbae291cd2a9c0a58950b53572334ba1086d9640ec1e9",
+    "create_hetero_data.py": "20b1436d4128ca6713f802a8e803d47ffef21d0af01adcdab722981922b28685",
+    "hetero_model.py": "5cc63edbc14a1622ebca47d18a11d80aba993fe3d825c245bc1613dcae480322",
+    "hypergraph_construct_KNN.py": "e746c9cdef4d4a9d9a0c709dd7ab00a307d03d646b951840cc98fb1c69bcfcaf",
+    "hypergraph_construct_kmeans.py": "feb951fc8afe57d82c02098bfae9ea3d988f7e1025ef5d6253f10e5efded5167",
+    "layers.py": "637bac6958f912fd7617607a65b15bf3e08f095ea994286c92d7c504e03ccd0c",
+    "main_experiments_hetero1.py": "8a8e42b4a04ce0498b974006e2eda6d2e5a1ce7b6682a7a7e8306ffa9ead6ded",
+    "param.py": "133b47e11115fab56597ffcfc67df1891c0963ee753a34ae0aaabd6f7d1f92d9",
+    "prepareData.py": "10228435bb55c1dbeb5ff5efdd354b33ad9c87c89d12d84bfcc0bdf68d7e4544",
+    "trainData.py": "ae40078cbac0e6e5e452feab0f6e0f112e25060b95c5ad2b6445b544c2569899",
+    "utils.py": "d428baab161364a65f195bc540019bad07f4e1e76b39fac32cb7ee0e8be8f7a5",
+    "wieghts.py": "1dbec243739d5a2305ef009fe4fff0b706b2ff137b58106638013351736d3e53"
+  },
+  "split_sha256": "68881299ce259637f01345d1e1e12a038093a10178c7cacc6db090aa2eb2d2d6",
+  "native_sha256": "067d4d410560303aa9527746707a5cd0e59a643bf1cbce314f6c5211ec3a03ee",
+  "config_sha256": "48b55f36ecda4fc58704714fe66bd81b44e36fecc873f90c0a0b9be1300c7313",
+  "seed": 1237,
+  "fit_counts": [
+    1071,
+    138,
+    2293,
+    466,
+    2789
+  ],
+  "fit_weights": [
+    0.42110976576805115,
+    3.2529854774475098,
+    0.19789350032806396,
+    0.9649088382720947,
+    0.1631026566028595
+  ],
+  "release_channels": [
+    "circulation",
+    "epigenetics",
+    "target",
+    "genetics",
+    "tissue"
+  ],
+  "source_channels": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "fit_target_sha256": "ee6f8c3e96b9cbdac01138edb2c0ad36cb305f2fdc36cbf72ffb39141a00da72",
+  "view_sha256": [
+    "93ebd147c773ccb7f10f5e856f217e7e570ae8c120be7308dd0acd06b3ec91bb",
+    "31e31ee4d449839bdf4c6b80051b4577cff9491d3a3dee667baf236b23c3ba6f",
+    "a80bcc0016797fc8c95e11c4f14ba1b48282b3684364a66c044bbcda231774d2",
+    "fd8654ba3ae129bb5b85c0cf42293f14204a06b3822665ea705a5a15dd6d92d8"
+  ],
+  "view_order": [
+    "sim_m1",
+    "sim_m2",
+    "sim_d1",
+    "sim_d2"
+  ],
+  "metrics": {
+    "epoch10": {
+      "validation": {
+        "auc": 0.8509642372114079,
+        "aupr": 0.8360447061155667,
+        "f1": 0.7799791449019823,
+        "precision": 0.7648261757909176,
+        "recall": 0.7957446807664101,
+        "threshold": 0.024180052801966667
+      },
+      "r4_draws": {
+        "auc": 0.8548361838348283,
+        "aupr": 0.8527089309441209,
+        "f1_validation": 0.7768672150951708
+      },
+      "native_draws": {
+        "auc": 0.8553708080447265,
+        "aupr": 0.8495444066233746,
+        "f1_validation": 0.7777717079154992
+      },
+      "native_protected_auc": 0.8269939839757526,
+      "within_pair": 0.25966235632183904,
+      "within_comparisons": 7683,
+      "test_pair_argmax": [
+        546,
+        1633,
+        9,
+        0,
+        1
+      ]
+    },
+    "epoch30": {
+      "validation": {
+        "auc": 0.8155443639655954,
+        "aupr": 0.7753820119929786,
+        "f1": 0.7620800735958546,
+        "precision": 0.6715328466608651,
+        "recall": 0.8808510637360797,
+        "threshold": 0.03123117797076702
+      },
+      "r4_draws": {
+        "auc": 0.8195114593657872,
+        "aupr": 0.7941180072242605,
+        "f1_validation": 0.7542146055663213
+      },
+      "native_draws": {
+        "auc": 0.8201872267593557,
+        "aupr": 0.7917483403527894,
+        "f1_validation": 0.756193583792063
+      },
+      "native_protected_auc": 0.7884706383613186,
+      "within_pair": 0.25007183908045977,
+      "within_comparisons": 7683,
+      "test_pair_argmax": [
+        0,
+        2189,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "scores_sha256": "6241e6324652866ef0ceef210b60cf73b7b4b2917590e478c9ed7e9655b0376b"
+}

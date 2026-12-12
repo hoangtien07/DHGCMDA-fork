@@ -260,7 +260,7 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         if fixed_hgt:
             stem = OUT / f"native-hgt-five-fold{fold_index}"
             if knn_refresh:
-                stem = OUT / f"native-knn-five-fold{fold_index}"
+                stem = OUT / f"{knn_refresh.run_name}-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:

@@ -11,7 +11,9 @@ from summarize_v32_native_triplet import PAPER, POOLS, score_checkpoint
 
 
 class AugmentedKNN:
-    def __init__(self):
+    def __init__(self, hold_first=False):
+        self.hold_first = hold_first
+        self.run_name = "native-knn-hold-first" if hold_first else "native-knn-five"
         self.active = ()
         self.events = []
         self.initial = None
@@ -34,6 +36,13 @@ class AugmentedKNN:
     def rebuild(self, epoch, association, mirna, disease, kernel):
         assert epoch == self.forward_epochs[-1] == 5 * (1 + len(self.events))
         event = dict(epoch=epoch, training_forwards=[])
+        if self.hold_first and self.active:
+            for axis, matrix, graph in (("mirna", mirna, self.active[0]), ("disease", disease, self.active[2])):
+                event[axis] = dict(reconstruction=array_hash(matrix.detach()), propagation=array_hash(graph))
+                assert event[axis]["propagation"] == self.events[0][axis]["propagation"]
+            event["retained_from_epoch"] = 5
+            self.events.append(event)
+            return self.active
         graphs = []
         for name, matrix, target in (("mirna", mirna, association), ("disease", disease, association.T)):
             s = matrix.detach().numpy()
@@ -138,19 +147,95 @@ def summarize():
                             "Fold order is 0..4 for all_five, 1..4 for follow_up_four.")
 
 
+def compare_hold_first(index):
+    _, _, fold, _, _, native, pairs, lookup, contract = inputs(index)
+    periodic, updated = load_run(f"native-knn-five-fold{index}")
+    first, held = load_run(f"native-knn-hold-first-fold{index}")
+    for field in ("release", "code_sha256", "config_sha256", "seed", "parameters", "hgt_layers",
+                  "split_sha256", "native_sha256", "fit_target_sha256", "fit_negative_ids", "fit_weights",
+                  "view_sha256", "knn_input_sha256", "release_channels", "source_channels", "graph_epochs"):
+        assert first[field] == periodic[field], field
+    assert contract["split_sha256"] == first["split_sha256"]
+    a, b = first["knn_refresh"], periodic["knn_refresh"]
+    assert a["initial_graphs"] == b["initial_graphs"] and a["updates"][0] == b["updates"][0]
+    assert first["graph_epochs"] == list(range(0, 31, 5))
+    for fixed, rebuilt in zip(a["updates"][1:], b["updates"][1:], strict=True):
+        assert fixed["retained_from_epoch"] == 5 and fixed["epoch"] == rebuilt["epoch"]
+        for axis in ("mirna", "disease"):
+            original = a["updates"][0][axis]["propagation"]
+            assert fixed[axis]["propagation"] == original
+            assert rebuilt[axis]["propagation"] != original
+            if fixed["epoch"] == 10:
+                assert fixed[axis]["reconstruction"] == rebuilt[axis]["reconstruction"]
+    for archive in (held, updated):
+        np.testing.assert_array_equal(archive["pairs"], pairs)
+    np.testing.assert_array_equal(held["static_eval10"], updated["static_eval10"])
+    epochs = {}
+    for epoch in (10, 30):
+        key = f"epoch{epoch}"
+        arms = {}
+        for label, meta, archive in (("hold_first", first, held), ("periodic", periodic, updated)):
+            validation, pools = score_checkpoint(archive[key], pairs, lookup, fold, native)
+            assert validation == meta["metrics"][key]["validation"]
+            arms[label] = {p: {m: pools[p][m] for m in PAPER} for p in POOLS}
+            for p in POOLS:
+                for m in PAPER:
+                    np.testing.assert_allclose(pools[p][m], meta["metrics"][key][p][m], rtol=0, atol=1e-12)
+        arms["periodic_minus_hold_first"] = {
+            p: {m: arms["periodic"][p][m] - arms["hold_first"][p][m] for m in PAPER} for p in POOLS}
+        epochs[key] = arms
+    return dict(fold=index, seed=first["seed"], test_positives=len(fold["test"]), epochs=epochs,
+                split_sha256=first["split_sha256"], hold_first_scores_sha256=first["scores_sha256"],
+                periodic_scores_sha256=periodic["scores_sha256"],
+                epoch10_common_initial_knn_scores_identical=True)
+
+
+def summarize_hold_first():
+    rows, test_ids = [], []
+    for index in range(5):
+        row = compare_hold_first(index)
+        assert row == read_json(OUT / f"native-knn-hold-first-fold{index}-comparison.json")
+        rows.append(row)
+        with np.load(OUT / f"r4-fold{index}-seed1234.npz") as split:
+            test_ids.append(split["test"])
+    with np.load(DATA) as z:
+        observed = np.ravel_multi_index(np.vstack(test_ids).T, z["Y"].shape)
+        np.testing.assert_array_equal(np.sort(observed), np.flatnonzero(z["Y"]))
+    groups = {}
+    for name, group in (("all_five", rows), ("follow_up_four", rows[1:])):
+        epochs = {}
+        for key in ("epoch10", "epoch30"):
+            pools = {}
+            for pool in POOLS:
+                pools[pool] = {arm: mean([r["epochs"][key][arm][pool] for r in group])
+                               for arm in ("hold_first", "periodic", "periodic_minus_hold_first")}
+                deltas = [r["epochs"][key]["periodic_minus_hold_first"][pool] for r in group]
+                pools[pool]["positive_folds"] = {m: sum(d[m] > 0 for d in deltas) for m in PAPER}
+            epochs[key] = pools
+        groups[name] = epochs
+    return dict(test_positives=len(observed), groups=groups,
+                aggregation="Average of 10 draws per fold, equal weight per fold within each group.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--score-only", action="store_true")
     modes.add_argument("--summary", action="store_true", help="verify and summarize the five saved comparisons")
     parser.add_argument("--fold", type=int, choices=range(5))
+    parser.add_argument("--hold-first", action="store_true", help="hold the first rebuilt KNN from epoch 5 onward")
     cli = parser.parse_args()
     if cli.summary:
         if cli.fold is not None:
             parser.error("--summary covers all five folds")
-        write_json(OUT / "native-knn-five-cv.json", summarize())
+        if cli.hold_first:
+            write_json(OUT / "native-knn-hold-first-cv.json", summarize_hold_first())
+        else:
+            write_json(OUT / "native-knn-five-cv.json", summarize())
     else:
         index = cli.fold or 0
+        schedule = AugmentedKNN(hold_first=cli.hold_first)
         if not cli.score_only:
-            run(False, fold_index=index, fixed_hgt=True, knn_refresh=AugmentedKNN())
-        write_json(OUT / f"native-knn-five-fold{index}-comparison.json", compare(index))
+            run(False, fold_index=index, fixed_hgt=True, knn_refresh=schedule)
+        result = compare_hold_first(index) if cli.hold_first else compare(index)
+        write_json(OUT / f"{schedule.run_name}-fold{index}-comparison.json", result)

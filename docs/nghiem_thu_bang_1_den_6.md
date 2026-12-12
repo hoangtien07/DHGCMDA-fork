@@ -3698,3 +3698,24 @@ Trên năm fold, 11.748 bộ ba dương xuất hiện đúng một lần trong t
 **Liên hệ Bảng 4 và quyết định.** Tại epoch 10 trên bộ âm TDRC, nhánh cập nhật còn thấp hơn bài báo 0,06660 AUC, 0,08578 AUPR và 0,09154 F1. Cả ba chênh lệch đều trong dung sai tuyệt đối 0,1 đã chấp nhận. Tại epoch 30, chênh AUPR là 0,12021. Đây là hai mốc chẩn đoán cố định. Kết quả chính chọn checkpoint bằng validation và trạng thái tái hiện một phần vẫn được ghi ở mục đối chiếu kiến trúc phát hành trên năm fold. Đối chứng mới cho thấy tác động của đồ thị khi suy luận lặp lại rõ ở epoch 30. Phép so hiện tại gộp việc chuyển từ bốn KNN khởi tạo sang hai KNN dùng chung với việc làm mới láng giềng theo từng ma trận tái dựng. Để phân biệt, phép thử kế tiếp trên fold 0 là giữ nguyên KNN dựng ở epoch 5 cho đến hết epoch 30, vẫn cập nhật HGT mỗi năm epoch. So với nhánh làm mới định kỳ ở hai mốc 10 và 30, cùng seed và scorer. Chênh lệch giữa hai nhánh sẽ đo tác động tổng hợp của các lần làm mới sau epoch 5 trong điều kiện này.
 
 Chạy từng fold bằng `python -B paper_repro/check_v32_knn_training.py --fold N` (N từ 0 đến 4). Dùng `--summary` để chấm lại và kiểm độ phủ trực tiếp từ các tệp dự đoán. [Bảng tổng hợp và chênh lệch theo từng fold](../paper_repro/evidence/table4-v32/native-knn-five-cv.json)
+
+## Bảng 4 v3.2 · Giữ KNN dựng ở epoch 5 hay làm mới định kỳ?
+
+Hai nhánh có cùng lịch cập nhật HGT và cùng cách dựng KNN tại epoch 5. Từ epoch 10, nhánh đối chứng giữ nguyên các ma trận lan truyền KNN của epoch 5, nhánh còn lại tính lại láng giềng mỗi năm epoch. Mỗi fold dùng cùng seed, ID huấn luyện và chấm điểm, nhãn, cấu hình, phiên bản mã mô hình và bốn đồ thị khởi tạo giữa hai nhánh. Hai mốc so sánh cố định là 10 và 30. Chọn ngưỡng F1 trên validation riêng từng nhánh tại từng mốc. Từng chỉ số lấy trung bình mười lượt âm trong fold, sau đó lấy trung bình đều giữa các fold.
+
+Ở epoch 10, các lượt forward huấn luyện của cả hai nhánh vừa dùng xong cùng KNN epoch 5. Kiểm cả ma trận tái dựng dùng cho lần cập nhật này và sáu kênh dự đoán khi suy luận bằng cùng KNN khởi tạo. Vì lần cập nhật thứ hai chỉ vừa xảy ra, chênh lệch điểm ở mốc này đo tác động tức thời khi dùng KNN epoch 10 thay cho KNN epoch 5. Đến epoch 30, các lần thay KNN cũng đã đi vào huấn luyện, nên phép so bao gồm thay đổi trong quỹ đạo học và HGT. Hai bộ âm TDRC và R4 dùng chung checkpoint và dương test.
+
+Cả năm fold cho cùng hash ma trận KNN đầu tiên ở hai phía, cùng ma trận tái dựng đưa vào bước cập nhật epoch 10 và cùng sáu kênh dự đoán khi dùng KNN khởi tạo để suy luận tại epoch 10. Trong nhánh giữ cố định, hash ma trận lan truyền bằng hash ở epoch 5 suốt năm mốc tiếp theo. Nhánh định kỳ có hash khác epoch 5 ở cả hai phía tại từng mốc. Ghép ID test cho đúng 11.748 bộ ba dương, mỗi bộ ba một lần. Chấm lại tệp dự đoán kiểm được cả ba chỉ số trong sai số 10⁻¹².
+
+| Epoch | Lịch KNN | AUC | AUPR | F1 tại ngưỡng validation |
+|---:|---|---:|---:|---:|
+| 10 | Giữ lần dựng ở epoch 5 | 0,84930 | 0,84021 | 0,77184 |
+| 10 | Dựng lại mỗi 5 epoch | 0,85150 | 0,84132 | 0,77586 |
+| 30 | Giữ lần dựng ở epoch 5 | 0,83642 | 0,80611 | 0,76974 |
+| 30 | Dựng lại mỗi 5 epoch | 0,84059 | 0,80689 | 0,77920 |
+
+Bảng dùng bộ âm TDRC. Ở epoch 10, thay KNN epoch 5 bằng KNN epoch 10 làm cả ba chỉ số tăng trên 4/5 fold với cả hai bộ âm. Fold 2 cho kết quả ngược chiều. Ở epoch 30, AUC và F1 tăng trên 5/5 fold ở cả hai bộ âm, AUPR tăng trên 2/5. Chênh AUC trung bình năm fold trên bộ âm TDRC là +0,00416, hiệu F1 là +0,00945. Riêng bốn fold chạy sau pilot, chênh AUC/AUPR/F1 ở mốc 30 là +0,00342 / −0,00006 / +0,00822 trên âm TDRC và +0,00311 / −0,00106 / +0,00788 trên âm R4. Hai tập âm đều chỉ cho AUPR tăng ở 1/4 fold này. Mức tăng AUPR ở pilot vì vậy không lặp lại nhất quán.
+
+**Quyết định.** Các lần làm mới KNN sau epoch 5 góp phần vào mức tăng AUC và F1 ở mốc 30 trong bản tái lập. Kết quả mới tách được tác động đó khỏi việc đơn thuần chuyển sang đồ thị đầu tiên dùng chung giữa hai view. Mức tăng còn nhỏ so với khoảng cách đến số công bố. Ngay ở epoch 10, AUC trung bình của nhánh định kỳ là 0,85150, so với 0,86728 cho TDRC dùng cùng nhãn scalar và 0,91810 của hàng DHGCMDA trong Bảng 4. Giữ kết luận tái hiện một phần. Khép lại đối chứng tần suất KNN ở hai mốc này. Câu hỏi tiếp theo là liệu phần chênh AUC khi so nhánh cập nhật định kỳ với TDRC một nhãn còn tập trung ở các cặp miRNA–bệnh chưa gặp trong fit, như đã thấy với bản chuyển theo mã phát hành hay không. Có thể phân rã trên cùng dương và âm đã lưu ở cả hai mốc, giữ cùng trọng số nhóm trong fold.
+
+Tái tính bằng `python -B paper_repro/check_v32_knn_training.py --hold-first --fold N` với N từ 0 đến 4 và ba biến số luồng như mục trước. Dùng `--hold-first --summary` để chấm và kiểm lại đủ năm fold. [Kết quả hai lịch KNN, toàn bộ và bốn fold sau pilot](../paper_repro/evidence/table4-v32/native-knn-hold-first-cv.json) · [TDRC dùng cùng nhãn scalar](../paper_repro/evidence/table4-v32/tdrc-scalar-fit-comparison.json)
