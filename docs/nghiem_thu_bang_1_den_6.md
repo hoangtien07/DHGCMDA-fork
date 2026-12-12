@@ -3604,3 +3604,24 @@ Bảng dùng mười lượt âm TDRC. Ở epoch 10, hiệu AUC là +0,00368 và
 **Quyết định.** Lịch cập nhật ghi trong bài có ảnh hưởng đo được trên fold 0, phụ thuộc epoch và chỉ số. Giữ kết quả chính năm fold của release. Pilot cho bằng chứng về một thao tác cụ thể trong mục Sec12. Để đánh giá khả năng lặp lại, đối chứng hợp lý kế tiếp là giữ nguyên hai mốc và chạy cùng phép thay lịch trên bốn fold còn lại. Việc tái dựng KNN là một câu hỏi độc lập, còn thiếu quy tắc phân phối hai ma trận tái dựng cho bốn view của triển khai. Để nhận một hiện vật là fold của lần công bố, vẫn cần nguồn có phiên bản, danh sách bộ ba dương/âm và điểm tương ứng, cùng quy tắc tính AUPR và ngưỡng F1 để chấm lại.
 
 Chạy `python -B paper_repro/check_v32_native_triplet.py --fixed-hgt` với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Kết quả và dấu vết cập nhật](../paper_repro/evidence/table4-v32/native-hgt-five-fold0.json) · [Điểm dự đoán của hai mốc](../paper_repro/evidence/table4-v32/native-hgt-five-fold0.npz)
+
+## Bảng 4 v3.2 · Kiểm lịch HGT mỗi năm epoch trên bốn fold còn lại
+
+Câu hỏi là liệu chênh lệch ở fold 0 có lặp lại khi chỉ đổi lịch dựng lại cạnh tương đồng HGT. Trước khi chạy fold 1–4, đã cố định hai thời điểm đánh giá (epoch 10 và 30), giữ nguyên bốn siêu đồ thị KNN và tách riêng trung bình bốn fold này khỏi kết quả gồm cả pilot. Lịch gốc dùng ngưỡng MSE của ma trận tái dựng. Lịch đối chứng dựng lại cạnh tại cuối lượt forward của các epoch 5, 10, 15, 20, 25 và 30. Cả hai điều kiện dùng ngưỡng cạnh 0,5.
+
+Trong từng fold, đối chiếu seed, bộ ba và nhãn fit, ID âm fit, bốn đầu vào KNN, mã mô hình, cấu hình và số tham số. Cả hai điều kiện được chấm trên cùng các ID ngoài fold. Mỗi epoch, mỗi điều kiện lấy ngưỡng F1 từ validation của chính nó. Tính AUC, AUPR và F1 từ các tệp điểm, lấy trung bình mười lượt âm trong mỗi fold rồi trung bình đều các fold. Hai bộ mẫu âm dùng cùng các dương test. Mười lượt trong một fold không phải mười lần huấn luyện độc lập.
+
+| Trung bình trên bộ âm TDRC | Epoch | AUC | AUPR | F1 |
+|---|---:|---:|---:|---:|
+| Năm fold, lịch phát hành | 10 | 0,84415 | 0,83796 | 0,76605 |
+| Năm fold, lịch mỗi 5 epoch | 10 | 0,84764 | 0,83801 | 0,76843 |
+| Năm fold, lịch phát hành | 30 | 0,82991 | 0,80174 | 0,76098 |
+| Năm fold, lịch mỗi 5 epoch | 30 | 0,83619 | 0,80780 | 0,77001 |
+
+Trên riêng bốn fold bổ sung, lịch định kỳ tăng AUC trung bình 0,00344 ở epoch 10 và 0,00606 ở epoch 30 trên bộ âm TDRC. Ở epoch 10, AUPR trung bình giảm nhẹ 0,00015 trên bốn fold này. Ở epoch 30, cả AUC, AUPR và F1 đều tăng trong từng fold trên cả hai bộ âm. Gộp đủ năm fold, tại epoch 30 hiệu AUC/AUPR/F1 là +0,00628 / +0,00605 / +0,00903 trên bộ âm TDRC và +0,00637 / +0,00620 / +0,00943 trên R4. Chênh lệch dương tại epoch 30 so hai lịch ở cùng thời điểm. AUC và AUPR tuyệt đối của lịch định kỳ tại epoch 30 vẫn thấp hơn tại epoch 10.
+
+**Kiểm chứng.** Các fold phủ đủ 11.748 bộ ba dương test phân biệt. Riêng fold 1 đã lưu epoch 20 do validation chọn, nên chạy lại 30 epoch lịch gốc để lấy đối chứng epoch 10. Điểm epoch 30 khớp từng phần tử với kho gốc; lịch dựng cạnh và AUPR validation tại cả ba mốc cũng khớp. Chấm lại hai lịch bằng cùng ID và ngưỡng validation khôi phục toàn bộ chỉ số của hai mốc trên cả hai bộ âm trong sai số 10⁻¹².
+
+**Quyết định.** Có đủ bằng chứng để ghi nhận lịch cập nhật cạnh HGT là một khác biệt giao thức có ảnh hưởng nhất quán đến AUC trong năm fold này. Với lịch định kỳ ở epoch 10, ba chỉ số trung bình trên bộ âm TDRC nằm trong dung sai tuyệt đối 0,1 của Bảng 4 (AUC 0,9181, AUPR 0,9271, F1 0,8674). F1 cách số công bố khoảng 0,09897. Đây là đối chứng ở epoch cố định và trên một phân hoạch độc lập. Hàng chính dùng checkpoint chọn theo validation vẫn được giữ riêng. Cần làm rõ cách cập nhật bốn siêu đồ thị KNN từ hai ma trận tái dựng trước khi diễn giải đầy đủ mục cập nhật đồ thị trong paper.
+
+Chạy từng fold bằng `python -B paper_repro/check_v32_native_triplet.py --fixed-hgt --fold N`; đối chứng bổ sung dùng `--release-snapshots --fold 1`. Chấm lại bằng `python -B paper_repro/check_v32_hgt_cadence.py`, với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`. [Bảng kết quả từng fold và trung bình riêng bốn fold bổ sung](../paper_repro/evidence/table4-v32/native-hgt-five-cv.json)

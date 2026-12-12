@@ -214,19 +214,22 @@ def fixed_hgt_cadence(path):
     path.write_text(after, encoding="utf-8")
 
 
-def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False):
+def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
     cfg = SimpleNamespace(**read_json(config)["args"])
     assert (cfg.epoch, cfg.seed, cfg.n_head) == (650, 1234, 8)
     assert (args.eval_every, args.patience, args.epochs) == (10, 10, cfg.epoch)
-    fixed_snapshots = bool(view_condition or fixed_hgt)
+    fixed_snapshots = bool(view_condition or fixed_hgt or release_snapshots)
     if fixed_snapshots:
-        assert not prefix_only and fold_index == 0
+        assert not prefix_only
         if fixed_hgt:
-            stem = OUT / "native-hgt-five-fold0"
+            stem = OUT / f"native-hgt-five-fold{fold_index}"
+        elif release_snapshots:
+            stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
+            assert fold_index == 0
             stem = OUT / f"native-view-fold0-{view_condition}"
             views = packaged_views(views, labels, view_condition)
         cfg.epoch = 30
@@ -367,13 +370,14 @@ if __name__ == "__main__":
     options.add_argument("--verify-prefix", action="store_true")
     options.add_argument("--compare", action="store_true")
     options.add_argument("--view-condition", choices=("full_mirna", "semantic_disease", "both", "historical_fork"))
-    options.add_argument("--fixed-hgt", action="store_true", help="fold-0 pilot with a graph refresh every five epochs")
+    options.add_argument("--fixed-hgt", action="store_true", help="refresh HGT every five epochs and capture epochs 10 and 30")
+    options.add_argument("--release-snapshots", action="store_true", help="capture release checkpoints at epochs 10 and 30")
     cli = parser.parse_args()
     if cli.compare:
         if cli.fold:
             parser.error("--compare uses the three archived fold-0 comparison arms")
         compare()
     else:
-        if (cli.view_condition or cli.fixed_hgt) and cli.fold:
-            parser.error("fixed-epoch pilots are defined on fold 0")
-        run(cli.verify_prefix, cli.fold, cli.view_condition, cli.fixed_hgt)
+        if cli.view_condition and cli.fold:
+            parser.error("the input-view pilot is defined on fold 0")
+        run(cli.verify_prefix, cli.fold, cli.view_condition, cli.fixed_hgt, cli.release_snapshots)

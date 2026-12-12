@@ -25,6 +25,26 @@ def rank_metrics(pos, neg, threshold):
                 f1_validation=float(f1), f1_test_ceiling=max_test_f1(pos, neg))
 
 
+def score_checkpoint(heads, pairs, lookup, fold, native):
+    channels = np.array([1 + prep.RELEASE_TYPES.index(k) for k in prep.SOURCE_TYPES])
+    assert np.isfinite(heads).all() and heads.shape == (len(pairs), 6)
+    np.testing.assert_allclose(heads[:, 1:].sum(1), 1, rtol=0, atol=2e-6)
+
+    def points(triples):
+        m, d, k = np.moveaxis(triples, -1, 0)
+        ix = lookup[m, d]
+        assert ix.min() >= 0
+        return heads[ix, 0] * heads[ix, channels[k]]
+
+    val = np.vstack((fold["val"], fold["val_neg"]))
+    val_y = np.arange(len(val)) < len(fold["val"])
+    validation = binary(val_y, points(val), drop_intermediate=False)
+    pos = points(fold["test"])
+    metrics = {pool: mean([rank_metrics(pos, neg, validation["threshold"]) for neg in points(draws)])
+               for pool, draws in zip(POOLS, (native, fold["test_negs"]), strict=True)}
+    return validation, metrics
+
+
 def verify_fold(index):
     args, labels, fold, views, target, native, pairs, lookup, contract = inputs(index)
     stem = OUT / f"native-triplet-fold{index}"
@@ -42,36 +62,20 @@ def verify_fold(index):
     for epoch in trajectory:
         best = max((e for e in trajectory if e <= epoch), key=trajectory.get)
         assert (epoch - best >= args.eval_every * args.patience or epoch == args.epochs) == (epoch == row["stop_epoch"])
-    channels = np.array([1 + prep.RELEASE_TYPES.index(k) for k in prep.SOURCE_TYPES])
-    val = np.vstack((fold["val"], fold["val_neg"]))
-    val_y = np.arange(len(val)) < len(fold["val"])
     test = fold["test"]
     assert len(native) == len(fold["test_negs"]) == 10
+    for draws in (native, fold["test_negs"]):
+        assert not labels[tuple(draws.reshape(-1, 3).T)].any()
     metrics = {}
     with np.load(stem.with_suffix(".npz")) as archive:
         np.testing.assert_array_equal(archive["pairs"], pairs)
         for key, epoch in (("selected", row["best_epoch"]), ("epoch30", 30)):
-            heads = archive[key]
-            assert np.isfinite(heads).all() and heads.shape == (len(pairs), 6)
-            np.testing.assert_allclose(heads[:, 1:].sum(1), 1, rtol=0, atol=2e-6)
-
-            def points(triples):
-                m, d, k = np.moveaxis(triples, -1, 0)
-                ix = lookup[m, d]
-                assert ix.min() >= 0
-                return heads[ix, 0] * heads[ix, channels[k]]
-
-            validation = binary(val_y, points(val), drop_intermediate=False)
+            validation, metrics[key] = score_checkpoint(archive[key], pairs, lookup, fold, native)
             assert validation == row["metrics"][key]["validation"]
             np.testing.assert_allclose(validation["aupr"], trajectory[epoch], atol=1e-12, rtol=0)
-            pos = points(test)
-            metrics[key] = {}
-            for pool, draws in zip(POOLS, (native, fold["test_negs"]), strict=True):
-                assert not labels[tuple(draws.reshape(-1, 3).T)].any()
-                measured = mean([rank_metrics(pos, neg, validation["threshold"]) for neg in points(draws)])
+            for pool, measured in metrics[key].items():
                 for metric in PAPER:
                     np.testing.assert_allclose(measured[metric], row["metrics"][key][pool][metric], atol=1e-12, rtol=0)
-                metrics[key][pool] = measured
     return np.ravel_multi_index(test.T, labels.shape), dict(
         fold=index, init_seed=row["seed"], best_epoch=row["best_epoch"], stop_epoch=row["stop_epoch"],
         positives=len(test), fit_pairs=row["fit_pairs"], fit_negative_pairs=row["fit_negatives"],
