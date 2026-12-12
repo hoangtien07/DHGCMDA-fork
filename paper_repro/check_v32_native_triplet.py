@@ -286,7 +286,7 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
     if direct_log:
         assert without_type_smoothing
     if all_fit_types:
-        assert direct_log and not select_knn
+        assert direct_log
     if full_weight_denominator:
         assert all_fit_types
     if recount_type_weights:

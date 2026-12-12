@@ -3930,3 +3930,33 @@ So với nhánh chỉ học một nhãn/cặp, nhánh học và đếm đủ nh�
 **Kết luận cho việc tái hiện.** Cách đếm theo lớp giải thích được mức hụt AUC ở epoch 30 khi phục hồi các nhãn dương trong đối chứng trước. So với Bảng 4 v3.2, sai lệch tuyệt đối của nhánh học và đếm đủ nhãn tại epoch 30 trên âm TDRC là 0,04059 AUC, 0,06458 AUPR và 0,06257 F1. Cả ba nằm trong dung sai 0,1 của dự án. Trạng thái vẫn là tái hiện một phần vì fold, quy tắc đếm và scorer của lần công bố chưa được xác minh. Câu hỏi còn mở là chiều chênh lệch AUC/AUPR giữa nhánh một nhãn và nhánh đủ nhãn khi từng nhánh được chọn checkpoint theo validation. Đối chứng kế tiếp có thể dùng quy tắc AUPR validation mỗi 10 epoch đã khóa ở phần trước và điểm của nhánh một nhãn đã lưu.
 
 Dùng `python -B paper_repro/check_v32_fit_weight_recount.py cv` để chấm lại từ các tệp điểm. Lệnh `train-fold --fold N --counts scalar` hoặc `train-fold --fold N --counts full` chạy một nhánh trên fold N. [Chỉ số từng fold, hai bộ âm, AUPR validation và trung bình năm fold](../paper_repro/evidence/table4-v32/native-fit-weight-recount-cv.json)
+
+## Bảng 4 v3.2 · Chọn checkpoint bằng validation khi học và đếm đủ nhãn
+
+Ở epoch 30, học và đếm đủ nhãn cho AUC cao hơn và AUPR thấp hơn học một nhãn mỗi cặp. Để tách ảnh hưởng của mốc 30, hai nhánh dùng cùng quy tắc chọn epoch. Mỗi 10 epoch chấm AUPR trên validation, giữ lần đầu đạt giá trị cao nhất, dừng khi 100 epoch liên tiếp không vượt đỉnh hoặc ở epoch 650. Ngưỡng F1 lấy từ validation của chính checkpoint đã chọn. Chạy tiếp thí nghiệm trên nhánh đủ nhãn với các seed 1234–1238 và dùng lại checkpoint một nhãn đã có. Hai nhánh dùng cùng tập bộ ba, đồ thị đầu vào, lịch dựng lại KNN/HGT, hệ số loss và cách lấy log xác suất loại trực tiếp.
+
+Để đọc sự khác biệt giữa AUC và AUPR, chia diện tích dưới đường precision–recall thành bốn khoảng recall có độ rộng 0,25. Với từng lượt âm, cắt các hình thang tại ranh giới khoảng rồi cộng diện tích từng phần. Bốn phần cộng lại bằng AUPR của chính lượt đó. Lấy trung bình đều mười lượt âm của mỗi fold, sau đó lấy trung bình đều năm fold. Đây là phép phân tích đầu ra sau khi chọn checkpoint.
+
+**Kết quả chọn epoch.** Theo thứ tự fold 0–4, nhánh đủ nhãn chọn các epoch 90, 30, 20, 30, 30 và dừng đúng 100 epoch sau mỗi đỉnh. Nhánh một nhãn đã chọn 30, 40, 30, 20, 30. Ở từng fold, lượt đủ nhãn khớp từng phần tử của sáu kênh dự đoán đã lưu tại epoch 10 và 30 cho cả hai cách suy luận KNN dùng trong phép kiểm. Đường validation đến epoch 30 cũng khớp. Đã chấm lại checkpoint được chọn, tái tạo ngưỡng validation và các chỉ số test trong sai số 10⁻¹². Có 11.748 bộ ba dương test, mỗi bộ ba thuộc đúng một fold.
+
+| Bộ âm | Nhãn học và đếm | AUC | AUPR | F1 | AUC khi cả hai cặp đều chưa có liên kết dương trong fit |
+|---|---|---:|---:|---:|---:|
+| TDRC | Một nhãn/cặp | 0,87174 | 0,87130 | 0,79819 | 0,83841 |
+| TDRC | Đủ nhãn | 0,87741 | 0,86229 | 0,80426 | 0,84881 |
+| R4 | Một nhãn/cặp | 0,87167 | 0,87277 | 0,79745 | 0,83815 |
+| R4 | Đủ nhãn | 0,87706 | 0,86375 | 0,80313 | 0,84817 |
+
+So với một nhãn/cặp, học và đếm đủ nhãn cho AUC cao hơn và AUPR thấp hơn ở 5/5 fold trên cả hai bộ âm. F1 cao hơn ở 4/5 fold. Ở fold 2, nhánh đủ nhãn chọn epoch 20 và F1 trên âm TDRC giảm 0,00506. Trên âm TDRC, chênh lệch AUC/AUPR trung bình giữa hai nhánh chuyển từ +0,00637/−0,00829 ở epoch 30 sang +0,00567/−0,00901 sau chọn checkpoint. Riêng nhánh đủ nhãn, so với chính nó ở epoch 30, ba chỉ số trung bình thay đổi lần lượt −0,00010, −0,00023 và −0,00057.
+
+| Khoảng recall | Chênh diện tích AUPR trên âm TDRC (đủ nhãn trừ một nhãn) | Chênh diện tích AUPR trên âm R4 |
+|---|---:|---:|
+| 0–0,25 | −0,01169 | −0,01139 |
+| 0,25–0,50 | −0,00146 | −0,00149 |
+| 0,50–0,75 | +0,00072 | +0,00057 |
+| 0,75–1 | +0,00342 | +0,00328 |
+
+Khoảng recall đầu đóng góp mức hụt lớn nhất ở từng fold trên cả hai bộ âm. Trên âm TDRC, precision trung bình theo trục recall từ 0 đến 0,25 giảm từ 96,92% xuống 92,24%. Ở recall 0,75–1, nhánh đủ nhãn thu lại 0,00342 diện tích, bù một phần mức hụt đầu đường cong. Phép phân rã xác định vị trí mất precision trong thứ hạng. Để quy mức hụt cho một loại bằng chứng hay một nhóm cặp cụ thể cần đối chiếu ID của các bộ ba đứng đầu.
+
+**Kết luận cho Bảng 4.** Chiều chênh AUC và AUPR giữa hai cách dùng nhãn vẫn giữ sau khi mỗi nhánh tự chọn epoch bằng validation. So với Bảng 4 v3.2 (0,91810 / 0,92710 / 0,86740), nhánh đủ nhãn trên âm TDRC còn thiếu 0,04069 AUC, 0,06481 AUPR và 0,06314 F1. Cả ba đạt dung sai 0,1 của dự án. Kết quả là tái hiện một phần theo giao thức độc lập, với một phân hoạch năm fold. Chưa có fold và scorer gốc để đồng nhất phép đo với lần công bố.
+
+Chấm lại hai nhánh bằng `python -B paper_repro/check_v32_knn_selection.py --compare-full-counts`. Để chạy một fold đủ nhãn, dùng `--arm full_counts --fold N` với N từ 0 đến 4. [Điểm từng fold, các epoch chọn/dừng và diện tích theo khoảng recall](../paper_repro/evidence/table4-v32/native-fit-weight-recount-selected-cv.json)
