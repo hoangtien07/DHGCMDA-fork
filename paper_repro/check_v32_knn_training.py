@@ -49,11 +49,16 @@ class AugmentedKNN:
             np.testing.assert_allclose(s, s.T, rtol=0, atol=1e-6)
             assert s.shape == (len(target), len(target))
             features = np.column_stack((target.numpy(), s))
+            if not np.isfinite(features).all():
+                raise ValueError(f"Non-finite KNN features at epoch {epoch} on {name}")
+            zero_rows = np.flatnonzero(~features.any(axis=1))
             h, ties = incidence(row_cosine(features), k=13)
             g = kernel._generate_G_from_H(h)
             assert np.isfinite(g.numpy()).all()
             event[name] = dict(reconstruction=array_hash(s), incidence=array_hash(h), propagation=array_hash(g),
                                tied_centers=ties)
+            if len(zero_rows):
+                event[name]["zero_feature_rows"] = zero_rows.tolist()
             graphs.extend((g, g))
         self.events.append(event)
         self.active = tuple(graphs)

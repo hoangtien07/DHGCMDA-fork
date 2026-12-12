@@ -25,7 +25,10 @@ def incidence(similarity, k=13):
 def row_cosine(x):
     x = x.astype(float)
     norm = np.linalg.norm(x, axis=1)
-    assert norm.min() > 0
+    if not np.isfinite(norm).all():
+        raise ValueError("Non-finite input in row cosine")
+    # Leave an exactly zero row at zero; all of its candidate neighbors tie.
+    norm[norm == 0] = 1
     x /= norm[:, None]
     return x @ x.T
 

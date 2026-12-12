@@ -4004,3 +4004,28 @@ Dùng cùng seed của từng fold, cùng đầu vào, khởi tạo đồ thị,
 **Ý nghĩa cho việc tái hiện.** Ô đối chứng mới (học một nhãn, đếm đủ nhãn) đạt cả AUC, AUPR và F1 cao hơn ô học và đếm một nhãn trên 5/5 fold ở epoch 30, với cả hai bộ âm. So với Bảng 4 v3.2, sai lệch tuyệt đối trên TDRC tương ứng là 0,02767, 0,03882 và 0,05445. Tổ hợp này được chạy để tách hai yếu tố. Khoảng cách nhỏ hơn tại epoch cố định chưa xác nhận tác giả đã dùng tổ hợp này, và checkpoint chọn bằng validation của ô mới vẫn chưa được đo. Kết luận tái hiện một phần giữ nguyên.
 
 Chạy `python -B paper_repro/check_v32_first_quarter_weights.py` để chấm lại bốn ô. Thêm `--train-fold N` để huấn luyện ô học một nhãn, đếm đủ nhãn trên fold N (0–4). Đã đối chiếu AUPR tích phân trên cả bốn khoảng recall với AUPR lưu của từng ô. Với ô mới, chấm lại từ điểm lưu tái tạo ngưỡng validation, AUC, AUPR và F1 trong sai số 10⁻¹². [Bốn ô, phân rã theo loại, hiệu ứng từng fold và hai bộ âm](../paper_repro/evidence/table4-v32/native-first-quarter-fixed-weight-contrast.json)
+
+## Bảng 4 v3.2 · Học một nhãn, đếm đủ nhãn tại checkpoint do validation chọn
+
+Ô học một nhãn mỗi cặp và đếm trọng số từ tất cả bộ ba dương fit cho kết quả gần Bảng 4 nhất trong bốn ô đã chấm ở epoch 30. Câu hỏi là độ gần này có giữ được khi áp dụng cùng quy tắc chọn epoch như hai đối chứng đã có. Chọn riêng trong mỗi fold theo đỉnh AUPR validation đầu tiên, đánh giá mỗi 10 epoch, dừng sau 100 epoch không vượt đỉnh hoặc khi đạt 650 epoch. Ngưỡng F1 cũng lấy từ validation. Phân tích dùng cùng phân hoạch đã dùng để nhận diện ô này, vì vậy đây là kiểm tra độ nhạy với cách chọn epoch trên phân hoạch đó.
+
+**Căn cứ từ bài báo.** Trang 13–14 của bản xuất bản chính thức định nghĩa số đếm ở phương trình 34 là số mẫu thuộc loại k. Tác giả viện dẫn Bảng 2, trong đó epigenetics chiếm 403/11.748 bộ ba v3.2 (3,43%), để giải thích việc đặt trọng số lớp. Trong năm tập fit của thí nghiệm hiện tại, tỷ lệ tương ứng là 3,40–3,58% khi đếm đủ nhãn và 2,03–2,10% sau khi gộp về một nhãn. Điều này giải thích cơ sở để khảo sát bộ trọng số đếm đủ nhãn. Phần mô tả không chỉ rõ tác giả dùng số đếm toàn tập hay số đếm từng fold, cũng chưa xác nhận phép gộp một nhãn ở hạng tử học loại. [Bản xuất bản chính thức, trang 13–14](../paper_repro/evidence/public-artifacts/PMC13169815.1.pdf#page=13) · [Số đếm trong từng fold](../paper_repro/evidence/table4-v32/native-fit-weight-recount.json)
+
+Theo thứ tự fold 0–4, nhánh học một nhãn và đếm đủ nhãn chọn epoch 50, 40, 30, 30, 30 và dừng ở 150, 140, 130, 130, 130. Các dự đoán ở epoch 10 và 30 khớp từng phần tử với lượt cố định trước đây. Đã chấm lại cả ba nhánh ở checkpoint đã chọn, kiểm đường validation, ngưỡng F1 và đủ 11.748 bộ ba test dương, mỗi ID xuất hiện đúng một fold. Bảng lấy trung bình đều mười lượt âm trong từng fold rồi trung bình đều năm fold.
+
+| Bộ âm | Nhãn học | Nhãn dùng để đếm trọng số | AUC | AUPR | F1 |
+|---|---|---|---:|---:|---:|
+| TDRC | Một nhãn/cặp | Một nhãn/cặp | 0,87174 | 0,87130 | 0,79819 |
+| TDRC | Đủ nhãn | Đủ nhãn | 0,87741 | 0,86229 | 0,80426 |
+| TDRC | Một nhãn/cặp | Đủ nhãn | 0,89054 | 0,88805 | 0,81559 |
+| R4 | Một nhãn/cặp | Một nhãn/cặp | 0,87167 | 0,87277 | 0,79745 |
+| R4 | Đủ nhãn | Đủ nhãn | 0,87706 | 0,86375 | 0,80313 |
+| R4 | Một nhãn/cặp | Đủ nhãn | 0,89052 | 0,88934 | 0,81479 |
+
+So với chính cấu hình này ở epoch 30, chọn epoch theo validation làm AUC/AUPR/F1 trên TDRC thay đổi lần lượt +0,00010, −0,00022 và +0,00264. Cả ba chỉ số cao hơn từng đối chứng ở cả năm fold trên cả hai bộ âm. Riêng precision trung bình trong khoảng recall 0–0,25 đạt 97,41% trên TDRC. Mức tăng trung bình so với học và đếm một nhãn là 0,50 điểm phần trăm, chỉ tăng ở hai trong năm fold. Kết luận nhất quán từng fold áp dụng cho AUC, AUPR và F1 ở ngưỡng validation trong bảng.
+
+**Sự cố và ảnh hưởng.** Lượt đầu ở fold 2 dừng khi tính cosine. Ở lần chạy hoàn tất, ghi nhận đúng một hàng đặc trưng bệnh bằng 0 (chỉ số 135 tính từ 0) khi làm mới KNN tại epoch 115. Quy ước tính toán là giữ hàng 0 sau chuẩn hóa, cho độ tương đồng 0 với mọi hàng và dùng quy tắc phá hòa theo thứ tự chỉ số đã có. Kiểm riêng trên dữ liệu có hàng 0 và hàng thường cho kết quả khớp với cosine của scikit-learn. Fold 2 chọn epoch 30, trước lần cập nhật này. Toàn bộ 41.143 dòng × 6 kênh ở checkpoint được chọn khớp điểm đã lưu trước khi sửa. Khi nối lại phiên, giữ kết quả đã ghi và chạy lại các fold còn thiếu tệp hoàn chỉnh với seed đã khóa.
+
+**Kết luận cho Bảng 4 v3.2.** Độ gần quan sát ở epoch 30 vẫn giữ khi chọn checkpoint bằng validation. So với số công bố 0,9181 / 0,9271 / 0,8674, khoảng cách trên âm TDRC là 0,02756 AUC, 0,03905 AUPR và 0,05181 F1, đều trong dung sai 0,1. Đây là kết quả tái hiện một phần theo giao thức độc lập. Phân hoạch này đã được dùng để khảo sát nhiều cách đọc bài báo, và vẫn thiếu fold, scorer cùng quy tắc tạo nhãn học của tác giả cho v3.2.
+
+Chạy `python -B paper_repro/check_v32_knn_selection.py --compare-scalar-recount` để chấm điểm lưu. Dùng `--arm scalar_full_counts --fold N` để chạy một fold. [Kết quả từng fold, so sánh với epoch 30 và hai đối chứng](../paper_repro/evidence/table4-v32/native-scalar-full-count-selected-cv.json)

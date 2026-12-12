@@ -13,10 +13,12 @@ from check_v32_knn_training import AugmentedKNN
 from check_v32_native_triplet import DATA, OUT, array_hash, inputs, prep, run
 from check_v32_tdrc_scalar_fit import evaluate
 from research_score import digest, mean, read_json, write_json
+from summarize_v32_native_triplet import PAPER, POOLS
 
 
 ARMS = {"control": "native-knn-no-smoothing", "direct": "native-knn-direct-log"}
 FULL_COUNTS = "native-knn-full-count-weights"
+SCALAR_FULL_COUNTS = "native-knn-scalar-full-count-weights"
 
 
 def aupr_quarters(positive, negative):
@@ -49,9 +51,11 @@ def compare_fold(index, arms=None):
         for field in ("seed", "code_sha256", "config_sha256", "fit_target_sha256", "fit_negative_ids",
                       "view_sha256", "knn_input_sha256", "split_sha256", "native_sha256", "fit_weights"):
             assert meta[field] == fixed[field], field
-        if stem == FULL_COUNTS:
-            for field in ("fit_type_mask_sha256", "type_loss_weights", "type_loss_counts"):
+        if stem in (FULL_COUNTS, SCALAR_FULL_COUNTS):
+            for field in ("type_loss_weights", "type_loss_counts"):
                 assert meta[field] == fixed[field]
+            assert meta.get("fit_type_mask_sha256") == fixed.get("fit_type_mask_sha256")
+            assert ("fit_type_mask_sha256" in meta) == (stem == FULL_COUNTS)
         assert meta["fit_target_sha256"] == array_hash(target) and meta["split_sha256"] == contract["split_sha256"]
         np.testing.assert_array_equal(archive["pairs"], pairs)
         history = {int(e): v for e, v in meta["validation_aupr"].items()}
@@ -78,7 +82,7 @@ def compare_fold(index, arms=None):
                 np.testing.assert_allclose(values[m], meta["metrics"]["selected"][pool][m], rtol=0, atol=1e-12)
         results[name] = dict(best=best, stop=stop, validation_aupr=history[best], scores_sha256=meta["scores_sha256"],
                              pools=pools)
-        if FULL_COUNTS in arms.values():
+        if any(stem in arms.values() for stem in (FULL_COUNTS, SCALAR_FULL_COUNTS)):
             positive = tensor[tuple(fold["test"].T)]
             areas = {}
             for pool, samples in draws.items():
@@ -90,12 +94,17 @@ def compare_fold(index, arms=None):
     return results, np.ravel_multi_index(fold["test"].T, labels.shape)
 
 
-def summarize(full_counts=False):
-    arms = {"scalar": ARMS["direct"], "full_counts": FULL_COUNTS} if full_counts else ARMS
+def checked_folds(arms):
     rows, test_ids = zip(*(compare_fold(i, arms) for i in range(5)))
     with np.load(DATA) as z:
         observed = np.sort(np.concatenate(test_ids))
         np.testing.assert_array_equal(observed, np.flatnonzero(z["Y"]))
+    return rows, len(observed)
+
+
+def summarize(full_counts=False):
+    arms = {"scalar": ARMS["direct"], "full_counts": FULL_COUNTS} if full_counts else ARMS
+    rows, positives = checked_folds(arms)
     summary = {}
     if full_counts:
         prior = read_json(OUT / "native-knn-validation-selected-cv.json")
@@ -106,7 +115,7 @@ def summarize(full_counts=False):
     else:
         fixed = read_json(OUT / "native-knn-direct-log-cv.json")["groups"]["all_five"]["epoch30"]
     tdrc = read_json(OUT / "tdrc-scalar-fit-comparison.json")
-    assert tdrc["test_triplets"] == len(observed)
+    assert tdrc["test_triplets"] == positives
     for pool in ("native_draws", "r4_draws"):
         base, candidate = arms
         scores = {arm: [r[arm]["pools"][pool] for r in rows] for arm in arms}
@@ -126,22 +135,69 @@ def summarize(full_counts=False):
             target = "full" if arm == "full_counts" else "scalar"
             matched = tdrc["summary"][pool][target]
             summary[pool][f"{arm}_minus_{target}_tdrc"] = {m: v - matched[m] for m, v in selected.items()}
-    return dict(folds=rows, test_positives=len(observed), summary=summary,
+    return dict(folds=rows, test_positives=positives, summary=summary,
                 selection="First highest validation AUPR; every 10 epochs, patience 100 epochs, maximum 650.")
+
+
+def summarize_scalar_recount():
+    candidate = "scalar_full_counts"
+    arms = {"scalar": ARMS["direct"], candidate: SCALAR_FULL_COUNTS, "full_counts": FULL_COUNTS}
+    rows, positives = checked_folds(arms)
+    prior = read_json(OUT / "native-fit-weight-recount-selected-cv.json")
+    fixed = read_json(OUT / "native-first-quarter-fixed-weight-contrast.json")
+    ix = fixed["arms"].index(candidate)
+    for i, (row, previous) in enumerate(zip(rows, prior["folds"], strict=True)):
+        assert all(row[a] == previous[a] for a in ("scalar", "full_counts"))
+        fixed_run = read_json(OUT / f"{SCALAR_FULL_COUNTS}-fold{i}.json")
+        before = fixed_run["validation_aupr"]["30"]
+        assert row[candidate]["validation_aupr"] >= before
+        row[candidate]["validation_aupr_at_epoch30"] = before
+        selected_run = read_json(OUT / f"{SCALAR_FULL_COUNTS}-fold{i}-selected.json")
+        row[candidate]["zero_feature_updates"] = [
+            dict(epoch=event["epoch"], axis=axis, rows=event[axis]["zero_feature_rows"])
+            for event in selected_run["knn_refresh"]["updates"] for axis in ("mirna", "disease")
+            if "zero_feature_rows" in event[axis]
+        ]
+    assert positives == prior["test_positives"]
+    summary = {}
+    for pool in POOLS:
+        scores = {}
+        for arm in arms:
+            scores[arm] = [dict(**row[arm]["pools"][pool],
+                                precision_first_quarter=4 * row[arm]["aupr_by_recall_quarter"][pool][0]) for row in rows]
+        average = {arm: mean(values) for arm, values in scores.items()}
+        comparisons = {}
+        baseline30 = []
+        for f in fixed["folds"]:
+            metrics = f["epoch30"][pool]
+            baseline30.append({**{m: metrics[m][ix] for m in PAPER},
+                               "precision_first_quarter": 4 * metrics["quarter_area"][ix][0]})
+        for name, reference in (("scalar_selected", scores["scalar"]), ("full_counts_selected", scores["full_counts"]),
+                                ("same_arm_epoch30", baseline30)):
+            delta = [{m: v[m] - b[m] for m in b} for v, b in zip(scores[candidate], reference, strict=True)]
+            comparisons[name] = dict(mean=mean(delta), per_fold=delta,
+                                     higher_folds={m: sum(d[m] > 1e-12 for d in delta) for m in delta[0]})
+        summary[pool] = dict(selected=average, candidate_minus_reference=comparisons,
+                             paper_minus_candidate={m: v - average[candidate][m] for m, v in PAPER.items()})
+    return dict(folds=rows, test_positives=positives, selection=prior["selection"], summary=summary)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    available = dict(**ARMS, full_counts=FULL_COUNTS)
+    available = dict(**ARMS, full_counts=FULL_COUNTS, scalar_full_counts=SCALAR_FULL_COUNTS)
     parser.add_argument("--arm", choices=available)
-    parser.add_argument("--compare-full-counts", action="store_true", help="summarize full-label and scalar direct-log runs")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--compare-full-counts", action="store_true", help="summarize full-label and scalar direct-log runs")
+    comparison.add_argument("--compare-scalar-recount", action="store_true", help="compare the scalar full-count run to its controls")
     parser.add_argument("--fold", type=int, choices=range(5))
     cli = parser.parse_args()
-    if cli.compare_full_counts and cli.arm is not None:
-        parser.error("use --compare-full-counts by itself to score all five folds")
+    if (cli.compare_full_counts or cli.compare_scalar_recount) and cli.arm is not None:
+        parser.error("use the comparison option by itself to score all five folds")
     if (cli.arm is None) != (cli.fold is None):
         parser.error("provide both --arm and --fold, or neither to summarize all ten runs")
-    if cli.arm is None:
+    if cli.compare_scalar_recount:
+        write_json(OUT / "native-scalar-full-count-selected-cv.json", summarize_scalar_recount())
+    elif cli.arm is None:
         filename = "native-fit-weight-recount-selected-cv.json" if cli.compare_full_counts else "native-knn-validation-selected-cv.json"
         write_json(OUT / filename, summarize(cli.compare_full_counts))
     else:
@@ -159,4 +215,4 @@ if __name__ == "__main__":
                 full_counts = cli.arm == "full_counts"
                 run(False, fold_index=cli.fold, fixed_hgt=True, knn_refresh=AugmentedKNN(), without_type_smoothing=True,
                     direct_log=cli.arm != "control", select_knn=True, all_fit_types=full_counts,
-                    full_weight_denominator=full_counts, recount_type_weights=full_counts)
+                    full_weight_denominator=full_counts, recount_type_weights=cli.arm in ("full_counts", "scalar_full_counts"))
