@@ -3719,3 +3719,24 @@ Bảng dùng bộ âm TDRC. Ở epoch 10, thay KNN epoch 5 bằng KNN epoch 10 l
 **Quyết định.** Các lần làm mới KNN sau epoch 5 góp phần vào mức tăng AUC và F1 ở mốc 30 trong bản tái lập. Kết quả mới tách được tác động đó khỏi việc đơn thuần chuyển sang đồ thị đầu tiên dùng chung giữa hai view. Mức tăng còn nhỏ so với khoảng cách đến số công bố. Ngay ở epoch 10, AUC trung bình của nhánh định kỳ là 0,85150, so với 0,86728 cho TDRC dùng cùng nhãn scalar và 0,91810 của hàng DHGCMDA trong Bảng 4. Giữ kết luận tái hiện một phần. Khép lại đối chứng tần suất KNN ở hai mốc này. Câu hỏi tiếp theo là liệu phần chênh AUC khi so nhánh cập nhật định kỳ với TDRC một nhãn còn tập trung ở các cặp miRNA–bệnh chưa gặp trong fit, như đã thấy với bản chuyển theo mã phát hành hay không. Có thể phân rã trên cùng dương và âm đã lưu ở cả hai mốc, giữ cùng trọng số nhóm trong fold.
 
 Tái tính bằng `python -B paper_repro/check_v32_knn_training.py --hold-first --fold N` với N từ 0 đến 4 và ba biến số luồng như mục trước. Dùng `--hold-first --summary` để chấm và kiểm lại đủ năm fold. [Kết quả hai lịch KNN, toàn bộ và bốn fold sau pilot](../paper_repro/evidence/table4-v32/native-knn-hold-first-cv.json) · [TDRC dùng cùng nhãn scalar](../paper_repro/evidence/table4-v32/tdrc-scalar-fit-comparison.json)
+
+## Bảng 4 v3.2 · Phần chênh AUC với TDRC sau khi cập nhật KNN nằm ở đâu?
+
+So bản chuyển DHGCMDA cập nhật HGT và KNN mỗi 5 epoch với TDRC nhận cùng nhãn scalar trong fit. Đọc các điểm lưu của DHGCMDA và kết quả TDRC từng lượt âm từ phép đối chứng trên cùng ID. Trên mỗi fold, gọi một cặp miRNA–bệnh là đã gặp khi cặp có ít nhất một liên kết dương trong fit ở bất kỳ loại nào. Trong 11.748 bộ ba dương test, 4.214 thuộc cặp đã gặp và 7.534 thuộc cặp chưa gặp. Cách chia này xét lịch sử của cặp; từng miRNA hoặc bệnh vẫn có thể có mặt trong tập huấn luyện.
+
+**Phân rã theo lịch sử cặp.** Trong từng lượt âm, giữ tất cả âm rồi chia dương thành hai nhóm. Nhân chênh AUC giữa hai mô hình ở mỗi nhóm với tỷ lệ dương của nhóm trong chính fold đó. Hai đóng góp cộng lại bằng chênh AUC chung trước khi lấy trung bình mười lượt rồi trung bình đều năm fold. Bảng dùng chiều TDRC một nhãn trừ DHGCMDA cập nhật KNN. Cột cuối là phép kiểm riêng khi lọc cả dương lẫn âm theo cặp chưa gặp.
+
+| Bộ âm | Epoch | Đóng góp từ cặp dương đã gặp | Đóng góp từ cặp dương chưa gặp | Chênh AUC chung | Chênh khi cả dương và âm đều chưa gặp |
+|---|---:|---:|---:|---:|---:|
+| TDRC | 10 | −0,01331 | +0,02908 | +0,01577 | +0,03693 |
+| TDRC | 30 | −0,01088 | +0,03757 | +0,02669 | +0,04804 |
+| R4 | 10 | −0,01325 | +0,02978 | +0,01653 | +0,03773 |
+| R4 | 30 | −0,01072 | +0,03804 | +0,02732 | +0,04851 |
+
+Ở cả hai mốc và cả hai bộ âm, trên từng fold, DHGCMDA dẫn ở nhóm dương đã gặp và TDRC dẫn ở nhóm dương chưa gặp. Ví dụ ở epoch 10 trên bộ âm TDRC, AUC ở nhóm đã gặp là 0,94613 cho DHGCMDA và 0,90908 cho TDRC, còn ở nhóm chưa gặp là 0,79860 và 0,84389. Đối chiếu với nhánh giữ KNN epoch 5 cũng cho thấy việc cập nhật định kỳ tác động vào nhóm đang hụt điểm. Ở epoch 30, trong +0,00416 AUC mà DHGCMDA thu được trên bộ âm TDRC, +0,00385 đến từ nhóm dương chưa gặp. Chênh còn lại với TDRC trên nhóm này vẫn dương trong cả năm fold.
+
+**Phân rã theo loại bằng chứng khi cả dương và âm đều chưa gặp.** Chia từng phép so điểm thành cùng loại hoặc khác loại và giữ trọng số theo số phép so trong từng lượt. Trên bộ âm TDRC, khoảng 80,09% phép so là khác loại. Ở epoch 10, phần khác loại đóng góp +0,03432 trong chênh +0,03693 (92,92%); phần cùng loại đóng góp +0,00261. Ở epoch 30, phần khác loại đóng góp +0,04990 và phần cùng loại −0,00187, cho chênh ròng +0,04804 trước khi làm tròn. Trên bộ âm R4, hai phần ở epoch 30 lần lượt là +0,05036 và −0,00184. Đóng góp được cân theo tần suất loại, nên dấu âm của tổng cùng loại ở epoch 30 chỉ cho biết lợi thế bình quân của DHGCMDA trên những phép so đó. Hai bộ âm dùng lại cùng dương test và checkpoint.
+
+**Kiểm chứng và quyết định.** Đối chiếu hash kho điểm, nhãn fit, danh sách cặp, split, nguồn của bảng TDRC và độ phủ của test. Tái lập AUC từng checkpoint trong sai số 10⁻¹². Tổng các đóng góp khớp AUC ở từng lượt âm trong cùng sai số. Vị trí của chênh lệch gợi ý một phép kiểm trực tiếp trên điểm đã lưu: trên cùng ID cặp chưa gặp, so thứ hạng khi dùng đầu tồn tại riêng với thứ hạng khi nhân thêm xác suất loại. Giữ riêng phần cùng loại và khác loại, kiểm cả hai mốc trước khi quy phần hụt cho cách phối hợp hai đầu điểm. Giao thức chấm của lần công bố vẫn chưa xác định.
+
+Tái tính bằng `python -B paper_repro/check_v32_knn_pair_history.py`. [Đóng góp và AUC từng nhóm theo fold](../paper_repro/evidence/table4-v32/native-knn-pair-history.json)
