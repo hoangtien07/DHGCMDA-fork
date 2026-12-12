@@ -29,6 +29,13 @@ STEM = OUT / "native-triplet-fold0"
 FORK_REV = "eaa25003cb14d7230e801dd15c19aec7380bbdc9"
 
 
+def effective_weights(counts, beta):
+    take = [prep.SOURCE_TYPES.index(k) for k in prep.RELEASE_TYPES]
+    source_counts = np.asarray(counts, dtype=np.float32)[np.argsort(take)]
+    w = (1 - beta) / (1 - beta ** np.maximum(source_counts, 1))
+    return (w * len(w) / w.sum())[take].tolist()
+
+
 def inputs(fold_index=0):
     lineage = read_json(OUT / "scalar-label-order-lineage.json")["v32"]["fit_folds"][fold_index]
     scalar = read_json(OUT / "historical-scalar-fold0.json")
@@ -58,9 +65,7 @@ def inputs(fold_index=0):
         assert not (target[m, d].numpy() == 1 + np.argsort(take)[k]).any()
     counts = np.bincount(target.numpy().astype(int).ravel())[1:].tolist()
     assert counts == lineage["supports"]["historical_names_tissue_5"] and np.array_equal(target.numpy() > 0, mask)
-    source_counts = np.asarray(counts, dtype=np.float32)[np.argsort(take)]
-    w = (1 - args.beta) / (1 - args.beta ** np.maximum(source_counts, 1))
-    weights = (w * len(w) / w.sum())[take].tolist()
+    weights = effective_weights(counts, args.beta)
     path = OUT / "tdrc-triplet-v32-scores.npz"
     assert digest(path) == scalar["native_sha256"]
     with np.load(path) as z:
@@ -106,7 +111,8 @@ def packaged_views(views, labels, condition):
 
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
-          knn_probe=None, knn_refresh=None, reference_heads=None):
+          knn_probe=None, knn_refresh=None, reference_heads=None, type_loss_weights=None):
+    active_weights = weights if type_loss_weights is None else type_loss_weights
     target = batch[4]
     pos, neg = batch[2]
     author.seed_torch(cfg.seed)
@@ -146,8 +152,8 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
         assert torch.equal(p, pos) and torch.equal(n, neg) and torch.equal(gold, target)
         if not loss_calls:
             torch.testing.assert_close(criterion.class_weights, weights, rtol=1e-4, atol=1e-6)
-            criterion.class_weights.copy_(weights)  # Match the float32 fit weights used in the R4 comparison.
-        assert torch.equal(criterion.class_weights, weights) and pred.shape == (*target.shape, 6)
+            criterion.class_weights.copy_(active_weights)
+        assert torch.equal(criterion.class_weights, active_weights) and pred.shape == (*target.shape, 6)
         loss_calls += 1
         return loss(criterion, p, n, pred, gold)
 
@@ -267,7 +273,7 @@ def direct_log_source(source):
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
-        full_weight_denominator=False):
+        full_weight_denominator=False, recount_type_weights=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -283,6 +289,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert direct_log and not select_knn
     if full_weight_denominator:
         assert all_fit_types
+    if recount_type_weights:
+        assert full_weight_denominator
     reference_heads = None
     if select_knn:
         assert without_type_smoothing and not knn_probe
@@ -300,6 +308,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                     stem = OUT / f"native-knn-all-fit-types-fold{fold_index}"
                 if full_weight_denominator:
                     stem = OUT / f"native-knn-all-fit-weight-sum-fold{fold_index}"
+                if recount_type_weights:
+                    stem = OUT / f"native-knn-full-count-weights-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
@@ -376,6 +386,7 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         for name in ("main_experiments_hetero1", "hetero_model", "hypergraph_construct_KNN"):
             assert Path(sys.modules[name].__file__).resolve().parent == scratch / "port"
         assert author.device.type == "cpu"
+        type_loss_weights = None
         if all_fit_types:
             mask = torch.zeros(labels.shape, dtype=torch.bool)
             m, d, k = fold["train"].T
@@ -385,11 +396,14 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                 m, d, k = fold[split].T
                 assert not mask[m, d, to_port[k]].any()
             author.fit_type_mask = mask
+            if recount_type_weights:
+                loss_counts = mask.sum(dim=(0, 1)).tolist()
+                type_loss_weights = torch.tensor(effective_weights(loss_counts, args.beta))
         if knn_refresh:
             author.refresh_knn = knn_refresh.rebuild
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
                                 prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe,
-                                knn_refresh=knn_refresh, reference_heads=reference_heads)
+                                knn_refresh=knn_refresh, reference_heads=reference_heads, type_loss_weights=type_loss_weights)
         if knn_refresh:
             audit["knn_refresh"] = knn_refresh.audit(audit["stop_epoch"])
         if select_knn:
@@ -400,6 +414,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             assert audit["graph_epochs"] == list(range(0, audit["stop_epoch"] + 1, 5))
         if all_fit_types:
             audit["fit_type_mask_sha256"] = array_hash(mask)
+        if recount_type_weights:
+            audit.update(type_loss_counts=loss_counts, type_loss_weights=type_loss_weights.tolist())
     path = stem.with_suffix(".npz")
     if knn_probe:
         assert fixed_hgt and fixed_snapshots and fold_index == 0

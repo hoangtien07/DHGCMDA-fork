@@ -119,20 +119,25 @@ def measure(index):
                 selected_sha256=meta["scores_sha256"], fit_scores_sha256=digest(path))
 
 
-def score_pilot(check_denominator=False):
-    _, labels, fold, _, target, native, pairs, _, contract = port.inputs(0)
+def score_pilot(check_denominator=False, check_recount=False, index=0):
+    _, labels, fold, _, target, native, pairs, _, contract = port.inputs(index)
     channels = np.array([port.prep.RELEASE_TYPES.index(k) for k in port.prep.SOURCE_TYPES])
     full = np.zeros(labels.shape, dtype=bool)
     m, d, k = fold["train"].T
     full[m, d, channels[k]] = True
     epochs = {e: {} for e in ("epoch10", "epoch30")}
-    scalar, _ = load_run("native-knn-direct-log-fold0")
-    arms = [("scalar", "native-knn-direct-log"), ("all_types", "native-knn-all-fit-types")]
+    scalar, _ = load_run(f"native-knn-direct-log-fold{index}")
+    arms = [("scalar", "native-knn-direct-log")]
+    if index == 0:
+        arms.append(("all_types", "native-knn-all-fit-types"))
     if check_denominator:
         arms.append(("full_weight_sum", "native-knn-all-fit-weight-sum"))
+    if check_recount:
+        assert check_denominator
+        arms.append(("full_counts", "native-knn-full-count-weights"))
     trainer_hashes = {}
     for arm, stem in arms:
-        meta, archive = load_run(stem + "-fold0")
+        meta, archive = load_run(f"{stem}-fold{index}")
         for name in ("seed", "config_sha256", "split_sha256", "fit_target_sha256", "fit_negative_ids", "fit_weights",
                      "native_sha256", "view_sha256", "knn_input_sha256", "graph_epochs", "release_channels"):
             assert meta[name] == scalar[name]
@@ -154,9 +159,11 @@ def score_pilot(check_denominator=False):
             for pool, values in result[arm].items():
                 for metric in ("auc", "aupr", "f1_validation"):
                     np.testing.assert_allclose(values[metric], meta["metrics"][e][pool][metric], rtol=0, atol=1e-12)
-    if check_denominator:
+    if check_denominator and index == 0:
         assert trainer_hashes["all_types"] != trainer_hashes["full_weight_sum"]
-    return dict(fold=0, epochs=epochs)
+    if check_recount:
+        assert trainer_hashes["full_counts"] == trainer_hashes["full_weight_sum"]
+    return dict(fold=index, epochs=epochs)
 
 
 def denominator_check():

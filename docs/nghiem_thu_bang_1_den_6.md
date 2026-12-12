@@ -3903,3 +3903,30 @@ Bảng dùng trung bình mười lượt âm TDRC của fold 0. Ở epoch 10, đ
 **Quyết định.** Đổi mẫu số bù được một phần mức hụt AUC ở mốc sớm; riêng phép chuẩn hóa này chưa giải thích được mức hụt ở mốc 30 trên fold 0. Đây là hai mốc chẩn đoán, chưa phải kết quả chọn checkpoint cho nhánh đủ nhãn. Trước khi mở rộng huấn luyện, phép kiểm có căn cứ tiếp theo là tính lại trọng số theo phương trình 34 từ số bộ ba dương thực sự được đưa vào loss ở từng loại, chỉ dùng fit. Ví dụ số nhãn epigenetics của fold 0 tăng từ 139 lên 298 khi phục hồi nhãn. Giữ mẫu số là tổng trọng số trên mọi nhãn, kiểm thay đổi tỷ trọng lớp và hướng gradient tại cùng đầu ra trước khi quyết định chạy pilot tiếp. Chưa xác định cách tác giả đếm số mẫu theo lớp cho lần công bố.
 
 Dùng `python -B paper_repro/check_v32_fit_label_gradient.py --denominator train` để chạy đối chứng. Dùng `--denominator score` để kiểm lại gradient và chấm từ điểm lưu. [Hai mẫu số, gradient và kết quả ba nhánh trên hai bộ âm](../paper_repro/evidence/table4-v32/native-knn-fit-denominator-pilot.json)
+
+## Bảng 4 v3.2 · Đếm mẫu theo lớp ở phương trình 34 khi một cặp có nhiều nhãn dương
+
+Hai nhánh cùng tính loss loại trên tất cả bộ ba dương của tập huấn luyện, cùng chia cho tổng trọng số của các bộ ba đó. Điểm khác biệt duy nhất ở đầu vào huấn luyện là cách tính năm trọng số lớp với β = 0,99999. Đối chứng đếm mỗi cặp một lần theo nhãn còn lại sau khi gộp. Nhánh mới đếm mỗi bộ ba dương một lần trước khi gộp. Cả hai tiếp tục dùng ma trận nhãn đã gộp để dựng đồ thị. Đếm theo bộ ba là cách diễn giải độc lập của phương trình 34 cho dữ liệu đa nhãn.
+
+**Cơ chế trên năm fold.** Dùng cùng điểm dự đoán trên các cặp fit ở checkpoint đã lưu của mô hình một nhãn. Tỷ trọng một lớp ở đây là số nhãn của lớp nhân với trọng số lớp, chia tổng đó trên năm lớp. Ở fold 0, đếm đủ nhãn đưa số mẫu epigenetics từ 139 lên 298 và giảm trọng số lớp từ 3,25935 xuống 2,85338. Trên năm fold, tỷ trọng epigenetics trong loss đủ nhãn giảm từ 27,13–28,21% về 19,86%. Các lớp còn lại cùng nằm trong khoảng 19,86–20,13% sau khi đếm lại. Độ lớn gradient của hạng tử loại theo logits còn 78,53–80,31% so với trước, với cosine giữa hai vector gradient là 0,98006–0,98398. Ở các cặp chỉ có một nhãn, hướng gradient của từng cặp giữ nguyên. Đạo hàm giải tích khớp autograd với sai số tuyệt đối dưới 10⁻¹².
+
+**Quyết định sau pilot.** Trên fold 0, epoch 30, đổi cách đếm nâng AUC từ 0,83628 lên 0,87639 và AUPR từ 0,78788 lên 0,85494 trên bộ âm TDRC. Bộ âm R4 cũng tăng ở cả hai chỉ số. Vì fold 0 đã được dùng để chọn hướng nghiên cứu, kiểm tra riêng bốn fold còn lại với cùng hai mốc epoch 10 và 30, cùng hai bộ âm và cả hai cách đếm. Dùng nhánh một nhãn đã chạy làm mốc so sánh thứ ba. [Kết quả gradient năm fold và pilot fold 0](../paper_repro/evidence/table4-v32/native-fit-weight-recount.json)
+
+**Kết quả năm fold.** Các tập test bao phủ 11.748 bộ ba dương, mỗi bộ ba xuất hiện đúng một lần. Bảng lấy trung bình đều mười lượt âm TDRC trong từng fold, rồi trung bình đều các fold. Ngưỡng F1 lấy từ validation riêng cho từng nhánh và từng mốc. Hai nhánh học đủ nhãn có cùng hash mã mô hình, đồ thị ban đầu, đầu vào, ID âm và mặt nạ nhãn fit trong mỗi fold.
+
+| Epoch | Nhãn dùng trong loss | Nhãn dùng để đếm trọng số | AUC | AUPR | F1 |
+|---:|---|---|---:|---:|---:|
+| 10 | Một nhãn/cặp | Một nhãn/cặp | 0,85608 | 0,85623 | 0,77675 |
+| 10 | Đủ nhãn | Một nhãn/cặp | 0,84314 | 0,81860 | 0,77247 |
+| 10 | Đủ nhãn | Đủ nhãn | 0,85721 | 0,85104 | 0,77889 |
+| 30 | Một nhãn/cặp | Một nhãn/cặp | 0,87115 | 0,87081 | 0,79832 |
+| 30 | Đủ nhãn | Một nhãn/cặp | 0,83820 | 0,79844 | 0,78129 |
+| 30 | Đủ nhãn | Đủ nhãn | 0,87751 | 0,86252 | 0,80483 |
+
+Trong hai nhánh cùng học đủ nhãn, đếm trước khi gộp nâng cả AUC, AUPR và F1 trên từng fold, ở cả hai mốc và trên cả hai bộ âm. Riêng bốn fold sau pilot, chênh lệch trung bình ở epoch 30 trên âm TDRC là +0,03910 AUC, +0,06333 AUPR và +0,02354 F1. Trên toàn bộ năm fold với âm R4, các chênh lệch tương ứng là +0,04015, +0,06586 và +0,02293. Đối với nhóm cặp dương và cặp âm đều chưa thấy liên kết dương trong fit, AUC trên âm TDRC tăng từ 0,80449 lên 0,84852.
+
+So với nhánh chỉ học một nhãn/cặp, nhánh học và đếm đủ nhãn ở epoch 30 tăng AUC trung bình 0,00637 và F1 0,00651, trong khi AUPR giảm 0,00829. Chiều của từng chênh lệch này xuất hiện ở cả năm fold và trên cả hai bộ âm. Với một phân hoạch năm fold và một seed cho mỗi fold, các chênh lệch trên mô tả kết quả của giao thức đã chạy.
+
+**Kết luận cho việc tái hiện.** Cách đếm theo lớp giải thích được mức hụt AUC ở epoch 30 khi phục hồi các nhãn dương trong đối chứng trước. So với Bảng 4 v3.2, sai lệch tuyệt đối của nhánh học và đếm đủ nhãn tại epoch 30 trên âm TDRC là 0,04059 AUC, 0,06458 AUPR và 0,06257 F1. Cả ba nằm trong dung sai 0,1 của dự án. Trạng thái vẫn là tái hiện một phần vì fold, quy tắc đếm và scorer của lần công bố chưa được xác minh. Câu hỏi còn mở là chiều chênh lệch AUC/AUPR giữa nhánh một nhãn và nhánh đủ nhãn khi từng nhánh được chọn checkpoint theo validation. Đối chứng kế tiếp có thể dùng quy tắc AUPR validation mỗi 10 epoch đã khóa ở phần trước và điểm của nhánh một nhãn đã lưu.
+
+Dùng `python -B paper_repro/check_v32_fit_weight_recount.py cv` để chấm lại từ các tệp điểm. Lệnh `train-fold --fold N --counts scalar` hoặc `train-fold --fold N --counts full` chạy một nhánh trên fold N. [Chỉ số từng fold, hai bộ âm, AUPR validation và trung bình năm fold](../paper_repro/evidence/table4-v32/native-fit-weight-recount-cv.json)
