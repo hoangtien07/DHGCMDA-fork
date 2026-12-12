@@ -266,7 +266,8 @@ def direct_log_source(source):
 
 
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
-        knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False):
+        knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
+        full_weight_denominator=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index)
     config = prep.HERE / "evidence/cpu-plan/v32-K_star-1234-cpu/config.json"
@@ -280,6 +281,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert without_type_smoothing
     if all_fit_types:
         assert direct_log and not select_knn
+    if full_weight_denominator:
+        assert all_fit_types
     reference_heads = None
     if select_knn:
         assert without_type_smoothing and not knn_probe
@@ -295,6 +298,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                     stem = OUT / f"native-knn-direct-log-fold{fold_index}"
                 if all_fit_types:
                     stem = OUT / f"native-knn-all-fit-types-fold{fold_index}"
+                if full_weight_denominator:
+                    stem = OUT / f"native-knn-all-fit-weight-sum-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
         else:
@@ -354,6 +359,9 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert torch.all(torch.isfinite(selected) & (selected > 0))
         denominator = self.class_weights[valid_type_indices].sum()
         return -(self.class_weights[channel] * selected.log()).sum() / denominator"""
+                    if full_weight_denominator:
+                        new = prep.replace_once(new, "denominator = self.class_weights[valid_type_indices].sum()",
+                                                "denominator = self.class_weights[channel].sum()")
                     source = prep.replace_once(source, old, new)
                 main_file.write_text(source, encoding="utf-8")
             if knn_refresh:

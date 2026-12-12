@@ -10,7 +10,7 @@ import check_v32_native_triplet as port
 from check_v32_hgt_cadence import load_run
 from check_v32_knn_training import AugmentedKNN
 from check_v32_tdrc_scalar_fit import evaluate
-from research_score import digest, write_json
+from research_score import digest, read_json, write_json
 
 
 def replay(index):
@@ -119,7 +119,7 @@ def measure(index):
                 selected_sha256=meta["scores_sha256"], fit_scores_sha256=digest(path))
 
 
-def score_pilot():
+def score_pilot(check_denominator=False):
     _, labels, fold, _, target, native, pairs, _, contract = port.inputs(0)
     channels = np.array([port.prep.RELEASE_TYPES.index(k) for k in port.prep.SOURCE_TYPES])
     full = np.zeros(labels.shape, dtype=bool)
@@ -127,17 +127,22 @@ def score_pilot():
     full[m, d, channels[k]] = True
     epochs = {e: {} for e in ("epoch10", "epoch30")}
     scalar, _ = load_run("native-knn-direct-log-fold0")
-    for arm, stem in (("scalar", "native-knn-direct-log"), ("all_types", "native-knn-all-fit-types")):
+    arms = [("scalar", "native-knn-direct-log"), ("all_types", "native-knn-all-fit-types")]
+    if check_denominator:
+        arms.append(("full_weight_sum", "native-knn-all-fit-weight-sum"))
+    trainer_hashes = {}
+    for arm, stem in arms:
         meta, archive = load_run(stem + "-fold0")
         for name in ("seed", "config_sha256", "split_sha256", "fit_target_sha256", "fit_negative_ids", "fit_weights",
                      "native_sha256", "view_sha256", "knn_input_sha256", "graph_epochs", "release_channels"):
             assert meta[name] == scalar[name]
         assert meta["split_sha256"] == contract["split_sha256"]
         assert meta["knn_refresh"]["initial_graphs"] == scalar["knn_refresh"]["initial_graphs"]
-        if arm == "all_types":
+        if arm != "scalar":
             assert meta["fit_type_mask_sha256"] == port.array_hash(full)
             changed = [k for k, v in scalar["code_sha256"].items() if meta["code_sha256"][k] != v]
             assert changed == ["main_experiments_hetero1.py"]
+            trainer_hashes[arm] = meta["code_sha256"][changed[0]]
         np.testing.assert_array_equal(archive["pairs"], pairs)
         for e, result in epochs.items():
             heads = archive[e]
@@ -149,18 +154,61 @@ def score_pilot():
             for pool, values in result[arm].items():
                 for metric in ("auc", "aupr", "f1_validation"):
                     np.testing.assert_allclose(values[metric], meta["metrics"][e][pool][metric], rtol=0, atol=1e-12)
+    if check_denominator:
+        assert trainer_hashes["all_types"] != trainer_hashes["full_weight_sum"]
     return dict(fold=0, epochs=epochs)
+
+
+def denominator_check():
+    _, _, fold, _, target, _, _, _, contract = port.inputs(0)
+    prior = read_json(port.OUT / "native-direct-fit-label-gradient.json")["folds"][0]
+    path = port.OUT / "native-direct-fit-fold0.npz"
+    assert digest(path) == prior["fit_scores_sha256"] and contract["split_sha256"] == prior["split_sha256"]
+    with np.load(path) as z:
+        pairs = z["pairs"]
+        logits = torch.from_numpy(z["heads"][:, 1:]).double().log().requires_grad_()
+    np.testing.assert_array_equal(pairs, torch.nonzero(target).numpy())
+    lookup = np.full(target.shape, -1)
+    lookup[tuple(pairs.T)] = np.arange(len(pairs))
+    m, d, k = fold["train"].T
+    row = lookup[m, d]
+    assert row.min() >= 0
+    channel = np.array([port.prep.RELEASE_TYPES.index(t) for t in port.prep.SOURCE_TYPES])[k]
+    w = torch.tensor(contract["weights"], dtype=logits.dtype)
+    old = w[target[tuple(pairs.T)].long() - 1].sum()
+    new = w[channel].sum()
+    numerator = -(w[channel] * logits.log_softmax(1)[row, channel]).sum()
+    a, b = numerator / old, numerator / new
+    ga = torch.autograd.grad(a, logits, retain_graph=True)[0]
+    gb = torch.autograd.grad(b, logits)[0]
+    torch.testing.assert_close(gb, ga * old / new, atol=1e-12, rtol=0)
+    np.testing.assert_allclose(float(a.detach()), prior["groups"]["all"]["full_loss"], atol=1e-12, rtol=0)
+    return dict(fit_pairs=len(pairs), fit_labels=len(row), scalar_weight_sum=old.item(), full_weight_sum=new.item(),
+                loss_before=a.item(), loss_after=b.item(), gradient_ratio=(gb.norm() / ga.norm()).item(),
+                gradient_cosine=F.cosine_similarity(ga.flatten(), gb.flatten(), dim=0).item())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture-fold", type=int, choices=range(5))
     parser.add_argument("--train-pilot", action="store_true")
+    parser.add_argument("--denominator", choices=("train", "score"))
     cli = parser.parse_args()
     index = cli.capture_fold
-    if cli.train_pilot and index is not None:
+    if sum((cli.train_pilot, index is not None, cli.denominator is not None)) > 1:
         parser.error("choose one action per process")
-    if cli.train_pilot:
+    if cli.denominator:
+        check = denominator_check()
+        if cli.denominator == "train":
+            print(check, flush=True)
+            port.run(False, fold_index=0, fixed_hgt=True, knn_refresh=AugmentedKNN(), without_type_smoothing=True,
+                     direct_log=True, all_fit_types=True, full_weight_denominator=True)
+        pilot = score_pilot(check_denominator=True)
+        previous = read_json(port.OUT / "native-direct-fit-label-gradient.json")["pilot"]
+        for epoch, arms in previous["epochs"].items():
+            assert all(pilot["epochs"][epoch][arm] == values for arm, values in arms.items())
+        write_json(port.OUT / "native-knn-fit-denominator-pilot.json", dict(gradient=check, pilot=pilot))
+    elif cli.train_pilot:
         port.run(False, fold_index=0, fixed_hgt=True, knn_refresh=AugmentedKNN(), without_type_smoothing=True,
                  direct_log=True, all_fit_types=True)
     elif index is not None:

@@ -3882,3 +3882,24 @@ Bảng dùng trung bình mười lượt âm TDRC. Ở epoch 30, hiệu AUC/AUPR
 **Quyết định.** Việc gộp cặp thực sự bỏ các tín hiệu gradient khác hướng. Trong pilot, chỉ thêm lại nhãn với nguyên trọng số và mẫu số của scalar làm kết quả xa Bảng 4 hơn. Hai quan sát này có thể cùng đúng. Đặc biệt ở fold 0, tổng hệ số nhân log xác suất tăng 1,54035 lần. Tỷ trọng của epigenetics trong tổng hệ số tăng từ 19,88% lên 27,67%. Chưa thể quy mức giảm test riêng cho thông tin nhãn hoặc khái quát sang các fold khác. Giữ kết luận tái hiện một phần. Trước khi lặp huấn luyện đủ năm fold, ưu tiên một đối chứng fold 0 giữ nguyên toàn bộ nhãn và các trọng số, chỉ đổi mẫu số sang tổng trọng số của mọi nhãn dương fit. Phép so với pilot hiện tại tách thay đổi độ lớn chung của loss loại so với các hạng tử còn lại. Tái tính trọng số từ support đủ loại theo phương trình 34 là câu hỏi riêng.
 
 Để lấy lại điểm trên cặp fit, chạy `python -B paper_repro/check_v32_fit_label_gradient.py --capture-fold N` với N từ 0 đến 4. Dùng `--train-pilot` để chạy fold 0 đủ nhãn và bỏ tham số để kiểm lại cả gradient lẫn pilot. [Số liệu theo loại, fold và hai bộ âm](../paper_repro/evidence/table4-v32/native-direct-fit-label-gradient.json)
+
+## Bảng 4 v3.2 · Chuẩn hóa loss theo tổng trọng số của toàn bộ nhãn dương fit
+
+**Câu hỏi.** Trong pilot fold 0, phục hồi toàn bộ nhãn dương nhưng giữ mẫu số scalar đã làm AUC ở epoch 30 giảm 0,03445. Để đo riêng ảnh hưởng của mẫu số, giữ nguyên tử số là tổng −wₖ log(pₖ) trên 8.458 bộ ba dương fit của 6.731 cặp, và giữ nguyên năm trọng số lớp lấy từ cách gộp scalar. Đối chứng dùng tổng trọng số của một nhãn giữ lại trên mỗi cặp. Nhánh mới dùng tổng trọng số của toàn bộ bộ ba dương fit. Giữ seed 1234, ID, các đầu vào, cách cập nhật KNN/HGT, hệ số loss loại 0,7, cách chấm và hai mốc 10/30. Chọn ngưỡng F1 bằng validation riêng cho từng nhánh tại từng mốc.
+
+**Kiểm tại cùng dự đoán.** Trên tất cả cặp fit tại checkpoint scalar đã lưu, hai mẫu số lần lượt là 2.278,99713 và 3.510,44322. Loss loại giảm từ 2,43806 xuống 1,58280. Đạo hàm theo từng logit bằng 0,649205 lần giá trị cũ trong sai số 10⁻¹²; cosine bằng 1 ở độ chính xác tính toán. Mọi lớp đều được nhân cùng hệ số nên tỷ trọng của epigenetics trong tổng trọng số vẫn là 27,67%. Kết quả này chỉ mô tả gradient của hạng tử loại tại cùng đầu ra. Các phần khác của loss và quỹ đạo AdamW được giữ theo giao thức để đo tác động lên mô hình khi huấn luyện lại.
+
+| Epoch | Nhãn dương cho loss | Mẫu số | AUC | AUPR | F1 |
+|---:|---|---|---:|---:|---:|
+| 10 | Một nhãn mỗi cặp | Tổng trên một nhãn mỗi cặp | 0,84148 | 0,84624 | 0,74866 |
+| 10 | Đủ loại | Tổng trên một nhãn mỗi cặp | 0,82243 | 0,80272 | 0,74029 |
+| 10 | Đủ loại | Tổng trên mọi nhãn | 0,82824 | 0,81109 | 0,74124 |
+| 30 | Một nhãn mỗi cặp | Tổng trên một nhãn mỗi cặp | 0,87189 | 0,86188 | 0,79651 |
+| 30 | Đủ loại | Tổng trên một nhãn mỗi cặp | 0,83744 | 0,78703 | 0,78706 |
+| 30 | Đủ loại | Tổng trên mọi nhãn | 0,83628 | 0,78788 | 0,77444 |
+
+Bảng dùng trung bình mười lượt âm TDRC của fold 0. Ở epoch 10, đổi mẫu số khi giữ đủ nhãn thu lại 0,00581 AUC, tương đương 30,5% mức hụt so với một nhãn. Ở epoch 30, AUC giảm thêm 0,00117 và F1 giảm 0,01263, trong khi AUPR tăng 0,00085. Trên bộ âm R4, AUC cũng tăng ở mốc 10 (+0,00578), giảm ở mốc 30 (−0,00072). Riêng nhóm cả cặp dương và âm chưa từng có liên kết dương trong fit, hiệu AUC trên bộ âm TDRC khi đổi mẫu số là +0,00693 và −0,00238 ở hai mốc. Chấm lại ba nhánh từ các tệp điểm cùng ID cho kết quả khớp số lưu trong sai số 10⁻¹².
+
+**Quyết định.** Đổi mẫu số bù được một phần mức hụt AUC ở mốc sớm; riêng phép chuẩn hóa này chưa giải thích được mức hụt ở mốc 30 trên fold 0. Đây là hai mốc chẩn đoán, chưa phải kết quả chọn checkpoint cho nhánh đủ nhãn. Trước khi mở rộng huấn luyện, phép kiểm có căn cứ tiếp theo là tính lại trọng số theo phương trình 34 từ số bộ ba dương thực sự được đưa vào loss ở từng loại, chỉ dùng fit. Ví dụ số nhãn epigenetics của fold 0 tăng từ 139 lên 298 khi phục hồi nhãn. Giữ mẫu số là tổng trọng số trên mọi nhãn, kiểm thay đổi tỷ trọng lớp và hướng gradient tại cùng đầu ra trước khi quyết định chạy pilot tiếp. Chưa xác định cách tác giả đếm số mẫu theo lớp cho lần công bố.
+
+Dùng `python -B paper_repro/check_v32_fit_label_gradient.py --denominator train` để chạy đối chứng. Dùng `--denominator score` để kiểm lại gradient và chấm từ điểm lưu. [Hai mẫu số, gradient và kết quả ba nhánh trên hai bộ âm](../paper_repro/evidence/table4-v32/native-knn-fit-denominator-pilot.json)
