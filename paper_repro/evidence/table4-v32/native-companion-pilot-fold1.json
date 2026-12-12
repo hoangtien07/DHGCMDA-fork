@@ -1,0 +1,146 @@
+{
+  "split_seed": 42,
+  "fold": 1,
+  "model_seed": 1235,
+  "epoch": 30,
+  "assignment_seed": 611,
+  "eligible": 436,
+  "matched": 428,
+  "remaining_test": 1922,
+  "fit_negatives": 65380,
+  "source_archives_sha256": {
+    "original": "940489f404dcf3e80aff245508262d4d3f06c7686db67b392cfb9c0ff27888bd",
+    "A": "978a483cbe172184f47032bbae8cbce3548d1a84cbf276d38264fb5dd28532b6",
+    "B": "ab87156e2f50929a2a6a1cc211e4c8ce5a65e7f4ca1901f1a06ad814fdaf4fbc"
+  },
+  "results": {
+    "native_draws": {
+      "metric_order": [
+        "joint",
+        "existence",
+        "conditional_type"
+      ],
+      "retained": [
+        0.9515901769735527,
+        0.9480790415589578,
+        0.66788397295685
+      ],
+      "withheld": [
+        0.9485485185921657,
+        0.9440734241399881,
+        0.6692653111950688
+      ],
+      "difference": [
+        0.0030416583813879508,
+        0.004005617418969975,
+        -0.0013813382382183326
+      ],
+      "original": [
+        0.9538219327898191,
+        0.951577202227083,
+        0.6666506263670717
+      ],
+      "joint_difference_by_retaining_arm": {
+        "A": 0.0031395903758202398,
+        "B": 0.0029437263869556618
+      },
+      "joint_by_query_type": {
+        "genetics": {
+          "triplets": 36,
+          "difference": -0.0003274231678487051
+        },
+        "epigenetics": {
+          "triplets": 14,
+          "difference": 0.007486322188449841
+        },
+        "circulation": {
+          "triplets": 86,
+          "difference": 0.005268184067293429
+        },
+        "target": {
+          "triplets": 162,
+          "difference": 0.0024496979248752326
+        },
+        "tissue": {
+          "triplets": 130,
+          "difference": 0.002760720130932893
+        }
+      },
+      "joint_fraction_improved": 0.616822429906542,
+      "block_percentiles_95": [
+        -0.00011543795983296083,
+        0.006340713859614231
+      ],
+      "remaining_test_A_minus_B": 0.00045488963181083145,
+      "whole_fold_auc": {
+        "original": 0.8861522227252151,
+        "A": 0.8851270258035311,
+        "B": 0.8847371480307832
+      }
+    },
+    "r4_draws": {
+      "metric_order": [
+        "joint",
+        "existence",
+        "conditional_type"
+      ],
+      "retained": [
+        0.9508513123881479,
+        0.9476636508252135,
+        0.6660872439848875
+      ],
+      "withheld": [
+        0.9477619805130233,
+        0.9435857029230456,
+        0.6673829290117326
+      ],
+      "difference": [
+        0.0030893318751242793,
+        0.004077947902167423,
+        -0.0012956850268442967
+      ],
+      "original": [
+        0.9533081129449201,
+        0.9510223702525356,
+        0.6652590972360306
+      ],
+      "joint_difference_by_retaining_arm": {
+        "A": 0.003821535096440629,
+        "B": 0.0023571286538079284
+      },
+      "joint_by_query_type": {
+        "genetics": {
+          "triplets": 36,
+          "difference": -0.0003658392434988374
+        },
+        "epigenetics": {
+          "triplets": 14,
+          "difference": 0.008033434650455917
+        },
+        "circulation": {
+          "triplets": 86,
+          "difference": 0.005392380009896104
+        },
+        "target": {
+          "triplets": 162,
+          "difference": 0.0023617021276595707
+        },
+        "tissue": {
+          "triplets": 130,
+          "difference": 0.0028968903436988546
+        }
+      },
+      "joint_fraction_improved": 0.6238317757009346,
+      "block_percentiles_95": [
+        -9.284400477232673e-05,
+        0.006443461672300655
+      ],
+      "remaining_test_A_minus_B": 0.0011663271857772278,
+      "whole_fold_auc": {
+        "original": 0.8848855952919873,
+        "A": 0.8840941874151199,
+        "B": 0.8830069262109553
+      }
+    }
+  }
+}
