@@ -3343,3 +3343,34 @@ Với cùng trọng số tính từ toàn bộ nhãn fit, giữ dòng cuối CSV
 **Quyết định.** Nhánh dòng cuối CSV cao hơn TDRC cùng fit 0,00222 trên fold này. Đổi riêng nguồn trọng số sang nhãn còn giữ đưa AUC xuống 0,87437. Ngay cả cận thuận lợi nhất trong cả 60 tổ hợp nhánh R4 và lượt âm cũng chỉ đạt 0,90881. Mốc 0,91810 là trung bình công bố, nên kết quả trên fold 0 chưa loại trừ mốc đó ở trung bình năm fold của các nhánh scalar. Giữ kết luận tái hiện một phần và khép phép dò thứ tự CSV trên pilot. Việc mở rộng sang năm fold cần một lý do độc lập để chọn quy tắc nhãn và nguồn trọng số của v3.2. Mức gần số báo cáo trên chính fold này chưa cung cấp lý do đó.
 
 Chạy `python -B paper_repro/check_v32_scalar_rank_changes.py` bằng Python của workspace với `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` và `OMP_NUM_THREADS=1` để dựng đúng điểm đối chứng TDRC. [Số liệu từng lượt và bảng chuyển thắng/hòa/thua cho từng loại](../paper_repro/evidence/table4-v32/scalar-rank-changes-fold0.json) · [Mã chấm](../paper_repro/check_v32_scalar_rank_changes.py)
+
+## Bảng 4 v3.2 · Chọn một thứ tự nhãn từ hồ sơ HMDD trước khi xem điểm
+
+**Kết quả truy nguồn.** Trong hai bản HMDD lưu tại fork (`alldata.txt` và `alldata_bak210505.txt`), thứ tự xuất hiện của bản ghi cho cùng một quy tắc khi chiếu lên đúng 11.748 bộ ba của SPLD rồi giữ nhãn cuối ở mỗi cặp. Từ ưu tiên thấp tới cao là **circulation → epigenetics → genetics → target → tissue**. Trong 120 hoán vị, đây là thứ tự duy nhất khôi phục nhãn của cả 8.735 cặp. Hai bản lưu có thể cùng nguồn. Phép kiểm dùng từ điển trục SPLD và loại một bộ ba dư trên các trục đó, nên chỉ xác lập quy tắc trên tập đã căn ID.
+
+| Hiện vật | Bằng chứng về thứ tự và trọng số |
+|---|---|
+| CSV và loss phát hành v2.0 tại `06f9ba3` | Bốn khối mã đi theo thứ tự 1 → 2 → 3 → 4. Trong 24 hoán vị, chỉ thứ tự này cho đúng nhãn của mọi cặp, cũng là thứ tự duy nhất cho đúng bốn số đếm 367/157/293/681. Tạo loss gốc cho trọng số 0,78019/1,82183/0,97687/0,42111. Chạy tiện ích `wieghts.py` cùng commit trên cùng CSV cho số đếm thô 443/199/356/681 và một bộ trọng số khác. Loss thực thi dùng hằng số tương ứng nhãn đã gộp trên toàn CSV. |
+| Tệp HMDD v2.0 có tên loại | Chạy lại phép ghép độc lập cho 194 dòng mã 3 chỉ khớp tệp genetics và 433 dòng mã 4 chỉ khớp tệp target. Cách đọc này phù hợp với thứ tự bốn loại đầu khôi phục được từ HMDD v3.2. Tên ghi trong mã release gán ngược hai loại đó. |
+| Hai CSV v3.2 cùng xuất hiện ở commit fork `eaa2500` | Tệp `triplets.csv` đi theo genetics → epigenetics → circulation → target → tissue. Tệp đầu vào pipeline đi theo target → circulation → epigenetics → genetics → tissue, trùng thứ tự kênh trong loader SPLD đọc năm ma trận. Sau khi căn tên, hai CSV chứa cùng mọi bộ ba. Cho loader phát hành giữ dòng cuối dẫn tới 603 cặp khác nhãn giữa hai tệp. So với nhãn rút từ bản ghi HMDD, hai tệp lần lượt lệch 70 và 533 cặp. |
+| Hai bản ghi HMDD v3.2 | Ghép tên miRNA, bệnh và ánh xạ category từ năm tệp có tên loại. Khi cùng bộ ba lặp do nhiều bản ghi, giữ lần đầu hay lần cuối trước khi gộp cặp đều cho cùng mọi nhãn cuối. Trên mỗi trong năm phần fit R4, lọc riêng bản ghi thuộc fit rồi chạy loader cho đúng từng nhãn của quy tắc khôi phục. |
+
+**Kiểm các cách diễn giải.** Nếu chỉ biết thứ tự bốn mã v2.0 và giữ cố định cách đọc tên mã, có năm vị trí để chèn tissue. Việc chọn vị trí làm 1.507 cặp có thể thay đổi nhãn. Cho phép thêm hai cách đọc mã 3/4 thì con số là 1.724. Với tissue ở cuối, chỉ riêng cách đọc mã 3/4 làm đổi 217 cặp toàn tập và 148/6.731 cặp fit ở fold 0. Thứ tự bản ghi HMDD cung cấp lý do độc lập với AUC để kiểm một lựa chọn cụ thể cho 148 cặp đó. Hiện vật này chưa cho biết tác giả DHGCMDA đã chọn nguồn hay thứ tự nào.
+
+**Thiết kế đối chứng.** Dùng quy tắc vừa xác định cho một lượt R4 fold 0, seed 1234, epoch 30. Đối chứng là nhánh pilot `last_recount`, cũng đặt tissue cuối nhưng theo tên mã release. Cả hai tính trọng số bằng cùng công thức từ nhãn scalar còn giữ trong fit. Chọn cùng cách tính để tách tác động của thứ tự và thay đổi số đếm kéo theo. Hằng số toàn tập của release v2.0 chỉ cung cấp bằng chứng cho cách gộp tại phiên bản đó. Chỉ tiêu chính là hiệu AUC chính xác trên cùng mười lượt âm TDRC của pilot. Chấm thêm trên phần âm đã loại các cặp âm fit và trong cùng cặp miRNA–bệnh. Các phép chấm này giữ cố định epoch và ID.
+
+Chạy `python -B paper_repro/check_v32_label_order_lineage.py` và `python -B paper_repro/check_historical_case_labels.py`. [Đối chiếu nguồn, 120 thứ tự và số đếm từng fold](../paper_repro/evidence/table4-v32/scalar-label-order-lineage.json) · [Mã truy thứ tự](../paper_repro/check_v32_label_order_lineage.py)
+
+**Kết quả fold 0.** Đã khớp hash dự đoán đầu tiên với nhánh đối chứng và khớp số nhãn đi vào loss với bản ghi fit. Theo thứ tự circulation / epigenetics / target / genetics / tissue của mã release, số đếm đổi từ 1.053/139/2.108/630/2.801 sang 1.053/139/2.256/482/2.801. Chấm lại hai nhánh từ các tệp điểm theo ID cho đúng AUC trung bình trong sai số 1e−12.
+
+| Chỉ số trên cùng fold và ID | Theo tên mã release | Theo thứ tự bản ghi HMDD | Hiệu HMDD trừ đối chứng |
+|---|---:|---:|---:|
+| AUC chính xác, 10 lượt âm 1:1 | 0,87506 | 0,87448 | −0,00058 |
+| AUC sau khi loại khỏi test các cặp âm từng dùng khi fit | 0,84695 | 0,84650 | −0,00044 |
+| Tỷ lệ thắng của loại dương trước loại chưa ghi nhận trong cùng cặp | 0,60159 | 0,58666 | −0,01493 |
+| Tỷ lệ thắng trong cùng cặp, riêng target | 0,61144 | 0,62160 | +0,01016 |
+| Tỷ lệ thắng trong cùng cặp, riêng tissue | 0,60743 | 0,54968 | −0,05775 |
+
+Hiệu AUC nằm trong khoảng −0,000685 đến −0,000524 trên cả mười lượt âm. Các lượt dùng lại cùng mô hình và tập dương, nên khoảng trên chỉ mô tả độ nhạy với mẫu âm của fold này. Đổi 148 nhãn làm cách xếp hạng trong cùng cặp dịch chuyển khác chiều giữa target và tissue, dù AUC gộp thay đổi ít. Kết quả xác lập một quy tắc dữ liệu có thể dùng cho lượt tái lập độc lập. Nó chưa xác minh cách đặt trọng số, hàm loss năm loại hoặc kết quả năm fold của tác giả.
+
+Chạy `python -B paper_repro/check_v32_historical_scalar_pilot.py` bằng môi trường của pilot R4. [Điểm, chỉ số và hiệu từng lượt](../paper_repro/evidence/table4-v32/historical-scalar-fold0.json) · [Điểm lưu theo ID](../paper_repro/evidence/table4-v32/historical-scalar-fold0-scores.npz) · [Mã huấn luyện và chấm](../paper_repro/check_v32_historical_scalar_pilot.py)

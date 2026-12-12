@@ -1,0 +1,136 @@
+{
+  "fold": 0,
+  "seed": 1234,
+  "epoch": 30,
+  "source_type_order": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "order_first_to_last": [
+    "circulation",
+    "epigenetics",
+    "genetics",
+    "target",
+    "tissue"
+  ],
+  "weight_counts": "retained fit scalar labels",
+  "control": "last_recount",
+  "split_sha256": "0cc219c71e54d740dc62fa44556c1958d04236fcf1dd9221463edb552b34437e",
+  "native_sha256": "067d4d410560303aa9527746707a5cd0e59a643bf1cbce314f6c5211ec3a03ee",
+  "scores_sha256": "030c43397f30d46e69975555b3602cb69cbcd909081c05fe8dec8a9752d1f62a",
+  "retained_by_type": [
+    482,
+    139,
+    1053,
+    2256,
+    2801
+  ],
+  "first_prediction_sha256": "6e62078638a2b2258ba7f6e750fc2146880ac2df7a86b25c092b6c546dcea2dc",
+  "scores": {
+    "native_draws": 10,
+    "mean": {
+      "existence_aupr": 0.8691102715016747,
+      "existence_auc": 0.8730824083295609,
+      "existence_f1": 0.8029720354136703,
+      "existence_exact_auc": 0.8730834766862833,
+      "type_aupr": 0.599627969497563,
+      "type_auc": 0.5823376550475328,
+      "type_f1": 0.666136815214306,
+      "type_exact_auc": 0.5823399637845179,
+      "joint_aupr": 0.8720938171173153,
+      "joint_auc": 0.874481729289271,
+      "joint_f1": 0.8027425333091879,
+      "joint_exact_auc": 0.8744820552286102,
+      "joint_protected_exact_auc": 0.8465030447135062
+    },
+    "within_pair_comparisons": 7832,
+    "type_vs_joint_rank_changes": 0,
+    "existence_ties": 7832,
+    "within_pair": {
+      "all": 0.5866623711340206,
+      "target": 0.6215953307392996,
+      "tissue": 0.5496815286624204
+    }
+  },
+  "control_scores": {
+    "native_draws": 10,
+    "mean": {
+      "existence_aupr": 0.8690536879325329,
+      "existence_auc": 0.8730479402444544,
+      "existence_f1": 0.8029953297499371,
+      "existence_exact_auc": 0.8730497057492077,
+      "type_aupr": 0.5811786865174132,
+      "type_auc": 0.6016613671344501,
+      "type_f1": 0.6660800454158387,
+      "type_exact_auc": 0.6016667089180625,
+      "joint_aupr": 0.8719466309205733,
+      "joint_auc": 0.8750597193300136,
+      "joint_f1": 0.8040924769723562,
+      "joint_exact_auc": 0.8750614033499321,
+      "joint_protected_exact_auc": 0.8469476268589439
+    },
+    "within_pair_comparisons": 7832,
+    "type_vs_joint_rank_changes": 0,
+    "existence_ties": 7832,
+    "within_pair": {
+      "all": 0.6015893470790378,
+      "target": 0.6114353653264158,
+      "tissue": 0.6074309978768578
+    }
+  },
+  "paired_draws": [
+    {
+      "control_auc": 0.8717329108193753,
+      "historical_auc": 0.8712009053870531,
+      "delta": -0.0005320054323222356
+    },
+    {
+      "control_auc": 0.8699333635129018,
+      "historical_auc": 0.8694093254866456,
+      "delta": -0.0005240380262562239
+    },
+    {
+      "control_auc": 0.8825921231326392,
+      "historical_auc": 0.8820461747397013,
+      "delta": -0.0005459483929379783
+    },
+    {
+      "control_auc": 0.8788615663196018,
+      "historical_auc": 0.8782888184698958,
+      "delta": -0.0005727478497059568
+    },
+    {
+      "control_auc": 0.8795543684925305,
+      "historical_auc": 0.8789671344499774,
+      "delta": -0.0005872340425531197
+    },
+    {
+      "control_auc": 0.8752257129923042,
+      "historical_auc": 0.874663829787234,
+      "delta": -0.0005618832050702238
+    },
+    {
+      "control_auc": 0.8711364418288818,
+      "historical_auc": 0.8705413309189679,
+      "delta": -0.0005951109099139318
+    },
+    {
+      "control_auc": 0.8691641466727026,
+      "historical_auc": 0.8686057039384336,
+      "delta": -0.0005584427342689713
+    },
+    {
+      "control_auc": 0.8778567677682209,
+      "historical_auc": 0.8772253508374831,
+      "delta": -0.0006314169307377604
+    },
+    {
+      "control_auc": 0.874556631960163,
+      "historical_auc": 0.8738719782707106,
+      "delta": -0.0006846536894523636
+    }
+  ]
+}
