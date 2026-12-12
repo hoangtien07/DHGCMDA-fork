@@ -14,18 +14,19 @@ def pair_credit(pos, neg):
     return (pos[:, None] > neg).astype(np.int8) * 2 + (pos[:, None] == neg)
 
 
-def matched_tdrc(shape, disease, split):
+def matched_tdrc(shape, disease, split, fold_index=0):
     ref = read_json(OUT / "tdrc-r4-fit.json")
     path = OUT / "tdrc-r4-fit-scores.npz"
     assert digest(DATA) == ref["input_sha256"] and digest(path) == ref["score_archive_sha256"]
     fit = np.zeros(shape)
     fit[tuple(split["train"].T)] = 1
     tensor, stats, params = fit_tdrc(fit, disease)
-    assert stats["converged"] and params == ref["params"] and stats["iterations"] == ref["folds"][0]["iterations"]
+    row = ref["folds"][fold_index]
+    assert row["fold"] == fold_index and stats["converged"] and params == ref["params"] and stats["iterations"] == row["iterations"]
     with np.load(path) as archive:
         for key, ids in (("pos", split["test"]), ("val", np.vstack((split["val"], split["val_neg"]))),
                          ("neg", split["test_negs"])):
-            np.testing.assert_array_equal(tensor[tuple(np.moveaxis(ids, -1, 0))], archive["fold0_" + key])
+            np.testing.assert_array_equal(tensor[tuple(np.moveaxis(ids, -1, 0))], archive[f"fold{fold_index}_{key}"])
     return tensor
 
 
