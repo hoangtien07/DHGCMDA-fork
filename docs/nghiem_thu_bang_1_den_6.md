@@ -5185,3 +5185,20 @@ Kiểm bốn cấu hình, mỗi cấu hình có năm fold. Hai cấu hình R4 d�
 Như vậy, ngay trên cùng fold v2.0, khả năng tạo F1 công bố bằng thay ID âm phụ thuộc vào checkpoint. Ở v3.2, bản chuyển năm loại có thể cho F1 khớp và AUPR gần, còn AUC của ví dụ đó thấp hơn 0,9181 khoảng 0,01119. Các ví dụ dùng nhãn test để chọn ID chỉ chứng minh tính khả thi cho ô F1. Câu hỏi tái hiện ba chỉ số vẫn đòi hỏi dùng cùng mô hình, cùng ID và quy tắc chấm cho cả hàng.
 
 Chạy `python -B paper_repro/check_table4_validation_intervals.py`. [Khoảng ngưỡng, cận dưới dạng phân số và ID đã băm theo fold](../paper_repro/evidence/table4-validation-intervals.json)
+
+### Bảng 4 — lấy mẫu theo mã TDRC, kiểm seed 10–19 và sự phụ thuộc giữa các fold
+
+Bài DHGCMDA mô tả ghép mỗi tập bộ ba dương test với số lượng bằng nhau các bộ ba chưa ghi nhận được chọn ngẫu nhiên. TDRC cung cấp một cách triển khai cụ thể: tại mỗi fold, liệt kê các ô 0 của tensor toàn tập, đặt lại seed, xáo thứ tự rồi lấy số ID đầu tiên bằng số dương test. Vì cùng seed tạo cùng hoán vị, fold ngắn dùng phần đầu của danh sách ở fold dài. Với các checkpoint đã khóa, đã tái tạo đúng từng ID và thứ tự ở đủ 50 danh sách seed 0–9 của mỗi phiên bản. Phép này dùng bộ lấy mẫu của TDRC, điểm tích hai đầu của mô hình dùng mã phát hành v2.0 hoặc bản chuyển năm loại v3.2, PR-AUC hình thang và ngưỡng F1 chọn trên validation. [DHGCMDA, Evaluation settings](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/) · [TDRC, vòng CV và hàm xáo ID](https://github.com/BioMedicalBigDataMiningLab/TDRC/blob/1de1a878f5d79d3676ecf66f3b2329c3c90e5796/experiments.py#L94-L110)
+
+Chốt dãy seed kế tiếp 10–19 trước khi chấm. Trong mỗi fold giữ nguyên dương, checkpoint và ngưỡng, dùng cùng ID âm cho cả ba chỉ số. Số báo cáo là trung bình đều các fold và các seed.
+
+| Tập | AUPR / AUC / F1, seed 0–9 | AUPR / AUC / F1, seed 10–19 | Bảng 4 |
+|---|---|---|---|
+| v2.0 | 0,92188 / 0,92710 / 0,85764 | 0,92403 / 0,92968 / 0,86146 | 0,9738 / 0,9669 / 0,9278 |
+| v3.2 | 0,88777 / 0,89042 / 0,81378 | 0,89004 / 0,89173 / 0,81495 | 0,9271 / 0,9181 / 0,8674 |
+
+**Dao động do dùng chung ID.** Với checkpoint và dương cố định, mỗi ID âm có một đóng góp AUC ở mỗi fold, bằng tỷ lệ dương có điểm cao hơn nó, tính nửa điểm khi hòa. Gọi N là số ứng viên và Sᵢⱼ là hiệp phương sai hai dãy đóng góp trên cùng N ID (mẫu số N−1). Nếu dùng chung một hoán vị đều, hiệp phương sai AUC của hai fold có cỡ mẫu nᵢ, nⱼ bằng Sᵢⱼ × (1/max(nᵢ,nⱼ) − 1/N). Đã kiểm công thức bằng duyệt toàn bộ hoán vị trên ví dụ nhỏ có điểm hòa và cỡ fold khác nhau, rồi kiểm các phần tử đường chéo với kết quả lấy mẫu hữu hạn trước đó. Độ lệch chuẩn của **một lượt trung bình năm fold** là 0,006862 ở v2.0 và 0,003100 ở v3.2. Nếu rút riêng từng fold thì lần lượt là 0,003404 và 0,001441. Dùng chung hoán vị làm tăng độ lệch chuẩn 2,02 và 2,15 lần. Kỳ vọng AUC trên mọi hoán vị vẫn là 0,924376 và 0,891251.
+
+**Quyết định.** Dãy seed kế tiếp giữ cả sáu ô trong dung sai tuyệt đối 0,1. F1 còn cách số in 0,06634 và 0,05245. Khép phép thử đổi seed của bộ lấy mẫu này trên hai bộ checkpoint hiện tại. Độ lệch chuẩn ở trên chỉ đo ngẫu nhiên lấy âm khi giữ nguyên checkpoint và dương, chưa bao gồm biến thiên do chọn fold hoặc huấn luyện. Ở v2.0 checkpoint đã có trước phép chấm, và bộ lấy âm fit từng tránh các ID test âm R4 đã biết; kết quả này không đánh giá lại bước fit. Nguồn DHGCMDA chưa xác nhận lượt công bố dùng lại seed giữa các fold như TDRC.
+
+Chạy `python -B paper_repro/check_table4_shared_permutation.py`. [Kết quả từng seed, hash tensor và ma trận hiệp phương sai năm fold](../paper_repro/evidence/table4-shared-permutation.json)
