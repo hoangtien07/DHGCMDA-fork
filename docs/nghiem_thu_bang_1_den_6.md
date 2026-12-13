@@ -4852,3 +4852,35 @@ Số dương của từng loại giữa fold nhiều nhất và ít nhất chên
 | v3.2 | R4 | 0,813463 | 0,813483 |
 
 Trị tuyệt đối của thay đổi AUC, AUPR và F1 đều dưới 0,0006. Điều này thu hẹp vai trò của việc trộn tỷ lệ loại khi **chấm** các checkpoint hiện có. Phép tính giữ nguyên nhãn fit và điểm của từng ID nên không đo tác động khi chia lại fold rồi huấn luyện từ đầu. Lệnh chạy là `python -B paper_repro/check_table4_positive_fold_mix.py`. [Số đếm và ba chỉ số v2.0](../paper_repro/evidence/table4-v20/positive-fold-type-mix.json) · [Số đếm và ba chỉ số v3.2](../paper_repro/evidence/table4-v32/positive-fold-type-mix.json)
+
+## Bảng 4 v3.2 · Đổi dữ liệu huấn luyện làm đổi quyết định trên những ID nào?
+
+**Chia lại cùng số dương để fit.** Hai phân hoạch 1234 và 42 đã được huấn luyện độc lập trước đây. Ghép cùng chỉ số fold để giữ nguyên seed mô hình, dùng epoch 30 ở cả hai phía và chỉ xét 2.309 bộ ba dương có mặt trong test của cả hai mô hình tương ứng. Mỗi fold thay 2.336–2.407 trong 8.458–8.459 ID dương dùng fit. Dương truy vấn đều nằm ngoài fit. Một loại khác trên cùng cặp vẫn có thể đi vào fit. Mười lượt âm TDRC của từng fold trùng ID giữa hai phân hoạch. Với âm, chỉ giữ các cặp vắng trong dương fit, âm fit, dương validation và âm validation của cả hai mô hình. Còn 12.693 lượt chấm âm qua năm fold, có lặp ID. Hai mô hình dùng cùng họ kiến trúc và cùng chính sách lấy âm theo mặt nạ R4. Chia lại fold làm thay đổi cả mẫu âm huấn luyện, ma trận GIP và trọng số lớp.
+
+| Ngưỡng áp cho hai mô hình trong fold | Dương đi từ dưới lên trên ngưỡng | Dương đi từ trên xuống dưới | Âm đổi quyết định / 12.693 lượt |
+|---|---:|---:|---:|
+| Cùng dùng ngưỡng validation của phân hoạch 1234 | 64 | 68 | 1.177 |
+| Cùng dùng ngưỡng validation của phân hoạch 42 | 65 | 66 | 1.132 |
+| Mỗi mô hình dùng ngưỡng validation riêng | 84 | 65 | 1.239 |
+
+Ở hai cách cố định ngưỡng, 131–132 trong 2.309 dương đổi quyết định, khoảng 5,7%. Số dương nhận đúng chỉ thay đổi ròng từ −4 đến −1. Kiểm này chỉ đo độ nhạy của dự đoán trên phần giao của hai tập test. [Điểm cắt, số chuyển theo fold và mã băm checkpoint](../paper_repro/evidence/table4-v32/same-fold-partition-decisions.json)
+
+**Thêm dương khi đã khóa các ID âm huấn luyện.** Dùng lại hai mô hình B và C của đối chứng fit mở rộng trên phân hoạch 42. C học thêm 940 bộ ba dương validation trong mỗi fold. Hai nhánh dùng cùng danh sách âm theo cùng thứ tự, cùng seed, epoch và ngưỡng từ mô hình A. Đã dựng lại mã của cả mười mô hình từ cùng mã phát hành và đối chiếu SHA-256. Ba tệp mã sinh ra có nhúng số đếm lớp của tập fit, nên hash của chúng khác giữa B và C. Việc thêm dương còn làm đổi đồ thị và trọng số lớp. B dùng thông tin về ID validation để cố định danh sách âm chung.
+
+| ID test | Bỏ sót ở B, nhận đúng ở C | Nhận đúng ở B, bỏ sót ở C | Tổng dương |
+|---|---:|---:|---:|
+| Cặp vắng trong 940 dương thêm vào | 382 | 183 | 11.121 |
+| Cặp có trong phần thêm, đã từng dương ở fit B | 0 | 1 | 325 |
+| Cặp có trong phần thêm, mới trở thành dương ở fit C | 4 | 2 | 302 |
+| **Tổng** | **386** | **186** | **11.748** |
+
+565 trong 572 dương đổi quyết định thuộc các cặp vắng trong phần thêm. Nhóm này cũng chiếm 11.121 trong 11.748 dương test. Trên bộ âm TDRC, có thêm 5.803 lượt dương giả và sửa được 2.521 lượt dương giả. Trên R4, các số tương ứng là 5.776 và 2.600. Mỗi bộ âm có 117.480 lượt chấm. Đếm dương test một lần mỗi ID và ghép lại theo đúng mười lượt âm ở từng fold khôi phục F1 trung bình đã lưu trong dung sai 10⁻¹².
+
+| Bộ âm | F1 mô hình B | F1 mô hình C | Cận F1 nếu biết nhãn để chọn quyết định tốt hơn của B hoặc C cho từng ID |
+|---|---:|---:|---:|
+| TDRC | 0,81371 | 0,81267 | 0,84087 |
+| R4 | 0,81358 | 0,81287 | 0,84102 |
+
+Cận cuối giữ hai quyết định nhị phân tại ngưỡng đã khóa. Với dương, chỉ cần một trong hai mô hình nhận đúng. Với âm, chỉ tính dương giả nếu cả hai cùng gọi dương. Lấy F1 trong từng lượt rồi trung bình theo lượt và fold. Cả hai cận còn cách 0,8674 hơn 0,026. Kết quả xác nhận phân hoạch và thành phần fit ảnh hưởng từng dự đoán, đồng thời giới hạn phần khoảng cách có thể khép bằng cách chọn giữa đúng hai quyết định B/C. Cận chưa bao phủ checkpoint, ngưỡng hoặc phân hoạch khác. [Số đếm từng lượt và cận F1](../paper_repro/evidence/table4-v32/split42-refit-decision-transitions.json)
+
+Chạy `python -B paper_repro/check_v32_same_fold_decisions.py` và `python -B paper_repro/check_v32_refit_decisions.py` để chấm lại từ kho điểm.
