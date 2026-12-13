@@ -10,7 +10,7 @@ from research_score import HERE, binary, digest, mean, read_json, write_json
 from summarize_v32_native_triplet import POOLS, rank_metrics
 
 
-def load_fold(version, i, include_heads=False):
+def load_fold(version, i, include_heads=False, include_type_ranks=False):
     if version == "v20":
         data, _, fold, source = v20.inputs(i)
         labels = data["Y"].astype(bool)
@@ -59,6 +59,26 @@ def load_fold(version, i, include_heads=False):
                threshold=ref["validation"]["threshold"], source=meta["scores_sha256"], split=split_hash)
     if include_heads:
         row["heads"] = np.stack(components(pos), axis=-1)
+    if include_type_ranks:
+        # Work in the dataset's type order, including v3.2's channel permutation.
+        probs = heads[:, channels]
+        np.testing.assert_allclose(probs.sum(axis=1), 1, rtol=0, atol=2e-6)
+
+        def ranks(ids):
+            m, d, k = np.moveaxis(ids, -1, 0)
+            vectors = probs[lookup[m, d]]
+            _, selected = components(ids)
+            np.testing.assert_array_equal(np.take_along_axis(vectors, k[..., None], axis=-1)[..., 0], selected)
+            # Include every query tied at the cutoff, giving the most permissive gate.
+            return 1 + (vectors > selected[..., None]).sum(axis=-1), (vectors == selected[..., None]).sum(axis=-1)
+
+        row["type_count"] = len(channels)
+        row["ranks"], row["ties"] = ranks(pos)
+        positive_vectors = probs[lookup[tuple(pos[:, :2].T)]]
+        row["positive_channel_ranks"] = 1 + (positive_vectors[:, :, None] > positive_vectors[:, None, :]).sum(axis=1)
+        np.testing.assert_array_equal(row["positive_channel_ranks"][np.arange(len(pos)), pos[:, 2]], row["ranks"])
+        for pool, neg in zip(POOLS, (native, fold["test_negs"]), strict=True):
+            draws[pool]["ranks"], _ = ranks(neg)
     return row, np.flatnonzero(labels)
 
 

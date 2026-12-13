@@ -4642,3 +4642,25 @@ Mỗi ô là cận có thể đạt khi cho dùng nhãn test chọn quy tắc ri
 **Kiểm chứng và kết luận.** Đã đối chiếu mốc ngưỡng trên tích hai điểm với lần chấm trước ở cả 200 lượt. Với hai đầu điểm riêng, dựng quyết định đạt cận bằng quy hoạch động và kiểm tối ưu độc lập bằng chi phí tối thiểu của các xung đột thứ tự. Vét cạn thêm 40 trường hợp nhỏ có hòa điểm và 20 trường hợp cộng số đếm nhiều lượt. Với cách lấy trung bình từng fold, ngay cả cận theo số dương và lượt âm thuận lợi nhất vẫn thấp hơn F1 công bố 0,00998 ở v2.0 và 0,02049 ở v3.2. Đổi giữa hai cách cho trọng số loại đã xét không giải thích được độ lệch trên các checkpoint và tập âm này. Tình trạng tái hiện vẫn là một phần.
 
 Lệnh chấm là `python -B paper_repro/check_table4_type_mean_f1.py`. [Số đếm theo loại v2.0](../paper_repro/evidence/table4-v20/type-mean-monotone-f1.json) · [Số đếm theo loại v3.2](../paper_repro/evidence/table4-v32/type-mean-monotone-f1.json)
+
+## Bảng 4 · Có thể buộc loại liên kết dự đoán đứng đầu mới gọi bộ ba là dương?
+
+Mã Top-1 của bản phát hành lấy loại có xác suất cao nhất trên từng cặp miRNA–bệnh. Để kiểm tra liệu có thể dùng điều kiện này trong CV bộ ba, giữ mọi bộ ba dương ngoài fold trong mẫu số. Chỉ cho phép gọi một bộ ba là dương nếu loại được hỏi đứng trong k vị trí đầu trên chính cặp đó. Với P bộ ba dương và H bộ ba qua điều kiện, TP tối đa bằng H. Ngay cả khi nhận đúng toàn bộ H và tránh được mọi FP, F1 gộp trong fold chỉ bằng 2H/(P+H). Cận áp dụng cho bất kỳ mẫu âm và bất kỳ cách quyết định nào sau bước lọc. Nó phụ thuộc vào thứ hạng loại trên dương test và cách gộp F1. [Đối chiếu mã Top-1](../paper_repro/trace_table3_metrics.py)
+
+| HMDD | k | Dương đủ điều kiện theo tên loại | Cận F1 trung bình năm fold theo tên loại | Cận nếu được đổi thứ tự kênh chung cả năm fold | Cận nếu được đổi thứ tự kênh riêng từng fold |
+|---|---:|---:|---:|---:|---:|
+| v2.0 | 1 | 298 / 1.679 | 0,29903 | 0,58754 | 0,58817 |
+| v2.0 | 2 | 621 / 1.679 | 0,53890 | 0,78646 | 0,80144 |
+| v2.0 | 3 | 1.113 / 1.679 | 0,79581 | 0,92897 | 0,93526 |
+| v3.2 | 1 | 3.933 / 11.748 | 0,50148 | 0,51344 | 0,51757 |
+| v3.2 | 2 | 7.939 / 11.748 | 0,80651 | 0,80651 | 0,80651 |
+| v3.2 | 3 | 9.965 / 11.748 | 0,91786 | 0,91796 | 0,91796 |
+| v3.2 | 4 | 10.974 / 11.748 | 0,96586 | 0,96993 | 0,97061 |
+
+**So với Bảng 4.** Để F1 trung bình có thể làm tròn đến 0,9278 hoặc 0,8674 theo đúng tên loại, điều kiện cần là cho phép ít nhất bốn loại ở v2.0 và ba loại ở v3.2. Đây mới là điều kiện về số dương có thể thu hồi. Chẳng hạn ở v3.2, khi giữ ba loại, dùng tích hai đầu và ngưỡng validation trên đủ mười lượt TDRC cho F1 **0,75855**. Cho phép chọn ngưỡng test lẫn lượt âm tốt nhất trong 20 lượt mỗi fold cũng chỉ đạt **0,77274** với điểm tích này. Khi cộng số đếm năm fold trước, cận Top-1 theo tên loại lần lượt là 0,30147 và 0,50163.
+
+**Kiểm cách đánh số kênh.** Duyệt mọi ánh xạ một-một giữa tên loại và kênh điểm (24 trên v2.0, 120 trên v3.2), kể cả cho dùng nhãn test để chọn. Ngay khi chọn riêng từng fold, cận Top-2 vẫn thấp hơn F1 công bố ở cả hai phiên bản. Riêng Top-3 v2.0 có cận 0,92897 khi cho đổi thứ tự kênh chung, nên chỉ phép đếm dương này chưa đủ loại trừ trường hợp đó. Việc đổi thứ tự là đối chứng độ nhạy, chưa có bằng chứng tác giả đã đổi kênh.
+
+**Kiểm số liệu.** Đã khớp hash điểm và fold, kiểm đủ ID dương ngoài fold và giữ mọi loại hòa ở biên k. Không có dương test nào hòa ở biên. Khi giữ đủ loại, khôi phục kết quả ngưỡng validation từng bộ âm và cận ngưỡng trên tích hai điểm ở cả 200 lượt. Nghiệm gán kênh riêng từng fold cũng khớp phép gán tối ưu trên ma trận số đếm; 32 ví dụ nhỏ kiểm riêng phép tối ưu ngưỡng khi một phần dương bị loại. Phép thử xác định giới hạn của việc chuyển quy tắc Top-1 sang CV bộ ba trên các checkpoint tái lập. Cách chấm Bảng 4 của tác giả vẫn chưa xác định.
+
+Lệnh chấm là `python -B paper_repro/check_table4_type_rank_gate.py`. [Số đếm và F1 từng lượt v2.0](../paper_repro/evidence/table4-v20/type-rank-gate.json) · [Số đếm và F1 từng lượt v3.2](../paper_repro/evidence/table4-v32/type-rank-gate.json)
