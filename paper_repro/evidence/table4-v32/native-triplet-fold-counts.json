@@ -1,0 +1,465 @@
+{
+  "tensor_file_sha256": "135e20502a73e18c0b0017f880c163fad3bfcc2c35345dae63a9d0515e18321c",
+  "labels_sha256": "2bd1575c4a775fcc6d9be4c09c6a064d619c3c6dc1586a7c381e14d1c44fa0be",
+  "types": [
+    "genetics",
+    "epigenetics",
+    "circulation",
+    "target",
+    "tissue"
+  ],
+  "support": [
+    1155,
+    403,
+    2293,
+    3997,
+    3900
+  ],
+  "scenarios": {
+    "all": {
+      "positive_triplets": 11748,
+      "distinct_pairs": 8735,
+      "equal_fold_sizes_filter_before_split": [
+        2349,
+        2349,
+        2350,
+        2350,
+        2350
+      ],
+      "locked_fold_sizes_filter_after_split": [
+        2350,
+        2350,
+        2350,
+        2349,
+        2349
+      ]
+    },
+    "omit_genetics": {
+      "positive_triplets": 10593,
+      "distinct_pairs": 8251,
+      "equal_fold_sizes_filter_before_split": [
+        2118,
+        2118,
+        2119,
+        2119,
+        2119
+      ],
+      "locked_fold_sizes_filter_after_split": [
+        2105,
+        2142,
+        2105,
+        2123,
+        2118
+      ]
+    },
+    "omit_epigenetics": {
+      "positive_triplets": 11345,
+      "distinct_pairs": 8595,
+      "equal_fold_sizes_filter_before_split": [
+        2269,
+        2269,
+        2269,
+        2269,
+        2269
+      ],
+      "locked_fold_sizes_filter_after_split": [
+        2273,
+        2262,
+        2269,
+        2276,
+        2265
+      ]
+    },
+    "omit_circulation": {
+      "positive_triplets": 9455,
+      "distinct_pairs": 7424,
+      "equal_fold_sizes_filter_before_split": [
+        1891,
+        1891,
+        1891,
+        1891,
+        1891
+      ],
+      "locked_fold_sizes_filter_after_split": [
+        1916,
+        1864,
+        1906,
+        1898,
+        1871
+      ]
+    },
+    "omit_target": {
+      "positive_triplets": 7751,
+      "distinct_pairs": 6438,
+      "equal_fold_sizes_filter_before_split": [
+        1550,
+        1550,
+        1550,
+        1550,
+        1551
+      ],
+      "locked_fold_sizes_filter_after_split": [
+        1554,
+        1522,
+        1541,
+        1556,
+        1578
+      ]
+    },
+    "omit_tissue": {
+      "positive_triplets": 7848,
+      "distinct_pairs": 6342,
+      "equal_fold_sizes_filter_before_split": [
+        1569,
+        1569,
+        1570,
+        1570,
+        1570
+      ],
+      "locked_fold_sizes_filter_after_split": [
+        1552,
+        1610,
+        1579,
+        1543,
+        1564
+      ]
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "split_sha256": "9959ce3dde661feabe7b132abafb102b3ff41acb779efa9eeb4167bf4af29c58",
+      "counts": {
+        "train": [
+          826,
+          293,
+          1658,
+          2883,
+          2798
+        ],
+        "val": [
+          84,
+          33,
+          201,
+          318,
+          304
+        ],
+        "test": [
+          245,
+          77,
+          434,
+          796,
+          798
+        ]
+      },
+      "positive_pairs_fit": 6747,
+      "positive_pairs_outer": 7360,
+      "pairs_added_by_validation": 613,
+      "test_positives_on_added_pairs_by_type": [
+        8,
+        2,
+        7,
+        30,
+        19
+      ],
+      "new_pair_correction": {
+        "fn_corrected": 2,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 6.3,
+            "baseline": 0.8166505513002486,
+            "upper": 0.818130897874299
+          },
+          "r4_draws": {
+            "fp_corrected": 6.5,
+            "baseline": 0.8181327819729487,
+            "upper": 0.8196482949548118
+          }
+        }
+      },
+      "any_val_pair_correction": {
+        "fn_corrected": 3,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 8.4,
+            "baseline": 0.8166505513002486,
+            "upper": 0.8187032210204116
+          },
+          "r4_draws": {
+            "fp_corrected": 9.0,
+            "baseline": 0.8181327819729487,
+            "upper": 0.8202860761022267
+          }
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "split_sha256": "1a104e3c472e70b47ce8cca4e8bccfcf72cc0db00903843bf5fd3be5970bdda8",
+      "counts": {
+        "train": [
+          841,
+          280,
+          1647,
+          2859,
+          2831
+        ],
+        "val": [
+          106,
+          35,
+          160,
+          310,
+          329
+        ],
+        "test": [
+          208,
+          88,
+          486,
+          828,
+          740
+        ]
+      },
+      "positive_pairs_fit": 6752,
+      "positive_pairs_outer": 7347,
+      "pairs_added_by_validation": 595,
+      "test_positives_on_added_pairs_by_type": [
+        4,
+        3,
+        8,
+        29,
+        12
+      ],
+      "new_pair_correction": {
+        "fn_corrected": 2,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 7.7,
+            "baseline": 0.8124148528758448,
+            "upper": 0.8141500141349385
+          },
+          "r4_draws": {
+            "fp_corrected": 7.6,
+            "baseline": 0.8104837582763691,
+            "upper": 0.8121973047424408
+          }
+        }
+      },
+      "any_val_pair_correction": {
+        "fn_corrected": 4,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 11.0,
+            "baseline": 0.8124148528758448,
+            "upper": 0.8151672087461981
+          },
+          "r4_draws": {
+            "fp_corrected": 9.5,
+            "baseline": 0.8104837582763691,
+            "upper": 0.8129835692814261
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "split_sha256": "88c028f459ddd4588aee8f364ea9cd24025d895b9305a4c37cffabdeb7f4ebd4",
+      "counts": {
+        "train": [
+          804,
+          287,
+          1689,
+          2878,
+          2800
+        ],
+        "val": [
+          106,
+          35,
+          160,
+          310,
+          329
+        ],
+        "test": [
+          245,
+          81,
+          444,
+          809,
+          771
+        ]
+      },
+      "positive_pairs_fit": 6767,
+      "positive_pairs_outer": 7361,
+      "pairs_added_by_validation": 594,
+      "test_positives_on_added_pairs_by_type": [
+        8,
+        0,
+        17,
+        22,
+        14
+      ],
+      "new_pair_correction": {
+        "fn_corrected": 4,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 6.3,
+            "baseline": 0.8196893102538583,
+            "upper": 0.8218346702763991
+          },
+          "r4_draws": {
+            "fp_corrected": 5.9,
+            "baseline": 0.817558431985223,
+            "upper": 0.8196259492169269
+          }
+        }
+      },
+      "any_val_pair_correction": {
+        "fn_corrected": 6,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 9.3,
+            "baseline": 0.8196893102538583,
+            "upper": 0.8228817460067169
+          },
+          "r4_draws": {
+            "fp_corrected": 9.1,
+            "baseline": 0.817558431985223,
+            "upper": 0.8207050354465008
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "split_sha256": "666a9085c7a5d2d8d62f415e8bae8b28ee83299bdb0b979797b268a17daee00d",
+      "counts": {
+        "train": [
+          823,
+          295,
+          1682,
+          2894,
+          2765
+        ],
+        "val": [
+          106,
+          35,
+          160,
+          310,
+          329
+        ],
+        "test": [
+          226,
+          73,
+          451,
+          793,
+          806
+        ]
+      },
+      "positive_pairs_fit": 6747,
+      "positive_pairs_outer": 7343,
+      "pairs_added_by_validation": 596,
+      "test_positives_on_added_pairs_by_type": [
+        9,
+        2,
+        13,
+        14,
+        23
+      ],
+      "new_pair_correction": {
+        "fn_corrected": 3,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 7.4,
+            "baseline": 0.8108715334968396,
+            "upper": 0.8128411063849661
+          },
+          "r4_draws": {
+            "fp_corrected": 5.5,
+            "baseline": 0.81147806719205,
+            "upper": 0.8131332211010835
+          }
+        }
+      },
+      "any_val_pair_correction": {
+        "fn_corrected": 4,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 10.4,
+            "baseline": 0.8108715334968396,
+            "upper": 0.8135874061041273
+          },
+          "r4_draws": {
+            "fp_corrected": 8.1,
+            "baseline": 0.81147806719205,
+            "upper": 0.8138148687407776
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "split_sha256": "a010add3372d751ecaf149626233a3b9da1f3198dd3115f17b2209703deebd3a",
+      "counts": {
+        "train": [
+          818,
+          284,
+          1655,
+          2916,
+          2786
+        ],
+        "val": [
+          106,
+          35,
+          160,
+          310,
+          329
+        ],
+        "test": [
+          231,
+          84,
+          478,
+          771,
+          785
+        ]
+      },
+      "positive_pairs_fit": 6757,
+      "positive_pairs_outer": 7351,
+      "pairs_added_by_validation": 594,
+      "test_positives_on_added_pairs_by_type": [
+        6,
+        2,
+        14,
+        22,
+        14
+      ],
+      "new_pair_correction": {
+        "fn_corrected": 1,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 6.6,
+            "baseline": 0.8092496659531229,
+            "upper": 0.8106525575540416
+          },
+          "r4_draws": {
+            "fp_corrected": 8.2,
+            "baseline": 0.8096630561079063,
+            "upper": 0.8113484856381741
+          }
+        }
+      },
+      "any_val_pair_correction": {
+        "fn_corrected": 1,
+        "pools": {
+          "native_draws": {
+            "fp_corrected": 9.5,
+            "baseline": 0.8092496659531229,
+            "upper": 0.8111588910640108
+          },
+          "r4_draws": {
+            "fp_corrected": 11.7,
+            "baseline": 0.8096630561079063,
+            "upper": 0.8119590723193367
+          }
+        }
+      }
+    }
+  ]
+}

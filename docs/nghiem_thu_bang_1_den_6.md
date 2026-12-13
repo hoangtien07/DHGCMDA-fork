@@ -4493,3 +4493,28 @@ Bảng dùng xác suất gốc và trọng số cân bằng, trung bình mười
 **Quyết định.** Khép giả thuyết chỉ bỏ một loại ở bước chấm là đủ tái hiện Bảng 4 trên các checkpoint hiện tại. Bỏ circulation cho điểm cao nhất trong kiểm độ nhạy hồi cứu; kết quả không xác định tác giả đã bỏ loại nào. Việc giới hạn bốn loại ngay từ lúc chia fold hoặc lúc học là giả thuyết riêng, cần căn cứ về bộ dữ liệu hoặc danh sách bộ ba gốc để ưu tiên.
 
 Lệnh tái tính là `python -B paper_repro/check_v32_table4_four_type_scoring.py`. [Điểm theo fold, quy tắc chấm và cận F1](../paper_repro/evidence/table4-v32/native-four-type-scoring.json)
+
+## Bảng 4 v3.2 · Đếm bộ ba trước khi chia fold và kiểm vai trò của validation
+
+Bản xuất bản mô tả HMDD v3.2 có thêm loại tissue. Đoạn CV bộ ba dùng toàn bộ bộ ba đã biết, chia năm phần đều và rút số âm bằng số dương test. Cụm nói chấm bốn loại nằm ở đoạn CV theo cặp dùng Top-1. Phương trình 33 lấy tổng đến số loại C. Cách đọc trực tiếp cho Bảng 4 v3.2 vì vậy là chia bộ ba của cả năm loại. Việc tác giả dùng file hay tham số nào để chạy ra hàng số vẫn chưa được xác minh. [Bản xuất bản, các mục Unified training objective, Dataset và Evaluation settings](https://link.springer.com/article/10.1186/s12859-026-06436-w)
+
+Đếm theo ID trên tensor SPLD v3.2 và đối chiếu năm fold seed 42 với hash phân hoạch của các checkpoint. Số dương theo thứ tự genetics, epigenetics, circulation, target, tissue là 1.155, 403, 2.293, 3.997 và 3.900. Tập fit, validation và test trong mỗi fold phân hoạch đầy đủ tensor dương. Hợp năm tập test phủ đúng một lần mỗi bộ ba. Nếu lọc trước khi chia rồi giữ tất cả bộ ba còn lại, số dương mỗi fold bằng phần nguyên dưới hoặc trên của tổng chia năm.
+
+| Loại được bỏ | Tổng bộ ba dương | Cặp còn liên kết | Dương test/fold khi lọc trước chia |
+|---|---:|---:|---:|
+| Giữ đủ năm | 11.748 | 8.735 | 2.349–2.350 |
+| Tissue | 7.848 | 6.342 | 1.569–1.570 |
+| Genetics | 10.593 | 8.251 | 2.118–2.119 |
+| Epigenetics | 11.345 | 8.595 | 2.269 |
+| Circulation | 9.455 | 7.424 | 1.891 |
+| Target | 7.751 | 6.438 | 1.550–1.551 |
+
+Sáu tập số đếm ở cột cuối rời nhau. Một số đếm dương test gắn đúng fold và đúng đơn vị đủ phân biệt sáu giả thuyết này nếu dữ liệu, cách lọc và cách chia đều giữ đúng như giả định. Nếu bỏ tissue *sau* khi chia đủ năm loại ở seed 42, cùng tổng 7.848 lại cho 1.552, 1.610, 1.579, 1.543 và 1.564 dương. Số 1.571 trong log K* là số **cặp** dương của fold theo cặp, nên sự gần nhau về trị số không xác nhận cách chia bộ ba.
+
+**Bốn phần ngoài test được dùng thế nào?** Bài báo mô tả dừng sớm theo validation. Trong bản tái lập, mỗi fold có 9.398 hoặc 9.399 dương ngoài test. Dùng 8.458 hoặc 8.459 để fit và giữ 940 cho validation. Nếu chuyển 940 dương này vào fit, mỗi fold có thêm 594–613 cặp mang liên kết dương trong đồ thị fit. Trên cả năm fold có 302 bộ ba dương test thuộc các cặp vừa có liên kết, trong đó có 12 âm giả theo ngưỡng đã khóa.
+
+Để đo giới hạn của việc chỉ sửa dự đoán trên những cặp liên quan, giữ nguyên phân loại test ở mọi cặp khác, dùng nhãn test để sửa hoàn hảo tất cả lỗi trên cặp được phép. Giữ nguyên mười lượt âm trong fold. Nếu chỉ sửa trên cặp vừa có liên kết, cận F1 trung bình là 0,81552 trên TDRC và 0,81519 trên R4. Nếu cho sửa trên **mọi cặp mang nhãn dương validation**, kể cả các cặp đã có liên kết lúc fit, cận là **0,81630 và 0,81595**, từ mốc 0,81378 và 0,81346. Phép thứ hai sửa được 18 âm giả trong năm fold. Mô hình học lại có thể đổi điểm của cả các nút và cặp khác, nên hai cận này chỉ áp dụng cho can thiệp cục bộ ở đầu ra.
+
+**Quyết định.** Ưu tiên đối chứng fit lại đủ bốn phần ngoài test với năm loại, cùng test và seed, trước khi dành tài nguyên huấn luyện bốn loại. Chọn trước số epoch từ validation của lượt fit ban đầu; giữ ngưỡng validation trước khi fit lại để tránh dùng test chọn ngưỡng. So sánh chính là AUC TDRC. Báo thêm AUPR, F1 và tách các cặp có nhãn dương validation khỏi phần còn lại để đo mức thay đổi gián tiếp. Đây là giả thuyết về cách sử dụng dữ liệu ngoài test trong bản tái lập, chưa có tài liệu xác nhận tác giả đã fit lại.
+
+Tái tính bằng `python -B paper_repro/check_v32_table4_fold_counts.py`. [Số đếm từng fold và cận F1 từng nhóm cặp](../paper_repro/evidence/table4-v32/native-triplet-fold-counts.json)
