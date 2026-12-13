@@ -4791,3 +4791,22 @@ Từ môi trường dự án, chạy `python -B paper_repro/check_v32_split42_or
 **Quyết định.** Khi hai nhánh tự chọn epoch, hiệu F1 trung bình của CSV trừ HMDD chuyển thành +0,00086 trên TDRC và +0,00063 trên R4. Nhánh CSV vẫn cách F1 công bố 0,8674 lần lượt 0,05277 và 0,05331. Kết quả năm fold thu hẹp giả thuyết chọn epoch trên phân hoạch 42. Thứ tự từ bản ghi HMDD tiếp tục là mốc có nguồn truy được, còn ưu thế nhỏ của CSV trên một phân hoạch chưa xác định quy trình tác giả.
 
 Chạy `python -B paper_repro/check_v32_csv_epoch_selection.py --fold N` cho fold cần huấn luyện. Bỏ đối số để kiểm đường validation và chấm lại đủ năm fold từ kho điểm. Ba biến luồng OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. [Đối chứng chọn epoch và kết quả từng fold](../paper_repro/evidence/table4-v32/split42-local-csv-selected-cv.json)
+
+## Bảng 4 · Cận AUPR của hai điểm dự đoán trên các bộ ba đã chấm
+
+Trở lại đúng các checkpoint, mẫu dương và bộ âm của phép kiểm cận AUC. Với mỗi lượt, cho phép dùng nhãn test để chọn một hàm không giảm theo điểm tồn tại và điểm loại liên kết, kể cả cho nhiều bộ ba hòa điểm. Một quy tắc có thể áp dụng chung hoặc riêng cho từng loại. Cả hai trường hợp đều xếp hạng chung toàn bộ bộ ba trong lượt. Chấm diện tích hình thang của đường precision–recall, với precision bằng 1 ở điểm khởi đầu. Mỗi ô dưới đây là cực đại đạt được theo điều kiện ở đầu hàng, sau đó lấy trung bình đều theo fold. Cận áp dụng cho các checkpoint đã dùng dựng đường ROC, chưa kiểm các checkpoint tái huấn luyện theo thứ tự CSV.
+
+| HMDD | Bộ âm | AUPR tối đa, quy tắc chung | AUPR tối đa, riêng từng loại |
+|---|---|---:|---:|
+| v2.0 | Đủ 10 lượt TDRC mỗi fold | 0,954437 | 0,975805 |
+| v2.0 | Đủ 10 lượt R4 mỗi fold | 0,949799 | 0,973439 |
+| v2.0 | Chọn lượt tốt nhất trong 20 ở từng fold | 0,960343 | 0,979687 |
+| v3.2 | Đủ 10 lượt TDRC mỗi fold | 0,914704 | 0,926619 |
+| v3.2 | Đủ 10 lượt R4 mỗi fold | 0,915375 | 0,927104 |
+| v3.2 | Chọn lượt tốt nhất trong 20 ở từng fold | 0,920925 | 0,932843 |
+
+**Vì sao đạt được cận.** Các đỉnh của đường ROC đã kiểm ở phép trước là các ngưỡng lồng nhau của một thứ hạng đơn điệu cụ thể. Với số dương đúng là t, mọi ngưỡng khả thi có ít nhất số dương giả trên biên ROC đó. Trên mỗi đoạn của biên, số dương giả có dạng m·t + b với b ≤ 0. Do đó cận precision t / ((1+m)·t+b) là hàm lồi trên đoạn có t > 0 và nằm dưới dây cung nối hai đầu. Ở cùng recall, giữ đỉnh có ít dương giả nhất. Đường bao lõm trên của các điểm (recall, precision) thu được nằm trên mọi đoạn hình thang khả thi. Để đạt đúng diện tích đó, giữ các ngưỡng tại đỉnh của đường bao và gán đồng điểm cho các khối ROC liên tiếp nằm giữa chúng. Nếu còn mẫu âm sau dương cuối cùng thì xếp chúng ở hạng cuối. Lập luận dùng đúng quy ước nội suy hình thang, nên cần kiểm riêng khi dùng average precision.
+
+**Đối chiếu.** Quy tắc chung vẫn dưới cả hai cách đọc AUPR v2.0 (0,9669 hoặc 0,9738) và dưới AUPR v3.2 (0,9271), ngay cả khi chọn lượt âm tốt nhất từng fold. Với quy tắc riêng từng loại, ở v2.0 cận TDRC vượt cả hai mốc, còn cận R4 thấp hơn mốc 0,9738. Ở v3.2, cận TDRC thấp hơn mép dưới 0,92705 của khoảng làm tròn. Trên R4, thứ hạng dựng được đạt 0,92710407, làm tròn đúng 0,9271. Cùng thứ hạng đó cho AUC 0,923654 và F1 tối đa theo ngưỡng từng lượt 0,840379, so với 0,9181 và 0,8674 trong Bảng 4. Phép kiểm F1 trước đó còn cho cận 0,84723 ngay cả khi chọn lượt tốt nhất từng fold. Như vậy có thể khớp riêng ô AUPR trên R4 bằng hiệu chỉnh hồi cứu, trong khi F1 vẫn loại trừ khả năng khớp cả hàng bằng họ hàm này trên dữ liệu đã khóa.
+
+**Kiểm chứng.** Đã đối chiếu cực đại với vét cạn thứ hạng có hòa trên 24 trường hợp năm điểm. Trên dữ liệu nghiên cứu, cả 400 thứ hạng đạt cận đều cho diện tích khớp scikit-learn trong phạm vi 10⁻¹². Hai tệp lưu các đỉnh ROC được giữ, diện tích dạng phân số và AUC/F1 đi kèm để có thể kiểm lại từng lượt. Lệnh chạy là `python -B paper_repro/check_table4_monotone_aupr.py`. [Kết quả v2.0](../paper_repro/evidence/table4-v20/monotone-head-aupr.json) · [Kết quả v3.2](../paper_repro/evidence/table4-v32/monotone-head-aupr.json)
