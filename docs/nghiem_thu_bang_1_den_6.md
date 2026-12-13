@@ -4602,3 +4602,24 @@ Giữ nguyên hai đầu dự đoán, ID test và 20 lượt âm TDRC/R4 trong m
 **Quyết định.** Khép hai cách gộp F1 theo fold đã xét trong họ quy tắc đơn điệu trên hai đầu ra. Việc cộng số đếm trước vẫn để lại khoảng cách tối thiểu 0,00998 và 0,02019 so với F1 Bảng 4. Đây là cận trên khi biết nhãn test và tự chọn lượt âm trong kho. Giao thức của tác giả trên các checkpoint và mẫu thực tế của lần công bố vẫn chưa xác định.
 
 Lệnh chấm là `python -B paper_repro/check_table4_pooled_monotone.py`. [Số đếm và lượt âm từng fold v2.0](../paper_repro/evidence/table4-v20/pooled-monotone-head-f1.json) · [Số đếm và lượt âm từng fold v3.2](../paper_repro/evidence/table4-v32/pooled-monotone-head-f1.json)
+
+## Bảng 4 · Có thể xếp hạng để đạt AUC công bố trên các checkpoint hiện có?
+
+Giữ hai điểm dự đoán của mỗi bộ ba (điểm tồn tại và điểm loại liên kết), năm fold và hai bộ lượt âm của phép kiểm F1. Quy tắc xếp hạng được phép dùng nhãn test, có thể khác nhau giữa các lượt và phải đơn điệu theo cả hai điểm. Khi dùng quy tắc riêng từng loại, các loại vẫn được xếp hạng chung để tính một ROC AUC trên toàn bộ bộ ba của lượt. Mỗi cặp dương–âm hòa điểm được tính nửa điểm. Lấy trung bình đều các lượt rồi các fold.
+
+| HMDD | Cách lấy lượt âm trong từng fold | AUC của tích hai điểm | AUC cao nhất, quy tắc chung | AUC cao nhất, riêng từng loại |
+|---|---|---:|---:|---:|
+| v2.0 | Trung bình 10 lượt TDRC | 0,92710 | 0,95085 | 0,97406 |
+| v2.0 | Trung bình 10 lượt R4 | 0,92175 | 0,94721 | 0,97183 |
+| v2.0 | Lượt tốt nhất trong 20 | 0,93458 | 0,95640 | 0,97810 |
+| v3.2 | Trung bình 10 lượt TDRC | 0,89042 | 0,91356 | 0,92355 |
+| v3.2 | Trung bình 10 lượt R4 | 0,89059 | 0,91378 | 0,92381 |
+| v3.2 | Lượt tốt nhất trong 20 | 0,89673 | 0,91902 | 0,92912 |
+
+**Đối chiếu với số in.** Ở v2.0, ngay cả lượt âm thuận lợi nhất trong mỗi fold cũng cho cận 0,95640 khi dùng chung quy tắc, thấp hơn cả 0,9669 và 0,9738. Trên đủ mười lượt TDRC, quy tắc riêng từng loại cho phép dựng hai ví dụ cho AUC 0,9669173 và 0,9738011, lần lượt làm tròn tới từng cách đọc. Ở v3.2, quy tắc chung còn dưới 0,9181 khi lấy trung bình đủ mười lượt của từng bộ âm. Nếu chọn một lượt âm thuận lợi trong từng fold, có thể dựng AUC 0,9181010 bằng quy tắc chung. Nếu giữ đủ mười lượt TDRC, có thể dựng AUC 0,9181007 bằng quy tắc riêng từng loại. Các ví dụ lần lượt cho hòa điểm các nhóm xếp hạng thấp sau khi xem nhãn test. Chúng chứng minh khả năng đạt một số AUC đã làm tròn, chưa xác định cách chấm của tác giả.
+
+**Kiểm chứng.** Với mỗi đoạn của đường ROC đạt cận, quy hoạch động tìm cách phân nhóm điểm. Phép ghép các xung đột thứ tự kiểm độc lập rằng mọi ngưỡng đơn điệu đều nằm trên hoặc dưới đường thẳng đỡ tương ứng. Thứ hạng dựng lại thỏa điều kiện đơn điệu, có AUC khớp với scikit-learn và F1 tốt nhất theo ngưỡng khớp kết quả đã lưu trong cả 400 trường hợp. Ngoài ra đã vét cạn mọi cách xếp hạng có cho phép hòa trên 24 trường hợp năm điểm. Các ví dụ đạt số in được kiểm lại bằng đếm cặp dương–âm. Hai tệp kết quả lưu các đỉnh ROC theo thứ tự FP,TP và số đoạn giữ lại ở từng lượt để dựng lại ví dụ.
+
+**Kết luận.** Có thể đạt riêng AUC công bố ở cả hai bộ dữ liệu trong các điều kiện hồi cứu nêu trên. Trên cùng các checkpoint và mẫu test, F1 trung bình năm fold vẫn có cận 0,91782 và 0,84723 so với 0,9278 và 0,8674 trong bài. Vì vậy, cách kết hợp đơn điệu hai đầu dự đoán chưa thể giải thích đồng thời hai chỉ số. Phép kiểm này chưa cho cận AUPR và không áp dụng cho các checkpoint hoặc mẫu test khác.
+
+Lệnh chấm là `python -B paper_repro/check_table4_monotone_auc.py`. [Đường ROC và các ví dụ v2.0](../paper_repro/evidence/table4-v20/monotone-head-auc.json) · [Đường ROC và các ví dụ v3.2](../paper_repro/evidence/table4-v32/monotone-head-auc.json)
