@@ -4623,3 +4623,22 @@ Giữ hai điểm dự đoán của mỗi bộ ba (điểm tồn tại và đi�
 **Kết luận.** Có thể đạt riêng AUC công bố ở cả hai bộ dữ liệu trong các điều kiện hồi cứu nêu trên. Trên cùng các checkpoint và mẫu test, F1 trung bình năm fold vẫn có cận 0,91782 và 0,84723 so với 0,9278 và 0,8674 trong bài. Vì vậy, cách kết hợp đơn điệu hai đầu dự đoán chưa thể giải thích đồng thời hai chỉ số. Phép kiểm này chưa cho cận AUPR và không áp dụng cho các checkpoint hoặc mẫu test khác.
 
 Lệnh chấm là `python -B paper_repro/check_table4_monotone_auc.py`. [Đường ROC và các ví dụ v2.0](../paper_repro/evidence/table4-v20/monotone-head-auc.json) · [Đường ROC và các ví dụ v3.2](../paper_repro/evidence/table4-v32/monotone-head-auc.json)
+
+## Bảng 4 · Cận F1 khi chấm từng loại liên kết rồi lấy trung bình
+
+Hai phép kiểm trước tối ưu F1 trên tất cả các bộ ba hoặc chỉ đổi ngưỡng của tích hai đầu dự đoán theo loại. Ở đây cho mỗi loại một quy tắc riêng, đơn điệu theo cả điểm tồn tại lẫn điểm loại. Tính F1 nhị phân trong mỗi loại, sau đó cho mỗi loại trọng số bằng nhau (macro) hoặc trọng số tỷ lệ với số bộ ba dương của loại đó. Cách tính này là giả thuyết về Bảng 4. Mã CV_triplet của TDRC gom điểm các bộ ba vào một mảng trước khi tính chỉ số. Mô tả CVtriplet của DHGCMDA chưa xác định cách gộp theo loại. [Mã TDRC](../faithful_repro/lit/TDRC/experiments.py#L103) · [Bản xuất bản, trang 14](../paper_repro/evidence/public-artifacts/PMC13169815.1.pdf#page=14)
+
+| HMDD | Cách gộp F1 từng loại | Trung bình 10 lượt TDRC | Trung bình 10 lượt R4 | Chọn lượt tốt nhất trong 20 ở mỗi fold | F1 Bảng 4 |
+|---|---|---:|---:|---:|---:|
+| v2.0 | Macro | 0,90254 | 0,89805 | 0,91337 | 0,9278 |
+| v2.0 | Theo số dương | 0,90867 | 0,90493 | 0,91782 | 0,9278 |
+| v3.2 | Macro | 0,80864 | 0,80809 | 0,81694 | 0,8674 |
+| v3.2 | Theo số dương | 0,83987 | 0,84021 | 0,84691 | 0,8674 |
+
+Mỗi ô là cận có thể đạt khi cho dùng nhãn test chọn quy tắc riêng ở từng lượt. Tất cả các loại trong một fold dùng chung lượt âm. Tổng số dương khác nhau ngoài fold là 1.679 trên v2.0 và 11.748 trên v3.2. Trên v3.2, target có 3.997 bộ ba dương và cận F1 trung bình trên TDRC là 0,87645. Epigenetics có 403 bộ ba dương và cận 0,72602. Vì vậy hai loại này đóng góp rất khác nhau khi chuyển từ trọng số bằng nhau sang trọng số theo số dương.
+
+**Nếu cộng số đếm trước.** Trong từng bộ âm, giữ đủ 50 lượt (năm fold × mười lượt), cộng TP, FP, FN riêng từng loại rồi mới tính các F1 và trung bình. Mỗi bộ ba dương góp mười lượt chấm. Tối ưu lại các quyết định theo mục tiêu gộp này. Trên TDRC và R4 tương ứng, cận macro v2.0 là 0,90344 và 0,89895, cận theo số dương là 0,90849 và 0,90476. Ở v3.2 các cặp số tương ứng là 0,80880 và 0,80811, cùng 0,83979 và 0,84008. Phép cộng số đếm này áp dụng cho đủ 50 lượt cố định của từng bộ âm.
+
+**Kiểm chứng và kết luận.** Đã đối chiếu mốc ngưỡng trên tích hai điểm với lần chấm trước ở cả 200 lượt. Với hai đầu điểm riêng, dựng quyết định đạt cận bằng quy hoạch động và kiểm tối ưu độc lập bằng chi phí tối thiểu của các xung đột thứ tự. Vét cạn thêm 40 trường hợp nhỏ có hòa điểm và 20 trường hợp cộng số đếm nhiều lượt. Với cách lấy trung bình từng fold, ngay cả cận theo số dương và lượt âm thuận lợi nhất vẫn thấp hơn F1 công bố 0,00998 ở v2.0 và 0,02049 ở v3.2. Đổi giữa hai cách cho trọng số loại đã xét không giải thích được độ lệch trên các checkpoint và tập âm này. Tình trạng tái hiện vẫn là một phần.
+
+Lệnh chấm là `python -B paper_repro/check_table4_type_mean_f1.py`. [Số đếm theo loại v2.0](../paper_repro/evidence/table4-v20/type-mean-monotone-f1.json) · [Số đếm theo loại v3.2](../paper_repro/evidence/table4-v32/type-mean-monotone-f1.json)
