@@ -4732,3 +4732,22 @@ Hai cột giữa giữ ngưỡng validation và lấy trung bình mười lượ
 **Kết luận.** Thứ tự nhãn của nhánh tái lập v3.2 truy được tới dữ liệu nguồn và năm ma trận fit. Ngay cả phương án sửa cục bộ thuận lợi nhất đã xét cũng chỉ đạt F1 0,82718, còn cách 0,8674 của Bảng 4 là 0,04022. Cận này chỉ áp dụng khi giới hạn thay đổi vào các cặp đã xác định cùng phép đổi ngưỡng nêu trên. Huấn luyện lại với nhãn khác có thể thay điểm của các cặp khác qua đồ thị. Chưa có hiện vật gắn với lần công bố để xác nhận tác giả đã dùng nguồn và thứ tự nào.
 
 Lệnh chấm là `python -B paper_repro/check_v32_split_label_order.py`. [Hash nhãn, nguồn nhãn lộ và số đếm từng lượt trên v3.2](../paper_repro/evidence/table4-v32/split42-training-label-order.json)
+
+## Bảng 4 v3.2 · Huấn luyện lại để đo ảnh hưởng ngoài các cặp bị đổi nhãn
+
+Ở fold 0 của phân hoạch 42, lọc `triplets.csv` của fork theo đúng 8.458 bộ ba fit rồi giữ nhãn cuối trên mỗi cặp. So với thứ tự từ bản ghi HMDD, 60 trong 6.747 cặp fit đổi nhãn, trải trên 49 miRNA và 36 bệnh. Huấn luyện lại bản chuyển năm loại với seed khởi tạo 1234, 67.470 cặp âm fit, bốn ma trận tương đồng, lịch dựng đồ thị và trọng số loss từ toàn bộ bộ ba fit như lượt gốc. Cả hai dùng epoch 40 đã được validation của lượt gốc chọn trước phép so. Chạy lại nhánh HMDD khôi phục từng phần tử của sáu kênh điểm tại checkpoint. Đối chiếu hai nhánh trên cùng 2.350 bộ ba dương và mười lượt âm mỗi bộ.
+
+| Bộ âm | Thứ tự nhãn | AUC | AUPR | F1 ở ngưỡng validation của HMDD | F1 ở ngưỡng validation riêng |
+|---|---|---:|---:|---:|---:|
+| TDRC | Bản ghi HMDD | 0,89274 | 0,88907 | 0,81665 | 0,81665 |
+| TDRC | CSV của fork | 0,89266 | 0,88871 | 0,81699 | 0,81570 |
+| R4 | Bản ghi HMDD | 0,89434 | 0,89150 | 0,81813 | 0,81813 |
+| R4 | CSV của fork | 0,89408 | 0,89095 | 0,81806 | 0,81644 |
+
+**Các dự đoán đổi ở đâu?** Giữ ngưỡng của nhánh HMDD (0,0451733) để hai mô hình dùng cùng quy tắc quyết định. Có 23 bộ ba dương test trên chính các cặp bị đổi nhãn fit. Điểm của cả 23 thay đổi nhưng mọi quyết định dương/âm trên các cặp đó đều được giữ nguyên ở cả hai bộ âm. Có 772 bộ ba dương test không chung miRNA lẫn bệnh với bất kỳ cặp nào trong 60 cặp đổi nhãn. Trong nhóm này, 39 quyết định đổi chiều, số TP ròng tăng một. Trên TDRC còn có trung bình 65,7 quyết định đổi chiều ở các bộ ba âm cùng nhóm, số FP ròng tăng 18,5 mỗi lượt. Nhóm còn lại có 1.555 dương test; 25 quyết định đổi chiều và số TP tăng 13. Các hiệu ròng nhỏ do có cả hai chiều đổi dự đoán. Khi nhánh CSV tự chọn ngưỡng trên validation, ngưỡng tăng lên 0,0490547.
+
+**Đối chiếu với R4 ở phân hoạch 1234.** Dùng các mô hình đã huấn luyện ở fold 0, epoch 30. Chuyển từ ưu tiên theo mã release sang thứ tự CSV làm đổi 213 nhãn. Khi giữ trọng số lớp cố định, AUC trên TDRC tăng 0,00713, trong đó +0,00699 đến từ so sánh giữa dương và âm đều nằm ngoài 213 cặp. Khi tính lại trọng số từ nhãn giữ lại trong từng nhánh, hiệu AUC của cùng phép đổi thứ tự là −0,00069. Nếu so trực tiếp thứ tự bản ghi HMDD với CSV và tính lại trọng số, có 65 cặp đổi nhãn và hiệu AUC là −0,00011. Các phép so này dùng R4 và phân hoạch khác với bảng trên.
+
+**Quyết định.** Đổi thứ tự nhãn khi huấn luyện thực sự thay đổi phân loại ngoài các cặp bị tác động trực tiếp, kể cả trên cặp không chung cả hai đầu mút. Vì vậy cận sửa cục bộ ở mục trước chỉ dùng cho phép sửa đầu ra trên mô hình cố định. Ở fold đã chạy của nhánh chính, thứ tự CSV cho AUC, AUPR và F1 ở ngưỡng validation riêng đều thấp hơn nhẹ trên cả hai bộ âm. Giữ thứ tự có bằng chứng từ bản ghi HMDD làm mốc. Mười lượt âm cùng dùng một mô hình và tập dương, nên chưa thể kết luận về trung bình năm fold hoặc xác định thứ tự của tác giả từ các chênh lệch này.
+
+Chạy `python -B paper_repro/check_v32_split42_order_refit.py --train` để huấn luyện và chấm, bỏ `--train` để chấm từ kho điểm. Nhánh đối chứng dùng `python -B paper_repro/check_v32_triplet_outer_refit.py --fold 0 --control`. Phép so R4 dùng `python -B paper_repro/check_v32_order_nonlocal.py`. Ba biến luồng OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, OMP_NUM_THREADS bằng 1. [Đối chứng seed 42 theo lượt và nhóm cặp](../paper_repro/evidence/table4-v32/split42-local-csv-refit-effects.json) · [Điểm sáu kênh](../paper_repro/evidence/table4-v32/split42-local-csv-refit-fold0.npz) · [So sánh từ các lượt R4](../paper_repro/evidence/table4-v32/order-nonlocal-r4-fold0.json)
