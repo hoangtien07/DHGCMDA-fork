@@ -5085,3 +5085,32 @@ Mỗi cột là trung bình 10 lượt mỗi fold, năm fold. Trong 16.790 lần
 **Kết luận.** Các khớp với HMDD v3.2 giải thích được một phần nhỏ của khoảng cách F1 trên các checkpoint và quần thể âm đã kiểm. Trong phép cân bằng đúng loại theo tên lịch sử, khoảng cách đến 0,9278 công bố còn 0,07081. Nhãn của các ứng viên thiếu bản ghi ở cả hai nguồn vẫn chưa biết. Kết quả đủ để khép giả thuyết riêng về tác động của các khớp truy được khi chấm test; tác động của việc thay âm lúc huấn luyện cần phép kiểm khác.
 
 Chạy `python -B paper_repro/check_v20_catalog_negatives.py` với OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. [Kết quả từng fold và tập âm](../paper_repro/evidence/table4-v20/release-triplet-cv/catalog-negative-sensitivity.json) · [Mã kiểm tra](../paper_repro/check_v20_catalog_negatives.py)
+
+## Bảng 4 v2.0 · Liên kết đã ghi nhận trong mẫu âm huấn luyện
+
+Đối chiếu ID của các cặp âm tại đầu vào loss với hash của năm lượt CV bộ ba dùng mô hình phát hành. Mỗi fold có 10 âm cho một cặp dương fit. Không cặp âm nào trong mẫu có nhãn loại ở tensor v2.0. Ba tệp nhị phân của release lại thống nhất về 5.430 cặp có liên kết, kể cả cặp thiếu nhãn loại. Đối chiếu thêm theo tên với tệp `v3_alldata.txt` trong lịch sử Git tại `18d165e`. Việc tra tên ở đây chỉ cần liên kết có tồn tại, nên không phụ thuộc vào cách đọc hai mã loại 3–4.
+
+| Trạng thái cặp trong mẫu âm fit | Lượt qua năm fold | Cặp phân biệt | Tỷ trọng trong tổng hạng tử focal âm |
+|---|---:|---:|---:|
+| Có liên kết ngay trong v2.0 | 1.093 | 951 | 22,23% |
+| Chỉ khớp v3.2 với tên bệnh duy nhất | 1.017 | 889 | 11,52% |
+| Chỉ khớp v3.2 qua tên bệnh có hai ID | 126 | 111 | 1,03% |
+| Thiếu bản ghi khớp ở cả hai nguồn | 53.264 | 46.344 | 65,22% |
+
+Số lượt là số phần tử trong năm tensor âm fit (tổng 55.500); mỗi tensor được dùng lại qua nhiều epoch. Tỷ trọng loss được tính từ tổng hạng tử âm trước chuẩn hóa, chấm lại trên điểm tồn tại ở checkpoint do validation chọn cho từng fold (epoch 100, 100, 30, 30 và 50). Đã chạy hàm loss của release và kiểm bằng autograd: với mọi cặp trong mẫu âm, đạo hàm theo điểm tồn tại dương, đạo hàm trực tiếp theo cả bốn điểm loại bằng 0. Tỷ trọng này mô tả mức phạt tại điểm đã lưu; nó chưa đo thay đổi F1 khi học lại.
+
+**Đối chứng trên fold 0.** Giữ nguyên 11.080 âm, kiến trúc, seed khởi tạo 1234, đồ thị đầu vào và số bước AdamW. Dùng epoch 100 mà validation đã chọn cho lượt gốc. Ba điều kiện gồm (1) giữ nguyên ID, (2) thay đúng 235 cặp đã ghi nhận ở v2.0 và (3) giữ 235 cặp đó, thay cùng số cặp rút đều trong số âm còn lại. Hai điều kiện thay mẫu dùng cùng danh sách 235 cặp mới, rút từ phần còn đủ điều kiện, ngoài mẫu cũ và chưa ghi nhận ở v2.0. Tệp v3.2 chỉ dùng cho thống kê hồi cứu ở trên. Lượt gốc đã tái tạo từng phần tử của ma trận điểm trên các cặp đánh giá đã lưu.
+
+Ngưỡng chính của từng lượt được chọn bằng validation theo cùng quy tắc. Các bộ ba dương test, âm R4 và validation đều không chứa cặp nào trong hợp các ID thay đổi. Bộ âm TDRC có giao với các ID này, nên báo cáo thêm điểm TDRC sau khi bỏ cùng các cặp giao khỏi từng lượt của cả ba điều kiện. Mỗi ô là trung bình mười lượt lấy âm trên cùng fold.
+
+| Âm dùng để fit trên fold 0 | AUC, bộ âm R4 | AUPR, bộ âm R4 | F1, bộ âm R4 | F1, bộ âm TDRC sau khi bỏ giao |
+|---|---:|---:|---:|---:|
+| Giữ nguyên ID | 0,92327 | 0,91042 | 0,86356 | 0,86694 |
+| Thay 235 cặp có liên kết trong v2.0 | 0,92474 | 0,91287 | 0,86410 | 0,86672 |
+| Thay 235 cặp ngẫu nhiên chưa có liên kết trong v2.0 | 0,92394 | 0,91053 | 0,86306 | 0,86619 |
+
+So với lượt gốc, thay các cặp đã biết tăng F1 R4 0,00054 và giảm F1 TDRC sau khi bỏ giao 0,00022. So với đối chứng thay ngẫu nhiên cùng số lượng, F1 tăng lần lượt 0,00104 và 0,00054. AUC và AUPR của nhánh thay cặp đã biết đều cao hơn hai nhánh còn lại trên cả hai bộ âm. Nếu chấm cả ba ở đúng ngưỡng của lượt gốc, F1 R4 lần lượt là 0,86356 / 0,86455 / 0,86191. Có 9/3.360 lượt âm TDRC bị bỏ do giao với hợp 705 cặp thay đổi. Trong 235 cặp mới dùng chung, 4 cặp có khớp v3.2 khi tra hồi cứu.
+
+**Quyết định sau pilot.** Căn cứ để gọi 1.093 lượt là âm mâu thuẫn đến từ chính dữ liệu nhị phân v2.0. Căn cứ đó vững hơn việc lấy ghi nhận v3.2 để sửa ngược dữ liệu fit. Lượt học lại cho thấy tác động lên F1 nhỏ ở fold 0 dù các cặp mâu thuẫn đóng góp gần một phần tư tổng hạng tử âm của fold. Giữ phát hiện này để giải thích giao thức và ưu tiên truy nguồn điểm, fold và cách chấm của lần công bố trước khi mở rộng huấn luyện. Một fold, một seed, một danh sách thay và epoch cố định chưa đủ ước lượng tác động trên năm fold.
+
+Chạy `python -B paper_repro/check_v20_fit_pair_catalogs.py`. Với pilot, chạy `python -B paper_repro/check_v20_fit_pair_pilot.py ARM` lần lượt với ARM là `baseline`, `known`, `control`, rồi `compare`. [Số đếm và loss từng fold](../paper_repro/evidence/table4-v20/release-triplet-cv/fit-negative-catalogs.json) · [Đối chứng trên cùng ID test](../paper_repro/evidence/table4-v20/release-triplet-cv/fit-negative-pilot-comparison.json)
