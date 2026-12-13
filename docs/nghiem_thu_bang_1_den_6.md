@@ -5065,3 +5065,23 @@ Mỗi bộ ba dương test đóng góp một lần. Cả 7.662 dòng có bài ch
 Nếu giữ nguyên ID test ở từng fold cũ, muốn tách PMID khỏi fit trong khi giữ mọi trích dẫn của một bộ ba sẽ phải bỏ 3.756–3.878 bộ ba fit mỗi fold (44,4–45,9%). Chỉ chấm lại checkpoint cũ trên các fold mới không cho kết quả ngoài mẫu hợp lệ. Tệp phân hoạch mới là bằng chứng về tính khả thi của đối chứng theo bài báo. Chưa có lượt huấn luyện theo phân hoạch này hay hiện vật cho thấy tác giả đã dùng nó cho Bảng 4.
 
 Chạy `python -B paper_repro/check_v32_publication_overlap.py` với OMP_NUM_THREADS, OPENBLAS_NUM_THREADS và MKL_NUM_THREADS bằng 1. Tệp NPZ chứa tọa độ (miRNA, bệnh, loại) từ 0, thứ tự tên loại và số fold test từ 0 đến 4. [Số đếm, nhóm so sánh và hash nguồn](../paper_repro/evidence/table4-v32/publication-overlap.json) · [Phân hoạch theo PMID](../paper_repro/evidence/table4-v32/publication-disjoint-outer-folds.npz) · [Mã kiểm](../paper_repro/check_v32_publication_overlap.py)
+
+## Bảng 4 v2.0 · Nếu ứng viên âm đã được HMDD v3.2 ghi nhận
+
+Giữ nguyên năm fold v2.0, điểm tồn tại nhân điểm loại và ngưỡng validation của từng checkpoint. Dùng các tệp theo loại có tiền tố trong HMDD v3.2 tại `18d165e` để đối chiếu theo tên miRNA, tên bệnh chuẩn hóa và loại bằng chứng. Trên 756.661 bộ ba chưa ghi nhận của tensor v2.0, có 4.306 bộ ba khớp theo cách đọc lịch sử của hai mã cuối (3 là genetics, 4 là target). Trong đó 4.304 bộ ba cũng vắng trong các tệp theo loại CUILab cũ đã kiểm. Chênh giữa danh mục có thể đến từ thời điểm thu thập, phạm vi dữ liệu hoặc cách phân loại. Phép nối này chưa xác định thời điểm phát hiện sinh học.
+
+Ở phép chính, bỏ qua các khớp tiềm năng tại ba tên bệnh có hai ID trong v2.0, giữ ứng viên tương ứng trong quần thể âm. Đó là glioblastoma (145, 146), osteosarcoma (302, 303) và stomach neoplasms (364, 365). Nếu cho phép một tên khớp cả hai ID thì có 4.831 bộ ba khớp. Nếu đọc kênh theo tên release và chỉ nhận ID bệnh duy nhất thì có 4.595 bộ ba khớp.
+
+| Xử lý bộ ba khớp theo cách đọc lịch sử | F1 · bộ âm TDRC | F1 · bộ âm R4 |
+|---|---:|---:|
+| Giữ nhãn gốc v2.0 | 0,857644 | 0,855705 |
+| Loại khỏi lượt test đã lưu | 0,858655 | 0,857356 |
+| Đổi nhãn sang dương trong cùng lượt test | 0,858547 | 0,857018 |
+
+Mỗi cột là trung bình 10 lượt mỗi fold, năm fold. Trong 16.790 lần lấy âm ở mỗi cột, TDRC gặp 60 lượt khớp (11 bộ ba phân biệt) và R4 gặp 104 lượt (103 bộ ba phân biệt). Tương ứng 42 và 68 lượt có điểm vượt hoặc bằng ngưỡng validation. Loại khỏi lượt test làm thay đổi tỷ lệ dương/âm; đổi nhãn còn đưa những dòng được mô hình gọi âm vào số dương bị bỏ sót. Đã kiểm lại F1 của hai phép xử lý từ số đếm trên từng lượt trước khi lấy trung bình.
+
+**Giữ tỷ lệ 1:1.** Để loại tác động của tỷ lệ lớp, tính kỳ vọng của chỉ số khi rút đều cùng số âm với số dương, không hoàn lại, từ toàn bộ quần thể âm còn đủ điều kiện của từng fold. Sau lọc đúng loại theo tên lịch sử, AUC tăng từ 0,924376 lên 0,925609, AUPR từ 0,916585 lên 0,918345 và F1 từ 0,855887 lên 0,856993. Đọc tên kênh theo release cho F1 0,857154. Ngay cả phép lọc rộng bỏ cả bốn kênh tại mọi cặp có trong tệp v3.2 alldata, kể cả các ánh xạ bệnh mơ hồ, chỉ nâng F1 kỳ vọng lên 0,862645. Phép lọc rộng loại 26.884 ứng viên và có thể bỏ cả loại chưa được ghi nhận trên cặp đó.
+
+**Kết luận.** Các khớp với HMDD v3.2 giải thích được một phần nhỏ của khoảng cách F1 trên các checkpoint và quần thể âm đã kiểm. Trong phép cân bằng đúng loại theo tên lịch sử, khoảng cách đến 0,9278 công bố còn 0,07081. Nhãn của các ứng viên thiếu bản ghi ở cả hai nguồn vẫn chưa biết. Kết quả đủ để khép giả thuyết riêng về tác động của các khớp truy được khi chấm test; tác động của việc thay âm lúc huấn luyện cần phép kiểm khác.
+
+Chạy `python -B paper_repro/check_v20_catalog_negatives.py` với OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. [Kết quả từng fold và tập âm](../paper_repro/evidence/table4-v20/release-triplet-cv/catalog-negative-sensitivity.json) · [Mã kiểm tra](../paper_repro/check_v20_catalog_negatives.py)
