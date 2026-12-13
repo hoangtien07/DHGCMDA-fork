@@ -1,0 +1,55 @@
+{
+  "fold": 0,
+  "reference_sha256": "5a503024d65ea5fc61a4f3b85ded35733ce77eed0dd1b0beee2c4177f1feccc9",
+  "feature_sha256": {
+    "mirna": [
+      "0371a751ee6b637d6a78c42e518f1620dc264593f9f66efc6d8160fd4f1e1d7a",
+      "3fdd43d534b4c76caa81f2c5eb221e7188874bff09efc2df433d5055a3167125"
+    ],
+    "disease": [
+      "da028b4d8cc8407582547789cd77316a60b7ac3a69656b2df38e3f0f5aa0e186",
+      "6bcae64dc05dc6449727fa7e2dd846d3622aa7f9641f470c786a25262bab90ac"
+    ]
+  },
+  "calls": {
+    "mirna": {
+      "train": 30,
+      "eval": 5
+    },
+    "disease": {
+      "train": 30,
+      "eval": 5
+    }
+  },
+  "metrics": {
+    "validation": {
+      "auc": 0.8797985513807153,
+      "aupr": 0.872999064100575,
+      "f1": 0.8082051281636817,
+      "precision": 0.7801980197247329,
+      "recall": 0.838297872251245,
+      "threshold": 0.044957321137189865
+    },
+    "r4_draws": {
+      "auc": 0.8947862290629243,
+      "aupr": 0.8918267870878914,
+      "f1_validation": 0.8164933400768536
+    },
+    "native_draws": {
+      "auc": 0.8941551561792667,
+      "aupr": 0.8908069773050713,
+      "f1_validation": 0.8163815870034161
+    },
+    "native_protected_auc": 0.8787074617794437,
+    "within_pair": 0.7672191132156694,
+    "within_comparisons": 7693,
+    "test_pair_argmax": [
+      0,
+      0,
+      1,
+      0,
+      2196
+    ]
+  },
+  "split_sha256": "9959ce3dde661feabe7b132abafb102b3ff41acb779efa9eeb4167bf4af29c58"
+}

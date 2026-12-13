@@ -4347,3 +4347,29 @@ Các khoảng đều rời nhau trên cả TDRC và R4, với cả hai cách g�
 **Quyết định.** Với các điểm và ngưỡng validation đang có, một tỷ lệ lớp chung không tái tạo được đồng thời ba ô Bảng 4 ở độ chính xác công bố. Việc đạt dung sai dự án 0,1 vẫn là kết quả riêng của giao thức độc lập. Không có căn cứ dùng tỷ lệ khớp riêng một ô để suy ra tỷ lệ tác giả đã dùng. Dừng hướng điều chỉnh tỷ lệ lớp trên các checkpoint này.
 
 Chạy `python -B paper_repro/check_table4_class_ratio.py` để dựng lại các khoảng và sai số. [Các nghiệm theo bộ âm, cách gộp và thứ tự cột](../paper_repro/evidence/table4-class-ratio.json)
+
+## Bảng 4 v3.2 · Đặc trưng nào thực sự đi vào nhánh HGCN thứ hai?
+
+Phương trình (1)–(2) định nghĩa ma trận đặc trưng riêng cho từng view. Phần giải thích phương trình (5) mô tả hai nhánh HGCN dùng đặc trưng và siêu đồ thị của các view bổ sung cho nhau. Trong mã phát hành, bộ huấn luyện dựng hai ma trận đặc trưng và hai siêu đồ thị cho mỗi phía miRNA và bệnh. Tại lời gọi hai bộ mã hóa, cả hai đối số đặc trưng lại trỏ tới cùng tensor view 1. Vì ma trận truyền trên siêu đồ thị vẫn là đối số riêng, hai nhánh có thể cho biểu diễn khác nhau ngay cả khi nhận cùng đặc trưng. [Phương pháp trong bản xuất bản](https://link.springer.com/article/10.1186/s12859-026-06436-w) · [Lời gọi HGCN trong mã phát hành](../faithful_repro/independent_v20_release_20261116/pinned_release/hetero_model.py#L637)
+
+Phép so dùng năm fold CV bộ ba HMDD v3.2 của phân hoạch 42, cấu hình học một nhãn, đếm trọng số theo đủ nhãn train và lấy âm huấn luyện chỉ dựa vào train. Đối chứng giữ cách truyền tensor của release. Nhánh thử đưa ma trận đặc trưng view 2 vào đối số đặc trưng thứ hai của HGCN cho cả miRNA và bệnh, ở cả lúc học và lúc đánh giá. Giữ thứ tự ghép các cột của mã phát hành, vẫn dùng các ma trận tương đồng của dự án. Ma trận GIP view 1 được tính từ train trong từng fold. Siêu đồ thị ban đầu trùng giữa hai nhánh và lịch HGT/KNN vẫn là mỗi năm epoch. Những đồ thị được dựng lại từ biểu diễn đã học có thể thay đổi theo can thiệp.
+
+Đặt trước epoch 30 và chỉ tiêu chính là AUC trên mười lượt âm TDRC. Dùng cùng ID và seed theo từng fold, cùng cách chấm điểm tích. Mỗi mô hình chọn ngưỡng F1 từ validation của chính nó ở epoch 30. Phép so này bổ sung cho đối chứng định tuyến C1 v2.0 trước đây, vốn dùng CV theo cặp và bốn loại bằng chứng.
+
+Đã kiểm đủ 30 lượt truyền khi học và 5 lượt truyền khi đánh giá trên mỗi phía ở từng fold của nhánh dùng đặc trưng riêng. Ở fold 0, chạy lại cách truyền đặc trưng của release cho điểm epoch 30 khớp từng phần tử với kho đối chứng. Với cả năm fold, mã mô hình trước can thiệp, seed, siêu đồ thị khởi tạo, nhãn fit, ID âm train và phân hoạch đều khớp đối chứng tương ứng. Chấm lại từ điểm theo ID cho đủ 11.748 bộ ba dương ngoài fold.
+
+| Trung bình đều 5 fold, epoch 30 | Chung đặc trưng view 1 | Mỗi nhánh nhận đặc trưng của view tương ứng | Chênh lệch |
+|---|---:|---:|---:|
+| AUC trên âm TDRC | 0,89040 | 0,88911 | −0,00129 |
+| AUPR trên âm TDRC | 0,88794 | 0,88732 | −0,00063 |
+| F1 trên âm TDRC | 0,81348 | 0,81495 | +0,00147 |
+| AUC trên âm R4 | 0,89041 | 0,88886 | −0,00155 |
+| AUPR trên âm R4 | 0,88893 | 0,88806 | −0,00087 |
+| F1 trên âm R4 | 0,81259 | 0,81388 | +0,00130 |
+| Tỷ lệ thắng của loại test trước loại chưa ghi nhận của cùng cặp | 0,74850 | 0,75232 | +0,00382 |
+
+Hiệu AUC trên TDRC lần lượt là −0,00106, −0,00176, −0,00165, +0,00001 và −0,00197. Khi đo riêng đóng góp xếp hạng của mỗi bộ ba dương trước cùng danh sách âm, 47,24% bộ ba lên hạng. Tính trung bình trong từng loại, tissue tăng 0,00156 trên 3.900 bộ ba, genetics giảm 0,00756 trên 1.155 và epigenetics giảm 0,00833 trên 403. AUPR validation trung bình là 0,88539 khi dùng chung đặc trưng và 0,88536 khi dùng đặc trưng riêng.
+
+**Quyết định nghiên cứu.** Đã xác minh được một khác biệt giữa mô tả phương pháp và đường truyền tensor trong mã phát hành. Đưa đặc trưng riêng vào nhánh thứ hai làm F1 tăng nhẹ và xếp loại trong cùng cặp tốt hơn ở trung bình năm fold, trong khi AUC chính và AUPR giảm. Thay đổi này chưa giải thích được khoảng cách Bảng 4. Giữ kết quả ở dạng đối chứng tái lập tại epoch 30. Bốn ma trận gốc và checkpoint của tác giả cho HMDD v3.2 vẫn thiếu. Việc đổi đồng thời ở phía miRNA và bệnh cũng giới hạn khả năng quy hiệu ứng cho từng phía.
+
+Chấm lại từ năm kho điểm bằng `python -B paper_repro/check_v32_triplet_view_routing.py`. Để chạy riêng một fold, thêm `--fold 0 --mode own` hoặc `--fold 0 --mode shared`. [Điểm tổng hợp và theo từng loại](../paper_repro/evidence/table4-v32/native-triplet-view-routing-cv.json)
