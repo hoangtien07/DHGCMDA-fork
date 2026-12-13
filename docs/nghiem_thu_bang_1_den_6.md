@@ -4912,3 +4912,25 @@ Trong 517 bộ ba có loại khác đạt ngưỡng, xét hợp các loại đư
 **Cận từ thứ hạng.** Lấy hai điểm tích B và C làm hai tọa độ của mỗi bộ ba. Trong từng lượt test, cho phép chọn bằng nhãn thật mọi quy tắc quyết định riêng theo loại thỏa điều kiện đơn điệu: một bộ ba đã được gọi dương thì bộ ba cùng loại có cả hai điểm lớn hơn hoặc bằng cũng phải được gọi dương. Cực đại F1 trung bình là **0,83536 trên TDRC** và **0,83567 trên R4**, so với 0,8674 trong bài. Hai thuật toán độc lập kiểm cận ở cả 100 lượt. Phép chọn B/C cho từng ID theo nhãn thật ở mục trước có thể vi phạm thứ tự này, nên có thể đạt F1 cao hơn. Kết luận chỉ áp dụng cho hai điểm đã khóa và hai bộ âm đã chấm.
 
 Đã kiểm danh tính checkpoint, độ phủ ngoài fold, số dương bỏ sót và quy tắc đồng điểm. Lệnh chạy là `python -B paper_repro/check_v32_refit_missed_positives.py`. [Kết quả từng fold và lượt âm](../paper_repro/evidence/table4-v32/split42-refit-common-misses.json)
+
+## Bảng 4 v3.2 · Học đủ nhãn có nhận lại những ID mà B và C cùng bỏ sót?
+
+Khôi phục 1.506 ID dương bị cả B và C bỏ sót trên phân hoạch 42. Ghép theo đủ ba thành phần với điểm ngoài fold trên phân hoạch 1234 của cùng dữ liệu. Trên phân hoạch 1234 đã có năm cặp mô hình huấn luyện ở cùng seed, chấm tại epoch 30. Một nhánh đưa một nhãn của mỗi cặp vào loss loại, nhánh kia đưa đủ các nhãn dương fit của cặp vào loss. Hai nhánh có cùng phân hoạch, nhãn scalar dùng dựng đồ thị ban đầu, bốn view đầu vào, danh sách âm huấn luyện, số đếm tính trọng số lớp và vector trọng số lớp. Đã kiểm mặt nạ đủ nhãn theo ID và khôi phục F1 trên cả hai bộ âm từ checkpoint. Nhóm 1.506 ID được chọn hồi cứu theo kết quả của phân hoạch 42. Trong từng so sánh trên phân hoạch 1234, cả hai mô hình đều gặp đúng các ID test như nhau và bộ ba truy vấn nằm ngoài fit.
+
+| Loại truy vấn | ID đã chọn | Nhận đúng khi học một nhãn | Nhận đúng khi học đủ nhãn | Hiệu số nhận đúng trong nhóm | Hiệu số trên các ID còn lại cùng loại |
+|---|---:|---:|---:|---:|---:|
+| genetics | 175 | 51 | 61 | +10 | +11 |
+| epigenetics | 79 | 18 | 28 | +10 | +11 |
+| circulation | 465 | 82 | 109 | +27 | +35 |
+| target | 442 | 95 | 53 | −42 | −113 |
+| tissue | 345 | 81 | 30 | −51 | −196 |
+
+Trong bảng, hai mô hình dùng chung ngưỡng validation của nhánh một nhãn trong từng fold. Riêng tissue có 3 ID từ bỏ sót sang đúng và 54 từ đúng sang bỏ sót. Với epigenetics các số là 10 và 0. Chiều thay đổi ở cả hai loại cũng xuất hiện trên các ID ngoài nhóm 1.506. Khi mỗi mô hình tự đặt ngưỡng trên validation, số nhận đúng trong nhóm chuyển từ 18 lên 31 cho epigenetics và từ 81 xuống 36 cho tissue.
+
+**Đối chiếu không dùng ngưỡng.** Với từng ID trong nhóm, so điểm loại dương với từng loại chưa ghi nhận trên cùng cặp, hòa tính nửa điểm. Mỗi phép so có trọng số bằng nhau. Trên 302 phép so epigenetics, tín chỉ thắng tăng từ 0 lên 40, tức từ 0% lên 13,25%. Trên 1.367 phép so tissue, tỷ lệ thắng giảm từ 96,85% xuống 76,96%. Một loại có thể đứng đầu trên cặp trong khi điểm tích của nó vẫn dưới ngưỡng gọi dương toàn fold.
+
+**Điều gì thay đổi trong loss?** Trọng số áp cho một nhãn của mỗi loại giống nhau giữa hai nhánh. Tỷ phần của một loại trong tổng trọng số của loss bằng số nhãn fit của loại đó nhân trọng số lớp rồi chia tổng trên năm loại. Trung bình năm fold, số nhãn epigenetics đưa vào loss tăng từ 138,8 lên 297,2, tương ứng tỷ phần từ 13,33% lên 19,86%. Với tissue, cả hai nhánh đều có trung bình 2.794,8 nhãn, nhưng tỷ phần giảm từ 28,89% xuống 20,11% do có thêm nhãn ở các loại khác. Đây là hệ quả tính được từ hàm loss; tỷ phần chưa đo độ lớn gradient và thí nghiệm chưa tách riêng ảnh hưởng của mẫu số khỏi ảnh hưởng của các nhãn thêm vào.
+
+**Kết quả toàn bộ 11.748 dương.** Khi dùng ngưỡng validation riêng, F1 trung bình của nhánh học một nhãn và đủ nhãn lần lượt là 0,81295 và 0,80483 trên TDRC, 0,81230 và 0,80406 trên R4. Học đủ nhãn giúp một số loại nhưng làm khoảng cách F1 tới 0,8674 lớn hơn trong đối chứng này. Phép ghép cùng ID cho biết kết quả của hai cách huấn luyện trên phân hoạch 1234. Nó chưa xác lập nguyên nhân riêng cho các lỗi của B/C trên phân hoạch 42 hoặc cách tác giả tạo hàng số công bố.
+
+Chạy `python -B paper_repro/check_v32_refit_miss_supervision.py` để đối chiếu từ điểm đã lưu. [Chuyển quyết định, số nhãn fit, thứ hạng và điểm từng fold](../paper_repro/evidence/table4-v32/refit-misses-label-supervision.json)
