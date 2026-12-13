@@ -5126,3 +5126,18 @@ Chạy `python -B paper_repro/check_v20_fit_pair_catalogs.py`. Với pilot, ch�
 **Năm tệp fold của MRFGMDA.** Ở commit `9736e5e`, thư mục `paper_fig/5cv` lấy một ma trận nhị phân 292 × 36 chứa 438 ô dương. Năm tệp `out/result_cv=*.csv` lưu ma trận huấn luyện sau khi bỏ lần lượt 6, 6, 6, 7 và 8 ô dương. Tổng cộng 33 ô phân biệt bị bỏ, 405 ô dương hiện diện trong cả năm ma trận. Mã chọn dương từ tam giác trên của ma trận chữ nhật, xóa cả tọa độ chuyển vị và chỉ ghi ma trận train. Ở thư mục riêng `data/HMDD3`, ba tệp train/valid/test có 21.311/6.088/3.044 dòng với nhãn upregulation, downregulation và dysregulation. Các hiện vật này làm rõ phép chia của phương pháp đối chứng. Để dùng chúng quy kết một fold của DHGCMDA vẫn thiếu liên kết giữa ID, loại bằng chứng và lần chấm Bảng 4. [Mã và ma trận năm fold](https://github.com/sdwuysp/MRFGMDA/tree/9736e5eaef4d08cfcd50c950dd55350394c1bad9/paper_fig/5cv) · [Các bộ ba và từ điển nhãn](https://github.com/sdwuysp/MRFGMDA/tree/9736e5eaef4d08cfcd50c950dd55350394c1bad9/data/HMDD3)
 
 Chạy `python -B paper_repro/check_table4_benchmark_sources.py` để lấy các phiên bản nguồn đã đối chiếu và tạo lại số đếm. [Kết quả từng ô, thứ hạng và dấu vân tay nguồn](../paper_repro/evidence/table4-benchmark-sources.json)
+
+### Bảng 4 — tỷ trọng loại trong mẫu âm có giải thích được thứ hạng của hai mô hình?
+
+So R4 (bản tái lập độc lập của DHGCMDA) và TDRC đã fit trên cùng các bộ ba dương của từng fold. Giữ điểm, ID dương, ID âm, thứ tự trong từng loại và trọng số đều của năm fold × mười lượt. Trong mỗi lượt, tính AUC riêng khi tất cả âm thuộc một loại, vẫn dùng toàn bộ dương. AUC sau tái phân bổ bằng trung bình có trọng số của các AUC này. Hai mô hình luôn nhận cùng trọng số âm. Tính lại bằng trọng số quan sát khôi phục AUC đã lưu của cả hai mô hình ở cả mười fold. [Mục tiêu của Bảng 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
+
+| Tập | AUC công bố, DHGCMDA / TDRC | AUC trên mẫu âm đã lưu, R4 / TDRC | AUC khi tỷ lệ các loại âm bằng tỷ lệ các loại dương test trong fold |
+|---|---:|---:|---:|
+| v2.0 | 0,9669 / 0,8973 | 0,92475 / 0,86184 | 0,92306 / 0,85881 |
+| v3.2 | 0,9181 / 0,8962 | 0,88167 / 0,88813 | 0,88048 / 0,86883 |
+
+**Thứ hạng.** Trên v3.2, cân bằng loại âm theo dương làm R4 chuyển từ thấp hơn TDRC 0,00646 sang cao hơn 0,01165. Hiệu công bố là +0,0219. Nếu yêu cầu một bộ tỷ trọng chung cho mọi lượt, để khớp đúng hiệu này cần ít nhất 80,56% âm thuộc hai loại target và tissue. Tỷ lệ quan sát là 39,40%. Cận lấy từ hiệu AUC lớn nhất ở mỗi phía của hai nhóm loại. Có nghiệm đạt đúng cận bằng cách dồn 80,56% vào target và phần còn lại vào circulation. Đây là nghiệm suy ngược từ hai số in, không cung cấp bằng chứng tác giả đã chọn âm như vậy.
+
+**Hai trị số tuyệt đối.** Tối thiểu hóa sai số tuyệt đối lớn hơn trong hai AUC so với hai số in. Nếu cùng một bộ tỷ trọng cho cả 50 lượt, sai số tối thiểu là 0,02972 ở v2.0 và 0,02671 ở v3.2. Kể cả khi cho phép chọn hồi cứu một bộ tỷ trọng riêng cho từng lượt, sai số tối thiểu vẫn là **0,02126 và 0,02068**. Mỗi cực tiểu được kiểm từ hai phía bằng trọng số đạt được và một tổ hợp tuyến tính của hai AUC cho cùng cận dưới. Các cận lớn hơn bước làm tròn 0,0001 nhưng nằm trong dung sai thực nghiệm 0,1. Chúng chỉ áp dụng cho các điểm và ID đã lưu, với trọng số bằng nhau giữa các âm cùng loại trong mỗi lượt. ID mới hoặc cách chọn theo độ khó ngay trong một loại là giả thuyết khác.
+
+Chạy `python -B paper_repro/check_table4_paired_negative_types.py`. [AUC theo loại, các nghiệm và cận kiểm độc lập](../paper_repro/evidence/table4-paired-negative-types.json)
