@@ -4450,3 +4450,23 @@ Cạnh epoch 0 làm AUC và AUPR giảm trên cả năm fold ở cả hai bộ l
 **Quyết định.** Giữ đồ thị của checkpoint làm mốc tái lập. Việc lấy cạnh từ epoch 5 ở lúc suy luận chưa giải thích được khoảng cách Bảng 4. Kết quả này chỉ áp dụng cho hai loại cạnh tương đồng thay đồng thời trong bản chuyển năm loại, với quá trình huấn luyện giữ nguyên. Nếu truy tiếp nguyên nhân F1 giảm, có thể đối chiếu TP, FP, FN ở cùng ngưỡng rồi áp thêm ngưỡng chọn riêng từ validation của từng cấu hình lên test. Điều đó cho phép đo phần chênh lệch F1 còn lại sau khi điều chỉnh ngưỡng.
 
 Lệnh tổng hợp từ năm tệp đã chấm là `python -B paper_repro/check_v32_hgt_graph_swap.py`. [Kết quả năm fold và riêng ba fold bổ sung](../paper_repro/evidence/table4-v32/native-hgt-graph-swap-cv.json)
+
+## Bảng 4 v3.2 · Vì sao F1 giảm với cạnh epoch 5?
+
+Tái chạy năm fold và đối chiếu được cả 15 hash tensor, ID của hai bộ lượt âm và toàn bộ điểm từng lượt với phép đổi đồ thị đã lưu. Đếm dương đúng (TP), dương giả (FP) và âm giả (FN) khi giữ ngưỡng của checkpoint. Sau đó, với mỗi cấu hình cạnh, chọn ngưỡng tối đa hóa F1 trên cùng tập validation của fold, dùng quy tắc xử lý hòa đã dùng cho checkpoint, rồi chấm lại trên test. Bảng dưới là trung bình đều mười lượt âm trong mỗi fold rồi trung bình đều năm fold. Số đếm là trung bình cho một lượt của một fold; F1 được tính riêng trước khi lấy trung bình.
+
+| Cạnh | Ngưỡng | TP TDRC | FP TDRC | FN TDRC | F1 TDRC | F1 R4 |
+|---|---|---:|---:|---:|---:|---:|
+| Checkpoint | Validation của checkpoint | 1.968,0 | 519,20 | 381,6 | 0,81378 | 0,81346 |
+| Epoch 5 | Giữ ngưỡng checkpoint | 1.717,4 | 305,70 | 632,2 | 0,78437 | 0,78454 |
+| Epoch 5 | Validation của epoch 5 | 1.962,6 | 524,42 | 387,0 | 0,81142 | 0,81124 |
+| Epoch 0 | Giữ ngưỡng checkpoint | 2.105,8 | 765,56 | 243,8 | 0,80689 | 0,80658 |
+| Epoch 0 | Validation của epoch 0 | 1.973,6 | 535,32 | 376,0 | 0,81230 | 0,81222 |
+
+Trên cả năm fold, ở ngưỡng cũ, cạnh epoch 5 làm số âm giả tăng và số dương giả TDRC giảm. Validation chọn ngưỡng thấp hơn cho cạnh epoch 5 ở cả năm fold. Chấm trên test với các ngưỡng này thu lại 0,02705 trong mức giảm 0,02941 F1 TDRC (92,0%). Chênh còn lại so với checkpoint là −0,00236 trên TDRC và −0,00223 trên R4. Theo thứ tự fold 0–4, các chênh F1 TDRC còn lại là −0,00112, −0,00807, +0,00025, −0,00096 và −0,00190. Trong đối chứng cạnh epoch 0, giữ ngưỡng cũ làm tăng cả số dương đúng và số dương giả trung bình.
+
+ID dương validation và test tách rời trong từng fold. Khi đối chiếu ID bộ ba chưa ghi nhận, có 211/117.480 lượt âm TDRC và 190/117.480 lượt âm R4 trên test trùng ID âm validation của fold tương ứng. Giữ nguyên các lượt này để đối chiếu trực tiếp với kết quả trước. Các phép đếm FP dùng nhãn đánh giá của bộ dữ liệu; một bộ ba chưa ghi nhận vẫn có thể là liên kết sinh học thật.
+
+**Quyết định.** Phần lớn mức giảm F1 sau khi thay cạnh epoch 5 lúc suy luận có thể thu lại bằng cách chọn ngưỡng trên validation. Thí nghiệm này giải thích chênh lệch giữa hai cách chấm của bản tái lập. F1 TDRC của cả ba cấu hình ở ngưỡng riêng đều dưới 0,814, trong khi Bảng 4 ghi 0,8674. Khép giả thuyết đổi mốc cạnh và chọn lại một ngưỡng chung cho các loại là đủ để đạt F1 công bố trong giao thức đang kiểm. Giữ checkpoint đã chọn làm mốc.
+
+Chạy bằng thiết lập luồng đã khóa với `python -B paper_repro/check_v32_hgt_graph_swap.py --fold N --thresholds` cho N từ 0 đến 4, rồi dùng `--thresholds` riêng để tổng hợp. [Số đếm, ngưỡng và F1 từng fold](../paper_repro/evidence/table4-v32/native-hgt-graph-thresholds-cv.json)

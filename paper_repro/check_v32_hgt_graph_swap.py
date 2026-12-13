@@ -9,11 +9,18 @@ import check_v32_native_triplet as port
 from check_v32_hgt_edge_weights import AXES
 from check_v32_knn_training import AugmentedKNN
 from check_v32_negative_population import paths
-from research_score import digest, mean, read_json, write_json
+from research_score import binary, digest, mean, read_json, write_json
 from summarize_v32_native_triplet import PAPER, POOLS, rank_metrics
 
 
-def measure(index):
+def confusion(pos, neg, threshold):
+    tp = int((pos >= threshold).sum())
+    fp = int((neg >= threshold).sum())
+    fn = len(pos) - tp
+    return dict(tp=tp, fp=fp, fn=fn, f1=2 * tp / (2 * tp + fp + fn))
+
+
+def measure(index, thresholds=False):
     archive, population = paths(index)
     control = read_json(archive.with_suffix(".json"))
     ref = read_json(port.OUT / "native-fit-only-negative-population.json")["folds"][index]
@@ -28,7 +35,7 @@ def measure(index):
     stored = control["metrics"]["selected"]
     threshold = stored["validation"]["threshold"]
     channels = np.array([1 + port.prep.RELEASE_TYPES.index(t) for t in port.prep.SOURCE_TYPES])
-    snapshots, results = {}, {}
+    snapshots, results, decisions = {}, {}, {}
     native_train = port.train
 
     def instrument(author, cfg, batch, *args, **kwargs):
@@ -79,14 +86,28 @@ def measure(index):
                         m, d, t = np.moveaxis(triples, -1, 0)
                         return heads[m, d, 0] * heads[m, d, channels[t]]
 
+                    if thresholds:
+                        val = np.vstack((fold["val"], fold["val_neg"]))
+                        truth = np.arange(len(val)) < len(fold["val"])
+                        validation = binary(truth, points(val), drop_intermediate=False)
+                        if when == epoch:
+                            assert validation == stored["validation"]
+                        decisions[when] = dict(validation=validation, pools={})
                     pos = points(fold["test"])
                     metrics = {}
                     for pool, draws in zip(POOLS, (native, fold["test_negs"]), strict=True):
                         assert draws.shape == (10, len(pos), 3)
                         rows = []
+                        counts = []
                         for neg in points(draws):
                             row = rank_metrics(pos, neg, threshold)
                             rows.append({k: row[k] for k in PAPER})
+                            if thresholds:
+                                fixed = confusion(pos, neg, threshold)
+                                assert abs(fixed["f1"] - row["f1_validation"]) < 1e-12
+                                counts.append(dict(fixed=fixed, own=confusion(pos, neg, validation["threshold"])))
+                        if thresholds:
+                            decisions[when]["pools"][pool] = counts
                         metrics[pool] = dict(mean=mean(rows), draws=rows)
                         if when == epoch:
                             for k, v in metrics[pool]["mean"].items():
@@ -103,10 +124,20 @@ def measure(index):
                           split_seed=42, fit_only_negatives=True, capture_population=True)
     np.testing.assert_array_equal(replay, baseline)
     assert set(results) == {0, 5, epoch}
-    write_json(port.OUT / f"native-hgt-graph-swap-fold{index}.json", dict(
+    original = port.OUT / f"native-hgt-graph-swap-fold{index}.json"
+    report = dict(
         fold=index, checkpoint=epoch, threshold=threshold, split_sha256=contract["split_sha256"],
         positives=len(fold["test"]), native_draw_ids_sha256=port.array_hash(native),
-        r4_draw_ids_sha256=port.array_hash(fold["test_negs"]), graph_epochs=results))
+        r4_draw_ids_sha256=port.array_hash(fold["test_negs"]), graph_epochs=results)
+    if thresholds:
+        report["graph_epochs"] = {str(k): v for k, v in results.items()}
+        assert report == read_json(original)
+        write_json(port.OUT / f"native-hgt-graph-thresholds-fold{index}.json", dict(
+            fold=index, checkpoint=epoch, fixed_threshold=threshold, original_sha256=digest(original),
+            validation_id_sha256=port.array_hash(np.vstack((fold["val"], fold["val_neg"]))),
+            graph_epochs=decisions))
+    else:
+        write_json(original, report)
 
 
 def summarize():
@@ -149,11 +180,64 @@ def summarize():
         positives=int(labels.sum()), primary_metric="native_draws AUC", groups=groups, folds=rows))
 
 
+def summarize_thresholds():
+    folds = []
+    overlaps = []
+    reference = read_json(port.OUT / "native-hgt-graph-swap-cv.json")
+    for index, prior in enumerate(reference["folds"]):
+        run = read_json(port.OUT / f"native-hgt-graph-thresholds-fold{index}.json")
+        original = port.OUT / f"native-hgt-graph-swap-fold{index}.json"
+        assert run["fold"] == prior["fold"] == index
+        assert run["original_sha256"] == prior["source_sha256"] == digest(original)
+        base = read_json(original)
+        _, labels, split, _, _, native, _, _, contract = port.inputs(index, split_seed=42)
+        assert contract["split_sha256"] == base["split_sha256"]
+        assert run["validation_id_sha256"] == port.array_hash(np.vstack((split["val"], split["val_neg"])))
+        val_pos = np.ravel_multi_index(split["val"].T, labels.shape)
+        test_pos = np.ravel_multi_index(split["test"].T, labels.shape)
+        assert not np.intersect1d(val_pos, test_pos).size
+        val_neg = np.ravel_multi_index(split["val_neg"].T, labels.shape)
+        overlap = {}
+        for pool, draws in zip(POOLS, (native, split["test_negs"]), strict=True):
+            ids = np.ravel_multi_index(draws.reshape(-1, 3).T, labels.shape)
+            overlap[pool] = int(np.isin(ids, val_neg).sum())
+        overlaps.append(overlap)
+        decisions = {}
+        for arm, when in (("selected", run["checkpoint"]), ("initial", 0), ("epoch5", 5)):
+            result = run["graph_epochs"][str(when)]
+            decisions[arm] = dict(threshold=result["validation"]["threshold"])
+            for pool, rows in result["pools"].items():
+                assert len(rows) == 10
+                for row, previous in zip(rows, base["graph_epochs"][str(when)]["metrics"][pool]["draws"], strict=True):
+                    assert abs(row["fixed"]["f1"] - previous["f1_validation"]) < 1e-12
+                    if arm == "selected":
+                        assert row["fixed"] == row["own"]
+                    for counts in row.values():
+                        assert counts["tp"] + counts["fn"] == base["positives"]
+                        assert 0 <= counts["fp"] <= base["positives"]
+                        assert counts["f1"] == 2 * counts["tp"] / (2 * counts["tp"] + counts["fp"] + counts["fn"])
+                decisions[arm][pool] = {rule: mean([row[rule] for row in rows]) for rule in ("fixed", "own")}
+        folds.append(decisions)
+    aggregate = {}
+    for arm in ("selected", "initial", "epoch5"):
+        aggregate[arm] = {pool: {rule: mean([f[arm][pool][rule] for f in folds]) for rule in ("fixed", "own")}
+                          for pool in POOLS}
+    write_json(port.OUT / "native-hgt-graph-thresholds-cv.json",
+               dict(aggregation="Equal means over ten draws per fold, then five folds. Counts are per draw per fold.",
+                    means=aggregate, folds={str(i): row for i, row in enumerate(folds)},
+                    validation_negative_test_occurrences_by_fold=overlaps))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fold", type=int, choices=range(5), help="Run one fold; omit to summarize all five")
-    index = parser.parse_args().fold
+    parser.add_argument("--thresholds", action="store_true", help="Audit fixed and graph-specific validation thresholds")
+    options = parser.parse_args()
+    index = options.fold
     if index is None:
-        summarize()
+        if options.thresholds:
+            summarize_thresholds()
+        else:
+            summarize()
     else:
-        measure(index)
+        measure(index, options.thresholds)
