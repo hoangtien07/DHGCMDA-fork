@@ -4536,3 +4536,31 @@ Năm chênh lệch AUC TDRC theo thứ tự fold là +0,00152, −0,00010, −0,
 **Quyết định.** Giữ kết quả fit lại làm đối chứng. Với cách dựng mẫu âm, số epoch và ngưỡng đã khóa, đưa toàn bộ dương ngoài test vào fit có tác động nhỏ và khác chiều giữa các fold trên AUC chính. F1 TDRC còn cách 0,8674 khoảng 0,05494. Chưa có căn cứ quy khoảng cách Bảng 4 cho việc giữ riêng 940 bộ ba validation, hoặc xác định tác giả đã dùng cách fit nào.
 
 Chạy `python -B paper_repro/check_v32_triplet_outer_refit.py --fold N` cho N từ 0 đến 4 với cấu hình luồng đã khóa. Thêm `--control` ở fold 0 để kiểm cách đọc điểm ở epoch cố định. Bỏ các tham số để chấm lại từ năm kho điểm. [Kết quả từng fold và hai nhóm cặp](../paper_repro/evidence/table4-v32/native-triplet-outer-refit-cv.json)
+
+## Bảng 4 v3.2 · Thêm dương khi giữ nguyên từng cặp âm huấn luyện
+
+Phép fit lại trước đây thay đổi đồng thời tập dương và danh sách âm. Để tách hai thay đổi, dùng bốn cấu hình theo thứ tự sau trong mỗi fold. Hai cấu hình đầu và cuối của toàn bộ phép so là lượt đối chứng và lượt fit lại đã lưu ở mục trước; hai bước trung gian được huấn luyện từ đầu.
+
+| Cấu hình | Dương dùng để fit | Âm dùng để fit |
+|---|---|---|
+| A | Dương fit ban đầu | Danh sách ban đầu |
+| B | Dương fit ban đầu | Đoạn đầu danh sách của D, lấy đúng số âm của A |
+| C | Thêm 940 bộ ba dương validation | Cùng đoạn đầu như B, giữ nguyên thứ tự |
+| D | Thêm 940 bộ ba dương validation | Toàn bộ danh sách sau khi mở rộng fit |
+
+Mã phát hành giới hạn số âm ở 10 lần số cặp dương. Cấu hình B và C dùng 67.470–67.670 cặp âm tùy fold để danh sách đi nguyên vẹn vào loss. Kiểm ID ở mỗi bước optimizer và đối chiếu SHA-256 giữa B và C sau khi chạy. Danh sách này loại các cặp có nhãn dương validation ở cả hai phía. Do đó B có dùng thông tin validation khi chọn âm và chỉ phục vụ đối chứng. Cả bốn cấu hình dùng cùng seed trong fold, số epoch và ngưỡng F1 đã chọn từ lượt A. So sánh chính là AUC TDRC.
+
+| Bước so sánh | Δ AUC TDRC | Δ AUPR TDRC | Δ F1 TDRC | Δ AUC R4 | Δ AUPR R4 | Δ F1 R4 |
+|---|---:|---:|---:|---:|---:|---:|
+| A → B · thay ID âm, cùng số lượng | −0,00003 | −0,00006 | −0,00006 | −0,00003 | −0,00002 | +0,00012 |
+| B → C · thêm dương, giữ đủ ID âm | −0,00015 | −0,00136 | −0,00105 | +0,00003 | −0,00127 | −0,00071 |
+| C → D · thêm 5.940–6.130 cặp âm | +0,00034 | +0,00070 | −0,00021 | +0,00027 | +0,00057 | −0,00069 |
+| A → D · toàn bộ thay đổi | +0,00016 | −0,00072 | −0,00132 | +0,00027 | −0,00073 | −0,00128 |
+
+Mỗi ô lấy trung bình mười lượt âm test rồi trung bình đều năm fold, phủ đủ 11.748 bộ ba dương. Sau bước A → B, 43.493–43.864 ID âm của A còn trong danh sách B. Trong mỗi fold, 365–395 cặp âm của A có nhãn dương trong tập validation. Bước C → D nối thêm phần còn lại của đúng danh sách, giữ nguyên thứ tự phần đầu. Hai cách chấm độc lập khớp AUC, AUPR và F1 của B và C trong dung sai 10⁻¹². Chấm lại A và D từ kho điểm cũng khớp số đã lưu.
+
+Khi giữ ID âm cố định, AUC TDRC lần lượt đổi +0,00078, −0,00047, −0,00142, +0,00067 và −0,00029. AUPR TDRC giảm ở cả năm fold. F1 TDRC giảm từ 0,81371 xuống 0,81267 tại ngưỡng validation đã khóa. Khi cho chọn ngưỡng chung tối ưu theo nhãn test riêng ở từng lượt, trung bình các cực đại F1 của B và C lần lượt là 0,81749 và 0,81909; đây là cận hồi cứu trên các lượt đã chấm. Cả bốn cấu hình đều có cận trung bình dưới 0,820 trên cả TDRC và R4.
+
+**Quyết định.** Khép giả thuyết việc rút lại âm đã che khuất một mức tăng đủ lớn để giải thích hàng DHGCMDA Bảng 4 v3.2 trong phép fit lại này. Mức tăng AUC nhỏ ở A → D có phần đóng góp từ số cặp âm bổ sung. Chênh ở B → C bao gồm thay đổi GIP, cạnh đồ thị và trọng số lớp phát sinh khi thêm dương; ba hiệu phụ thuộc thứ tự các bước đã kiểm. Giữ A làm mốc tái hiện độc lập. Bốn cấu hình đều là các lượt chạy của bản chuyển năm loại.
+
+Chạy `python -B paper_repro/check_v32_outer_refit_matched_negatives.py --fold N --arm inner` và `--arm outer` cho N từ 0 đến 4 với thiết lập luồng đã khóa, rồi bỏ các tham số để chấm lại. [Điểm và cận F1 từng fold](../paper_repro/evidence/table4-v32/native-triplet-matched-negatives-cv.json)
