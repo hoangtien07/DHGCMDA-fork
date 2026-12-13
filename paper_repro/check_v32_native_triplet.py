@@ -37,7 +37,7 @@ def effective_weights(counts, beta):
     return (w * len(w) / w.sum())[take].tolist()
 
 
-def inputs(fold_index=0, split_seed=None):
+def inputs(fold_index=0, split_seed=None, include_validation=False):
     lineage = read_json(OUT / "scalar-label-order-lineage.json")["v32"]["fit_folds"][fold_index]
     scalar = read_json(OUT / "historical-scalar-fold0.json")
     split = OUT / f"r4-fold{fold_index}-seed1234.npz"
@@ -53,15 +53,20 @@ def inputs(fold_index=0, split_seed=None):
             with np.load(split) as s:
                 for key, ids in fold.items():
                     np.testing.assert_array_equal(ids, s[key])
+        original_split = fold
+        if include_validation:
+            assert split_seed is not None
+            fold = dict(fold, train=np.vstack((fold["train"], fold["val"])))
         fit = np.zeros_like(labels)
         fit[tuple(fold["train"].T)] = True
+        assert fit.sum() == len(fold["train"])
         mask = fit.any(2).astype(np.float32)
         views = [r4.gip(mask), z["sim_m2"], r4.gip(mask.T), z["sim_d2"]]
         assert str(z["sim_m1"].item()).lower() == str(z["sim_d1"].item()).lower() == "gip"
     take = [prep.SOURCE_TYPES.index(k) for k in prep.RELEASE_TYPES]
     priority = [prep.RELEASE_TYPES.index(k) for k in scalar["order_first_to_last"]]
     target = torch.from_numpy(collapse(fit[:, :, take], priority)).float()
-    for key in ("val", "test"):
+    for key in (("test",) if include_validation else ("val", "test")):
         m, d, k = fold[key].T
         assert not fit[m, d, k].any() and labels[m, d, k].all()
         assert not (target[m, d].numpy() == 1 + np.argsort(take)[k]).any()
@@ -83,7 +88,7 @@ def inputs(fold_index=0, split_seed=None):
     lookup[tuple(pairs.T)] = np.arange(len(pairs))
     contract = dict(fit_counts=counts, weights=weights, split_sha256=lineage["split_sha256"], native_sha256=scalar["native_sha256"])
     if split_seed is not None:
-        parts = {k: array_hash(fold[k]) for k in sorted(fold)}
+        parts = {k: array_hash(original_split[k]) for k in sorted(original_split)}
         split_digest = hashlib.sha256(repr(sorted(parts.items())).encode("ascii")).hexdigest()
         contract.update(split_sha256=split_digest, split_seed=split_seed, split_arrays_sha256=parts)
     return args, labels, fold, views, target, native, pairs, lookup, contract
@@ -121,7 +126,8 @@ def packaged_views(views, labels, condition):
 
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
-          knn_probe=None, knn_refresh=None, reference_heads=None, type_loss_weights=None, population_epoch=None):
+          knn_probe=None, knn_refresh=None, reference_heads=None, type_loss_weights=None, population_epoch=None,
+          readout_epoch=None):
     active_weights = weights if type_loss_weights is None else type_loss_weights
     target = batch[4]
     pos, neg = batch[2]
@@ -182,6 +188,13 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
     def after(*_):
         nonlocal steps, best
         steps += 1
+        if readout_epoch is not None:
+            if steps == readout_epoch:
+                evaluation = (*prefix[:2], *knn_refresh.active)
+                _, _, scores, _ = author.test_optimized(deepcopy(model), batch, *evaluation, graph.clone().detach())
+                captures["readout"] = scores.numpy().copy()
+                raise Finished
+            return
         if steps % 10 or prefix_epochs:
             return
         prng, nrng = random.getstate(), np.random.get_state()
@@ -258,7 +271,10 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
                 expected_keys.add("population")
                 if steps < 30:
                     expected_keys -= {"epoch30", "static_eval30"}
-            assert not prefix_epochs and set(captures) == expected_keys
+            if readout_epoch is not None:
+                assert steps == readout_epoch and set(captures) == {"readout"}
+            else:
+                assert not prefix_epochs and set(captures) == expected_keys
         else:
             assert prefix_epochs and steps == prefix_epochs
             captures["prefix"] = result[2].numpy()
@@ -297,9 +313,17 @@ def direct_log_source(source):
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
         full_weight_denominator=False, recount_type_weights=False, split_seed=None, fit_only_negatives=False,
-        capture_population=False):
+        capture_population=False, readout_epoch=None, include_validation=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
-    args, labels, fold, views, target, native, pairs, lookup, prev = inputs(fold_index, split_seed)
+    if include_validation:
+        assert readout_epoch is not None
+        data = inputs(fold_index, split_seed, include_validation=True)
+    else:
+        data = inputs(fold_index, split_seed)
+    args, labels, fold, views, target, native, pairs, lookup, prev = data
+    if readout_epoch is not None:
+        assert fit_only_negatives and knn_refresh and recount_type_weights and not capture_population
+        assert readout_epoch > 0 and readout_epoch % 10 == 0
     if split_seed is not None:
         assert select_knn and split_seed != args.seed
     if fit_only_negatives:
@@ -444,7 +468,16 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         captures, audit = train(author, cfg, batch, weights, to_port[val[:, 2]], val_rows, truth,
                                 prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe,
                                 knn_refresh=knn_refresh, reference_heads=reference_heads, type_loss_weights=type_loss_weights,
-                                population_epoch=reference["best_epoch"] if capture_population else None)
+                                population_epoch=reference["best_epoch"] if capture_population else None,
+                                **({"readout_epoch": readout_epoch} if readout_epoch is not None else {}))
+        if readout_epoch is not None:
+            assert audit["graph_epochs"] == list(range(0, readout_epoch + 1, 5))
+            assert not audit["validation_aupr"]
+            return pairs, captures["readout"], dict(epoch=readout_epoch, seed=cfg.seed, split_sha256=prev["split_sha256"],
+                        fit_target_sha256=array_hash(target), fit_triples_sha256=array_hash(fold["train"]),
+                        fit_triplets=len(fold["train"]), fit_pairs=audit["fit_pairs"], fit_negatives=audit["fit_negatives"],
+                        fit_negative_ids=audit["fit_negative_ids"], type_loss_counts=loss_counts,
+                        view_sha256=list(map(array_hash, views)), code_sha256=generated)
         if capture_population:
             path = stem.with_suffix(".npz")
             assert reference["code_sha256"] == generated and reference["scores_sha256"] == digest(path)

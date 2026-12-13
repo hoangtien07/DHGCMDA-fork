@@ -4518,3 +4518,21 @@ Sáu tập số đếm ở cột cuối rời nhau. Một số đếm dương te
 **Quyết định.** Ưu tiên đối chứng fit lại đủ bốn phần ngoài test với năm loại, cùng test và seed, trước khi dành tài nguyên huấn luyện bốn loại. Chọn trước số epoch từ validation của lượt fit ban đầu; giữ ngưỡng validation trước khi fit lại để tránh dùng test chọn ngưỡng. So sánh chính là AUC TDRC. Báo thêm AUPR, F1 và tách các cặp có nhãn dương validation khỏi phần còn lại để đo mức thay đổi gián tiếp. Đây là giả thuyết về cách sử dụng dữ liệu ngoài test trong bản tái lập, chưa có tài liệu xác nhận tác giả đã fit lại.
 
 Tái tính bằng `python -B paper_repro/check_v32_table4_fold_counts.py`. [Số đếm từng fold và cận F1 từng nhóm cặp](../paper_repro/evidence/table4-v32/native-triplet-fold-counts.json)
+
+## Bảng 4 v3.2 · Huấn luyện lại trên toàn bộ dương ngoài fold test
+
+Chạy đủ năm fold seed chia 42 trên bản chuyển năm loại. Mỗi lượt khởi tạo lại mô hình với seed 1234 + chỉ số fold. Bổ sung 940 bộ ba dương validation của chính fold vào tập fit, cho tổng 9.398 hoặc 9.399 bộ ba dương ngoài test. Dựng lại nhãn scalar, GIP từ fit, trọng số loại, đồ thị và mẫu âm huấn luyện theo cùng quy tắc. Giữ epoch đã chọn bằng validation ở lượt fit trước (40, 40, 30, 30, 40), giữ ngưỡng F1 tương ứng và dùng đúng các ID của hai bộ test. Trong lúc fit lại, mô hình chạy thẳng tới epoch định trước. Đối chứng fold 0 dùng lại tập fit cũ cho toàn bộ sáu kênh điểm trên mọi cặp được chấm khớp từng phần tử với kho ở epoch 40.
+
+| Trung bình đều năm fold | AUC TDRC | AUPR TDRC | F1 TDRC | AUC R4 | AUPR R4 | F1 R4 |
+|---|---:|---:|---:|---:|---:|---:|
+| Giữ 940 bộ ba cho validation | 0,89042 | 0,88777 | 0,81378 | 0,89059 | 0,88885 | 0,81346 |
+| Fit lại đủ bốn phần ngoài test | 0,89059 | 0,88705 | 0,81246 | 0,89086 | 0,88812 | 0,81218 |
+| Chênh lệch từ số chưa làm tròn | +0,00016 | −0,00072 | −0,00132 | +0,00027 | −0,00073 | −0,00128 |
+
+Năm chênh lệch AUC TDRC theo thứ tự fold là +0,00152, −0,00010, −0,00180, +0,00057 và +0,00061. Hợp các bộ ba test dương khớp đủ 11.748 ID; trong từng fold, hợp dương fit mới và test chứa đúng mỗi ID một lần. Số cặp âm fit dao động từ 67.470–67.670 trước khi bổ sung lên 73.430–73.610 sau khi bổ sung; có 47.392–47.658 cặp âm chung giữa hai lượt trong mỗi fold. Tác động đo được bao gồm việc rút lại mẫu âm và cập nhật các đầu vào phụ thuộc tập fit.
+
+**Phân theo cặp.** Có 627 bộ ba dương test trên cặp mang một nhãn dương validation và 11.121 trên các cặp còn lại. Khi giới hạn cả dương lẫn âm vào nhóm còn lại, AUC TDRC từ 0,88781 lên 0,88799 và F1 từ 0,80622 xuống 0,80475. Trong nhóm cặp mang nhãn validation, AUC từ 0,82974 xuống 0,82618 và F1 từ 0,94820 lên 0,94990. Nhóm sau chỉ có trung bình 14 lượt âm cho 125,4 dương mỗi fold mỗi lượt TDRC; tỷ lệ lớp này cần được tính đến khi đọc F1. AUC toàn tập còn gồm cả so sánh chéo giữa hai nhóm.
+
+**Quyết định.** Giữ kết quả fit lại làm đối chứng. Với cách dựng mẫu âm, số epoch và ngưỡng đã khóa, đưa toàn bộ dương ngoài test vào fit có tác động nhỏ và khác chiều giữa các fold trên AUC chính. F1 TDRC còn cách 0,8674 khoảng 0,05494. Chưa có căn cứ quy khoảng cách Bảng 4 cho việc giữ riêng 940 bộ ba validation, hoặc xác định tác giả đã dùng cách fit nào.
+
+Chạy `python -B paper_repro/check_v32_triplet_outer_refit.py --fold N` cho N từ 0 đến 4 với cấu hình luồng đã khóa. Thêm `--control` ở fold 0 để kiểm cách đọc điểm ở epoch cố định. Bỏ các tham số để chấm lại từ năm kho điểm. [Kết quả từng fold và hai nhóm cặp](../paper_repro/evidence/table4-v32/native-triplet-outer-refit-cv.json)
