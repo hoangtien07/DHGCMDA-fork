@@ -10,7 +10,7 @@ from research_score import HERE, binary, digest, mean, read_json, write_json
 from summarize_v32_native_triplet import POOLS, rank_metrics
 
 
-def load_fold(version, i):
+def load_fold(version, i, include_heads=False):
     if version == "v20":
         data, _, fold, source = v20.inputs(i)
         labels = data["Y"].astype(bool)
@@ -32,11 +32,15 @@ def load_fold(version, i):
     lookup = np.full(labels.shape[:2], -1)
     lookup[tuple(pairs.T)] = np.arange(len(pairs))
 
-    def points(ids):
+    def components(ids):
         m, d, k = np.moveaxis(ids, -1, 0)
         rows = lookup[m, d]
         assert np.all(rows >= 0)
-        return heads[rows, 0] * heads[rows, channels[k]]
+        return heads[rows, 0], heads[rows, channels[k]]
+
+    def points(ids):
+        e, t = components(ids)
+        return e * t
 
     ref = meta["metrics"]["selected"]
     val = np.vstack([fold["val"], fold["val_neg"]])
@@ -49,8 +53,13 @@ def load_fold(version, i):
         ids = np.ravel_multi_index(np.moveaxis(neg, -1, 0), labels.shape)
         assert ids.shape == (10, len(pos)) and not labels.ravel()[ids].any()
         draws[pool] = dict(scores=points(neg), types=neg[:, :, 2], ids=ids)
-    return dict(ids=pos_ids, pos=points(pos), types=pos[:, 2], draws=draws, reference=ref,
-                threshold=ref["validation"]["threshold"], source=meta["scores_sha256"], split=split_hash), np.flatnonzero(labels)
+        if include_heads:
+            draws[pool]["heads"] = np.stack(components(neg), axis=-1)
+    row = dict(ids=pos_ids, pos=points(pos), types=pos[:, 2], draws=draws, reference=ref,
+               threshold=ref["validation"]["threshold"], source=meta["scores_sha256"], split=split_hash)
+    if include_heads:
+        row["heads"] = np.stack(components(pos), axis=-1)
+    return row, np.flatnonzero(labels)
 
 
 def best_choices(options, positives, numerator, denominator):

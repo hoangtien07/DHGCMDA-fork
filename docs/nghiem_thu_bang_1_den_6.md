@@ -4564,3 +4564,24 @@ Khi giữ ID âm cố định, AUC TDRC lần lượt đổi +0,00078, −0,0004
 **Quyết định.** Khép giả thuyết việc rút lại âm đã che khuất một mức tăng đủ lớn để giải thích hàng DHGCMDA Bảng 4 v3.2 trong phép fit lại này. Mức tăng AUC nhỏ ở A → D có phần đóng góp từ số cặp âm bổ sung. Chênh ở B → C bao gồm thay đổi GIP, cạnh đồ thị và trọng số lớp phát sinh khi thêm dương; ba hiệu phụ thuộc thứ tự các bước đã kiểm. Giữ A làm mốc tái hiện độc lập. Bốn cấu hình đều là các lượt chạy của bản chuyển năm loại.
 
 Chạy `python -B paper_repro/check_v32_outer_refit_matched_negatives.py --fold N --arm inner` và `--arm outer` cho N từ 0 đến 4 với thiết lập luồng đã khóa, rồi bỏ các tham số để chấm lại. [Điểm và cận F1 từng fold](../paper_repro/evidence/table4-v32/native-triplet-matched-negatives-cv.json)
+
+## Bảng 4 · Cận F1 khi kết hợp đơn điệu hai đầu dự đoán
+
+Giữ nguyên năm checkpoint của mô hình phát hành trên CV bộ ba v2.0 và năm checkpoint của bản chuyển năm loại v3.2 (seed chia 42, âm fit chỉ lấy theo train). Với từng bộ ba, lấy hai tọa độ: điểm tồn tại của cặp và xác suất của đúng loại đang truy vấn. Câu hỏi là F1 có thể đạt bao nhiêu nếu toàn quyền chọn cách kết hợp hai điểm nhưng yêu cầu tăng một trong hai điểm, giữ nguyên điểm còn lại, không thể biến một quyết định dương thành âm. Quy tắc này bao hàm tích, tổng có trọng số không âm, hiệu chỉnh đơn điệu và cả những biên quyết định dạng bậc thang. Thử cả một quy tắc dùng chung và quy tắc riêng từng loại. Mỗi lượt được dùng chính nhãn test để tìm cận. Mỗi ID có cùng hai điểm trong phạm vi một quy tắc phải nhận cùng quyết định.
+
+| Dữ liệu và cách chọn lượt âm | Cận F1 điểm tích | Cận mọi quy tắc đơn điệu chung | Cận quy tắc đơn điệu riêng từng loại | F1 Bảng 4 |
+|---|---:|---:|---:|---:|
+| v2.0, trung bình mười lượt TDRC | 0,86513 | 0,87992 | 0,90867 | 0,9278 |
+| v2.0, trung bình mười lượt R4 | 0,86356 | 0,87732 | 0,90490 | 0,9278 |
+| v2.0, chọn tốt nhất trong 20 lượt từng fold | 0,87462 | 0,88877 | **0,91782** | 0,9278 |
+| v3.2, trung bình mười lượt TDRC | 0,81721 | 0,83270 | 0,84020 | 0,8674 |
+| v3.2, trung bình mười lượt R4 | 0,81671 | 0,83292 | 0,84039 | 0,8674 |
+| v3.2, chọn tốt nhất trong 20 lượt từng fold | 0,82425 | 0,83982 | **0,84723** | 0,8674 |
+
+Các cột đều cho phép chọn ngưỡng hoặc quy tắc riêng mỗi lượt, tính F1 bằng TP, FP và FN gộp trên các bộ ba của lượt đó, rồi trung bình đều năm fold. Với quy tắc riêng theo loại, các loại trong cùng fold dùng chung một lượt âm. Đã đối chiếu hash kho điểm, các bộ ba dương ngoài fold (1.679 và 11.748), và tái tạo điểm tích từng phần tử.
+
+**Kiểm cận.** Nếu một âm có cả hai điểm lớn hơn hoặc bằng một dương, quy tắc đơn điệu phải bỏ sót dương đó hoặc gọi nhầm âm đó. Với tỷ số F1 ứng viên a/b, mỗi FN có chi phí 2b−a và mỗi FP có chi phí a. Ghép các xung đột theo sức chứa để tìm chi phí tối thiểu, rồi kiểm điều kiện tối ưu bằng số nguyên. Phép kiểm độc lập sắp đầu tồn tại tăng dần. Ở mỗi mức, gọi dương một đoạn đầu của danh sách điểm loại đã sắp giảm dần; độ dài đoạn chỉ có thể tăng khi chuyển sang mức tồn tại cao hơn. Quy hoạch động duyệt các độ dài này và xác nhận đúng tỷ số cho cả 400 bài toán (hai họ quy tắc, hai bộ dữ liệu, năm fold, hai bộ lượt âm, mười lượt). Vét cạn thêm 40 trường hợp nhỏ có điểm hòa.
+
+**Quyết định.** Với các đầu ra và cách lấy trung bình nêu trên, chỉ thay quy tắc kết hợp đơn điệu hai đầu không thể đạt F1 Bảng 4 đến bốn chữ số. Dù cho quy tắc riêng từng loại và chọn lượt thuận lợi nhất, cận còn cách đích v2.0 **0,00998** và v3.2 **0,02017**. Điều này thu hẹp nhóm cách chấm còn khả dĩ. Nó chưa xác định đường chấm của tác giả, và cận có thể thay đổi nếu thay checkpoint, tập test, cách gộp F1 hoặc đưa thêm đầu vào cho scorer.
+
+Chạy `python -B paper_repro/check_table4_monotone_heads.py`. Hai tệp kết quả lưu cận theo phân số cho từng lượt và khớp SHA-256 sau khi chạy lại. [Cận từng lượt v2.0](../paper_repro/evidence/table4-v20/monotone-head-f1.json) · [Cận từng lượt v3.2](../paper_repro/evidence/table4-v32/monotone-head-f1.json)
