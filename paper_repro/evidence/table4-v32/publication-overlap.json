@@ -1,0 +1,1919 @@
+{
+  "catalog_revision": "18d165e",
+  "catalog_sha256": {
+    "genetics": "e9028d9278608a17b4df8189b8cee085c31cfda4e66fda892e950366d021cdc5",
+    "epigenetics": "fe5a925be61fc7292c7f236660fa147d0f09798948f2e6c585fec96c6cf7ebce",
+    "circulation": "18c10f9c6887df65d62e36c053d2b5af54477a4cbd4206b51bf93166f9c11dfc",
+    "target": "c421c54053313b292106eefac72d6fb4eb77e4f50113ab62ba3452ba455dd577",
+    "tissue": "7058cc60cf1897d02fe3e6a41ddcc88c1268ee9b26e829b408ca42e7f906e3c7"
+  },
+  "split_seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "split": "9959ce3dde661feabe7b132abafb102b3ff41acb779efa9eeb4167bf4af29c58",
+      "scores": "5a503024d65ea5fc61a4f3b85ded35733ce77eed0dd1b0beee2c4177f1feccc9",
+      "threshold": 0.045173317193984985,
+      "fit_triplets": 8458,
+      "fit_pmids": 6932,
+      "test_triplets": 2350,
+      "fit_triplets_sharing_test_pmids": 3878
+    },
+    {
+      "fold": 1,
+      "split": "1a104e3c472e70b47ce8cca4e8bccfcf72cc0db00903843bf5fd3be5970bdda8",
+      "scores": "d46e78903d3ff5df4f8bc3f7de3648cdfafa1d80d552bbc181a57c13188e345b",
+      "threshold": 0.0454866886138916,
+      "fit_triplets": 8458,
+      "fit_pmids": 6876,
+      "test_triplets": 2350,
+      "fit_triplets_sharing_test_pmids": 3782
+    },
+    {
+      "fold": 2,
+      "split": "88c028f459ddd4588aee8f364ea9cd24025d895b9305a4c37cffabdeb7f4ebd4",
+      "scores": "6e3619d00a4896d88b857d8114b41e2bf629aceed1b48cc77240a582865d2cff",
+      "threshold": 0.05592512711882591,
+      "fit_triplets": 8458,
+      "fit_pmids": 6965,
+      "test_triplets": 2350,
+      "fit_triplets_sharing_test_pmids": 3864
+    },
+    {
+      "fold": 3,
+      "split": "666a9085c7a5d2d8d62f415e8bae8b28ee83299bdb0b979797b268a17daee00d",
+      "scores": "c141d4e827fbab963bfd4f1adf64ebf555a46eaeff6f0a589b7623e912f71ed8",
+      "threshold": 0.04584259167313576,
+      "fit_triplets": 8459,
+      "fit_pmids": 6970,
+      "test_triplets": 2349,
+      "fit_triplets_sharing_test_pmids": 3756
+    },
+    {
+      "fold": 4,
+      "split": "a010add3372d751ecaf149626233a3b9da1f3198dd3115f17b2209703deebd3a",
+      "scores": "927ad60de3a0886d54cb11d92e348134e18d17164712c7ef8f5ed7eb0988276c",
+      "threshold": 0.059499338269233704,
+      "fit_triplets": 8459,
+      "fit_pmids": 6928,
+      "test_triplets": 2349,
+      "fit_triplets_sharing_test_pmids": 3802
+    }
+  ],
+  "unique_pmids": 8792,
+  "pmids_per_triplet": {
+    "1": 9209,
+    "12": 6,
+    "2": 1519,
+    "5": 113,
+    "3": 478,
+    "6": 66,
+    "7": 44,
+    "10": 13,
+    "9": 18,
+    "4": 226,
+    "11": 5,
+    "13": 4,
+    "14": 5,
+    "17": 2,
+    "15": 8,
+    "8": 25,
+    "25": 1,
+    "18": 1,
+    "20": 1,
+    "16": 1,
+    "27": 2,
+    "26": 1
+  },
+  "disjoint_partition": {
+    "components": 4863,
+    "largest_triplets": 1843,
+    "largest_pmids": 1290,
+    "largest_ten": [
+      1843,
+      129,
+      87,
+      71,
+      60,
+      58,
+      57,
+      57,
+      51,
+      50
+    ],
+    "balanced_max": 2350,
+    "disjoint_fold_sizes": [
+      2350,
+      2350,
+      2350,
+      2349,
+      2349
+    ],
+    "type_order": [
+      "genetics",
+      "epigenetics",
+      "circulation",
+      "target",
+      "tissue"
+    ],
+    "largest_component_type_counts": [
+      192,
+      13,
+      379,
+      178,
+      1081
+    ],
+    "fold_type_counts": [
+      [
+        269,
+        29,
+        414,
+        497,
+        1141
+      ],
+      [
+        246,
+        113,
+        523,
+        879,
+        589
+      ],
+      [
+        208,
+        88,
+        482,
+        934,
+        638
+      ],
+      [
+        244,
+        67,
+        410,
+        831,
+        797
+      ],
+      [
+        188,
+        106,
+        464,
+        856,
+        735
+      ]
+    ],
+    "assignment_file": "publication-disjoint-outer-folds.npz",
+    "assignment_sha256": "342d930f88502c59a8d7d3e0d478c2ac054cc5d4876905843904964cd87da99f"
+  },
+  "pooled": {
+    "none": {
+      "n": 4086,
+      "tp": 3427,
+      "recall": 0.8387175721977485
+    },
+    "shared": {
+      "n": 7662,
+      "tp": 6413,
+      "recall": 0.8369877316627512
+    }
+  },
+  "by_fold": [
+    {
+      "none": {
+        "n": 801,
+        "tp": 714,
+        "recall": 0.8913857677902621
+      },
+      "shared": {
+        "n": 1549,
+        "tp": 1359,
+        "recall": 0.8773402194964494
+      }
+    },
+    {
+      "none": {
+        "n": 858,
+        "tp": 741,
+        "recall": 0.8636363636363636
+      },
+      "shared": {
+        "n": 1492,
+        "tp": 1281,
+        "recall": 0.8585790884718498
+      }
+    },
+    {
+      "none": {
+        "n": 823,
+        "tp": 641,
+        "recall": 0.778857837181045
+      },
+      "shared": {
+        "n": 1527,
+        "tp": 1248,
+        "recall": 0.8172888015717092
+      }
+    },
+    {
+      "none": {
+        "n": 795,
+        "tp": 668,
+        "recall": 0.8402515723270441
+      },
+      "shared": {
+        "n": 1554,
+        "tp": 1303,
+        "recall": 0.8384813384813384
+      }
+    },
+    {
+      "none": {
+        "n": 809,
+        "tp": 663,
+        "recall": 0.8195302843016069
+      },
+      "shared": {
+        "n": 1540,
+        "tp": 1222,
+        "recall": 0.7935064935064935
+      }
+    }
+  ],
+  "by_type": {
+    "genetics": {
+      "none": {
+        "n": 627,
+        "tp": 508,
+        "recall": 0.810207336523126
+      },
+      "shared": {
+        "n": 528,
+        "tp": 433,
+        "recall": 0.8200757575757576
+      }
+    },
+    "epigenetics": {
+      "none": {
+        "n": 166,
+        "tp": 127,
+        "recall": 0.7650602409638554
+      },
+      "shared": {
+        "n": 237,
+        "tp": 188,
+        "recall": 0.7932489451476793
+      }
+    },
+    "circulation": {
+      "none": {
+        "n": 372,
+        "tp": 296,
+        "recall": 0.7956989247311828
+      },
+      "shared": {
+        "n": 1921,
+        "tp": 1417,
+        "recall": 0.7376366475793857
+      }
+    },
+    "target": {
+      "none": {
+        "n": 2421,
+        "tp": 2056,
+        "recall": 0.849235852953325
+      },
+      "shared": {
+        "n": 1576,
+        "tp": 1379,
+        "recall": 0.875
+      }
+    },
+    "tissue": {
+      "none": {
+        "n": 500,
+        "tp": 440,
+        "recall": 0.88
+      },
+      "shared": {
+        "n": 3400,
+        "tp": 2996,
+        "recall": 0.8811764705882353
+      }
+    }
+  },
+  "by_pair_seen": {
+    "False": {
+      "none": {
+        "n": 2600,
+        "tp": 1994,
+        "recall": 0.7669230769230769
+      },
+      "shared": {
+        "n": 4922,
+        "tp": 3745,
+        "recall": 0.7608695652173914
+      }
+    },
+    "True": {
+      "none": {
+        "n": 1486,
+        "tp": 1433,
+        "recall": 0.9643337819650067
+      },
+      "shared": {
+        "n": 2740,
+        "tp": 2668,
+        "recall": 0.9737226277372263
+      }
+    }
+  },
+  "shared_all_pmids": 6631,
+  "shared_on_another_pair": 7662,
+  "shared_with_scalar_label": 7021,
+  "common_support_n": 11731,
+  "standardized_recall_difference": -0.007164465334465137,
+  "strata": [
+    {
+      "fold": 0,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 63,
+        "tp": 51,
+        "recall": 0.8095238095238095
+      },
+      "shared": {
+        "n": 50,
+        "tp": 38,
+        "recall": 0.76
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 7,
+        "tp": 7,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 9,
+        "tp": 9,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 52,
+        "tp": 47,
+        "recall": 0.9038461538461539
+      },
+      "shared": {
+        "n": 36,
+        "tp": 35,
+        "recall": 0.9722222222222222
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 11,
+        "tp": 11,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 17,
+        "tp": 17,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 13,
+        "tp": 6,
+        "recall": 0.46153846153846156
+      },
+      "shared": {
+        "n": 16,
+        "tp": 12,
+        "recall": 0.75
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 0,
+        "tp": 0,
+        "recall": null
+      },
+      "shared": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 18,
+        "tp": 17,
+        "recall": 0.9444444444444444
+      },
+      "shared": {
+        "n": 25,
+        "tp": 23,
+        "recall": 0.92
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 3,
+        "tp": 3,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 31,
+        "tp": 23,
+        "recall": 0.7419354838709677
+      },
+      "shared": {
+        "n": 217,
+        "tp": 146,
+        "recall": 0.6728110599078341
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 22,
+        "tp": 18,
+        "recall": 0.8181818181818182
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 24,
+        "tp": 23,
+        "recall": 0.9583333333333334
+      },
+      "shared": {
+        "n": 68,
+        "tp": 65,
+        "recall": 0.9558823529411765
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 6,
+        "tp": 6,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 62,
+        "tp": 62,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 268,
+        "tp": 222,
+        "recall": 0.8283582089552238
+      },
+      "shared": {
+        "n": 160,
+        "tp": 132,
+        "recall": 0.825
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 46,
+        "tp": 45,
+        "recall": 0.9782608695652174
+      },
+      "shared": {
+        "n": 38,
+        "tp": 38,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 90,
+        "tp": 90,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 51,
+        "tp": 51,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 63,
+        "tp": 62,
+        "recall": 0.9841269841269841
+      },
+      "shared": {
+        "n": 80,
+        "tp": 80,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 66,
+        "tp": 61,
+        "recall": 0.9242424242424242
+      },
+      "shared": {
+        "n": 418,
+        "tp": 355,
+        "recall": 0.8492822966507177
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 2,
+        "tp": 2,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 65,
+        "tp": 64,
+        "recall": 0.9846153846153847
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 32,
+        "tp": 32,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 117,
+        "tp": 116,
+        "recall": 0.9914529914529915
+      }
+    },
+    {
+      "fold": 0,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 94,
+        "tp": 94,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 43,
+        "tp": 34,
+        "recall": 0.7906976744186046
+      },
+      "shared": {
+        "n": 40,
+        "tp": 24,
+        "recall": 0.6
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 7,
+        "tp": 3,
+        "recall": 0.42857142857142855
+      },
+      "shared": {
+        "n": 8,
+        "tp": 5,
+        "recall": 0.625
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 62,
+        "tp": 60,
+        "recall": 0.967741935483871
+      },
+      "shared": {
+        "n": 22,
+        "tp": 21,
+        "recall": 0.9545454545454546
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 11,
+        "tp": 10,
+        "recall": 0.9090909090909091
+      },
+      "shared": {
+        "n": 15,
+        "tp": 15,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 13,
+        "tp": 6,
+        "recall": 0.46153846153846156
+      },
+      "shared": {
+        "n": 19,
+        "tp": 11,
+        "recall": 0.5789473684210527
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 0,
+        "recall": 0.0
+      },
+      "shared": {
+        "n": 0,
+        "tp": 0,
+        "recall": null
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 20,
+        "tp": 18,
+        "recall": 0.9
+      },
+      "shared": {
+        "n": 26,
+        "tp": 25,
+        "recall": 0.9615384615384616
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 5,
+        "tp": 5,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 51,
+        "tp": 43,
+        "recall": 0.8431372549019608
+      },
+      "shared": {
+        "n": 232,
+        "tp": 157,
+        "recall": 0.6767241379310345
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 27,
+        "tp": 24,
+        "recall": 0.8888888888888888
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 35,
+        "tp": 34,
+        "recall": 0.9714285714285714
+      },
+      "shared": {
+        "n": 90,
+        "tp": 88,
+        "recall": 0.9777777777777777
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 49,
+        "tp": 49,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 299,
+        "tp": 233,
+        "recall": 0.7792642140468228
+      },
+      "shared": {
+        "n": 156,
+        "tp": 126,
+        "recall": 0.8076923076923077
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 57,
+        "tp": 54,
+        "recall": 0.9473684210526315
+      },
+      "shared": {
+        "n": 32,
+        "tp": 31,
+        "recall": 0.96875
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 101,
+        "tp": 98,
+        "recall": 0.9702970297029703
+      },
+      "shared": {
+        "n": 50,
+        "tp": 49,
+        "recall": 0.98
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 55,
+        "tp": 55,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 78,
+        "tp": 78,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 59,
+        "tp": 49,
+        "recall": 0.8305084745762712
+      },
+      "shared": {
+        "n": 396,
+        "tp": 327,
+        "recall": 0.8257575757575758
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 2,
+        "tp": 2,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 48,
+        "tp": 48,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 30,
+        "tp": 30,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 104,
+        "tp": 103,
+        "recall": 0.9903846153846154
+      }
+    },
+    {
+      "fold": 1,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 6,
+        "tp": 6,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 95,
+        "tp": 95,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 71,
+        "tp": 40,
+        "recall": 0.5633802816901409
+      },
+      "shared": {
+        "n": 39,
+        "tp": 26,
+        "recall": 0.6666666666666666
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 5,
+        "tp": 4,
+        "recall": 0.8
+      },
+      "shared": {
+        "n": 9,
+        "tp": 9,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 56,
+        "tp": 51,
+        "recall": 0.9107142857142857
+      },
+      "shared": {
+        "n": 41,
+        "tp": 35,
+        "recall": 0.8536585365853658
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 9,
+        "tp": 8,
+        "recall": 0.8888888888888888
+      },
+      "shared": {
+        "n": 15,
+        "tp": 15,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 15,
+        "tp": 11,
+        "recall": 0.7333333333333333
+      },
+      "shared": {
+        "n": 18,
+        "tp": 7,
+        "recall": 0.3888888888888889
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 0,
+        "recall": 0.0
+      },
+      "shared": {
+        "n": 0,
+        "tp": 0,
+        "recall": null
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 14,
+        "tp": 14,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 24,
+        "tp": 23,
+        "recall": 0.9583333333333334
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 0,
+        "tp": 0,
+        "recall": null
+      },
+      "shared": {
+        "n": 9,
+        "tp": 9,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 42,
+        "tp": 24,
+        "recall": 0.5714285714285714
+      },
+      "shared": {
+        "n": 229,
+        "tp": 130,
+        "recall": 0.5676855895196506
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 22,
+        "tp": 18,
+        "recall": 0.8181818181818182
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 18,
+        "tp": 18,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 86,
+        "tp": 80,
+        "recall": 0.9302325581395349
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 2,
+        "recall": 0.5
+      },
+      "shared": {
+        "n": 42,
+        "tp": 40,
+        "recall": 0.9523809523809523
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 311,
+        "tp": 216,
+        "recall": 0.6945337620578779
+      },
+      "shared": {
+        "n": 142,
+        "tp": 106,
+        "recall": 0.7464788732394366
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 37,
+        "tp": 35,
+        "recall": 0.9459459459459459
+      },
+      "shared": {
+        "n": 33,
+        "tp": 31,
+        "recall": 0.9393939393939394
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 93,
+        "tp": 89,
+        "recall": 0.956989247311828
+      },
+      "shared": {
+        "n": 64,
+        "tp": 53,
+        "recall": 0.828125
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 55,
+        "tp": 54,
+        "recall": 0.9818181818181818
+      },
+      "shared": {
+        "n": 74,
+        "tp": 74,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 59,
+        "tp": 43,
+        "recall": 0.7288135593220338
+      },
+      "shared": {
+        "n": 409,
+        "tp": 323,
+        "recall": 0.7897310513447433
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 3,
+        "tp": 2,
+        "recall": 0.6666666666666666
+      },
+      "shared": {
+        "n": 58,
+        "tp": 58,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 25,
+        "tp": 25,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 94,
+        "tp": 92,
+        "recall": 0.9787234042553191
+      }
+    },
+    {
+      "fold": 2,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 119,
+        "tp": 119,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 51,
+        "tp": 33,
+        "recall": 0.6470588235294118
+      },
+      "shared": {
+        "n": 55,
+        "tp": 42,
+        "recall": 0.7636363636363637
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 2,
+        "tp": 2,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 7,
+        "tp": 4,
+        "recall": 0.5714285714285714
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 49,
+        "tp": 44,
+        "recall": 0.8979591836734694
+      },
+      "shared": {
+        "n": 35,
+        "tp": 33,
+        "recall": 0.9428571428571428
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 8,
+        "tp": 8,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 19,
+        "tp": 19,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 11,
+        "tp": 7,
+        "recall": 0.6363636363636364
+      },
+      "shared": {
+        "n": 21,
+        "tp": 12,
+        "recall": 0.5714285714285714
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 19,
+        "tp": 17,
+        "recall": 0.8947368421052632
+      },
+      "shared": {
+        "n": 18,
+        "tp": 18,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 0,
+        "tp": 0,
+        "recall": null
+      },
+      "shared": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 43,
+        "tp": 32,
+        "recall": 0.7441860465116279
+      },
+      "shared": {
+        "n": 226,
+        "tp": 134,
+        "recall": 0.5929203539823009
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 3,
+        "tp": 2,
+        "recall": 0.6666666666666666
+      },
+      "shared": {
+        "n": 28,
+        "tp": 22,
+        "recall": 0.7857142857142857
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 20,
+        "tp": 19,
+        "recall": 0.95
+      },
+      "shared": {
+        "n": 76,
+        "tp": 72,
+        "recall": 0.9473684210526315
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 3,
+        "tp": 3,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 52,
+        "tp": 50,
+        "recall": 0.9615384615384616
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 289,
+        "tp": 221,
+        "recall": 0.7647058823529411
+      },
+      "shared": {
+        "n": 152,
+        "tp": 115,
+        "recall": 0.756578947368421
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 50,
+        "tp": 48,
+        "recall": 0.96
+      },
+      "shared": {
+        "n": 42,
+        "tp": 42,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 86,
+        "tp": 82,
+        "recall": 0.9534883720930233
+      },
+      "shared": {
+        "n": 57,
+        "tp": 56,
+        "recall": 0.9824561403508771
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 50,
+        "tp": 50,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 67,
+        "tp": 66,
+        "recall": 0.9850746268656716
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 69,
+        "tp": 58,
+        "recall": 0.8405797101449275
+      },
+      "shared": {
+        "n": 418,
+        "tp": 343,
+        "recall": 0.8205741626794258
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 2,
+        "tp": 2,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 52,
+        "tp": 50,
+        "recall": 0.9615384615384616
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 36,
+        "tp": 36,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 116,
+        "tp": 112,
+        "recall": 0.9655172413793104
+      }
+    },
+    {
+      "fold": 3,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 109,
+        "tp": 109,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 50,
+        "tp": 29,
+        "recall": 0.58
+      },
+      "shared": {
+        "n": 60,
+        "tp": 37,
+        "recall": 0.6166666666666667
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "genetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 4,
+        "tp": 3,
+        "recall": 0.75
+      },
+      "shared": {
+        "n": 7,
+        "tp": 6,
+        "recall": 0.8571428571428571
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 56,
+        "tp": 54,
+        "recall": 0.9642857142857143
+      },
+      "shared": {
+        "n": 29,
+        "tp": 28,
+        "recall": 0.9655172413793104
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "genetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 10,
+        "tp": 9,
+        "recall": 0.9
+      },
+      "shared": {
+        "n": 15,
+        "tp": 15,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 13,
+        "tp": 3,
+        "recall": 0.23076923076923078
+      },
+      "shared": {
+        "n": 26,
+        "tp": 13,
+        "recall": 0.5
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "epigenetics",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 0,
+        "tp": 0,
+        "recall": null
+      },
+      "shared": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 20,
+        "tp": 20,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 17,
+        "tp": 17,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "epigenetics",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 3,
+        "tp": 3,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 4,
+        "tp": 4,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 50,
+        "tp": 29,
+        "recall": 0.58
+      },
+      "shared": {
+        "n": 233,
+        "tp": 114,
+        "recall": 0.4892703862660944
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "circulation",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 3,
+        "tp": 3,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 22,
+        "tp": 19,
+        "recall": 0.8636363636363636
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 31,
+        "tp": 27,
+        "recall": 0.8709677419354839
+      },
+      "shared": {
+        "n": 92,
+        "tp": 86,
+        "recall": 0.9347826086956522
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "circulation",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 1,
+        "tp": 1,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 46,
+        "tp": 43,
+        "recall": 0.9347826086956522
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 268,
+        "tp": 209,
+        "recall": 0.7798507462686567
+      },
+      "shared": {
+        "n": 149,
+        "tp": 104,
+        "recall": 0.697986577181208
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "target",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 53,
+        "tp": 47,
+        "recall": 0.8867924528301887
+      },
+      "shared": {
+        "n": 37,
+        "tp": 35,
+        "recall": 0.9459459459459459
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 92,
+        "tp": 88,
+        "recall": 0.9565217391304348
+      },
+      "shared": {
+        "n": 56,
+        "tp": 54,
+        "recall": 0.9642857142857143
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "target",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 58,
+        "tp": 58,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 58,
+        "tp": 58,
+        "recall": 1.0
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": false,
+      "none": {
+        "n": 58,
+        "tp": 41,
+        "recall": 0.7068965517241379
+      },
+      "shared": {
+        "n": 412,
+        "tp": 318,
+        "recall": 0.7718446601941747
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "tissue",
+      "pair_seen": false,
+      "multiple_pmids": true,
+      "none": {
+        "n": 3,
+        "tp": 3,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 61,
+        "tp": 60,
+        "recall": 0.9836065573770492
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": false,
+      "none": {
+        "n": 34,
+        "tp": 34,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 103,
+        "tp": 99,
+        "recall": 0.9611650485436893
+      }
+    },
+    {
+      "fold": 4,
+      "kind": "tissue",
+      "pair_seen": true,
+      "multiple_pmids": true,
+      "none": {
+        "n": 2,
+        "tp": 2,
+        "recall": 1.0
+      },
+      "shared": {
+        "n": 112,
+        "tp": 111,
+        "recall": 0.9910714285714286
+      }
+    }
+  ]
+}
