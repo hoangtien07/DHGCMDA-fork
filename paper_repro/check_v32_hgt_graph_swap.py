@@ -16,9 +16,12 @@ from summarize_v32_native_triplet import PAPER, POOLS, rank_metrics
 def measure(index):
     archive, population = paths(index)
     control = read_json(archive.with_suffix(".json"))
-    ref = read_json(port.OUT / f"native-hgt-edge-weights-fold{index}.json")
+    ref = read_json(port.OUT / "native-fit-only-negative-population.json")["folds"][index]
+    edge_path = port.OUT / f"native-hgt-edge-weights-fold{index}.json"
+    edge_ref = read_json(edge_path) if edge_path.is_file() else None
     epoch = control["best_epoch"]
-    assert epoch == ref["epoch"] and digest(population) == ref["population_file_sha256"]
+    assert ref["fold"] == index and epoch == ref["epoch"] and digest(population) == ref["population_sha256"]
+    assert digest(archive) == control["scores_sha256"] == ref["source_sha256"]
     baseline = np.load(population, mmap_mode="r")
     _, _, fold, _, _, native, _, _, contract = port.inputs(index, split_seed=42)
     assert contract["split_sha256"] == ref["split_sha256"]
@@ -32,16 +35,20 @@ def measure(index):
         build, test = author.create_hetero_data_optimized, author.test_optimized
         current = -5
 
-        def snapshot(*items):
+        def snapshot(items, *reconstructed):
             nonlocal current
-            graph = build(*items)
+            graph = build(items, *reconstructed)
             current += 5
             if current in (0, 5, epoch):
                 edges = {}
-                for axis in AXES:
+                for axis, matrix in zip(AXES, reconstructed or (items[1], items[0]), strict=True):
                     key = (axis, "similar", axis)
                     edges[key] = graph[key].edge_index.detach().clone()
-                    assert port.array_hash(edges[key]) == ref["graph_builds"][current // 5][axis]["edge_index_sha256"]
+                    mask = matrix > .5
+                    mask.fill_diagonal_(False)
+                    assert torch.equal(edges[key].T, mask.nonzero())
+                    if edge_ref:
+                        assert port.array_hash(edges[key]) == edge_ref["graph_builds"][current // 5][axis]["edge_index_sha256"]
                 snapshots[current] = edges
             return graph
 
@@ -102,7 +109,51 @@ def measure(index):
         r4_draw_ids_sha256=port.array_hash(fold["test_negs"]), graph_epochs=results))
 
 
+def summarize():
+    rows, held_out = [], []
+    for index in range(5):
+        path = port.OUT / f"native-hgt-graph-swap-fold{index}.json"
+        run = read_json(path)
+        archive, population = paths(index)
+        control = read_json(archive.with_suffix(".json"))
+        _, labels, fold, _, _, native, _, _, contract = port.inputs(index, split_seed=42)
+        assert run["fold"] == index and run["checkpoint"] == control["best_epoch"]
+        assert run["split_sha256"] == control["split_sha256"] == contract["split_sha256"]
+        assert run["native_draw_ids_sha256"] == port.array_hash(native)
+        assert run["r4_draw_ids_sha256"] == port.array_hash(fold["test_negs"])
+        assert run["positives"] == len(fold["test"])
+        assert run["threshold"] == control["metrics"]["selected"]["validation"]["threshold"]
+        held_out.append(np.ravel_multi_index(fold["test"].T, labels.shape))
+        metrics = {}
+        for arm, when in (("selected", run["checkpoint"]), ("initial", 0), ("epoch5", 5)):
+            result = run["graph_epochs"][str(when)]
+            if arm == "selected":
+                assert result["heads_sha256"] == port.array_hash(np.load(population, mmap_mode="r"))
+            metrics[arm] = {}
+            for pool in POOLS:
+                draws = result["metrics"][pool]["draws"]
+                assert len(draws) == 10
+                values = mean(draws)
+                assert values == result["metrics"][pool]["mean"]
+                if arm == "selected":
+                    for k in PAPER:
+                        np.testing.assert_allclose(values[k], control["metrics"]["selected"][pool][k], atol=1e-12, rtol=0)
+                metrics[arm][pool] = values
+        rows.append(dict(fold=index, source_sha256=digest(path), metrics=metrics))
+    np.testing.assert_array_equal(np.sort(np.concatenate(held_out)), np.flatnonzero(labels))
+    groups = {}
+    for name, indices in (("all_five", range(5)), ("follow_up_three", (1, 2, 4))):
+        groups[name] = {arm: {pool: mean([rows[i]["metrics"][arm][pool] for i in indices]) for pool in POOLS}
+                        for arm in ("selected", "initial", "epoch5")}
+    write_json(port.OUT / "native-hgt-graph-swap-cv.json", dict(
+        positives=int(labels.sum()), primary_metric="native_draws AUC", groups=groups, folds=rows))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fold", type=int, choices=(0, 3), required=True)
-    measure(parser.parse_args().fold)
+    parser.add_argument("--fold", type=int, choices=range(5), help="Run one fold; omit to summarize all five")
+    index = parser.parse_args().fold
+    if index is None:
+        summarize()
+    else:
+        measure(index)

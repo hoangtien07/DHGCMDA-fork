@@ -4434,3 +4434,19 @@ Mỗi ô là trung bình mười lượt âm cân bằng, dùng chung 2.350 bộ
 **Quyết định.** Giữ checkpoint và quy tắc dựng đồ thị hiện tại. Nếu kiểm tra tính nhất quán trên ba fold còn lại, dùng nguyên ba cấu hình cạnh, checkpoint do validation chọn và hai bộ lượt âm. Dùng AUC TDRC cho so sánh chính và báo đầy đủ AUPR, F1, R4. Cách này tránh chọn mốc cạnh theo điểm test từng fold.
 
 Chạy với cùng thiết lập luồng như phép truy cạnh ở trên bằng `python -B paper_repro/check_v32_hgt_graph_swap.py --fold 0` và đổi thành `--fold 3`. [Điểm từng lượt và hash tensor fold 0](../paper_repro/evidence/table4-v32/native-hgt-graph-swap-fold0.json) · [Fold 3](../paper_repro/evidence/table4-v32/native-hgt-graph-swap-fold3.json)
+
+## Bảng 4 v3.2 · Đối chứng đổi đồ thị trên đủ năm fold
+
+Đã bổ sung các fold 1, 2 và 4 theo giao thức ở trên. Epoch do validation chọn lần lượt là 40, 30 và 40. Cả ba lượt đã kiểm cạnh theo ngưỡng của ma trận, tái tạo đúng toàn bộ tensor điểm ở checkpoint và dùng chung ngưỡng F1 trong từng fold. Khi gộp với fold 0 và 3, ID dương test phủ đúng 11.748 bộ ba, mỗi bộ ba xuất hiện ở một fold. Trị số dưới đây là trung bình đều năm fold sau khi lấy trung bình mười lượt âm trong từng fold.
+
+| Cạnh lúc suy luận | AUC TDRC | AUPR TDRC | F1 TDRC | AUC R4 | AUPR R4 | F1 R4 |
+|---|---:|---:|---:|---:|---:|---:|
+| Checkpoint do validation chọn | 0,89042 | 0,88777 | 0,81378 | 0,89059 | 0,88885 | 0,81346 |
+| Epoch 0 | 0,88538 | 0,87915 | 0,80689 | 0,88570 | 0,88072 | 0,80658 |
+| Epoch 5 | 0,89093 | 0,88903 | 0,78437 | 0,89098 | 0,88988 | 0,78454 |
+
+Cạnh epoch 0 làm AUC và AUPR giảm trên cả năm fold ở cả hai bộ lượt âm. Riêng F1 tăng nhẹ ở fold 1 và 4. Với cạnh epoch 5, AUC TDRC tăng ở fold 0 và 4, giảm ở ba fold còn lại. Trung bình năm fold tăng 0,00051, trong khi trung bình riêng ba fold bổ sung giảm 0,00035. F1 giảm ở cả năm fold trên cả hai bộ lượt âm. Mức giảm F1 TDRC trung bình là 0,02941 trên năm fold và 0,04646 trên ba fold bổ sung. Fold 4 thể hiện rõ sự khác nhau giữa xếp hạng và quyết định ở ngưỡng đã khóa: AUC tăng 0,00207 trong khi F1 giảm 0,05495.
+
+**Quyết định.** Giữ đồ thị của checkpoint làm mốc tái lập. Việc lấy cạnh từ epoch 5 ở lúc suy luận chưa giải thích được khoảng cách Bảng 4. Kết quả này chỉ áp dụng cho hai loại cạnh tương đồng thay đồng thời trong bản chuyển năm loại, với quá trình huấn luyện giữ nguyên. Nếu truy tiếp nguyên nhân F1 giảm, có thể đối chiếu TP, FP, FN ở cùng ngưỡng rồi áp thêm ngưỡng chọn riêng từ validation của từng cấu hình lên test. Điều đó cho phép đo phần chênh lệch F1 còn lại sau khi điều chỉnh ngưỡng.
+
+Lệnh tổng hợp từ năm tệp đã chấm là `python -B paper_repro/check_v32_hgt_graph_swap.py`. [Kết quả năm fold và riêng ba fold bổ sung](../paper_repro/evidence/table4-v32/native-hgt-graph-swap-cv.json)
