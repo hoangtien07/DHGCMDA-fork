@@ -4398,3 +4398,20 @@ Mỗi tensor gồm 411 miRNA × 271 bệnh × 6 điểm (một điểm tồn t�
 **Quyết định.** Trên đường chạy đã kiểm, độ tương đồng tác động đến HGT qua chọn cạnh ở ngưỡng 0,5. Sau khi hai đầu cạnh đã cố định, thay giá trị lưu trong `edge_attr` không làm đổi điểm. Các phương trình công bố chưa xác lập thêm một quy tắc nhân trọng số trong HGT. Giữ cách truyền cạnh hiện hành làm mốc tái lập; hai fold đủ để kiểm đường truyền trong mã, chưa đủ để gán nguyên nhân chênh Bảng 4 cho mật độ đồ thị.
 
 Lệnh kiểm là `python -B paper_repro/check_v32_hgt_edge_weights.py --fold 0` và đổi thành `--fold 3` cho mốc còn lại. [Fold 0](../paper_repro/evidence/table4-v32/native-hgt-edge-weights-fold0.json) · [Fold 3](../paper_repro/evidence/table4-v32/native-hgt-edge-weights-fold3.json)
+
+## Bảng 4 v3.2 · Các cạnh nào còn lại sau khi tái dựng?
+
+Theo dấu từng cặp nút có hướng ngoài đường chéo trên hai fold đã kiểm, giữ ngưỡng lớn hơn 0,5. Epoch 0 dùng ma trận đầu vào. Từ epoch 5, bộ giải mã chiếu đặc trưng nút, áp ReLU rồi lấy tích vô hướng giữa các hàng đã chuẩn hóa L2. Phân bố cosine thu được thay đổi theo epoch. Mỗi lần dựng lại đều kiểm danh sách cạnh với phép so ngưỡng trực tiếp và với hash của lần kiểm trước. Cả hai tensor cuối gồm 668.286 điểm mỗi fold đều khớp SHA-256 của bản lưu.
+
+| Fold và loại nút | Trung vị ban đầu | Trung vị epoch 5 | Trung vị ở checkpoint | Cạnh ban đầu còn ở checkpoint / tổng cạnh ban đầu | Tổng cạnh ở checkpoint |
+|---|---:|---:|---:|---:|---:|
+| 0, miRNA, epoch 40 | 0,324 | 0,819 | 0,298 | 4.404 / 13.412 | 17.890 |
+| 0, bệnh, epoch 40 | 0,000 | 0,810 | 0,146 | 102 / 832 | 4.384 |
+| 3, miRNA, epoch 30 | 0,324 | 0,784 | 0,366 | 8.474 / 13.412 | 44.668 |
+| 3, bệnh, epoch 30 | 0,000 | 0,830 | 0,347 | 360 / 832 | 25.078 |
+
+Trên cả hai fold và cả hai loại nút, trung vị giảm sau từng lần tái dựng kể từ epoch 5. Dù tổng số cạnh cũng giảm ở từng mốc, các tập cạnh vẫn có sự thay thế. Riêng bước 35→40 trên fold 0 thêm 7.376 cạnh miRNA và bỏ 19.606. Vì vậy hai đồ thị gần nhau về số cạnh vẫn có thể dùng các láng giềng rất khác nhau. Dữ liệu xác định được nguồn ma trận và các lần vượt ngưỡng. Chưa tách được phần tác động của từng thành phần loss hay của dropout lên phân bố cosine.
+
+Lượt đầu dùng thiết lập luồng mặc định gặp sai khác danh sách cạnh ở fold 0 và sai khác điểm tối đa 4,18 × 10⁻⁷ trên các cặp lưu của fold 3. Đặt `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` và `OMP_NUM_THREADS=1` trước khi chạy Python của dự án đã khôi phục được các hash đã khóa. Lệnh kiểm là `python -B paper_repro/check_v32_hgt_edge_turnover.py --fold 0` và `--fold 3`. [Toàn bộ các mốc fold 0](../paper_repro/evidence/table4-v32/native-hgt-edge-turnover-fold0.json) · [Toàn bộ các mốc fold 3](../paper_repro/evidence/table4-v32/native-hgt-edge-turnover-fold3.json)
+
+**Quyết định.** Giữ nguyên ngưỡng đã khóa. Phép đối chứng tiếp theo có thể dùng cùng checkpoint, đặc trưng và ID chấm, chỉ đổi danh sách cạnh đầu vào HGT giữa epoch 0, epoch 5 và epoch được validation chọn. Đọc AUC, AUPR và F1 trên cùng các lượt âm, giữ ngưỡng F1 của checkpoint đối chứng để đo riêng tác động lúc suy luận. Hai fold hiện tại chỉ mô tả diễn biến cấu trúc của bản tái lập.
