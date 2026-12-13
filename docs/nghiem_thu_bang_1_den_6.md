@@ -4985,3 +4985,24 @@ Tương tác F1 trung bình tại epoch 30 là +0,00372 trên TDRC và +0,00394 
 **Quyết định.** Khép đối chứng số nhãn và tỷ phần lớp ở epoch 30 trên phân hoạch này. Thêm nhãn giúp F1 trung bình ở cả hai cách phân bổ đã kiểm. Tác động lên thứ hạng đầu danh sách phụ thuộc vào cách phân bổ. Cấu hình đạt F1 cao nhất trong bốn ô vẫn cách 0,8674 của Bảng 4 khoảng 0,052. Hai cấu hình điều chỉnh trọng số là đối chứng cơ chế của bản tái lập. Thiếu fold và mã chấm của tác giả, mức độ tái hiện vẫn là một phần.
 
 Đặt OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. Chạy `python -B paper_repro/check_v32_preserved_class_mass.py --factorial --fold N` cho N từ 0 đến 4 để dựng ô thứ tư, rồi bỏ `--fold N` để chấm cả bốn ô. Đã đối chiếu tổng trọng số từng loại, mã mô hình, seed, mặt nạ fit, ID âm, đồ thị ban đầu và điểm validation. Kết quả của ba ô cũ khớp kết quả đã lưu ở từng fold. [Số liệu bốn ô, tương tác từng fold và AUPR theo khoảng recall](../paper_repro/evidence/table4-v32/class-mass-factorial-cv.json)
+
+## Bảng 4 · Áp hai hàm chấm công khai lên cùng điểm bộ ba
+
+Hàm nhị phân của DHGCMDA trả ba phần tử đầu theo thứ tự AUC, AUPR, F1. Mã in kết quả theo fold cũng đặt tên ba vị trí theo thứ tự đó. TDRC trả AUPR, AUC, F1; vòng CV bộ ba gốc cộng 50 lượt và làm tròn ở cuối. Thí nghiệm đọc theo tên chỉ số trong từng nguồn. Giữ nguyên danh sách ID và điểm tích của hai đầu dự đoán, rồi chạy chính hai hàm chấm. Đây là phép thử trên điểm bộ ba của các lần tái lập. Tệp điểm hoặc mã nối các điểm với hàng DHGCMDA công bố vẫn chưa được xác minh. [Hàm nhị phân DHGCMDA](https://github.com/CDMBlab/DHGCMDA/blob/06f9ba3eed92e334d9a2b8003fc06d83596e5614/Calculate_Metrics.py) · [Mã in kết quả DHGCMDA](https://github.com/CDMBlab/DHGCMDA/blob/06f9ba3eed92e334d9a2b8003fc06d83596e5614/main_experiments_hetero1.py) · [Hàm chấm và vòng CV bộ ba TDRC](https://github.com/BioMedicalBigDataMiningLab/TDRC/blob/1de1a878f5d79d3676ecf66f3b2329c3c90e5796/experiments.py)
+
+DHGCMDA tính AUC và AUPR từ đường cong thực nghiệm. TDRC lấy 999 ngưỡng theo chỉ số trong dãy giá trị điểm phân biệt đã sắp tăng, sau đó sắp các điểm đường cong và đặt lại các đầu mút. Cả hai đều dùng nhãn test để chọn ngưỡng F1 trong từng lượt. Giữ thêm kết quả F1 tại ngưỡng đã chọn từ validation để đo ảnh hưởng riêng của quyết định này. Kiểm độc lập số TP, FP từng ngưỡng bằng tìm kiếm nhị phân trên điểm dương và âm, kể cả ví dụ có điểm hòa. Dùng ánh xạ kênh của từng phiên bản và kiểm F1 validation, AUC và AUPR trở lại các giá trị đã lưu.
+
+| Checkpoint và bộ âm | F1 ngưỡng validation | F1 hàm DHGCMDA | F1 hàm TDRC | F1 Bảng 4 |
+|---|---:|---:|---:|---:|
+| v2.0, mô hình phát hành, TDRC | 0,857644 | 0,865128 | 0,865128 | 0,9278 |
+| v2.0, mô hình phát hành, R4 | 0,855705 | 0,863559 | 0,863559 | 0,9278 |
+| v3.2, mốc phân hoạch 42, TDRC | 0,813775 | 0,817211 | 0,817056 | 0,8674 |
+| v3.2, mốc phân hoạch 42, R4 | 0,813463 | 0,816708 | 0,816550 | 0,8674 |
+| v3.2, đủ nhãn giữ tỷ phần một nhãn, epoch 30, TDRC | 0,815834 | 0,819715 | 0,819558 | 0,8674 |
+| v3.2, cùng checkpoint epoch 30, R4 | 0,815172 | 0,819072 | 0,818888 | 0,8674 |
+
+**Mức thay đổi tối đa.** Đã chấm hai hàm trên 100 lượt v2.0 và 500 lượt v3.2 (mốc phân hoạch 42 cùng bốn cấu hình epoch 30 của phân hoạch 1234). Mỗi trung bình ghép cố định phiên bản, cấu hình và bộ âm, gồm mười lượt mỗi fold × năm fold. Trên cả 12 trung bình, chênh tuyệt đối giữa hai hàm nhỏ hơn 0,000001 cho AUC, 0,000075 cho AUPR và 0,000184 cho F1. Riêng v2.0 có tối đa 672 điểm phân biệt mỗi lượt, nên lưới 999 ngưỡng phủ mọi mức điểm. Với AUPR, thay điểm đầu/cuối theo mã TDRC vẫn có thể đổi kết quả; chênh tuyệt đối lớn nhất trong một lượt v2.0 là 0,00074405. Ở v3.2, hai hàm có thể chênh tới 0,00049383 F1 trên một lượt.
+
+**Đối chiếu số công bố.** Cho phép chọn ngưỡng trên test bằng cả hai hàm, F1 trung bình cao nhất trong các cấu hình và bộ âm đã chấm là 0,865128 ở v2.0 và 0,819715 ở v3.2. Hai khoảng cách tới ô F1 là 0,06267 và 0,04769. Đảo hai cột AUC và AUPR vẫn giữ nguyên ô F1. Có thể khép việc đổi qua lại giữa hai hàm nhị phân này trên các điểm tích đã kiểm. Kết quả chưa xác định cách sinh điểm, fold, mẫu âm hoặc mã chấm của lần công bố. Các lượt sử dụng lại ID và checkpoint nên 600 lượt chỉ là số lần đối chiếu ghép, không dùng làm số mẫu độc lập.
+
+Chạy `python -B paper_repro/check_table4_public_scorers.py` với OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. Hai tệp kết quả ghi điểm theo từng bộ chấm, từng lượt âm, mà chỉ dùng lại một mảng điểm đầu vào cho mỗi phép so. [Kết quả v2.0](../paper_repro/evidence/table4-v20/public-binary-scorers.json) · [Kết quả v3.2](../paper_repro/evidence/table4-v32/public-binary-scorers.json)
