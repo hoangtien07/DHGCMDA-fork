@@ -5202,3 +5202,18 @@ Chốt dãy seed kế tiếp 10–19 trước khi chấm. Trong mỗi fold giữ
 **Quyết định.** Dãy seed kế tiếp giữ cả sáu ô trong dung sai tuyệt đối 0,1. F1 còn cách số in 0,06634 và 0,05245. Khép phép thử đổi seed của bộ lấy mẫu này trên hai bộ checkpoint hiện tại. Độ lệch chuẩn ở trên chỉ đo ngẫu nhiên lấy âm khi giữ nguyên checkpoint và dương, chưa bao gồm biến thiên do chọn fold hoặc huấn luyện. Ở v2.0 checkpoint đã có trước phép chấm, và bộ lấy âm fit từng tránh các ID test âm R4 đã biết; kết quả này không đánh giá lại bước fit. Nguồn DHGCMDA chưa xác nhận lượt công bố dùng lại seed giữa các fold như TDRC.
 
 Chạy `python -B paper_repro/check_table4_shared_permutation.py`. [Kết quả từng seed, hash tensor và ma trận hiệp phương sai năm fold](../paper_repro/evidence/table4-shared-permutation.json)
+
+### Bảng 4 — có thể đọc nhầm F1 nhị phân thành F1 phân loại của mã phát hành không?
+
+Ở commit `06f9ba3`, dòng in F1 nhị phân lấy phần tử thứ ba của `binary_metrics`. Hàm phụ `get_multiclass_metrics` bỏ nhãn 0, lấy argmax các cột loại và tính hai F1: trung bình đều các loại (macro) và trung bình theo số nhãn thật của từng loại (weighted). Vòng CV có cộng các trường phụ nhưng lệnh trả kết quả cuối chỉ giữ ba nhóm binary, cv_type và top1. Để kiểm tra cả khả năng tác giả từng lấy trường phụ bằng một đường xuất khác, đã chạy trực tiếp hàm này trên các dương test của năm checkpoint CV bộ ba mỗi phiên bản. Mỗi bộ ba đóng góp một lần, nên một cặp có hai loại test xuất hiện hai lần với hai nhãn thật riêng. Việc thêm nguyên lượt âm đầu tiên với nhãn 0 giữ nguyên cả hai F1 trên đủ mười fold. [Mã tính chỉ số](https://github.com/CDMBlab/DHGCMDA/blob/06f9ba3eed92e334d9a2b8003fc06d83596e5614/Calculate_Metrics.py) · [Mã tổng hợp và in](https://github.com/CDMBlab/DHGCMDA/blob/06f9ba3eed92e334d9a2b8003fc06d83596e5614/main_experiments_hetero1.py)
+
+| Mô hình dùng để kiểm | Macro / weighted của hàm phụ gốc | Macro / weighted khi giải mã đủ số loại | Cận macro / weighted khi mỗi fold được tự chọn cách gán mã | F1 Bảng 4 |
+|---|---:|---:|---:|---:|
+| Mã phát hành v2.0, CV bộ ba | 0,14821 / 0,11192 | 0,14821 / 0,11192 | 0,23408 / 0,31846 | 0,9278 |
+| Bản chuyển năm loại v3.2, phân hoạch 42 | 0,06531 / 0,06383 | 0,12824 / 0,19287 | 0,13144 / 0,20762 | 0,8674 |
+
+Ở v3.2, *tissue* thắng trên 11.164/11.748 bộ ba dương và *circulation* thắng trên 584 bộ còn lại. Hàm phụ bốn loại đưa kênh thắng thứ năm về mã 1 nên gọi *circulation* cho cả 11.748 dòng. Giữ mã thứ năm riêng nâng weighted-F1 lên 0,19287. Ở v2.0, kênh *epigenetics* thắng trên 1.329/1.679 bộ ba, trong khi chỉ có 199 nhãn thật thuộc loại này. Không có hòa điểm ở vị trí đầu trong cả hai phiên bản.
+
+Cận được tính bằng duyệt mọi hàm gán từ mã kênh thắng sang loại dự đoán, kể cả gán nhiều kênh về cùng loại. Có 256 hàm trên v2.0 và 3.125 trên v3.2. Nếu buộc một hàm chung trên năm fold, weighted-F1 tối đa là 0,31458 và 0,20141. Cột cận trong bảng cho phép dùng nhãn test chọn hàm riêng theo fold, tối ưu riêng từng chỉ số. Đã đối chiếu nghiệm tốt nhất với hàm F1 của scikit-learn. Kết luận giới hạn ở việc giải mã **kênh thắng** trên các checkpoint này. Có thể loại cách giải thích chỉ đổi mã loại rồi đọc F1 phụ để thu được số in. Điểm F1 đánh giá một bộ ba dương so với bộ ba chưa ghi nhận vẫn là đại lượng khác, cần fold và quy tắc chấm gốc để xác nhận hàng công bố. [Bảng 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
+
+Chạy `python -B paper_repro/check_table4_auxiliary_f1.py`. [Ma trận nhầm lẫn, mã thắng và cận theo phiên bản](../paper_repro/evidence/table4-auxiliary-f1.json)
