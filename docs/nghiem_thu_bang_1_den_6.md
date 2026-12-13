@@ -4686,7 +4686,7 @@ Lệnh chấm là `python -B paper_repro/check_v20_table4_channel_maps.py`. [K�
 
 ## Bảng 4 v2.0 · Xác định nhãn huấn luyện từ CSV, số đếm của loss và đầu vào KNN
 
-Trên CSV của release `06f9ba3`, 1.679 bộ ba thuộc 1.498 cặp, trong đó 161 cặp có nhiều loại. Bốn mã 1–4 lần lượt là circulation, epigenetics, target và genetics. Khi giữ dòng cuối cùng của mỗi cặp, số nhãn theo mã là 367, 157, 293 và 681, đúng với bốn hằng số trong loss. Trong 24 thứ tự ưu tiên cố định, chỉ thứ tự tăng dần **1 → 2 → 3 → 4** cho bốn số này. Các thứ tự còn lại thay đổi từ 1 đến 161 nhãn cặp trên toàn dữ liệu. [Bộ nạp CSV của release](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/prepareData.py) · [Loss và đầu vào KNN](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/main_experiments_hetero1.py)
+Trên CSV của release `06f9ba3`, 1.679 bộ ba thuộc 1.498 cặp, trong đó 161 cặp có nhiều loại. Bộ nạp của release ghi tên bốn mã 1–4 lần lượt là circulation, epigenetics, target và genetics. Việc đối chiếu tên trong HMDD cũ cho cách đọc khác ở mã 3–4. Khi giữ dòng cuối cùng của mỗi cặp, số nhãn theo mã là 367, 157, 293 và 681, đúng với bốn hằng số trong loss. Trong 24 thứ tự ưu tiên cố định, chỉ thứ tự tăng dần **1 → 2 → 3 → 4** cho bốn số này. Các thứ tự còn lại thay đổi từ 1 đến 161 nhãn cặp trên toàn dữ liệu. [Bộ nạp CSV của release](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/prepareData.py) · [Loss và đầu vào KNN](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/main_experiments_hetero1.py) · [Đối chiếu tên HMDD](#doi-chieu-kenh-v20)
 
 **Bốn số đếm xác định được đến từng cặp trong điều kiện nào?** Giữ tập loại được ghi nhận của mỗi cặp, yêu cầu mỗi cặp chọn đúng một loại có trong tập đó và giữ bốn số đếm trên. Tổng mã số của 1.498 lựa chọn khi đó bắt buộc bằng 4.284. Chọn mã lớn nhất có mặt ở từng cặp đã đạt đúng 4.284. Đổi dù chỉ một lựa chọn sẽ làm tổng giảm. Phép gán tối ưu độc lập trên 161 cặp đa nhãn cũng cho số cặp tối đa có thể đổi là 0. Kết quả này xác định ma trận nhãn trên toàn CSV v2.0 với các giả định đã nêu. Các hằng số trong release chưa xác nhận scorer hay split của lần công bố.
 
@@ -4712,3 +4712,23 @@ Trên CSV của release `06f9ba3`, 1.679 bộ ba thuộc 1.498 cặp, trong đó
 Cả 20 ma trận truyền thông tin suy ra từ KNN cũng thay đổi khi chỉ đổi số mã. Phép đo dừng ở đồ thị đầu vào, nên chưa ước lượng hiệu lên F1 sau huấn luyện. Giữ nguyên nhãn và mã của release cho nhánh tái hiện v2.0. Không có căn cứ từ CSV, loss hoặc đầu vào của các checkpoint hiện có để ưu tiên huấn luyện lại với thứ tự đảo.
 
 Lệnh chấm là `python -B paper_repro/check_v20_training_label_order.py`, với `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` và `OMP_NUM_THREADS` bằng 1. [Số đếm, thứ tự, hash và thay đổi KNN từng fold](../paper_repro/evidence/table4-v20/training-label-order.json)
+
+## Bảng 4 v3.2 · Kiểm nhãn huấn luyện trên phân hoạch 42 và tác động trực tiếp ở cặp đổi nhãn
+
+**Phạm vi của tên loại.** Kết quả v2.0 xác định ưu tiên mã CSV 1 → 2 → 3 → 4. Tên target cho mã 3 và genetics cho mã 4 là tên ghi trong release. Trong các bản HMDD cũ có tên loại, 194 dòng mã 3 chỉ khớp genetics và 433 dòng mã 4 chỉ khớp target. Khi truy v3.2, dùng tên từ hồ sơ HMDD đã căn ID và ánh xạ rõ sang kênh của bản chuyển. [Đối chiếu ngữ nghĩa kênh 3–4](#doi-chieu-kenh-v20)
+
+**Nhánh đã chạy.** Trên phân hoạch seed 42, dùng lại hai bản ghi HMDD có hash đã lưu, giữ lần xuất hiện đầu hoặc cuối của mỗi bộ ba lặp, lọc theo ID fit rồi chạy bộ nạp. Cả bốn cách đọc cho đúng hash ma trận nhãn của cả năm checkpoint. Trong 120 thứ tự ưu tiên, chỉ **circulation → epigenetics → genetics → target → tissue** khớp số đếm nhãn đã gộp ở từng fold. Hai bản HMDD có thể cùng nguồn. Số đếm theo loại của hàm loss trên nhánh này dùng toàn bộ bộ ba fit trước khi gộp. Chẳng hạn ở fold 0, theo thứ tự kênh circulation / epigenetics / target / genetics / tissue, số nhãn giữ lại là 1.059 / 134 / 2.278 / 478 / 2.798, còn số dùng để tính trọng số loss là 1.658 / 293 / 2.883 / 826 / 2.798. Số sau giữ nguyên khi chỉ đảo thứ tự các dòng CSV. [Truy nguồn tên và thứ tự bản ghi](../paper_repro/evidence/table4-v32/scalar-label-order-lineage.json)
+
+**Nếu gộp trước khi chia.** Dựng nhãn thắng trên toàn tập rồi giữ ma trận này ở những cặp có ít nhất một bộ ba fit. Thao tác đó thay đổi nhãn của 472 / 475 / 470 / 496 / 462 cặp lần lượt ở năm fold. Định danh được chính xác nguồn của cả 2.375 lượt thay đổi: 1.695 nhãn thuộc test và 680 thuộc validation. Đây là số lượt cặp–fold trong phương án giả định. Các checkpoint đã chấm khớp với cách lọc theo fit trước.
+
+| Phương án xác định cặp đổi nhãn | Số cặp fit đổi mỗi fold | F1 nếu sửa đúng toàn bộ truy vấn trên các cặp đó, TDRC | Cùng phép sửa, R4 | Cận khi còn được chọn ngưỡng test và lượt âm tốt nhất mỗi fold |
+|---|---:|---:|---:|---:|
+| Thứ tự trong `triplets.csv` của fork | 56–63 | 0,81391 | 0,81359 | 0,82432 |
+| Thứ tự trong CSV đầu vào pipeline của fork | 362–409 | 0,81467 | 0,81439 | 0,82505 |
+| Gộp toàn HMDD trước rồi giữ các cặp fit | 462–496 | 0,81711 | 0,81681 | 0,82718 |
+
+Hai cột giữa giữ ngưỡng validation và lấy trung bình mười lượt âm mỗi fold. Mốc trước khi sửa là 0,81378 trên TDRC và 0,81346 trên R4. Hai CSV của fork đã được đọc lại từ cùng commit và lọc theo đúng bộ ba fit. Với mỗi phương án, cho phép trả lời đúng mọi bộ ba test trên cặp đổi nhãn. Ở các cặp khác, giữ điểm tích của checkpoint đang xét. Cột cuối tối ưu thêm một ngưỡng chung trong từng lượt và chọn một trong 20 lượt âm của mỗi fold. Cả 11.748 bộ ba dương xuất hiện đúng một lần ngoài fold. Đã kiểm cách tìm ngưỡng bằng vét cạn trên 64 ví dụ nhỏ có điểm hòa.
+
+**Kết luận.** Thứ tự nhãn của nhánh tái lập v3.2 truy được tới dữ liệu nguồn và năm ma trận fit. Ngay cả phương án sửa cục bộ thuận lợi nhất đã xét cũng chỉ đạt F1 0,82718, còn cách 0,8674 của Bảng 4 là 0,04022. Cận này chỉ áp dụng khi giới hạn thay đổi vào các cặp đã xác định cùng phép đổi ngưỡng nêu trên. Huấn luyện lại với nhãn khác có thể thay điểm của các cặp khác qua đồ thị. Chưa có hiện vật gắn với lần công bố để xác nhận tác giả đã dùng nguồn và thứ tự nào.
+
+Lệnh chấm là `python -B paper_repro/check_v32_split_label_order.py`. [Hash nhãn, nguồn nhãn lộ và số đếm từng lượt trên v3.2](../paper_repro/evidence/table4-v32/split42-training-label-order.json)
