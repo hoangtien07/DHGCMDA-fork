@@ -4470,3 +4470,26 @@ ID dương validation và test tách rời trong từng fold. Khi đối chiếu
 **Quyết định.** Phần lớn mức giảm F1 sau khi thay cạnh epoch 5 lúc suy luận có thể thu lại bằng cách chọn ngưỡng trên validation. Thí nghiệm này giải thích chênh lệch giữa hai cách chấm của bản tái lập. F1 TDRC của cả ba cấu hình ở ngưỡng riêng đều dưới 0,814, trong khi Bảng 4 ghi 0,8674. Khép giả thuyết đổi mốc cạnh và chọn lại một ngưỡng chung cho các loại là đủ để đạt F1 công bố trong giao thức đang kiểm. Giữ checkpoint đã chọn làm mốc.
 
 Chạy bằng thiết lập luồng đã khóa với `python -B paper_repro/check_v32_hgt_graph_swap.py --fold N --thresholds` cho N từ 0 đến 4, rồi dùng `--thresholds` riêng để tổng hợp. [Số đếm, ngưỡng và F1 từng fold](../paper_repro/evidence/table4-v32/native-hgt-graph-thresholds-cv.json)
+
+## Bảng 4 v3.2 · Chỉ chấm bốn trong năm loại ở CV bộ ba
+
+Các phép kiểm bốn loại trước đây ở CV theo cặp chấm Top-1. Ở đây đơn vị test là bộ ba và điểm của nó bằng điểm tồn tại nhân xác suất loại. Đối chứng chính bỏ tissue, loại thứ năm trong thứ tự kênh của bản chuyển, ở cả validation, dương test và các lượt âm test. Bốn lựa chọn bỏ loại khác dùng để kiểm độ nhạy với cách ánh xạ mã. Giữ nguyên năm checkpoint học đủ năm loại, bao phủ 11.748 bộ ba dương trước khi lọc. Không loại cả cặp khi cặp còn bộ ba thuộc loại được giữ.
+
+Với mỗi lựa chọn, thử giữ nguyên xác suất hoặc chia xác suất mỗi kênh được giữ cho tổng xác suất bốn kênh của cùng cặp. Giữ tỷ lệ dương/âm thực tế sau lọc hoặc dùng trọng số để hai lớp có tổng trọng số bằng nhau trong từng lượt; cách thứ hai dùng lại toàn bộ ID đã lọc. Mỗi cách chọn ngưỡng chung bằng F1 trên validation tương ứng. Giữ đủ năm loại khôi phục cả ba chỉ số của từng fold trên TDRC và R4. Đã kiểm độc lập phép chấm có trọng số bằng scikit-learn trên ví dụ có đồng điểm và số dương khác số âm.
+
+| Loại bỏ ở bước chấm | Dương còn lại | AUC TDRC | AUPR TDRC | F1 TDRC |
+|---|---:|---:|---:|---:|
+| Giữ đủ năm loại | 11.748 | 0,89042 | 0,88777 | 0,81378 |
+| Tissue | 7.848 | 0,89637 | 0,89726 | 0,81552 |
+| Genetics | 10.593 | 0,88497 | 0,88322 | 0,80915 |
+| Epigenetics | 11.345 | 0,87864 | 0,87626 | 0,80306 |
+| Circulation | 9.455 | 0,90605 | 0,90279 | 0,82769 |
+| Target | 7.751 | 0,88419 | 0,88027 | 0,80974 |
+
+Bảng dùng xác suất gốc và trọng số cân bằng, trung bình mười lượt âm mỗi fold rồi trung bình đều năm fold. Bỏ tissue mà giữ tỷ lệ sau lọc cho F1 TDRC 0,79836. Chuẩn hóa lại bốn kênh và cân bằng lớp cho 0,81438. Sự khác nhau giữa 0,79836 và 0,81552 cho thấy cần nêu rõ cách xử lý tỷ lệ lớp khi báo kết quả bỏ loại.
+
+**Cận cho một ngưỡng chung.** Với mỗi bộ bốn loại và quy tắc chấm cố định, cho phép mỗi fold chọn lượt thuận lợi nhất trong 20 lượt TDRC/R4 và chọn ngưỡng bằng chính nhãn test của lượt đó. Mọi điểm cắt phân biệt đều được xét, nhóm đồng điểm nhận cùng quyết định. Trung bình năm cực đại fold lớn nhất trong 20 cấu hình là **0,84085**, khi bỏ circulation, chuẩn hóa bốn kênh và giữ tỷ lệ sau lọc. Mức này còn cách F1 Bảng 4 (0,8674) **0,02655**. F1 cao nhất với ngưỡng validation trên một bộ lượt âm cố định là **0,83065** (R4). Riêng phương án bỏ tissue có cận cao nhất **0,82691**. Cận áp dụng cho các ID, checkpoint và các quy tắc vừa xét, với mô hình học năm loại.
+
+**Quyết định.** Khép giả thuyết chỉ bỏ một loại ở bước chấm là đủ tái hiện Bảng 4 trên các checkpoint hiện tại. Bỏ circulation cho điểm cao nhất trong kiểm độ nhạy hồi cứu; kết quả không xác định tác giả đã bỏ loại nào. Việc giới hạn bốn loại ngay từ lúc chia fold hoặc lúc học là giả thuyết riêng, cần căn cứ về bộ dữ liệu hoặc danh sách bộ ba gốc để ưu tiên.
+
+Lệnh tái tính là `python -B paper_repro/check_v32_table4_four_type_scoring.py`. [Điểm theo fold, quy tắc chấm và cận F1](../paper_repro/evidence/table4-v32/native-four-type-scoring.json)
