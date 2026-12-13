@@ -53,3 +53,31 @@ Tổng 21/25 đo mức đồng thuận về **nhãn rộng** giữa các dòng c
 - **Bảng 5, dòng 14, miR-1323.** Trong XML toàn văn của Schrauder và cộng sự, bảng `pone-0029770-t002` ghi đích danh miR-1323. Hai trung vị của nhóm chứng và nhóm ung thư vú là 5,48 và 6,13; fold change 1,92; p hiệu chỉnh 0,04; AUC 0,69. Đây là tín hiệu microarray trong **máu toàn phần**, đủ căn cứ cho liên kết ở mức mẫu máu. Hai miRNA được tác giả chọn để kiểm bằng RT-qPCR ở nhóm độc lập là miR-202 và miR-718. Vì vậy, khi trích riêng miR-1323 nên nêu thiết kế microarray và loại mẫu. [Bảng 2 của nghiên cứu](https://doi.org/10.1371/journal.pone.0029770.t002) · [XML toàn văn có hàng số liệu](https://pmc-oa-opendata.s3.amazonaws.com/PMC3252341.1/PMC3252341.1.xml)
 - **Bảng 6, dòng 15, let-7d.** Trong phần kết quả của Shimizu và cộng sự, let-7d xuất hiện trong danh sách miRNA giảm biểu hiện ở dòng tế bào Huh7. Phần kiểm trực tiếp đích Bcl-xL khảo sát hai thành viên let-7c và let-7g. Có bằng chứng biểu hiện riêng cho let-7d; thí nghiệm đích được dẫn chưa xác nhận nhãn target riêng cho let-7d. [Toàn văn, phần kết quả](https://mhlw-grants.niph.go.jp/system/files/2012/123111/201227003B/201227003B0032.pdf#page=13)
 - **Bảng 5, dòng 13, miR-488.** Zhang và cộng sự trỏ đến Hình 6 và bảng phụ 4–5 cho dữ liệu số bản sao trong ung thư vú. Truy được chỉ mục phụ lục nhưng chưa đọc được dòng dữ liệu cho 488 ở hai bảng này. Giữ trạng thái chưa xác định cho tổ hợp miR-488–ung thư vú–genetics theo PMID này. [Nghiên cứu gốc](https://doi.org/10.1073/pnas.0508889103) · [Chỉ mục phụ lục](https://pmc.ncbi.nlm.nih.gov/articles/instance/1482579/bin/pnas_0508889103_index.html)
+
+## Bằng chứng còn lại sau khi bỏ cả 25 PMID được dẫn
+
+Đối chiếu theo đúng tên tiền chất miRNA, bệnh và loại bằng chứng của từng dòng. Đọc ba bộ tệp theo loại tại `18d165e` (CUILab cũ, HMDD v3.2 có tiền tố, CUILab không tiền tố), gộp theo PMID, rồi bỏ đồng thời 25 PMID xuất hiện ở Bảng 5–6. Hai bộ tệp có chung một PMID chỉ đóng góp một bài. Không gộp tên cùng họ, các locus có hậu tố hoặc các loại bằng chứng khác nhau.
+
+| Dòng trong bảng | Còn PMID khác cùng bộ ba | Chỉ có PMID đã dẫn | Không có PMID khớp trong ba bộ tệp |
+|---|---:|---:|---:|
+| Bảng 5, 15 dòng | 5 | 8 | 2 |
+| Bảng 6, 15 dòng | 5 | 5 | 5 |
+
+Tổng cộng **17 PMID khác cho 10/30 dòng**. Bảy dòng thiếu bản ghi khớp gồm cả năm dòng bài ghi *unconfirmed* và hai dòng có trích dẫn (miR-196a và miR-30d ở Bảng 6). Xét riêng tệp cũ, số dòng có PMID khác chỉ là 2 ở Bảng 5 và 0 ở Bảng 6. Bản v3.2 có tiền tố cho 5 và 4; bản không tiền tố cho 5 và 5. Dòng tăng thêm là miR-766. Các số này đo độ phủ của danh mục hồi cứu. Một PMID khác vẫn có thể thuộc cùng nhóm tác giả hoặc dùng lại mẫu.
+
+| Dòng có PMID khác | Đọc một nghiên cứu ngoài danh sách trích dẫn cho mỗi dòng |
+|---|---|
+| Bảng 5 · miR-148a | Bài báo cáo thay đổi biểu hiện miR-148a qua khử methyl hóa DNA trong các dòng tế bào ung thư vú. [PMID 25980823](https://pubmed.ncbi.nlm.nih.gov/25980823/) |
+| Bảng 5 · miR-1290 | Nhóm Endo kiểm trực tiếp vị trí gắn trên 3′-UTR của NAT1 bằng reporter. Đây là bài tiếp theo của nhóm thực hiện công trình mà DHGCMDA dẫn. [PMID 25528056](https://pubmed.ncbi.nlm.nih.gov/25528056/) |
+| Bảng 5 · miR-195 | Nghiên cứu đo miR-195 trong máu và ghi nhận tăng ở nhóm ung thư vú. Mẫu và chiều thay đổi cần ghi theo từng nghiên cứu. [PMID 20134314](https://pubmed.ncbi.nlm.nih.gov/20134314/) |
+| Bảng 5 · miR-148b | Đo RT-qPCR ở đoàn hệ gồm 127 ca ung thư vú và 80 đối chứng cho thấy miR-148b tăng trong huyết tương. [PMID 22927033](https://pubmed.ncbi.nlm.nih.gov/22927033/) |
+| Bảng 5 · miR-125b | HMDD gán bài này vào genetics. Nghiên cứu bệnh–chứng khảo sát năm biến thể tại vị trí gắn miRNA, gồm rs1434536. Chỉ việc đưa biến thể vào nghiên cứu chưa đủ để kết luận tác động riêng của miR-125b. [PMID 26190157](https://pubmed.ncbi.nlm.nih.gov/26190157/) |
+| Bảng 6 · miR-217 | Bài xác định E2F3 là đích trực tiếp trong mô hình ung thư biểu mô tế bào gan. Dữ liệu này ủng hộ loại target; đích STAT3 nêu trong diễn giải của DHGCMDA vẫn cần bằng chứng riêng. [PMID 24671492](https://pubmed.ncbi.nlm.nih.gov/24671492/) |
+| Bảng 6 · miR-204 | Nghiên cứu báo miR-204 tác động lên RNA dài HOTTIP trong ung thư biểu mô tế bào gan. Điều đó cho căn cứ về loại target ở mức tiền chất dùng để nối bảng. [PMID 26710269](https://pubmed.ncbi.nlm.nih.gov/26710269/) |
+| Bảng 6 · miR-766 | Bài bổ sung nêu miR-766-3p và đích Wnt3a với tác dụng ức chế tiến triển u. PMID trong DHGCMDA nêu miR-766, đích NR3C2 và tác dụng thúc đẩy. Hai bài cùng phù hợp nhãn rộng target; việc gộp ở mức tiền chất làm mất thông tin về nhánh miRNA, đích và chiều tác động. [PMID 30145863](https://pubmed.ncbi.nlm.nih.gov/30145863/) · [PMID 30130435](https://pubmed.ncbi.nlm.nih.gov/30130435/) |
+| Bảng 6 · miR-133a | Bài khảo sát MMP-9 ở tế bào ung thư biểu mô tế bào gan và báo giảm biểu hiện protein sau khi tăng miR-133a. [PMID 25607810](https://pubmed.ncbi.nlm.nih.gov/25607810/) |
+| Bảng 6 · let-7d | HMDD ghi tiểu loại `transcription factor target`. Nghiên cứu mô tả MYC điều hòa phiên mã cụm chứa let-7d. Dòng này minh họa vì sao nhãn rộng target có thể chỉ chiều điều hòa đi vào miRNA. [PMID 21903590](https://pubmed.ncbi.nlm.nih.gov/21903590/) |
+
+Với miR-488 ở Bảng 5, ba danh mục chỉ dẫn lại PMID 16754881. Trang PMC của bài Zhang có liên kết trực tiếp đến bảng phụ 4–5 về ung thư vú. Trong lượt này chưa đọc được dữ liệu XLS để xác nhận dòng mang tên miR-488. Con số 206/283 trong nội dung bài áp dụng cho toàn bộ các locus khảo sát ở ung thư vú. [Nghiên cứu và danh sách tệp bổ sung](https://pmc.ncbi.nlm.nih.gov/articles/PMC1474008/)
+
+Chạy `python -B paper_repro/check_case_other_pmids.py`. [Bản ghi của từng dòng và từng bộ tệp](case-other-pmids.json) · [Mã đếm](../check_case_other_pmids.py)
