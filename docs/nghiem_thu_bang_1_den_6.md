@@ -4770,3 +4770,24 @@ Giữ kết quả fold 0, huấn luyện thêm fold 1–4 với thứ tự trong
 **Kết luận.** Trên phân hoạch 42, thứ tự CSV làm AUC tăng khoảng 0,0009 và F1 theo ngưỡng validation riêng giảm dưới 0,0005 ở cả hai bộ âm. Ngay cả khi chọn ngưỡng bằng nhãn test cho từng lượt, F1 của nhánh CSV còn cách 0,8674 công bố ít nhất 0,04892 khi lấy trung bình đủ mười lượt của mỗi bộ âm. Giữ thứ tự từ hồ sơ HMDD làm cấu hình chính, lưu CSV như đối chứng độ nhạy. Hai nhánh chỉ dùng một phân hoạch và cùng các epoch của nhánh HMDD. Kết quả chưa xác định tác giả đã sử dụng thứ tự nào hoặc kết quả sẽ ra sao nếu chọn lại epoch cho CSV.
 
 Từ môi trường dự án, chạy `python -B paper_repro/check_v32_split42_order_refit.py --fold N --train` cho fold cần dựng. Lệnh `python -B paper_repro/check_v32_split42_order_refit.py --summarize` chấm đủ năm fold từ kho điểm. [Kết quả từng fold, trung bình và số quyết định đổi theo nhóm](../paper_repro/evidence/table4-v32/split42-local-csv-refit-cv.json)
+
+## Bảng 4 v3.2 · Cho từng thứ tự nhãn tự chọn epoch bằng validation
+
+Ở đối chứng trước, nhánh CSV dùng epoch mà validation đã chọn cho HMDD. Lần này áp dụng cùng quy tắc chọn epoch cho từng nhánh trên phân hoạch 42. Cứ mười epoch chấm AUPR validation, giữ epoch đầu tiên đạt cực đại và dừng sau 100 epoch liên tiếp chưa vượt cực đại, với giới hạn 650. Mỗi checkpoint chọn ngưỡng F1 trên validation của chính nó. Trong cả năm lượt huấn luyện CSV, sáu kênh dự đoán ở mốc epoch cũ khớp từng phần tử với kho điểm của đối chứng trước. Mẫu âm fit, bốn ma trận tương đồng, bộ ba fit, trọng số loss, mã mô hình và seed trong từng fold cũng đã được đối chiếu. Đủ 11.748 bộ ba dương ngoài fold, mỗi bộ ba xuất hiện một lần trước khi ghép với các lượt âm.
+
+| Bộ âm | Nhãn huấn luyện | Epoch chọn từ | AUC | AUPR | F1 theo ngưỡng validation riêng |
+|---|---|---|---:|---:|---:|
+| TDRC | Bản ghi HMDD | HMDD | 0,89042 | 0,88777 | 0,81378 |
+| TDRC | CSV của fork | HMDD | 0,89134 | 0,88848 | 0,81346 |
+| TDRC | CSV của fork | CSV | 0,89158 | 0,88867 | 0,81463 |
+| R4 | Bản ghi HMDD | HMDD | 0,89059 | 0,88885 | 0,81346 |
+| R4 | CSV của fork | HMDD | 0,89147 | 0,88943 | 0,81299 |
+| R4 | CSV của fork | CSV | 0,89160 | 0,88949 | 0,81409 |
+
+**Hai fold quyết định mức thay đổi.** Epoch CSV chuyển từ 40 sang 50 ở fold 0 và từ 40 về 30 ở fold 4. Ba fold 1–3 giữ nguyên 40/30/30, với điểm dự đoán trùng từng phần tử. Ở fold 4, AUPR validation tăng từ 0,88805 lên 0,88887, trong khi AUPR test trên TDRC giảm 0,00039 và F1 test tăng 0,00479. Mỗi ô trong bảng lấy trung bình mười lượt của bộ âm trong fold rồi trung bình đều năm fold.
+
+**Vai trò của ngưỡng.** Nếu mang ngưỡng của checkpoint CSV cũ sang checkpoint CSV mới, F1 trung bình là 0,81206 trên TDRC và 0,81149 trên R4. Chọn ngưỡng validation lại đưa F1 lên 0,81463 và 0,81409. Nếu dùng nhãn test hồi cứu để chọn ngưỡng tốt nhất riêng trong từng lượt trên đúng điểm tích này, trung bình đạt 0,81785 và 0,81714. Các số sau cùng chỉ đo giới hạn của thay ngưỡng cho các checkpoint đã chọn.
+
+**Quyết định.** Khi hai nhánh tự chọn epoch, hiệu F1 trung bình của CSV trừ HMDD chuyển thành +0,00086 trên TDRC và +0,00063 trên R4. Nhánh CSV vẫn cách F1 công bố 0,8674 lần lượt 0,05277 và 0,05331. Kết quả năm fold thu hẹp giả thuyết chọn epoch trên phân hoạch 42. Thứ tự từ bản ghi HMDD tiếp tục là mốc có nguồn truy được, còn ưu thế nhỏ của CSV trên một phân hoạch chưa xác định quy trình tác giả.
+
+Chạy `python -B paper_repro/check_v32_csv_epoch_selection.py --fold N` cho fold cần huấn luyện. Bỏ đối số để kiểm đường validation và chấm lại đủ năm fold từ kho điểm. Ba biến luồng OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. [Đối chứng chọn epoch và kết quả từng fold](../paper_repro/evidence/table4-v32/split42-local-csv-selected-cv.json)

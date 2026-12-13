@@ -127,7 +127,7 @@ def packaged_views(views, labels, condition):
 
 def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epochs=None, fixed_epochs=False,
           knn_probe=None, knn_refresh=None, reference_heads=None, type_loss_weights=None, population_epoch=None,
-          readout_epoch=None):
+          readout_epoch=None, selection_anchor=None):
     active_weights = weights if type_loss_weights is None else type_loss_weights
     target = batch[4]
     pos, neg = batch[2]
@@ -221,6 +221,9 @@ def train(author, cfg, batch, weights, val_ids, val_rows, val_truth, prefix_epoc
             random.setstate(prng)
             np.random.set_state(nrng)
         heads = scores.numpy().copy()
+        if selection_anchor is not None and steps == selection_anchor[0]:
+            np.testing.assert_array_equal(heads, selection_anchor[1])
+            print(f"Verified fixed-epoch predictions at epoch {steps}", file=sys.stderr, flush=True)
         assert heads.shape == (len(batch[3][0]), 6) and np.isfinite(heads).all()
         np.testing.assert_allclose(heads[:, 1:].sum(1), 1, atol=2e-6, rtol=0)
         val_scores = heads[val_rows, 0] * heads[val_rows, 1 + val_ids]
@@ -313,7 +316,7 @@ def direct_log_source(source):
 def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release_snapshots=False, knn_probe=None,
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
         full_weight_denominator=False, recount_type_weights=False, split_seed=None, fit_only_negatives=False,
-        capture_population=False, readout_epoch=None, include_validation=False):
+        capture_population=False, readout_epoch=None, include_validation=False, selection_anchor=None):
     stem = OUT / f"native-triplet-fold{fold_index}"
     if include_validation:
         assert readout_epoch is not None
@@ -324,6 +327,9 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
     if readout_epoch is not None:
         assert fit_only_negatives and knn_refresh and recount_type_weights and not capture_population
         assert readout_epoch > 0 and readout_epoch % 10 == 0
+    if selection_anchor is not None:
+        assert readout_epoch is None and select_knn and fit_only_negatives and recount_type_weights
+        assert not capture_population and not prefix_only
     if split_seed is not None:
         assert select_knn and split_seed != args.seed
     if fit_only_negatives:
@@ -469,7 +475,16 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                                 prefix_epochs, fixed_epochs=fixed_snapshots, knn_probe=knn_probe,
                                 knn_refresh=knn_refresh, reference_heads=reference_heads, type_loss_weights=type_loss_weights,
                                 population_epoch=reference["best_epoch"] if capture_population else None,
+                                **({"selection_anchor": selection_anchor} if selection_anchor is not None else {}),
                                 **({"readout_epoch": readout_epoch} if readout_epoch is not None else {}))
+        if selection_anchor is not None:
+            assert selection_anchor[0] in audit["validation_aupr"]
+            assert audit["graph_epochs"] == list(range(0, audit["stop_epoch"] + 1, 5))
+            audit.update(seed=cfg.seed, split_sha256=prev["split_sha256"], fit_target_sha256=array_hash(target),
+                         fit_triples_sha256=array_hash(fold["train"]), type_loss_counts=loss_counts,
+                         view_sha256=list(map(array_hash, views)), code_sha256=generated,
+                         verified_epoch=selection_anchor[0], verified_heads_sha256=array_hash(selection_anchor[1]))
+            return pairs, captures["selected"], audit
         if readout_epoch is not None:
             assert audit["graph_epochs"] == list(range(0, readout_epoch + 1, 5))
             assert not audit["validation_aupr"]
