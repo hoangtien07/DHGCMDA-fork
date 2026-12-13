@@ -4683,3 +4683,32 @@ Bảng lấy trung bình đều F1 của năm fold, mỗi fold được chọn m
 **Kiểm và kết luận.** Tính các đỉnh ROC có thể đạt bằng quy tắc đơn điệu trong từng tổ hợp loại truy vấn và kênh dự đoán. Tối ưu F1 theo số đếm nguyên trên bốn loại, với cùng một lượt âm trong mỗi fold. Các cận của ánh xạ gốc khớp từng lượt với đối chứng đã lưu khi giữ đủ kênh. Vét cạn thêm 40 bộ điểm nhỏ cho bước lọc và 9 phép so khi gộp nhiều fold và đổi ánh xạ. Trên các checkpoint và lượt âm đã xét, đổi thứ tự kênh ở bước chấm không giải thích được F1 Bảng 4 đến bốn chữ số, kể cả khi bỏ điều kiện Top-3. Kết luận chỉ bao phủ cách chấm đơn điệu theo hai điểm sau khi gán kênh. Thí nghiệm không xác định thứ tự nhãn trong lần huấn luyện của tác giả.
 
 Lệnh chấm là `python -B paper_repro/check_v20_table4_channel_maps.py`. [Kết quả từng ánh xạ, lượt âm và nghiệm gộp](../paper_repro/evidence/table4-v20/permuted-top3-f1.json)
+
+## Bảng 4 v2.0 · Xác định nhãn huấn luyện từ CSV, số đếm của loss và đầu vào KNN
+
+Trên CSV của release `06f9ba3`, 1.679 bộ ba thuộc 1.498 cặp, trong đó 161 cặp có nhiều loại. Bốn mã 1–4 lần lượt là circulation, epigenetics, target và genetics. Khi giữ dòng cuối cùng của mỗi cặp, số nhãn theo mã là 367, 157, 293 và 681, đúng với bốn hằng số trong loss. Trong 24 thứ tự ưu tiên cố định, chỉ thứ tự tăng dần **1 → 2 → 3 → 4** cho bốn số này. Các thứ tự còn lại thay đổi từ 1 đến 161 nhãn cặp trên toàn dữ liệu. [Bộ nạp CSV của release](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/prepareData.py) · [Loss và đầu vào KNN](https://github.com/hoangtien07/DHGCMDA-fork/blob/06f9ba3/main_experiments_hetero1.py)
+
+**Bốn số đếm xác định được đến từng cặp trong điều kiện nào?** Giữ tập loại được ghi nhận của mỗi cặp, yêu cầu mỗi cặp chọn đúng một loại có trong tập đó và giữ bốn số đếm trên. Tổng mã số của 1.498 lựa chọn khi đó bắt buộc bằng 4.284. Chọn mã lớn nhất có mặt ở từng cặp đã đạt đúng 4.284. Đổi dù chỉ một lựa chọn sẽ làm tổng giảm. Phép gán tối ưu độc lập trên 161 cặp đa nhãn cũng cho số cặp tối đa có thể đổi là 0. Kết quả này xác định ma trận nhãn trên toàn CSV v2.0 với các giả định đã nêu. Các hằng số trong release chưa xác nhận scorer hay split của lần công bố.
+
+**Năm fold tái lập.** Lọc dòng CSV theo ID fit rồi chạy đúng bộ nạp của release. Từng ma trận ghép giữa nhãn và view tương đồng khớp SHA-256 đã ghi khi chạy năm checkpoint, đủ **20/20 đầu vào**. Ở từng fold, duy nhất thứ tự 1 → 2 → 3 → 4 trong 24 thứ tự tái tạo toàn bộ nhãn fit. Nếu chỉ có nhãn thắng trên toàn dữ liệu mà mất thứ tự các dòng CSV, một phần cặp vẫn mơ hồ sau khi bỏ dòng ngoài fit:
+
+| Fold | Cặp fit có nhiều loại | Cặp fit thiếu loại thắng toàn dữ liệu | Trong đó còn ít nhất hai loại để chọn |
+|---|---:|---:|---:|
+| 0 | 94 | 33 | 4 |
+| 1 | 94 | 33 | 2 |
+| 2 | 87 | 34 | 1 |
+| 3 | 95 | 25 | 2 |
+| 4 | 94 | 35 | 5 |
+
+**Đổi mã trước khi dựng đồ thị.** Kiểm riêng phép đổi mã 3 và 4 vì đây là hoán vị chung cho cận F1 cao nhất ở đối chứng giữ đủ bốn kênh và dùng quy tắc đơn điệu trong mục trước. Nếu đổi thứ tự ưu tiên nhưng giữ nguyên số mã, 34–36 cặp fit đổi loại giữa target và genetics mỗi fold. Nếu giữ nguyên thứ tự dòng CSV, chỉ đổi số 3 ↔ 4 rồi giải mã về tên loại, mọi nhãn sinh học vẫn khớp. Tuy nhiên, phép dựng KNN của release tính khoảng cách từ ma trận có chứa chính các số mã. Chạy hàm của release với 13 thành viên mỗi siêu cạnh cho kết quả sau; mỗi khoảng là nhỏ nhất–lớn nhất qua năm fold.
+
+| View | Số tâm | Tâm có ít nhất một thành viên KNN đổi khi chỉ đổi ưu tiên | Tâm có ít nhất một thành viên KNN đổi khi chỉ đổi số mã |
+|---|---:|---:|---:|
+| miRNA 1 | 495 | 30–37 | 173–187 |
+| miRNA 2 | 495 | 32–57 | 210–224 |
+| Bệnh 1 | 383 | 10–108 | 64–166 |
+| Bệnh 2 | 383 | 11–132 | 65–185 |
+
+Cả 20 ma trận truyền thông tin suy ra từ KNN cũng thay đổi khi chỉ đổi số mã. Phép đo dừng ở đồ thị đầu vào, nên chưa ước lượng hiệu lên F1 sau huấn luyện. Giữ nguyên nhãn và mã của release cho nhánh tái hiện v2.0. Không có căn cứ từ CSV, loss hoặc đầu vào của các checkpoint hiện có để ưu tiên huấn luyện lại với thứ tự đảo.
+
+Lệnh chấm là `python -B paper_repro/check_v20_training_label_order.py`, với `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` và `OMP_NUM_THREADS` bằng 1. [Số đếm, thứ tự, hash và thay đổi KNN từng fold](../paper_repro/evidence/table4-v20/training-label-order.json)
