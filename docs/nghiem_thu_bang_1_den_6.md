@@ -4884,3 +4884,31 @@ Trị tuyệt đối của thay đổi AUC, AUPR và F1 đều dưới 0,0006. �
 Cận cuối giữ hai quyết định nhị phân tại ngưỡng đã khóa. Với dương, chỉ cần một trong hai mô hình nhận đúng. Với âm, chỉ tính dương giả nếu cả hai cùng gọi dương. Lấy F1 trong từng lượt rồi trung bình theo lượt và fold. Cả hai cận còn cách 0,8674 hơn 0,026. Kết quả xác nhận phân hoạch và thành phần fit ảnh hưởng từng dự đoán, đồng thời giới hạn phần khoảng cách có thể khép bằng cách chọn giữa đúng hai quyết định B/C. Cận chưa bao phủ checkpoint, ngưỡng hoặc phân hoạch khác. [Số đếm từng lượt và cận F1](../paper_repro/evidence/table4-v32/split42-refit-decision-transitions.json)
 
 Chạy `python -B paper_repro/check_v32_same_fold_decisions.py` và `python -B paper_repro/check_v32_refit_decisions.py` để chấm lại từ kho điểm.
+
+## Bảng 4 v3.2 · Các bộ ba mà hai mô hình cùng bỏ sót
+
+Trên phân hoạch 42, hai mô hình B và C ở đối chứng trên cùng bỏ sót 1.506 trong 11.748 bộ ba dương. Giữ ngưỡng validation đã khóa theo fold, kiểm riêng xác suất tồn tại cặp và cả năm điểm bộ ba ở từng mô hình. Mỗi điểm bộ ba là tích xác suất tồn tại với xác suất loại tương ứng. Trong bảng, “đạt” nghĩa là lớn hơn hoặc bằng ngưỡng. Ba cột cuối phân hoạch các trường hợp bỏ sót, mỗi ID được đếm một lần.
+
+| Loại truy vấn | Tổng dương | B và C cùng bỏ sót | Cả hai điểm tồn tại dưới ngưỡng | Có điểm tồn tại đạt, cả năm tích đều dưới ngưỡng ở cả B và C | Ít nhất một loại khác đạt |
+|---|---:|---:|---:|---:|---:|
+| genetics | 1.155 | 175 | 3 | 51 | 121 |
+| epigenetics | 403 | 79 | 0 | 12 | 67 |
+| circulation | 2.293 | 465 | 16 | 308 | 141 |
+| target | 3.997 | 442 | 3 | 255 | 184 |
+| tissue | 3.900 | 345 | 8 | 333 | 4 |
+| **Tổng** | **11.748** | **1.506** | **30** | **959** | **517** |
+
+Trong 517 bộ ba có loại khác đạt ngưỡng, xét hợp các loại được B hoặc C gọi dương trên cùng cặp. Có 17 trường hợp chỉ gọi loại khác đã được HMDD ghi nhận, 467 trường hợp chỉ gọi loại khác chưa ghi nhận và 33 trường hợp có cả hai. Sự khác nhau theo loại khá rõ: 333/345 trường hợp tissue thuộc nhóm có điểm tồn tại đạt nhưng mọi tích đều thấp, còn 67/79 trường hợp epigenetics có loại khác đạt. Các số đếm mô tả vị trí lỗi ở đầu ra khi áp ngưỡng, chưa xác định nguyên nhân trong quá trình huấn luyện.
+
+**Giá phải trả khi hạ ngưỡng.** Trong từng fold và mô hình, tìm ngưỡng cao nhất nhận lại ít nhất một nửa số dương bị cả hai bỏ sót. Cách này thu lại 754 ID ở cả hai mô hình. Mỗi lượt chấm giữ tỷ lệ 1:1 ban đầu. Số FP tăng thêm trong bảng là trung bình mười lượt trong từng fold rồi cộng năm fold. F1 là trung bình đều theo lượt rồi theo fold. Cột cuối là số dương trong 1.506 ID có thể thu lại nhiều nhất khi hạ ngưỡng riêng từng lượt nhưng giữ F1 của lượt ít nhất bằng F1 tại ngưỡng cũ, cùng quy tắc cộng số đếm. Phép dò dùng nhãn test.
+
+| Mô hình và bộ âm | F1 gốc | FP tăng khi thu lại 754 dương | F1 khi đó | Dương thu lại khi giữ được F1 gốc từng lượt |
+|---|---:|---:|---:|---:|
+| B, TDRC | 0,81371 | 2.388,3 | 0,79210 | 321,6 |
+| C, TDRC | 0,81267 | 2.052,4 | 0,79238 | 329,5 |
+| B, R4 | 0,81358 | 2.412,8 | 0,79131 | 316,8 |
+| C, R4 | 0,81287 | 2.076,1 | 0,79190 | 292,4 |
+
+**Cận từ thứ hạng.** Lấy hai điểm tích B và C làm hai tọa độ của mỗi bộ ba. Trong từng lượt test, cho phép chọn bằng nhãn thật mọi quy tắc quyết định riêng theo loại thỏa điều kiện đơn điệu: một bộ ba đã được gọi dương thì bộ ba cùng loại có cả hai điểm lớn hơn hoặc bằng cũng phải được gọi dương. Cực đại F1 trung bình là **0,83536 trên TDRC** và **0,83567 trên R4**, so với 0,8674 trong bài. Hai thuật toán độc lập kiểm cận ở cả 100 lượt. Phép chọn B/C cho từng ID theo nhãn thật ở mục trước có thể vi phạm thứ tự này, nên có thể đạt F1 cao hơn. Kết luận chỉ áp dụng cho hai điểm đã khóa và hai bộ âm đã chấm.
+
+Đã kiểm danh tính checkpoint, độ phủ ngoài fold, số dương bỏ sót và quy tắc đồng điểm. Lệnh chạy là `python -B paper_repro/check_v32_refit_missed_positives.py`. [Kết quả từng fold và lượt âm](../paper_repro/evidence/table4-v32/split42-refit-common-misses.json)
