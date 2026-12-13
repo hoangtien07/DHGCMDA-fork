@@ -11,6 +11,8 @@
 | 4 · xếp hạng bộ ba | Mô hình phát hành đạt AUPR/AUC/F1 0,91027 / 0,92175 / 0,85570. R4 đạt 0,92053 / 0,92475 / 0,84823. Paper ghi 0,9738 / 0,9669 / 0,9278. [Chi tiết năm fold](#release-triplet-v20-cv) | Bản chuyển năm loại đạt AUPR/AUC/F1 0,83774 / 0,84608 / 0,76833 trên mẫu âm TDRC; trên mẫu âm R4 đạt 0,83922 / 0,84611 / 0,76798. R4 đa nhãn đạt 0,87412 / 0,88167 / 0,80665 trên mẫu âm R4. Paper ghi 0,9271 / 0,9181 / 0,8674. [Kết quả từng fold](../paper_repro/evidence/table4-v32/native-triplet-cv.json) | Cả ba chỉ số ở mỗi phiên bản nằm trong dung sai 0,1 trên CV bộ ba của dự án. F1 v3.2 chỉ vượt biên dưới 0,00093 trên mẫu âm TDRC. Fold, bốn view và ngưỡng của lượt công bố vẫn chưa xác định. |
 | 5–6 · xếp hạng theo bệnh trên v2.0 | Bảng 5 trùng 1/15 tên và 0/15 tổ hợp miRNA–loại. Bảng 6 trùng 0/15 tên. | Bài đánh giá hai ca bệnh trên v2.0. | Ba mặt nạ ứng viên × hai quy tắc xếp hạng cho cùng số trùng trên tensor lưu. Một tên của Bảng 5 thiếu trong từ điển v2.0. Cần checkpoint hoặc điểm và mặt nạ theo bệnh để nhận diện lượt công bố. [Sổ đối chiếu 30 dòng](../paper_repro/evidence/release-reproduction/case-ledger.csv) |
 
+**Cập nhật cho Bảng 4 v3.2.** Hàng tổng hợp trên ghi kết quả của bản chuyển năm loại ban đầu. Ở cấu hình dùng nhãn scalar, đếm trọng số từ đủ nhãn train và lấy âm huấn luyện chỉ dựa vào train, AUPR/AUC/F1 trên phân hoạch 42 là **0,88777 / 0,89042 / 0,81378**. Đây là trung bình theo fold trên mẫu âm TDRC 1:1, với checkpoint và ngưỡng chọn trên validation. Khoảng cách đến ba ô công bố lần lượt là 0,03933 / 0,02768 / 0,05362. [Điểm theo hai cách gộp](../paper_repro/evidence/table4-pooled-folds.json)
+
 ## Tái kiểm
 
 ### Kết luận dùng khi trích Bảng 3 HMDD v3.2
@@ -4327,3 +4329,21 @@ Trên cùng các đại diện TDRC, AUC giữ nguyên khi chỉ thay tổng tr�
 **Quyết định.** Trong hai bộ âm và mười lượt đã kiểm, việc dùng lại ID âm giữa các fold có ảnh hưởng nhỏ đến ba chỉ số khi duy trì đánh giá 1:1. Phần tăng F1 lớn xuất hiện khi chỉ khử trùng phía âm, làm tỷ lệ dương tăng từ 50% lên khoảng 83,3%. Đây là một cách tạo ra số gần ô F1 bằng thay đổi thành phần tập chấm. Hiện chưa có dấu vết cho thấy tác giả dùng cách đó. Giữ kết luận tái hiện một phần và khép phép kiểm này.
 
 Chạy `python -B paper_repro/check_table4_unique_negatives.py` để chấm lại. [Kết quả từng lượt, tỷ lệ lớp và số ID thay](../paper_repro/evidence/table4-unique-negatives.json)
+
+## Bảng 4 · Có một tỷ lệ lớp chung nào khớp đồng thời AUPR và F1?
+
+Dùng đúng các bộ ba và điểm tích từ 10 checkpoint đã khóa. Giữ ngưỡng validation của từng fold cho F1. Gọi p là tỷ lệ dương hiệu dụng khi mọi dương có cùng trọng số và mọi âm có cùng trọng số. Ở từng mức điểm, tính precision bằng TPR / (TPR + ((1−p)/p) × FPR), rồi tích phân hình thang trên recall, xử lý các mẫu hòa cùng lúc. Khi gộp dự đoán, F1 dùng số TP và FP từ ngưỡng riêng đã khóa của mỗi mô hình. Tính cho cả hai cách tổng hợp, lấy trung bình các chỉ số theo fold hoặc ghép năm fold trước khi chấm từng lượt. Dùng cùng p trong cả mười lượt và cả năm fold. Đây là phép đổi trọng số trên tập cố định; lấy một tập âm mới có thể đổi luôn thứ hạng.
+
+Ở mỗi cách đọc, tìm riêng khoảng p đưa AUPR và F1 vào sai số làm tròn ±0,00005 của ô công bố. Vì cả hai chỉ số tăng theo p trong các dữ liệu này, hai khoảng rời nhau đủ để loại khả năng khớp đồng thời. Đã tái lập chỉ số 1:1 từ hồ sơ cũ và kiểm AUC, AUPR, F1 tại p = 0,8 bằng bộ chấm có trọng số riêng cho từng lượt gộp.
+
+| Phiên bản, bộ âm TDRC, gộp năm fold | AUPR / F1 đích | p để khớp AUPR | F1 khi đó | p để khớp F1 | AUPR khi đó |
+|---|---|---:|---:|---:|---:|
+| v2.0, thứ tự cột dùng trong báo cáo | 0,9738 / 0,9278 | 77,14% | 0,92091 | 81,57% | 0,97972 |
+| v2.0, đổi chỗ AUC và AUPR | 0,9669 / 0,9278 | 72,41% | 0,91275 | 81,57% | 0,97972 |
+| v3.2 | 0,9271 / 0,8674 | 62,86% | 0,85116 | 70,23% | 0,94550 |
+
+Các khoảng đều rời nhau trên cả TDRC và R4, với cả hai cách gộp và cả hai cách đọc của v2.0. Nếu cho phép chọn p hồi cứu để giảm sai số tuyệt đối lớn hơn giữa AUPR và F1, sai số nhỏ nhất trong các thiết kế đã xét là 0,00168 ở v2.0 và 0,00859 ở v3.2. AUC giữ nguyên khi chỉ đổi tỷ lệ lớp vì thứ tự điểm và trọng số tương đối trong mỗi lớp giữ nguyên. Trên TDRC gộp năm fold, AUC là 0,92747 và 0,88973, so với 0,9669 và 0,9181 trong cách đọc chính.
+
+**Quyết định.** Với các điểm và ngưỡng validation đang có, một tỷ lệ lớp chung không tái tạo được đồng thời ba ô Bảng 4 ở độ chính xác công bố. Việc đạt dung sai dự án 0,1 vẫn là kết quả riêng của giao thức độc lập. Không có căn cứ dùng tỷ lệ khớp riêng một ô để suy ra tỷ lệ tác giả đã dùng. Dừng hướng điều chỉnh tỷ lệ lớp trên các checkpoint này.
+
+Chạy `python -B paper_repro/check_table4_class_ratio.py` để dựng lại các khoảng và sai số. [Các nghiệm theo bộ âm, cách gộp và thứ tự cột](../paper_repro/evidence/table4-class-ratio.json)
