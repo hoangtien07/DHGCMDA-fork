@@ -5141,3 +5141,22 @@ So R4 (bản tái lập độc lập của DHGCMDA) và TDRC đã fit trên cùn
 **Hai trị số tuyệt đối.** Tối thiểu hóa sai số tuyệt đối lớn hơn trong hai AUC so với hai số in. Nếu cùng một bộ tỷ trọng cho cả 50 lượt, sai số tối thiểu là 0,02972 ở v2.0 và 0,02671 ở v3.2. Kể cả khi cho phép chọn hồi cứu một bộ tỷ trọng riêng cho từng lượt, sai số tối thiểu vẫn là **0,02126 và 0,02068**. Mỗi cực tiểu được kiểm từ hai phía bằng trọng số đạt được và một tổ hợp tuyến tính của hai AUC cho cùng cận dưới. Các cận lớn hơn bước làm tròn 0,0001 nhưng nằm trong dung sai thực nghiệm 0,1. Chúng chỉ áp dụng cho các điểm và ID đã lưu, với trọng số bằng nhau giữa các âm cùng loại trong mỗi lượt. ID mới hoặc cách chọn theo độ khó ngay trong một loại là giả thuyết khác.
 
 Chạy `python -B paper_repro/check_table4_paired_negative_types.py`. [AUC theo loại, các nghiệm và cận kiểm độc lập](../paper_repro/evidence/table4-paired-negative-types.json)
+
+### Bảng 4 — đổi ID âm trong từng loại trên cùng điểm R4 và TDRC
+
+Giữ tất cả dương test, năm fold, điểm và ngưỡng validation của từng mô hình. Trong mỗi fold, lấy hợp ID âm của mười lượt đã lưu và khử trùng theo bộ ba. Mỗi fold còn 3.346–3.356 ứng viên ở v2.0 và 23.022–23.058 ở v3.2. Với từng lượt, mọi cách chọn đều lấy số âm bằng số dương, giữ đúng số âm của từng loại như lượt gốc, mỗi ID chỉ xuất hiện một lần trong lượt. Hai mô hình nhận đúng cùng ID. Các lượt có thể dùng lại ID. Số bên dưới là trung bình đều của năm fold và mười lượt.
+
+**Hai cách chọn bằng thông tin fit.** Với ứng viên (miRNA, bệnh, loại), đếm số bệnh của miRNA và số miRNA của bệnh mang loại đó trong các bộ ba dương fit. Cộng một vào mỗi số đếm rồi nhân chúng. Trong từng loại, lấy các ID có tích thấp nhất hoặc cao nhất cho đủ số lượng, dùng seed cố định để phá hòa. Đây là hai tình huống biên để đo độ nhạy. Cột cuối dùng phép tìm hồi cứu riêng, đổi ID cùng loại để khớp hai AUC in trong bài.
+
+| AUC, R4 / TDRC | ID gốc | Bậc thấp | Bậc cao | Chọn ID bằng điểm test |
+|---|---:|---:|---:|---:|
+| v2.0 | 0,92475 / 0,86184 | 0,96737 / 0,88643 | 0,74081 / 0,72723 | 0,96690 / 0,89729 |
+| v3.2 | 0,88167 / 0,88813 | 0,97709 / 0,95604 | 0,57359 / 0,64851 | 0,91807 / 0,89623 |
+
+Chọn bậc thấp ở v2.0 đưa AUC R4 đến cách số in khoảng 0,00047, trong khi AUC TDRC còn cách 0,01087. Cùng quy tắc trên v3.2 đưa cả hai AUC vượt mốc bài báo. Khi cho phép dùng điểm test để chọn ID, **cả hai AUC cùng làm tròn đúng Bảng 4 trong 10/10 lượt của mỗi phiên bản**, sau khi lấy trung bình năm fold từng lượt. Từng ví dụ thay 277–318 trong 1.679 ID âm ở v2.0 và 1.102–1.274 trong 11.748 ở v3.2, cộng theo fold. Đây là số thay trong nghiệm tìm được, chưa phải số tối thiểu. Đã tính lại AUC từ thứ hạng cho dương và âm bằng scikit-learn, đối chiếu cách đếm các cặp dương–âm, và lưu hash của các ID. Số AUC công bố riêng lẻ vì thế chưa định danh được mẫu âm. [Bảng 4 và trị số đích](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
+
+**Các ô còn lại khi chấm đúng các ID vừa khớp AUC.** AUPR của R4 đạt 0,97338 ở v2.0 và 0,92863 ở v3.2 (đích 0,9738 và 0,9271). F1 tại ngưỡng validation đạt 0,89877 và 0,83378 (đích 0,9278 và 0,8674). Ngay cả khi cho chọn ngưỡng F1 riêng bằng nhãn test ở từng lượt và fold, trung bình các cực đại trên những bộ ID này cũng chỉ là 0,91475 và 0,83902. Hai số sau chỉ giới hạn các bộ ID vừa dựng.
+
+**Cận áp dụng với mọi cách chọn ID âm ở v2.0.** Nếu giữ ngưỡng validation của R4 thì số dương nhận đúng trong năm fold cố định ở 276/336, 307/336, 278/336, 283/336 và 305/335. Cho số dương giả bằng 0 ở cả năm fold, F1 trung bình tối đa theo công thức 2TP/(số dương + TP) là **0,925980**, dưới cả mép làm tròn 0,92775 của ô công bố. Vì vậy chỉ thay ID âm, kể cả lấy ngoài các ứng viên đã lưu, vẫn thiếu để khớp F1 v2.0 với chính các dương, checkpoint, ngưỡng và phép trung bình này. Ở v3.2 cận tương ứng là 0,924802, cao hơn 0,8674 nên phép kiểm này để mở khả năng đạt đích. Đây là hai kết luận khác nhau theo phiên bản.
+
+Chạy `python -B paper_repro/check_table4_negative_ids.py`. [Điểm của cả hai mô hình, số ID đổi, hash từng lượt và số dương nhận đúng từng fold](../paper_repro/evidence/table4-negative-ids.json)
