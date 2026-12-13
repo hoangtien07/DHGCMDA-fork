@@ -4962,3 +4962,26 @@ Từ hàng đầu sang hàng giữa, 25,35–25,68% tổng trọng số của lo
 **Kết luận.** Dọc theo hai bước đối chứng đã thực hiện, phần giảm F1 xuất hiện ở bước đổi tỷ phần lớp sau khi giữ đủ nhãn. Kết quả làm rõ giới hạn của nhận xét “học đủ nhãn làm giảm F1” ở mục trước. Các hiệu ứng riêng được đo theo thứ tự can thiệp này, trên một phân hoạch và ở epoch 30. Nhánh giữ tổng trọng số từng loại là đối chứng cơ chế do nhóm tái lập đặt ra. F1 của nhánh này vẫn thấp hơn số Bảng 4 v3.2 khoảng 0,052 ở cả hai bộ âm.
 
 Đặt OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1, chạy `python -B paper_repro/check_v32_preserved_class_mass.py --fold N` riêng cho N từ 0 đến 4. Bỏ đối số để chấm từ các tệp điểm đã lưu. [Số liệu từng fold, mã băm và kết quả trên hai bộ âm](../paper_repro/evidence/table4-v32/preserved-class-mass-cv.json)
+
+## Bảng 4 v3.2 · Đổi số nhãn học ở cả hai cách phân bổ tổng trọng số
+
+Ba cấu hình ở mục trước chỉ đo được tác động của thêm nhãn khi tổng trọng số theo loại giống nhánh một nhãn. Để kiểm tra theo chiều còn lại, huấn luyện một cấu hình thứ tư. Với mỗi loại, giữ một nhãn mỗi cặp và nhân trọng số w của mỗi nhãn đó với n/s, trong đó n là số nhãn fit của loại trước khi gộp, s là số nhãn còn lại. Cả năm fold đều có s > 0 ở đủ năm loại. Khi đó s × (w × n/s) bằng tổng trọng số n × w của nhánh đủ nhãn thông thường. Kết hợp với phép trước tạo thành bốn ô, cho phép so thêm nhãn ở hai cách phân bổ và so đổi tỷ phần khi giữ nguyên tập nhãn.
+
+Mốc chính là epoch 30. Mỗi mô hình dùng ngưỡng riêng chọn từ validation, với phép kiểm phụ dùng chung ngưỡng của nhánh một nhãn ban đầu. Mốc epoch 10 dùng để kiểm độ nhạy theo thời điểm huấn luyện. Chỉ số tương tác là chênh giữa hai tác động của thêm nhãn, lấy tác động ở tỷ phần đủ nhãn trừ tác động ở tỷ phần một nhãn. Phép tính ghép trong cùng fold và cùng lượt âm trước khi diễn giải trung bình. Năm fold thuộc một phân hoạch 1234 của HMDD v3.2.
+
+| Nhãn trong loss | Tổng trọng số từng loại lấy theo | AUC TDRC | AUPR TDRC | F1 TDRC | AUC R4 | AUPR R4 | F1 R4 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Một nhãn | Một nhãn | 0,89043 | 0,88828 | 0,81295 | 0,89050 | 0,88974 | 0,81230 |
+| Đủ nhãn | Một nhãn | 0,89242 | 0,88992 | 0,81583 | 0,89251 | 0,89168 | 0,81517 |
+| Một nhãn | Đủ nhãn | 0,87126 | 0,87095 | 0,79823 | 0,87112 | 0,87229 | 0,79725 |
+| Đủ nhãn | Đủ nhãn | 0,87751 | 0,86252 | 0,80483 | 0,87738 | 0,86400 | 0,80406 |
+
+**F1.** Trên TDRC, thêm nhãn làm F1 trung bình tăng 0,00288 khi giữ tỷ phần một nhãn (4/5 fold tăng) và tăng 0,00660 khi giữ tỷ phần đủ nhãn (5/5 fold tăng). Trên R4, hai mức tăng là 0,00287 và 0,00681. Khi cùng dùng ngưỡng của nhánh một nhãn ban đầu, hai mức tăng trên TDRC vẫn dương, lần lượt 0,00137 và 0,00698. Khi chỉ đổi tỷ phần từ một nhãn sang đủ nhãn trên TDRC, F1 giảm 0,01472 ở nhánh học một nhãn và 0,01100 ở nhánh học đủ nhãn.
+
+Tương tác F1 trung bình tại epoch 30 là +0,00372 trên TDRC và +0,00394 trên R4. Tương tác trên TDRC theo thứ tự fold 0–4 là −0,00833, +0,00321, +0,00837, +0,00725 và +0,00809. Trên R4 cũng chỉ fold 0 mang dấu âm. Tại epoch 10, thêm nhãn vẫn làm F1 trung bình tăng ở cả hai cách phân bổ, song tương tác khi đó chỉ là +0,00073 trên TDRC và +0,00088 trên R4. Dữ liệu cho thấy tác động trung bình phụ thuộc cả mốc huấn luyện và tỷ phần lớp, với độ lớn khác nhau giữa các fold.
+
+**AUPR.** Khi giữ tỷ phần một nhãn, thêm nhãn làm AUPR tăng 0,00164 trên TDRC. Khi giữ tỷ phần đủ nhãn thì AUC tăng 0,00625 nhưng AUPR giảm 0,00843. Tách diện tích theo bốn khoảng recall rộng 0,25 từ thấp tới cao, thay đổi lần lượt −0,01178, −0,00139, +0,00098 và +0,00376. Trên R4, bốn phần tương ứng là −0,01162, −0,00143, +0,00106 và +0,00371. Phần hụt lớn nhất nằm ở đoạn recall 0–0,25. Tổng bốn diện tích khôi phục AUPR của mỗi nhánh trong từng fold với sai số dưới 10⁻¹².
+
+**Quyết định.** Khép đối chứng số nhãn và tỷ phần lớp ở epoch 30 trên phân hoạch này. Thêm nhãn giúp F1 trung bình ở cả hai cách phân bổ đã kiểm. Tác động lên thứ hạng đầu danh sách phụ thuộc vào cách phân bổ. Cấu hình đạt F1 cao nhất trong bốn ô vẫn cách 0,8674 của Bảng 4 khoảng 0,052. Hai cấu hình điều chỉnh trọng số là đối chứng cơ chế của bản tái lập. Thiếu fold và mã chấm của tác giả, mức độ tái hiện vẫn là một phần.
+
+Đặt OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. Chạy `python -B paper_repro/check_v32_preserved_class_mass.py --factorial --fold N` cho N từ 0 đến 4 để dựng ô thứ tư, rồi bỏ `--fold N` để chấm cả bốn ô. Đã đối chiếu tổng trọng số từng loại, mã mô hình, seed, mặt nạ fit, ID âm, đồ thị ban đầu và điểm validation. Kết quả của ba ô cũ khớp kết quả đã lưu ở từng fold. [Số liệu bốn ô, tương tác từng fold và AUPR theo khoảng recall](../paper_repro/evidence/table4-v32/class-mass-factorial-cv.json)

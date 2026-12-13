@@ -317,7 +317,7 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         knn_refresh=None, without_type_smoothing=False, direct_log=False, select_knn=False, all_fit_types=False,
         full_weight_denominator=False, recount_type_weights=False, split_seed=None, fit_only_negatives=False,
         capture_population=False, readout_epoch=None, include_validation=False, selection_anchor=None,
-        preserve_scalar_mass=False):
+        preserve_scalar_mass=False, preserve_full_mass=False):
     stem = OUT / f"native-triplet-fold{fold_index}"
     if include_validation:
         assert readout_epoch is not None
@@ -352,8 +352,10 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
         assert all_fit_types
     if recount_type_weights:
         assert direct_log and (not all_fit_types or full_weight_denominator)
-    if preserve_scalar_mass:
-        assert all_fit_types and recount_type_weights and fixed_hgt and not select_knn and split_seed is None
+    if preserve_scalar_mass or preserve_full_mass:
+        assert recount_type_weights and fixed_hgt and not select_knn and split_seed is None
+        assert not (preserve_scalar_mass and preserve_full_mass)
+        assert all_fit_types == preserve_scalar_mass
     reference_heads = None
     if select_knn:
         assert without_type_smoothing and not knn_probe
@@ -375,6 +377,8 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
                     name = "native-knn-full-count-weights" if all_fit_types else "native-knn-scalar-full-count-weights"
                     if preserve_scalar_mass:
                         name = "native-knn-preserve-scalar-mass"
+                    elif preserve_full_mass:
+                        name = "native-knn-preserve-full-mass"
                     stem = OUT / f"{name}-fold{fold_index}"
         elif release_snapshots:
             stem = OUT / f"native-release-fixed-epochs-fold{fold_index}"
@@ -473,11 +477,11 @@ def run(prefix_only, fold_index=0, view_condition=None, fixed_hgt=False, release
             if all_fit_types:
                 assert loss_counts == mask.sum(dim=(0, 1)).tolist()
             type_loss_weights = torch.tensor(effective_weights(loss_counts, args.beta))
-            if preserve_scalar_mass:
-                # Distribute each class's original total weight over all of its fit labels.
-                original_mass = type_loss_weights.double() * torch.tensor(counts)
-                type_loss_weights = (original_mass / torch.tensor(loss_counts)).float()
-                torch.testing.assert_close(type_loss_weights.double() * torch.tensor(loss_counts),
+            if preserve_scalar_mass or preserve_full_mass:
+                desired, active = (counts, loss_counts) if preserve_scalar_mass else (loss_counts, counts)
+                original_mass = type_loss_weights.double() * torch.tensor(desired)
+                type_loss_weights = (original_mass / torch.tensor(active)).float()
+                torch.testing.assert_close(type_loss_weights.double() * torch.tensor(active),
                                            original_mass, rtol=1e-7, atol=0)
         if knn_refresh:
             author.refresh_knn = knn_refresh.rebuild
