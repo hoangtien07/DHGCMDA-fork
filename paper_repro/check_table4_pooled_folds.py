@@ -10,7 +10,7 @@ from research_score import HERE, binary, digest, mean, read_json, write_json
 from summarize_v32_native_triplet import POOLS, rank_metrics
 
 
-def load_fold(version, i, include_heads=False, include_type_ranks=False, include_channels=False):
+def load_fold(version, i, include_heads=False, include_type_ranks=False, include_channels=False, include_validation=False):
     if version == "v20":
         data, _, fold, source = v20.inputs(i)
         labels = data["Y"].astype(bool)
@@ -57,6 +57,8 @@ def load_fold(version, i, include_heads=False, include_type_ranks=False, include
             draws[pool]["heads"] = np.stack(components(neg), axis=-1)
     row = dict(ids=pos_ids, pos=points(pos), types=pos[:, 2], draws=draws, reference=ref,
                threshold=ref["validation"]["threshold"], source=meta["scores_sha256"], split=split_hash)
+    if include_validation:
+        row["validation_scores"] = points(val)
     if include_heads:
         row["heads"] = np.stack(components(pos), axis=-1)
     if include_channels:

@@ -5160,3 +5160,28 @@ Chọn bậc thấp ở v2.0 đưa AUC R4 đến cách số in khoảng 0,00047,
 **Cận áp dụng với mọi cách chọn ID âm ở v2.0.** Nếu giữ ngưỡng validation của R4 thì số dương nhận đúng trong năm fold cố định ở 276/336, 307/336, 278/336, 283/336 và 305/335. Cho số dương giả bằng 0 ở cả năm fold, F1 trung bình tối đa theo công thức 2TP/(số dương + TP) là **0,925980**, dưới cả mép làm tròn 0,92775 của ô công bố. Vì vậy chỉ thay ID âm, kể cả lấy ngoài các ứng viên đã lưu, vẫn thiếu để khớp F1 v2.0 với chính các dương, checkpoint, ngưỡng và phép trung bình này. Ở v3.2 cận tương ứng là 0,924802, cao hơn 0,8674 nên phép kiểm này để mở khả năng đạt đích. Đây là hai kết luận khác nhau theo phiên bản.
 
 Chạy `python -B paper_repro/check_table4_negative_ids.py`. [Điểm của cả hai mô hình, số ID đổi, hash từng lượt và số dương nhận đúng từng fold](../paper_repro/evidence/table4-negative-ids.json)
+
+### Bảng 4 — mọi ngưỡng cùng tối ưu trên validation và khả năng khớp F1 theo checkpoint
+
+Kiểm bốn cấu hình, mỗi cấu hình có năm fold. Hai cấu hình R4 dùng phân hoạch 1234. Mô hình dùng mã phát hành với bộ chia bộ ba v2.0 dùng cùng các fold v2.0 của R4. Bản chuyển năm loại v3.2 dùng phân hoạch 42. Đối với từng checkpoint, duyệt các mức điểm validation phân biệt và xác định mức tối ưu bằng cách so chéo tử và mẫu F1 nguyên. Trong cả 20 trường hợp chỉ một cách gán dương/âm trên validation đạt cực đại, nhưng mọi ngưỡng nằm giữa hai mức điểm kế tiếp vẫn cho cùng cách gán. Với quy tắc điểm ≥ ngưỡng, khoảng này mở ở mép dưới và đóng ở mép trên. Khi xét tác động trên test, dùng một ngưỡng chung cho cả mười lượt của mỗi fold.
+
+| Cấu hình | F1 trên ID gốc, ngưỡng đã lưu | F1 cao nhất trên cùng ID trong khoảng ngưỡng tối ưu | Cận trên F1 với mọi ID âm và mọi ngưỡng cùng tối ưu | F1 công bố |
+|---|---:|---:|---:|---:|
+| v2.0 R4 | 0,848235 | 0,849075 | **0,92773270** | 0,9278 |
+| v2.0 mã phát hành, CV bộ ba | 0,855705 | 0,856083 | 0,95149121 | 0,9278 |
+| v3.2 R4 | 0,806652 | 0,806792 | 0,92495744 | 0,8674 |
+| v3.2 bản chuyển năm loại, CV bộ ba | 0,813463 | 0,813629 | 0,91165104 | 0,8674 |
+
+Ở R4 v2.0, ngưỡng dễ nhận dương nhất còn tối ưu cho validation nhận đúng tối đa 280, 307, 278, 283 và 306 dương trong năm fold. Cho số dương giả bằng 0 rồi tính trung bình đều F1 năm fold bằng phân số. Kết quả thấp hơn mép làm tròn 0,927750 đúng khoảng 0,00001730. Vì vậy việc mở rộng từ ngưỡng đã lưu sang toàn khoảng không đổi kết luận cho R4 v2.0. Khoảng cách này chỉ phân biệt khả năng khớp đến bốn chữ số trên đúng checkpoint và dương đang xét, nhỏ hơn nhiều so với dung sai thực nghiệm.
+
+**Kiểm tra khả năng đạt đích ở ba cấu hình còn lại.** Giữ đúng ngưỡng validation đã lưu. Trong từng fold, lấy hợp có khử trùng của mười danh sách âm, giữ số lượng âm của từng loại như lượt đầu và tỷ lệ dương–âm 1:1. Sau khi xem nhãn và điểm test, chọn số dương giả khả thi theo fold để F1 trung bình làm tròn đúng ô đích. Trong từng loại, lấy ID theo thứ tự tăng dần ở mỗi phía của ngưỡng. Chấm lại cả ba chỉ số trực tiếp trên đúng những ID đó. Mỗi hàng là một ví dụ riêng cho một cấu hình, gồm một lượt mỗi fold.
+
+| Cấu hình | AUPR | AUC | F1 |
+|---|---:|---:|---:|
+| v2.0 mã phát hành | 0,965196 | 0,953684 | 0,927827 |
+| v3.2 R4 | 0,901292 | 0,902957 | 0,867416 |
+| v3.2 bản chuyển năm loại | 0,927399 | 0,906914 | 0,867396 |
+
+Như vậy, ngay trên cùng fold v2.0, khả năng tạo F1 công bố bằng thay ID âm phụ thuộc vào checkpoint. Ở v3.2, bản chuyển năm loại có thể cho F1 khớp và AUPR gần, còn AUC của ví dụ đó thấp hơn 0,9181 khoảng 0,01119. Các ví dụ dùng nhãn test để chọn ID chỉ chứng minh tính khả thi cho ô F1. Câu hỏi tái hiện ba chỉ số vẫn đòi hỏi dùng cùng mô hình, cùng ID và quy tắc chấm cho cả hàng.
+
+Chạy `python -B paper_repro/check_table4_validation_intervals.py`. [Khoảng ngưỡng, cận dưới dạng phân số và ID đã băm theo fold](../paper_repro/evidence/table4-validation-intervals.json)
