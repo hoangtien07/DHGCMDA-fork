@@ -5006,3 +5006,23 @@ DHGCMDA tính AUC và AUPR từ đường cong thực nghiệm. TDRC lấy 999 n
 **Đối chiếu số công bố.** Cho phép chọn ngưỡng trên test bằng cả hai hàm, F1 trung bình cao nhất trong các cấu hình và bộ âm đã chấm là 0,865128 ở v2.0 và 0,819715 ở v3.2. Hai khoảng cách tới ô F1 là 0,06267 và 0,04769. Đảo hai cột AUC và AUPR vẫn giữ nguyên ô F1. Có thể khép việc đổi qua lại giữa hai hàm nhị phân này trên các điểm tích đã kiểm. Kết quả chưa xác định cách sinh điểm, fold, mẫu âm hoặc mã chấm của lần công bố. Các lượt sử dụng lại ID và checkpoint nên 600 lượt chỉ là số lần đối chiếu ghép, không dùng làm số mẫu độc lập.
 
 Chạy `python -B paper_repro/check_table4_public_scorers.py` với OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1. Hai tệp kết quả ghi điểm theo từng bộ chấm, từng lượt âm, mà chỉ dùng lại một mảng điểm đầu vào cho mỗi phép so. [Kết quả v2.0](../paper_repro/evidence/table4-v20/public-binary-scorers.json) · [Kết quả v3.2](../paper_repro/evidence/table4-v32/public-binary-scorers.json)
+
+## Bảng 5–6 có thể xuất hiện khi chỉ lọc theo miRNA không?
+
+Trang 18 của bản xuất bản mô tả xếp các cặp (miRNA, loại) theo điểm trong từng bệnh rồi lấy 15 cặp. Trang 19 có 15 miRNA khác nhau trong mỗi bảng và chỉ in ba cột miRNA, loại liên kết và PMID. Đã đối chiếu cả ba trường của 30 dòng, theo đúng thứ tự, với sổ đối chiếu. Trên trục 495 miRNA của ba tensor lưu ở `fcf3dbd`, Bảng 5 ánh xạ được 14/15 dòng (thiếu `hsa-mir-4521`), Bảng 6 ánh xạ được 15/15. [Bản xuất bản, trang 18–19](https://doi.org/10.1186/s12859-026-06436-w)
+
+**Nếu giữ cả bốn loại khi chọn một miRNA.** Với từng bệnh, xét 1.980 ứng viên ban đầu và cho phép mỗi loại dùng một hàm điểm riêng tăng nghiêm ngặt theo điểm tồn tại và điểm loại. Trong cùng loại, ứng viên có cả hai tọa độ ít nhất bằng dòng đích và ít nhất một tọa độ lớn hơn bắt buộc đứng trước dòng đó. Đếm hợp các dòng đích và các ứng viên bắt buộc đứng trước, sau đó chỉ giữ các miRNA có tên trong bảng. Đây là mặt nạ thuận lợi nhất trong mọi cách lọc nguyên miRNA mà vẫn giữ đủ các dòng đích. Nếu hợp này còn hơn 15 bộ ba thì thêm miRNA nào khác cũng không thể khôi phục danh sách.
+
+| Tensor | Số vị trí tối thiểu phải có nếu lọc nguyên miRNA, Bảng 5 / Bảng 6 | Số bộ ba tối thiểu phải loại nếu được lọc riêng từng loại, Bảng 5 / Bảng 6 | Số dòng đúng loại tốt nhất khi lấy loại có điểm thô cao nhất trên từng miRNA đã biết, Bảng 5 / Bảng 6 |
+|---|---:|---:|---:|
+| Tensor chính | 28 / 24 | 546 / 467 | 7/14 · 7/15 |
+| Snapshot Phase BC | 30 / 24 | 599 / 477 | 6/14 · 8/15 |
+| Snapshot Plan C | 29 / 29 | 610 / 504 | 6/14 · 8/15 |
+
+Mỗi ô lấy trường hợp thuận lợi nhất cho riêng bảng đó trong đủ 24 hoán vị tên loại. Mọi cấu hình ở cột thứ hai đều vượt 15. Ở cột thứ ba, số phải loại bằng kích thước hợp trên toàn bộ 495 miRNA trừ 15. Đã dựng mặt nạ đạt từng cận và chấm lại top 15, cho các dòng đích hưởng ưu tiên khi hòa. Các cận này áp dụng cho những tên ánh xạ được. Chúng đo mức sàng lọc cần thiết trên tensor lưu, chưa cho biết tác giả đã loại những bộ ba nào.
+
+**Nếu chỉ giữ một loại cho mỗi miRNA trước khi lập danh sách.** Cột cuối đã cho trước danh tính các miRNA. Nếu còn được dựng riêng bốn hàm tăng theo từng bệnh sau khi biết loại cần trúng, cả ba tensor đều cho phép khớp 14/14 và 15/15 loại đã ánh xạ với mọi hoán vị. Đã kiểm trực tiếp loại có điểm cao nhất trên các hàm dựng được. Điều này cho thấy riêng sự tồn tại của một phép biến đổi khớp bảng có giá trị nhận diện rất thấp. Muốn kiểm giả thuyết này như một quy tắc dự đoán, cần bằng chứng về cách chọn ứng viên và loại độc lập với chính 30 dòng đích.
+
+**Thứ tự in.** Nếu coi thứ tự in là ràng buộc bổ sung, dù được loại tùy ý từng bộ ba, số dòng nhiều nhất có thể giữ đúng thứ tự đồng thời là 14/14 ở Bảng 5 và 14/15 ở Bảng 6 trên tensor chính. Hai snapshot lần lượt đạt tối đa 14/14 và 13/15 cho hai bảng. Đây là số dòng của một dãy con, tính riêng khỏi phép kiểm đủ thành viên ở trên. Bản xuất bản nói rõ cách chọn top 15 và không ghi điểm hay số hạng cho từng dòng, nên kết luận về lọc nguyên miRNA chỉ dựa trên thành viên.
+
+Chạy `python -B paper_repro/check_case_list_feasibility.py`. Tệp kết quả ghi riêng theo tensor, hoán vị và bảng các cặp dòng đảo thứ tự, dãy con đạt cận, số ứng viên bắt buộc và phép chọn một loại. [Mã kiểm tra](../paper_repro/check_case_list_feasibility.py) · [Kết quả đầy đủ](../paper_repro/evidence/case-list-feasibility.json)
