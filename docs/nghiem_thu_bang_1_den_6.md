@@ -4415,3 +4415,22 @@ Trên cả hai fold và cả hai loại nút, trung vị giảm sau từng lần
 Lượt đầu dùng thiết lập luồng mặc định gặp sai khác danh sách cạnh ở fold 0 và sai khác điểm tối đa 4,18 × 10⁻⁷ trên các cặp lưu của fold 3. Đặt `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` và `OMP_NUM_THREADS=1` trước khi chạy Python của dự án đã khôi phục được các hash đã khóa. Lệnh kiểm là `python -B paper_repro/check_v32_hgt_edge_turnover.py --fold 0` và `--fold 3`. [Toàn bộ các mốc fold 0](../paper_repro/evidence/table4-v32/native-hgt-edge-turnover-fold0.json) · [Toàn bộ các mốc fold 3](../paper_repro/evidence/table4-v32/native-hgt-edge-turnover-fold3.json)
 
 **Quyết định.** Giữ nguyên ngưỡng đã khóa. Phép đối chứng tiếp theo có thể dùng cùng checkpoint, đặc trưng và ID chấm, chỉ đổi danh sách cạnh đầu vào HGT giữa epoch 0, epoch 5 và epoch được validation chọn. Đọc AUC, AUPR và F1 trên cùng các lượt âm, giữ ngưỡng F1 của checkpoint đối chứng để đo riêng tác động lúc suy luận. Hai fold hiện tại chỉ mô tả diễn biến cấu trúc của bản tái lập.
+
+## Bảng 4 v3.2 · Đổi láng giềng lúc suy luận ảnh hưởng bao nhiêu đến chỉ số?
+
+Giữ cố định mô hình ở epoch 40 của fold 0 và epoch 30 của fold 3. Với mỗi mô hình, lấy đúng đặc trưng nút đi vào tầng HGT đầu tiên và giữ cạnh liên kết miRNA–bệnh theo cả hai chiều. Đổi đồng thời cạnh tương đồng miRNA và bệnh, chạy lại hai tầng HGT cùng đầu dự đoán. Có ba cấu hình cạnh lấy từ epoch 0, epoch 5 và epoch của checkpoint. Điểm bộ ba bằng điểm tồn tại nhân xác suất loại. Cả ba cấu hình dùng ngưỡng F1 của checkpoint chọn trên validation, lần lượt là 0,0451733 và 0,0458426. Khi trả lại cạnh của checkpoint, toàn bộ 668.286 giá trị của mỗi fold khớp tensor lưu trữ và cả ba chỉ số trên hai bộ lượt âm khớp trong sai số 10⁻¹².
+
+| Fold | Epoch của cạnh | AUC TDRC | AUPR TDRC | F1 TDRC | AUC R4 | AUPR R4 | F1 R4 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0,89127 | 0,88568 | 0,80709 | 0,89258 | 0,88773 | 0,80848 |
+| 0 | 5 | 0,89699 | 0,89450 | 0,80932 | 0,89830 | 0,89646 | 0,81043 |
+| 0 | 40 (đối chứng) | 0,89274 | 0,88907 | 0,81665 | 0,89434 | 0,89150 | 0,81813 |
+| 3 | 0 | 0,87850 | 0,87187 | 0,79072 | 0,87943 | 0,87473 | 0,78987 |
+| 3 | 5 | 0,88793 | 0,88685 | 0,81056 | 0,88901 | 0,88912 | 0,81095 |
+| 3 | 30 (đối chứng) | 0,88858 | 0,88655 | 0,81087 | 0,88962 | 0,88887 | 0,81148 |
+
+Mỗi ô là trung bình mười lượt âm cân bằng, dùng chung 2.350 bộ ba dương ở fold 0 hoặc 2.349 ở fold 3. Cạnh epoch 0 cho cả ba chỉ số thấp hơn đối chứng ở hai fold trên cả TDRC lẫn R4. Với cạnh epoch 5, fold 0 tăng AUC và AUPR nhưng giảm F1. Ở fold 3, cả ba chênh lệch đều dưới 0,00065 về trị tuyệt đối trên từng bộ lượt âm. Mật độ cao ở epoch 5 chưa giải thích được khoảng cách đến Bảng 4. Đây là phép đo lúc suy luận trên hai fold của bản chuyển năm loại. Việc đổi cả hai tập cạnh cùng lúc cũng hạn chế khả năng quy chênh lệch cho từng phía.
+
+**Quyết định.** Giữ checkpoint và quy tắc dựng đồ thị hiện tại. Nếu kiểm tra tính nhất quán trên ba fold còn lại, dùng nguyên ba cấu hình cạnh, checkpoint do validation chọn và hai bộ lượt âm. Dùng AUC TDRC cho so sánh chính và báo đầy đủ AUPR, F1, R4. Cách này tránh chọn mốc cạnh theo điểm test từng fold.
+
+Chạy với cùng thiết lập luồng như phép truy cạnh ở trên bằng `python -B paper_repro/check_v32_hgt_graph_swap.py --fold 0` và đổi thành `--fold 3`. [Điểm từng lượt và hash tensor fold 0](../paper_repro/evidence/table4-v32/native-hgt-graph-swap-fold0.json) · [Fold 3](../paper_repro/evidence/table4-v32/native-hgt-graph-swap-fold3.json)
