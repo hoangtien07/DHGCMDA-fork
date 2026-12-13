@@ -5217,3 +5217,21 @@ Chạy `python -B paper_repro/check_table4_shared_permutation.py`. [Kết quả 
 Cận được tính bằng duyệt mọi hàm gán từ mã kênh thắng sang loại dự đoán, kể cả gán nhiều kênh về cùng loại. Có 256 hàm trên v2.0 và 3.125 trên v3.2. Nếu buộc một hàm chung trên năm fold, weighted-F1 tối đa là 0,31458 và 0,20141. Cột cận trong bảng cho phép dùng nhãn test chọn hàm riêng theo fold, tối ưu riêng từng chỉ số. Đã đối chiếu nghiệm tốt nhất với hàm F1 của scikit-learn. Kết luận giới hạn ở việc giải mã **kênh thắng** trên các checkpoint này. Có thể loại cách giải thích chỉ đổi mã loại rồi đọc F1 phụ để thu được số in. Điểm F1 đánh giá một bộ ba dương so với bộ ba chưa ghi nhận vẫn là đại lượng khác, cần fold và quy tắc chấm gốc để xác nhận hàng công bố. [Bảng 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC13169815/#Tab4)
 
 Chạy `python -B paper_repro/check_table4_auxiliary_f1.py`. [Ma trận nhầm lẫn, mã thắng và cận theo phiên bản](../paper_repro/evidence/table4-auxiliary-f1.json)
+
+### V3.2 · Các kênh hiếm khi đứng đầu có phân biệt được loại bằng chứng trong cùng bệnh?
+
+Giữ nguyên năm checkpoint của bản chuyển năm loại, phân hoạch 42. Xét đủ 6.625 cặp có đúng một loại bằng chứng trong tensor v3.2, mỗi cặp xuất hiện ở test đúng một lần. Với từng loại, so điểm của kênh trên hai cặp cùng bệnh trong cùng fold: một cặp mang loại đang xét và một cặp mang loại khác. AUC là tỷ lệ so sánh mà cặp thứ nhất có điểm cao hơn, tính nửa điểm khi hòa. Chỉ các nhóm có cả hai phía mới đóng góp. Đối chứng xếp hạng theo tần suất loại của miRNA trên nhãn scalar dùng để fit, cộng một vào số đếm mỗi loại. Cả hai cách xếp dùng đúng cùng ID. Đây là phép chẩn đoán đầu dự đoán loại, có tập đối chứng khác CV bộ ba của Bảng 4.
+
+| Kênh | Cặp mang loại có đối chứng / tổng | Số bệnh đóng góp | AUC kênh, theo số phép so | AUC tần suất, theo số phép so | AUC kênh khi mỗi bệnh có trọng số bằng nhau |
+|---|---:|---:|---:|---:|---:|
+| circulation | 1.043 / 1.311 | 147 | 0,5431 | 0,5609 | 0,5007 |
+| epigenetics | 138 / 140 | 50 | 0,5732 | 0,7712 | 0,5573 |
+| target | 2.067 / 2.297 | 176 | 0,4965 | 0,5680 | 0,5292 |
+| genetics | 447 / 484 | 112 | 0,4891 | 0,6603 | 0,5333 |
+| tissue | 1.789 / 2.393 | 160 | 0,5095 | 0,5344 | 0,4865 |
+
+Kênh epigenetics chưa từng đứng đầu trong 11.748 bộ ba dương, nhưng xếp cặp mang đúng loại cao hơn đối chứng trong 57,32% số phép so có tính nửa điểm cho hòa. Bỏ lần lượt từng bệnh khỏi cả năm fold cho AUC từ 0,5626 đến 0,5980. Với target và genetics, thứ tự so với mốc 0,5 đổi khi cho mỗi bệnh trọng số bằng nhau. Đối chứng tần suất cao hơn điểm kênh ở cả năm loại, kể cả khi bỏ từng bệnh một. Các khoảng bỏ một bệnh đo độ nhạy của phép tổng hợp trên những checkpoint đã lưu. Các phép so có dùng lại ID và bệnh.
+
+Trong 6.625 cặp test, 4.199 cặp từng được lấy làm âm cho loss tồn tại của fold tương ứng, dù không cặp nào có nhãn loại dương trong fit hay trong tập dương validation của fold đó. Đã khôi phục mẫu âm và đối chiếu hash ở cả năm fold. Khi loại 4.199 cặp khỏi cả hai phía, epigenetics chỉ còn 53 dương có đối chứng và 199 phép so, AUC kênh 0,5477 so với tần suất 0,7714. Chênh giữa hai tập đo còn phụ thuộc vào thành phần bệnh và miRNA. Số liệu chưa tách tác động nhân quả của việc một cặp từng được dùng làm âm. Kết luận cho các checkpoint hiện tại là có thông tin thứ hạng trong ít nhất một kênh không từng thắng Top-1, song khả năng phân biệt loại trong cùng bệnh còn hạn chế so với đối chứng tần suất.
+
+Chạy `python -B paper_repro/check_v32_singleton_channel_ranks.py`. [Số đếm từng fold, đối chứng cùng miRNA và độ nhạy khi bỏ từng bệnh](../paper_repro/evidence/table4-v32/singleton-channel-ranks.json)
