@@ -4934,3 +4934,31 @@ Trong bảng, hai mô hình dùng chung ngưỡng validation của nhánh một 
 **Kết quả toàn bộ 11.748 dương.** Khi dùng ngưỡng validation riêng, F1 trung bình của nhánh học một nhãn và đủ nhãn lần lượt là 0,81295 và 0,80483 trên TDRC, 0,81230 và 0,80406 trên R4. Học đủ nhãn giúp một số loại nhưng làm khoảng cách F1 tới 0,8674 lớn hơn trong đối chứng này. Phép ghép cùng ID cho biết kết quả của hai cách huấn luyện trên phân hoạch 1234. Nó chưa xác lập nguyên nhân riêng cho các lỗi của B/C trên phân hoạch 42 hoặc cách tác giả tạo hàng số công bố.
 
 Chạy `python -B paper_repro/check_v32_refit_miss_supervision.py` để đối chiếu từ điểm đã lưu. [Chuyển quyết định, số nhãn fit, thứ hạng và điểm từng fold](../paper_repro/evidence/table4-v32/refit-misses-label-supervision.json)
+
+## Bảng 4 v3.2 · Học đủ nhãn khi giữ nguyên tổng trọng số của từng loại
+
+Ở phép trước, khi giữ nguyên trọng số trên mỗi nhãn và thêm nhãn từ các cặp đa loại, tỷ phần lớp trong loss cũng thay đổi. Để tách hai bước, huấn luyện thêm một nhánh trên cả năm fold phân hoạch 1234. Gọi s và n là số nhãn của cùng một loại ở tập fit sau khi gộp về một nhãn và khi giữ đủ nhãn, w là trọng số mỗi nhãn của nhánh một nhãn (tính theo phương trình 34 từ số đếm đủ). Trong nhánh mới, mỗi nhãn thuộc loại đó nhận trọng số w × s/n. Tổng trọng số từng loại vẫn là w × s, kể cả trước khi chuẩn hóa. Mọi đại lượng trong công thức lấy từ fit. Riêng tissue, mọi nhãn của loại này đã được giữ trong nhánh một nhãn, nên bước phân bổ lại không chuyển trọng số tissue sang ID mới.
+
+So sánh ba nhánh tại epoch 30, cùng seed mô hình theo fold, cùng dương và âm fit, đồ thị ban đầu, bốn view, lịch cập nhật HGT/KNN và ID test. Nhánh mới và nhánh học đủ nhãn thông thường dùng cùng mã mô hình và mặt nạ nhãn. Đối chiếu tổng trọng số bằng số thực 64 bit cho từng lớp sau khi chuyển trọng số huấn luyện sang float32, dung sai tương đối 10⁻⁷. F1 toàn tập dùng ngưỡng riêng chọn trên validation của từng mô hình. Đếm số dương nhận đúng trong nhóm B/C bỏ sót dùng chung ngưỡng của nhánh một nhãn.
+
+| Nhãn học và cách phân bổ trọng số | AUC TDRC | AUPR TDRC | F1 TDRC | AUC R4 | AUPR R4 | F1 R4 |
+|---|---:|---:|---:|---:|---:|---:|
+| Một nhãn mỗi cặp | 0,89043 | 0,88828 | 0,81295 | 0,89050 | 0,88974 | 0,81230 |
+| Đủ nhãn, giữ tổng trọng số của từng loại như hàng đầu | 0,89242 | 0,88992 | 0,81583 | 0,89251 | 0,89168 | 0,81517 |
+| Đủ nhãn, giữ trọng số ban đầu trên mỗi nhãn | 0,87751 | 0,86252 | 0,80483 | 0,87738 | 0,86400 | 0,80406 |
+
+Từ hàng đầu sang hàng giữa, 25,35–25,68% tổng trọng số của loss loại chuyển tới những nhãn fit trước đó bị bỏ khi gộp cặp. F1 TDRC thay đổi theo fold lần lượt +0,01247, +0,00178, −0,00172, +0,00087 và +0,00099, trung bình +0,00288. Từ hàng giữa sang hàng cuối, cùng tập nhãn fit nhưng đổi trọng số, F1 TDRC giảm ở cả năm fold, trung bình −0,01100. Khi áp cùng ngưỡng validation của nhánh một nhãn cho cả ba nhánh, F1 TDRC lần lượt là 0,81295, 0,81432 và 0,80203.
+
+| Loại trong nhóm B/C đã bỏ sót | Số ID | Một nhãn | Đủ nhãn, giữ tổng theo loại | Đủ nhãn, giữ trọng số trên mỗi nhãn |
+|---|---:|---:|---:|---:|
+| genetics | 175 | 51 | 38 | 61 |
+| epigenetics | 79 | 18 | 17 | 28 |
+| circulation | 465 | 82 | 76 | 109 |
+| target | 442 | 95 | 104 | 53 |
+| tissue | 345 | 81 | 115 | 30 |
+
+**Diễn giải theo loại.** Khi giữ tỷ phần từng lớp, số tissue nhận đúng tăng 34 dù nhãn tissue dùng fit vẫn như cũ. Trong cùng bước đó, trên toàn test với cùng ngưỡng, số tissue dương nhận đúng tăng từ 3.459 lên 3.549 và số lượt âm tissue bị gọi dương trên TDRC tăng từ 8.595 lên 10.052 (gộp năm fold, mười lượt âm mỗi fold). Khi giữ đủ nhãn và đổi trọng số, số tissue nhận đúng trong nhóm đã chọn giảm 85, còn epigenetics tăng 11. Trên 302 phép so epigenetics với loại chưa ghi nhận của chính cặp, tín chỉ thắng lần lượt là 0, 0 và 40 qua ba nhánh. Trên 1.367 phép so tissue, số tương ứng là 1.324, 1.367 và 1.052, hòa tính nửa điểm.
+
+**Kết luận.** Dọc theo hai bước đối chứng đã thực hiện, phần giảm F1 xuất hiện ở bước đổi tỷ phần lớp sau khi giữ đủ nhãn. Kết quả làm rõ giới hạn của nhận xét “học đủ nhãn làm giảm F1” ở mục trước. Các hiệu ứng riêng được đo theo thứ tự can thiệp này, trên một phân hoạch và ở epoch 30. Nhánh giữ tổng trọng số từng loại là đối chứng cơ chế do nhóm tái lập đặt ra. F1 của nhánh này vẫn thấp hơn số Bảng 4 v3.2 khoảng 0,052 ở cả hai bộ âm.
+
+Đặt OPENBLAS_NUM_THREADS, MKL_NUM_THREADS và OMP_NUM_THREADS bằng 1, chạy `python -B paper_repro/check_v32_preserved_class_mass.py --fold N` riêng cho N từ 0 đến 4. Bỏ đối số để chấm từ các tệp điểm đã lưu. [Số liệu từng fold, mã băm và kết quả trên hai bộ âm](../paper_repro/evidence/table4-v32/preserved-class-mass-cv.json)
