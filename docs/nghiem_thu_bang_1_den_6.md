@@ -4264,3 +4264,21 @@ Trên bốn fold kiểm tra, 1.646 bộ ba thuộc 973 cặp miRNA–bệnh. Ch�
 **Quyết định nghiên cứu.** Trong cấu hình đang tái lập, nhãn của loại khác giúp mô hình xếp hạng bộ ba của cùng cặp cao hơn một lượng nhỏ và cùng chiều ở năm fold. Bốn fold kiểm tra cho thấy lợi thế rõ hơn khi chấm khả năng tồn tại cặp; khả năng phân biệt loại bằng chứng vẫn là câu hỏi riêng. Mỗi lượt đổi nhiều cặp cùng lúc và dựng lại đồ thị toàn fold. Kết quả chỉ áp dụng cho nhóm có đúng hai loại và cùng quy tắc ghép. Chênh lệch giữa các mô hình trên nhóm này chưa định lượng được phần chênh AUC hoặc F1 của Bảng 4 do giao thức tác giả gây ra. Giữ kết luận tái hiện một phần.
 
 Đã lưu điểm của mười mô hình tại epoch 30. Chấm lại từ điểm đã lưu bằng `python -B paper_repro/check_v32_companion_pilot.py --summarize`. Để huấn luyện lại một mô hình, dùng `--fold 0 --arm A` với chỉ số fold 0–4 và nhánh A hoặc B. [Kết quả năm fold và độ nhạy theo cặp](../paper_repro/evidence/table4-v32/native-companion-pilot-cv.json)
+
+## Bảng 4 v3.2 · Nhãn đồng cặp có giúp nhận đúng loại bằng chứng?
+
+Dùng cùng 10 mô hình, epoch 30 và các ID ghép ở mục trước. Với mỗi bộ ba dương test, giữ nguyên miRNA và bệnh, rồi so điểm của loại test với từng loại trong ba loại chưa ghi nhận của cặp. Loại dương thứ hai được loại khỏi tập đối chiếu cho cả hai nhánh, kể cả khi nhãn này bị bỏ khỏi train. Tỷ lệ thắng cho nửa điểm khi hòa. Top-1 trong phép chẩn đoán này hỏi loại test có đứng đầu trong bốn ứng viên còn lại hay không. Đã kiểm từng phép so bằng thứ hạng và kiểm điểm tích cho cùng kết quả với điểm loại trên toàn bộ ID. Các loại chưa ghi nhận vẫn có thể là liên kết thật.
+
+| Trên fold 1–4, 1.646 bộ ba của 973 cặp | Tỷ lệ thắng | Tỷ lệ thắng trung bình đều năm loại | Đứng đầu trong bốn ứng viên |
+|---|---:|---:|---:|
+| Bỏ nhãn đồng cặp khỏi train | 76,448% | 58,245% | 53,827% |
+| Giữ nhãn đồng cặp trong train | 76,387% | 58,309% | 53,888% |
+| Chỉ xếp theo số bộ ba train của mỗi loại | 80,235% | 57,096% | 59,174% |
+
+Trong 4.938 phép so của bốn fold, 29 phép đổi từ thua sang thắng, 32 từ thắng sang thua và 4.877 giữ thứ tự, không có hòa. Chênh tỷ lệ thắng là −0,061 điểm phần trăm. Khoảng phân vị 95% khi lấy lại mẫu theo 973 cặp là [−0,365; +0,245] điểm phần trăm, có điều kiện trên các mô hình và phép ghép đã dùng. Gộp cả fold thử nghiệm đầu tiên, 30 trên 6.126 phép so tốt lên và 33 xấu đi. Trọng số theo loại cũng ảnh hưởng cách đọc số tổng hợp. Ví dụ, trong nhánh giữ nhãn, tissue thắng 100% trên 526 bộ ba, còn epigenetics thắng 12,07% trên 58 bộ ba. Tần suất train xếp target rất tốt và bỏ lỡ epigenetics trên nhóm này.
+
+**Điểm riêng của từng cặp còn mang thông tin gì?** Trong từng fold và từng mô hình, hoán vị nguyên vector điểm giữa các cặp có cùng loại nhãn đồng cặp và cùng trạng thái giữ/bỏ. Giữ nguyên nhãn truy vấn và tập ứng viên của mỗi cặp. Kỳ vọng được tính chính xác bằng cách lấy trung bình thứ tự từng cặp loại trên toàn bộ vector có thể được gán, kể cả chính vector gốc. Trên fold 1–4, tỷ lệ thắng kỳ vọng là 73,952% khi giữ và 74,020% khi bỏ. Gán đúng vector cho cặp cao hơn kỳ vọng lần lượt 2,435 và 2,428 điểm phần trăm. Các vector mang thông tin gắn với ID cặp sau khi đã kiểm soát theo loại nhãn đồng cặp. Phép này chưa tách được đóng góp riêng của miRNA, bệnh hoặc quan hệ giữa hai thực thể.
+
+**Quyết định.** Khép lại phép đối chứng nhãn đồng cặp trên phân hoạch 42. Lợi thế xếp hạng bộ ba trước mẫu âm của mục trước lặp lại ở cả năm fold. Khi so các loại trong chính cặp đó, phép thử chưa ghi nhận lợi thế nhất quán từ việc giữ thêm nhãn. Đối chứng tần suất cao hơn khi gộp từng bộ ba, còn mô hình cao hơn khi cho các loại trọng số bằng nhau. Các phép đo này áp dụng cho cặp có đúng hai loại đã ghi nhận, với nhiều nhãn train được thay cùng lúc trong mỗi mô hình. Đánh giá tái hiện Bảng 4 vẫn ở mức một phần.
+
+Chạy `python -B paper_repro/check_v32_companion_type_rank.py` để chấm từ điểm đã lưu. [Kết quả theo loại, fold và phép hoán vị](../paper_repro/evidence/table4-v32/native-companion-type-rank.json)
