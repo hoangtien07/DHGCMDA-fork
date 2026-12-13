@@ -4282,3 +4282,27 @@ Trong 4.938 phép so của bốn fold, 29 phép đổi từ thua sang thắng, 3
 **Quyết định.** Khép lại phép đối chứng nhãn đồng cặp trên phân hoạch 42. Lợi thế xếp hạng bộ ba trước mẫu âm của mục trước lặp lại ở cả năm fold. Khi so các loại trong chính cặp đó, phép thử chưa ghi nhận lợi thế nhất quán từ việc giữ thêm nhãn. Đối chứng tần suất cao hơn khi gộp từng bộ ba, còn mô hình cao hơn khi cho các loại trọng số bằng nhau. Các phép đo này áp dụng cho cặp có đúng hai loại đã ghi nhận, với nhiều nhãn train được thay cùng lúc trong mỗi mô hình. Đánh giá tái hiện Bảng 4 vẫn ở mức một phần.
 
 Chạy `python -B paper_repro/check_v32_companion_type_rank.py` để chấm từ điểm đã lưu. [Kết quả theo loại, fold và phép hoán vị](../paper_repro/evidence/table4-v32/native-companion-type-rank.json)
+
+## Bảng 4 · Chấm chung dự đoán ngoài fold trên HMDD v2.0 và v3.2
+
+Giữ nguyên các checkpoint do validation chọn và điểm tích giữa xác suất tồn tại cặp và xác suất loại. Với v2.0 dùng mô hình phát hành và đầu vào bundled; với v3.2 dùng bản chuyển năm loại, phân hoạch 42, lấy âm huấn luyện từ các cặp vắng trong tập dương train. Đã khớp SHA-256 của 10 kho điểm, ngưỡng trên validation và toàn bộ chỉ số tham chiếu theo fold. Mỗi bộ ba dương xuất hiện đúng một lần ngoài fold, tổng cộng 1.679 ở v2.0 và 11.748 ở v3.2.
+
+Với mỗi chỉ số lượt âm từ 0 đến 9, ghép điểm test của năm fold trước khi tính AUC và diện tích hình thang dưới đường precision–recall. F1 dùng quyết định theo ngưỡng validation riêng đã khóa của mỗi mô hình, cộng TP, FP và FN trước khi tính. Sau đó lấy trung bình mười lượt. Giữ đủ mọi lần một ID âm được chấm bởi các mô hình khác nhau. Với TDRC, mỗi lượt gộp chỉ có 336 ID âm phân biệt ở v2.0 và 2.350 ở v3.2, dù số lượt chấm âm bằng số dương. Các lần lặp không phải các quan sát độc lập.
+
+| Phiên bản và bộ âm | AUC theo fold → gộp | AUPR theo fold → gộp | F1 theo fold → gộp |
+|---|---|---|---|
+| v2.0, TDRC | 0,92710 → 0,92747 | 0,92188 → 0,92231 | 0,85764 → 0,85729 |
+| v2.0, R4 | 0,92175 → 0,92241 | 0,91027 → 0,91094 | 0,85570 → 0,85537 |
+| v3.2, TDRC | 0,89042 → 0,88973 | 0,88777 → 0,88711 | 0,81378 → 0,81377 |
+| v3.2, R4 | 0,89059 → 0,88992 | 0,88885 → 0,88815 | 0,81346 → 0,81347 |
+
+**Cận F1 khi biết trước nhãn test.** Cho mỗi fold tự chọn lượt thuận lợi nhất trong 20 lượt âm TDRC/R4. Trong lượt đã chọn, cho phép một ngưỡng riêng cho mỗi loại. Các mẫu có cùng điểm trong một loại được gọi cùng nhau. Trên toàn bộ năm fold, F1 bằng hai lần tổng TP chia cho số dương cộng tổng số dự đoán dương. Với một tỷ số ứng viên, tối đa hóa hiệu giữa tử số và tích của tỷ số với mẫu số bằng cách duyệt các ngưỡng từng loại và chọn lượt tốt nhất của từng fold. Tỷ số đạt được có hiệu tối đa bằng 0 khi tính bằng số nguyên. Đã đối chiếu thuật toán với duyệt vét cạn trên 12 ví dụ nhỏ có điểm hòa.
+
+| Phiên bản | Một ngưỡng mỗi fold | Một ngưỡng mỗi loại trong mỗi fold | F1 Bảng 4 | Thiếu so với F1 công bố ở cận rộng nhất |
+|---|---:|---:|---:|---:|
+| v2.0 | 0,87428 | 3.096 / 3.448 = 0,89791 | 0,9278 | 0,02989 |
+| v3.2 | 0,82420 | 20.000 / 24.044 = 0,83181 | 0,8674 | 0,03559 |
+
+**Quyết định.** Với điểm, nhãn và 20 lượt âm đã lưu của mỗi fold, chấm chung năm fold vẫn không thể đạt F1 làm tròn của Bảng 4 ở cả hai phiên bản, kể cả khi được chọn lượt và ngưỡng riêng theo loại bằng nhãn test. Cận áp dụng cho F1 gộp theo số đếm, mỗi fold dùng một lượt âm chung cho các loại và mỗi lần chấm có trọng số bằng nhau. Kết luận về giao thức hoặc điểm mô hình gốc của tác giả vẫn để mở. Trạng thái tái hiện một phần được giữ nguyên.
+
+Chấm lại bằng `python -B paper_repro/check_table4_pooled_folds.py`. [Số liệu từng lượt, ID nguồn và chứng nhận cận](../paper_repro/evidence/table4-pooled-folds.json)
