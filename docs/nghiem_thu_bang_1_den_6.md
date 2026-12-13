@@ -5235,3 +5235,21 @@ Kênh epigenetics chưa từng đứng đầu trong 11.748 bộ ba dương, như
 Trong 6.625 cặp test, 4.199 cặp từng được lấy làm âm cho loss tồn tại của fold tương ứng, dù không cặp nào có nhãn loại dương trong fit hay trong tập dương validation của fold đó. Đã khôi phục mẫu âm và đối chiếu hash ở cả năm fold. Khi loại 4.199 cặp khỏi cả hai phía, epigenetics chỉ còn 53 dương có đối chứng và 199 phép so, AUC kênh 0,5477 so với tần suất 0,7714. Chênh giữa hai tập đo còn phụ thuộc vào thành phần bệnh và miRNA. Số liệu chưa tách tác động nhân quả của việc một cặp từng được dùng làm âm. Kết luận cho các checkpoint hiện tại là có thông tin thứ hạng trong ít nhất một kênh không từng thắng Top-1, song khả năng phân biệt loại trong cùng bệnh còn hạn chế so với đối chứng tần suất.
 
 Chạy `python -B paper_repro/check_v32_singleton_channel_ranks.py`. [Số đếm từng fold, đối chứng cùng miRNA và độ nhạy khi bỏ từng bệnh](../paper_repro/evidence/table4-v32/singleton-channel-ranks.json)
+
+### V3.2 · So hai miRNA có tần suất loại bằng nhau hoặc gần nhau trong cùng bệnh
+
+Giữ nguyên 6.625 cặp đơn nhãn, các điểm và nhãn scalar fit của năm fold ở phép kiểm trước. Trong mỗi so sánh, hai miRNA thuộc cùng fold, cùng bệnh, một mang loại đang xét và một mang loại khác. Tần suất loại trên mỗi miRNA là (số cặp fit mang loại + 1) / (tổng số cặp fit có nhãn scalar + 5). Ghép chính xác bằng cách nhân chéo hai phân số nguyên. Kiểm độ nhạy ở chênh lệch tuyệt đối tối đa 1 hoặc 5 điểm phần trăm, gồm cả các trường hợp bằng nhau. Số trong mỗi ô là số phép so, một cặp test có thể góp nhiều lần. AUC được tính theo số phép so với nửa điểm cho trường hợp hòa.
+
+| Loại | Khi tần suất bằng nhau, số lần kênh xếp đúng / tổng | Chênh ≤ 1 điểm %, AUC kênh / tần suất (số so sánh) | Chênh ≤ 5 điểm %, AUC kênh / tần suất (số so sánh) |
+|---|---:|---:|---:|
+| circulation | 47/93 | 0,4803 / 0,5332 (558) | 0,5238 / 0,5085 (2.587) |
+| epigenetics | 5/18 | 0,5302 / 0,5705 (149) | 0,4947 / 0,6408 (657) |
+| target | 88/212 | 0,4571 / 0,4878 (781) | 0,4897 / 0,5174 (3.941) |
+| genetics | 35/74 | 0,4903 / 0,5184 (463) | 0,4751 / 0,5493 (1.968) |
+| tissue | 83/167 | 0,4793 / 0,4933 (676) | 0,4832 / 0,5084 (3.270) |
+
+**Epigenetics.** Trên toàn bộ 1.565 phép so, có 113 lần kênh sửa được thứ tự mà tần suất đã xếp sai, đồng thời có 419 lần kênh đảo sai thứ tự mà tần suất đã xếp đúng. Trong 18 lần tần suất hòa, kênh xếp đúng 5 lần và sai 13 lần. Ba số đếm này giải thích chính xác hiệu AUC kênh trừ tần suất: (113 − 419 + 5 − 18/2) / 1.565 ≈ −0,1981. Chỉ 14 bệnh có phép ghép bằng nhau. Nếu đòi cả tử số và mẫu số bằng nhau, chỉ còn 6 phép so, kênh thắng 4. Nếu loại khỏi hai phía các cặp từng làm âm cho loss tồn tại, còn 3 phép so bằng tần suất, kênh thắng 0. Mẫu ghép chính xác quá thưa để kết luận về một hiệu ứng ổn định.
+
+**Diễn giải.** AUC epigenetics 0,5732 của lượt trước vẫn mô tả đúng toàn bộ các phép so trong cùng bệnh. Khi chỉ xét hai miRNA có tần suất fit gần nhau, kết quả chưa cho thấy kênh có lợi thế ổn định so với tần suất. Circulation có lợi thế nhỏ ở dải 5 điểm phần trăm nhưng đổi chiều ở dải 1 điểm. Các tập ghép khác nhau về thành phần và độ phủ. Đây là đối chiếu mô tả trên một phân hoạch và những điểm đã lưu, chưa xác định cơ chế học hay giao thức Bảng 4 của tác giả. Số đếm đối chiếu độc lập khôi phục đúng cả AUC kênh và AUC tần suất của lượt trước trong từng fold và từng loại.
+
+Chạy `python -B paper_repro/check_v32_singleton_channel_ranks.py`. [Bảng thắng, hòa, thua và độ phủ của từng điều kiện ghép](../paper_repro/evidence/table4-v32/singleton-channel-ranks.json)

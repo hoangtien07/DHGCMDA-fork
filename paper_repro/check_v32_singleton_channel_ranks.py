@@ -8,6 +8,10 @@ from check_v32_negative_population import paths
 from research_score import HERE, digest, read_json, write_json
 
 
+MATCHES = ("equal_fraction", "equal_counts", "equal_fraction_no_fit_negative",
+           "within_1_percentage_point", "within_5_percentage_points")
+
+
 def count_wins(a, b):
     # Count twice the concordance numerator, so ties contribute exactly one.
     b = np.sort(b)
@@ -30,10 +34,45 @@ def compare(y, scores, frequency, group):
     return contributions
 
 
+def matched_frequencies(actual, channels, diseases, counts, exposed, names):
+    """Count paired ordering outcomes inside each disease, before any pooling across folds."""
+    totals = np.zeros((len(names), 3, 3), dtype=int)
+    matched = np.zeros((len(names), len(MATCHES), 3, 3), dtype=int)
+    diseases_with_ties = [set() for _ in names]
+    denominators = counts.sum(axis=1) + len(names)
+    for disease in np.unique(diseases):
+        rows = np.flatnonzero(diseases == disease)
+        for k in range(len(names)):
+            a, b = rows[actual[rows] == k], rows[actual[rows] != k]
+            if not len(a) or not len(b):
+                continue
+            numerator = counts[:, k] + 1
+            # Compare the smoothed fractions by integer cross-multiplication.
+            cross = numerator[a, None]*denominators[b] - numerator[b]*denominators[a, None]
+            prior_order = 1 + np.sign(cross)
+            model_order = 1 + np.sign(channels[a, None, k] - channels[b, k]).astype(int)
+            table = np.bincount((3*prior_order + model_order).ravel(), minlength=9).reshape(3, 3)
+            totals[k] += table
+            if table[1].sum():
+                diseases_with_ties[k].add(int(disease))
+            equal_fraction = cross == 0
+            equal_counts = equal_fraction & (denominators[a, None] == denominators[b])
+            clean = ~exposed[a, None] & ~exposed[b]
+            scale = denominators[a, None] * denominators[b]
+            masks = (equal_fraction, equal_counts, equal_fraction & clean,
+                     100*np.abs(cross) <= scale, 20*np.abs(cross) <= scale)
+            for j, mask in enumerate(masks):
+                matched[k, j] += np.bincount((3*prior_order + model_order)[mask], minlength=9).reshape(3, 3)
+    np.testing.assert_array_equal(matched[:, 0, 1], totals[:, 1])
+    return totals, matched, diseases_with_ties
+
+
 def run():
     names = list(prep.RELEASE_TYPES)
     seen, records = [], []
     by_disease = {name: {} for name in names}
+    frequency_ties = {name: set() for name in names}
+    cohorts = np.zeros((len(names), len(MATCHES), 3, 3), dtype=int)
     for f in range(5):
         args, labels, fold, _, scalar, _, pairs, lookup, contract = inputs(f, 42)
         archive, _ = paths(f)
@@ -80,7 +119,17 @@ def run():
                 if group == "within_disease":
                     for disease, counts in strata.items():
                         by_disease[name][disease] = by_disease[name].get(disease, 0) + counts
+        ordering, matched, tie_diseases = matched_frequencies(actual, channels, d, train_types.sum(axis=1)[m],
+                                                             is_exposed, names)
+        cohorts += matched
+        for k, name in enumerate(names):
+            frequency_ties[name].update(tie_diseases[k])
+            twice_channel, twice_prior, number = results["within_disease"][k][:3]
+            table = ordering[k]
+            assert table.sum() == number and table[:, 1].sum() + 2*table[:, 2].sum() == twice_channel
+            assert table[1].sum() + 2*table[2].sum() == twice_prior
         records.append(dict(fold=f, sha256=meta["scores_sha256"], fit_negative=int(is_exposed.sum()),
+                            ordering=ordering.tolist(),
                             support=np.bincount(actual, minlength=len(names)).tolist(),
                             winners=np.bincount(winner,minlength=len(names)).tolist(), counts=results))
     expected = np.flatnonzero(labels.sum(axis=2).ravel() == 1)
@@ -110,7 +159,19 @@ def run():
             equal_disease_frequency_auc=float(np.mean(counts[:, 1]/(2*counts[:, 2]))),
             leave_one_disease_out_auc_range=[float(auc.min()), float(auc.max())],
             leave_one_disease_out_paired_difference_range=[float(delta.min()), float(delta.max())])
-    return dict(names=names, singleton_pairs=len(seen), count_columns=["twice_channel_wins", "twice_frequency_wins",
+    tables = np.sum([r["ordering"] for r in records], axis=0)
+    for k, name in enumerate(names):
+        entry = {"diseases_with_ties": len(frequency_ties[name]), "ordering": tables[k].tolist()}
+        for label, table in zip(MATCHES, cohorts[k], strict=True):
+            lost, tied, won = table.sum(axis=0)
+            n = int(lost + tied + won)
+            entry[label] = dict(comparisons=n, wins=int(won), ties=int(tied),
+                                frequency_auc=float((table[2].sum()+table[1].sum()/2)/n) if n else None,
+                                auc=float((won+tied/2)/n) if n else None)
+        summary["within_disease"][name]["matched_frequency"] = entry
+    return dict(names=names, singleton_pairs=len(seen),
+                ordering_axes="frequency then channel, each loss/tie/win for the positive",
+                count_columns=["twice_channel_wins", "twice_frequency_wins",
                 "comparisons", "supported_positives", "contributing_strata"], folds=records, summary=summary)
 
 
