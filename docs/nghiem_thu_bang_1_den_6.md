@@ -4373,3 +4373,28 @@ Hiệu AUC trên TDRC lần lượt là −0,00106, −0,00176, −0,00165, +0,0
 **Quyết định nghiên cứu.** Đã xác minh được một khác biệt giữa mô tả phương pháp và đường truyền tensor trong mã phát hành. Đưa đặc trưng riêng vào nhánh thứ hai làm F1 tăng nhẹ và xếp loại trong cùng cặp tốt hơn ở trung bình năm fold, trong khi AUC chính và AUPR giảm. Thay đổi này chưa giải thích được khoảng cách Bảng 4. Giữ kết quả ở dạng đối chứng tái lập tại epoch 30. Bốn ma trận gốc và checkpoint của tác giả cho HMDD v3.2 vẫn thiếu. Việc đổi đồng thời ở phía miRNA và bệnh cũng giới hạn khả năng quy hiệu ứng cho từng phía.
 
 Chấm lại từ năm kho điểm bằng `python -B paper_repro/check_v32_triplet_view_routing.py`. Để chạy riêng một fold, thêm `--fold 0 --mode own` hoặc `--fold 0 --mode shared`. [Điểm tổng hợp và theo từng loại](../paper_repro/evidence/table4-v32/native-triplet-view-routing-cv.json)
+
+## Bảng 4 v3.2 · HGT sử dụng độ tương đồng sau khi cạnh đã được chọn như thế nào?
+
+Bài báo mô tả cạnh miRNA–miRNA và bệnh–bệnh có trọng số từ hai ma trận tương đồng tái dựng. Phương trình (27)–(28) tính attention từ đặc trưng nút và tham số theo loại quan hệ. Phương trình (30)–(31) xác định tập cạnh nhị phân, bỏ đường chéo và lấy độ tương đồng lớn hơn 0,5. Các phương trình này không chỉ ra một hệ số tương đồng vô hướng riêng nhân với thông điệp sau khi đã chọn cạnh. [Phần HGT và cập nhật đồ thị trong bản xuất bản](https://link.springer.com/article/10.1186/s12859-026-06436-w)
+
+Trong mã phát hành, hàm dựng đồ thị ghi cả chỉ số hai đầu cạnh và giá trị tương đồng vào `edge_attr`. Mô hình trích `edge_index_dict` rồi gọi HGTConv với đặc trưng nút và chỉ số cạnh theo từng quan hệ. Ma trận tương đồng vì vậy có đường tác động qua việc một cạnh có vượt ngưỡng hay không. Attention còn có tham số học riêng theo quan hệ. [Hàm tạo cạnh tương đồng](../faithful_repro/independent_v20_release_20261116/pinned_release/main_experiments_hetero1.py#L358) · [Đầu vào hai tầng HGT](../faithful_repro/independent_v20_release_20261116/pinned_release/hetero_model.py#L686)
+
+Thí nghiệm dùng bản chuyển năm loại, phân hoạch 42, lấy âm fit chỉ từ train, cách truyền đặc trưng chung của release và nhịp dựng đồ thị năm epoch. Chọn fold 0 và 3 để quan sát ở hai mốc epoch do validation đã chọn. Ngay sau mỗi lần dựng đồ thị, kiểm toàn bộ chỉ số cạnh theo ma trận đầu vào và quy tắc ngưỡng, kiểm giá trị từng thuộc tính cạnh rồi thay toàn bộ thuộc tính tương đồng bằng 0. Giữ nguyên cạnh liên kết miRNA–bệnh theo cả hai chiều, ma trận đầu vào, siêu đồ thị KNN và dữ liệu tính loss tái dựng. Đối chiếu AUPR validation tại từng lần chấm và toàn bộ tensor sáu kênh ở checkpoint với kho đã lưu. Tại checkpoint, phép kiểm thứ hai cố định đặc trưng đầu vào HGT và các tham số, bỏ lần lượt một hoặc cả hai tập cạnh tương đồng rồi chạy lại hai tầng HGT và đầu dự đoán.
+
+| Phép kiểm | Fold 0, epoch 40 | Fold 3, epoch 30 |
+|---|---:|---:|
+| Số lần dựng đồ thị đã xóa giá trị thuộc tính tương đồng | 9 | 7 |
+| Số giá trị điểm khác kho gốc sau khi học | 0 / 668.286 | 0 / 668.286 |
+| Số giá trị điểm đổi khi bỏ cả hai tập cạnh lúc suy luận | 668.286 / 668.286 | 668.285 / 668.286 |
+| Chênh tuyệt đối trung bình khi chỉ bỏ cạnh miRNA–miRNA | 0,00580 | 0,00882 |
+| Chênh tuyệt đối trung bình khi chỉ bỏ cạnh bệnh–bệnh | 0,01851 | 0,02253 |
+| Chênh tuyệt đối trung bình khi bỏ cả hai tập cạnh | 0,01720 | 0,02851 |
+
+Mỗi tensor gồm 411 miRNA × 271 bệnh × 6 điểm (một điểm tồn tại và năm điểm loại); SHA-256 trên dữ liệu tensor chạy lại trùng với tensor gốc của từng fold. Chạy lại riêng hai tầng HGT và đầu dự đoán với cạnh giữ nguyên cũng khớp toàn bộ điểm. Bỏ hai tập cạnh lúc suy luận cho chênh tuyệt đối lớn nhất 0,20556 trên fold 0 và 0,38284 trên fold 3. Phép này đo độ nhạy của điểm với cấu trúc đồ thị ở mô hình đã học; chưa đo phần đóng góp vào AUC, AUPR hay F1 của một mô hình huấn luyện lại.
+
+**Mật độ cạnh thực tế.** Cả hai fold bắt đầu với 13.412 cạnh miRNA và 832 cạnh bệnh. Ngay lần tái dựng đầu tiên ở epoch 5, fold 0 giữ 99,92% cạnh miRNA và 92,49% cạnh bệnh có thể có ngoài đường chéo; fold 3 giữ 99,32% và 97,37%. Tại checkpoint, hai tỷ lệ còn 10,62% và 5,99% ở fold 0, 26,51% và 34,27% ở fold 3. Đây là số cạnh có hướng, mẫu số tương ứng 168.510 và 73.170.
+
+**Quyết định.** Trên đường chạy đã kiểm, độ tương đồng tác động đến HGT qua chọn cạnh ở ngưỡng 0,5. Sau khi hai đầu cạnh đã cố định, thay giá trị lưu trong `edge_attr` không làm đổi điểm. Các phương trình công bố chưa xác lập thêm một quy tắc nhân trọng số trong HGT. Giữ cách truyền cạnh hiện hành làm mốc tái lập; hai fold đủ để kiểm đường truyền trong mã, chưa đủ để gán nguyên nhân chênh Bảng 4 cho mật độ đồ thị.
+
+Lệnh kiểm là `python -B paper_repro/check_v32_hgt_edge_weights.py --fold 0` và đổi thành `--fold 3` cho mốc còn lại. [Fold 0](../paper_repro/evidence/table4-v32/native-hgt-edge-weights-fold0.json) · [Fold 3](../paper_repro/evidence/table4-v32/native-hgt-edge-weights-fold3.json)

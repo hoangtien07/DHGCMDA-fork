@@ -1,0 +1,228 @@
+{
+  "fold": 0,
+  "epoch": 40,
+  "split_sha256": "9959ce3dde661feabe7b132abafb102b3ff41acb779efa9eeb4167bf4af29c58",
+  "archive_sha256": "5a503024d65ea5fc61a4f3b85ded35733ce77eed0dd1b0beee2c4177f1feccc9",
+  "source_code_sha256": {
+    "Calculate_Metrics.py": "b034aa568b7fc19dfdb2ff70334155c96dac42538af6ce56db4021c72c081d68",
+    "ConstructHW.py": "1d402697eb630fbf3fe13b16f19244e8f58d86365c446908dc1df0a9da048e35",
+    "check_v2.0_495m383D.py": "7cfd5cc7ac780365651dbae291cd2a9c0a58950b53572334ba1086d9640ec1e9",
+    "create_hetero_data.py": "20b1436d4128ca6713f802a8e803d47ffef21d0af01adcdab722981922b28685",
+    "hetero_model.py": "e6bf95a066b6747cd46ac435a3b810b92c34e9a8648a76f0c1654492b313c365",
+    "hypergraph_construct_KNN.py": "e746c9cdef4d4a9d9a0c709dd7ab00a307d03d646b951840cc98fb1c69bcfcaf",
+    "hypergraph_construct_kmeans.py": "feb951fc8afe57d82c02098bfae9ea3d988f7e1025ef5d6253f10e5efded5167",
+    "layers.py": "637bac6958f912fd7617607a65b15bf3e08f095ea994286c92d7c504e03ccd0c",
+    "main_experiments_hetero1.py": "59a9bbf7ae265ec8444d1f0adb75a97625dd5968a03a774ea3c97b41bd1a26f2",
+    "param.py": "e46ea0b522cae4e0eb488030ec9abd8e8f870e21aad6261f0930ceb1214603ec",
+    "prepareData.py": "10228435bb55c1dbeb5ff5efdd354b33ad9c87c89d12d84bfcc0bdf68d7e4544",
+    "trainData.py": "ae40078cbac0e6e5e452feab0f6e0f112e25060b95c5ad2b6445b544c2569899",
+    "utils.py": "d428baab161364a65f195bc540019bad07f4e1e76b39fac32cb7ee0e8be8f7a5",
+    "wieghts.py": "1dbec243739d5a2305ef009fe4fff0b706b2ff137b58106638013351736d3e53"
+  },
+  "population_file_sha256": "12da4fa420059085577c333fc84a3e02f08c248d3a2711ce012ce0b20bf94945",
+  "replay_tensor_sha256": "0cebc5a080053ba932014a62c4ff9265095887ecded4e334fba4d71a46209a14",
+  "shape": [
+    411,
+    271,
+    6
+  ],
+  "graph_builds": [
+    {
+      "epoch": 0,
+      "miRNA": {
+        "edges": 13412,
+        "possible": 168510,
+        "edge_index_sha256": "3dd3dc2ec0e1eafd6a18dfbe5b90f04ed3496823c9e019c19f330c5e7a74c059",
+        "original_attribute_sha256": "f57ceae15ef6337eda9e22cd5e812961d27ff0d369bf566ec429175db22a20ba"
+      },
+      "disease": {
+        "edges": 832,
+        "possible": 73170,
+        "edge_index_sha256": "c8b33d7a8b9cd0e73bf85a36157033e167b40b6582d6d893b19e9ec03cdb9dd4",
+        "original_attribute_sha256": "a74111b251fd756ada0cac0581453db352be73e4057cdd3efd2b30c332925bbf"
+      }
+    },
+    {
+      "epoch": 5,
+      "miRNA": {
+        "edges": 168382,
+        "possible": 168510,
+        "edge_index_sha256": "6156cd02c8d00953190deccc9011070db5a38c775e0cbe5f443a3107f89dd547",
+        "original_attribute_sha256": "8bdf56ed502928cf2404bf7941c484feb01440eeb5e1e617470c08c64d18b845"
+      },
+      "disease": {
+        "edges": 67678,
+        "possible": 73170,
+        "edge_index_sha256": "48857c6e95973900753cb78636f0b19020f7554a9eda30efe8aa241f1eacc822",
+        "original_attribute_sha256": "fd7cbb352346a7f2473e0153038c7033b992fe8becdcb5f8bd800809060e95bf"
+      }
+    },
+    {
+      "epoch": 10,
+      "miRNA": {
+        "edges": 154448,
+        "possible": 168510,
+        "edge_index_sha256": "29ae5ffb944a95810a53519953ac38fe0d8f2fdc9c6883ed0af101bd07e0edff",
+        "original_attribute_sha256": "7cbbec4558d30c2f42d4ec444d24838c51c2a6723684e807f00fbd5e4ec978ee"
+      },
+      "disease": {
+        "edges": 61120,
+        "possible": 73170,
+        "edge_index_sha256": "fc360e7660646f75a2a38871d039c02c2ec7253bb1e8d3352b8db65480363113",
+        "original_attribute_sha256": "f44208f78718c492d9a3b0d3ce614d19b29a41440ff97a3a8a4f81796cde4533"
+      }
+    },
+    {
+      "epoch": 15,
+      "miRNA": {
+        "edges": 121414,
+        "possible": 168510,
+        "edge_index_sha256": "8768a3e77a504d50c54f5706b550afd0a01fc989af85a7f152497c11c543e378",
+        "original_attribute_sha256": "b315ea1b23ea680c9e39de345021a622d768720ea22bc7603a1811b4de14171c"
+      },
+      "disease": {
+        "edges": 48018,
+        "possible": 73170,
+        "edge_index_sha256": "8188d87d2613eff009a0c3fc5d94a2fc446b7553e9246bb4304a8786cab83bb4",
+        "original_attribute_sha256": "d31c44e3e5deb634ca73dc89453870effc0cec90ea3b3dbea72b4e22348fcba9"
+      }
+    },
+    {
+      "epoch": 20,
+      "miRNA": {
+        "edges": 94098,
+        "possible": 168510,
+        "edge_index_sha256": "65c1b877036469b45c185244469bd5413f5f0e67dce41dc7b3c61ef7976ee6e7",
+        "original_attribute_sha256": "c68c36ab27ec3c25fd265c449a187e231ec035684f0d68698b1bce67b15e0210"
+      },
+      "disease": {
+        "edges": 35224,
+        "possible": 73170,
+        "edge_index_sha256": "06cb2bee12a04d334d6ccf4c17754ba3cc250620411e8310051e6aaf8f6cc44c",
+        "original_attribute_sha256": "d5301021fd5d2c0f620d4f33df4f7fb7b7826a9c4dc56e2dc4ee698e8d8e8634"
+      }
+    },
+    {
+      "epoch": 25,
+      "miRNA": {
+        "edges": 74652,
+        "possible": 168510,
+        "edge_index_sha256": "87558ae59081ee5847d8f0d1b76dee7004ba4d1dea8ea85df968b86f4838253e",
+        "original_attribute_sha256": "822172ee8b8fb1146a3e81070c96e924f5169fa62f2cb1a5d45fe7d59029b6c3"
+      },
+      "disease": {
+        "edges": 28280,
+        "possible": 73170,
+        "edge_index_sha256": "fca26959c59c37061470b5191ac3510195d3d0af2b47594362756ed98128d7f4",
+        "original_attribute_sha256": "919a4d102fb390db77d2f5f9c46bff2ed8102b12f04f7bfdcd8aaed91080fa00"
+      }
+    },
+    {
+      "epoch": 30,
+      "miRNA": {
+        "edges": 58576,
+        "possible": 168510,
+        "edge_index_sha256": "bf444bd79a484d2111b2ed95e88b4811fb65c213f2a62f90a0f5475722370189",
+        "original_attribute_sha256": "842e47e75c03606311262cd82446a389d53413f2a717b471705f8c5dfe524929"
+      },
+      "disease": {
+        "edges": 21288,
+        "possible": 73170,
+        "edge_index_sha256": "d19d128a5b6f7b9f848d16a27ee8a50e6a64749d803ec415d41f915294d65eca",
+        "original_attribute_sha256": "0c23efed1da8eefba020dfb346deeb611a4ccd9cf14b604f22fbe33944153406"
+      }
+    },
+    {
+      "epoch": 35,
+      "miRNA": {
+        "edges": 30120,
+        "possible": 168510,
+        "edge_index_sha256": "946d7260657e8411101e702cb2703907f44b53ff59f5aa897c2f76e6940f5f8a",
+        "original_attribute_sha256": "fdc7903f54a39430cf8b072da8331d53f837941016587f2ae4988b5ce379c391"
+      },
+      "disease": {
+        "edges": 11268,
+        "possible": 73170,
+        "edge_index_sha256": "c48278eff594a72c10ffabd1a81310b58eaa6b6073e01ecb03c02437bf18b023",
+        "original_attribute_sha256": "7f377be8cc3bca9da84eabad311452e6033914190d43b1b7373a08957ed1943f"
+      }
+    },
+    {
+      "epoch": 40,
+      "miRNA": {
+        "edges": 17890,
+        "possible": 168510,
+        "edge_index_sha256": "05e86c73c72094564d0fd325848fb8c015274f6545e382609c32f9c79aae3653",
+        "original_attribute_sha256": "b474a8e817f61f3370f6c10935c01c2ca43a2736c34fa9bb1b310511481ee6f3"
+      },
+      "disease": {
+        "edges": 4384,
+        "possible": 73170,
+        "edge_index_sha256": "e399730ba561648a2f4372733559dff8e38ebe6c27a00bb8d28c97e17a3471a8",
+        "original_attribute_sha256": "0fd9b049772b9f26ba1d52ddc235cf7c7ee4f8f5fd9001514065f7115efb5c86"
+      }
+    }
+  ],
+  "frozen_topology": {
+    "unchanged": {
+      "layer_output_sha256": [
+        {
+          "miRNA": "c050e0c999b5ea736c1257cdba17eb2034793b730623a1677f64e9ec4fbba6ca",
+          "disease": "2879c3c2d05a4e9b9f5a6c75f0d0a7938ec5d4e860af313a20fbe96cdda59763"
+        },
+        {
+          "miRNA": "8bbb81d0d440986715c72858e7273525f3b44bd05502dce6c20001c86053df9a",
+          "disease": "76c7e92c1d33f8802eebe86289b3ee514626885e0d2114a3611d459e72387115"
+        }
+      ],
+      "changed_scores": 0,
+      "max_abs_change": 0.0,
+      "mean_abs_change": 0.0
+    },
+    "remove_mirna": {
+      "layer_output_sha256": [
+        {
+          "miRNA": "07b5a229e36b70fbdc7eba34813083f8640dbb486f05f72b4570c1826e3293da",
+          "disease": "2879c3c2d05a4e9b9f5a6c75f0d0a7938ec5d4e860af313a20fbe96cdda59763"
+        },
+        {
+          "miRNA": "53c2e851499acbbf8c3346218043e81d672f7f5d087dca953689f716a2c6c6ec",
+          "disease": "86848fd7266dc34e3ff59da82fa748d950e49b294be790ffc3c7d02ad6559e96"
+        }
+      ],
+      "changed_scores": 668285,
+      "max_abs_change": 0.0907243937253952,
+      "mean_abs_change": 0.005799360107630491
+    },
+    "remove_disease": {
+      "layer_output_sha256": [
+        {
+          "miRNA": "c050e0c999b5ea736c1257cdba17eb2034793b730623a1677f64e9ec4fbba6ca",
+          "disease": "8dac31ea4eabd9fcfcce5078e6d7691a38320c5de43250facbb884904e9ecc43"
+        },
+        {
+          "miRNA": "0094f2763b45dc840850d72a25b039f6e3109e541e03da3c73d2b329823d1690",
+          "disease": "f66f5c9a7086483b40f4eeae38a2962c3e7f75d65276cb064a7812920b5f281c"
+        }
+      ],
+      "changed_scores": 668175,
+      "max_abs_change": 0.2051188349723816,
+      "mean_abs_change": 0.018510790541768074
+    },
+    "remove_both": {
+      "layer_output_sha256": [
+        {
+          "miRNA": "07b5a229e36b70fbdc7eba34813083f8640dbb486f05f72b4570c1826e3293da",
+          "disease": "8dac31ea4eabd9fcfcce5078e6d7691a38320c5de43250facbb884904e9ecc43"
+        },
+        {
+          "miRNA": "d183f7d03e95d344925ed8bb66f54414bb751ffd7c47af0344e0a0e4007a77cd",
+          "disease": "19f81fd51211a8b40932dbb3c0ea8c0585bb50ec6547f707bfc4cb21440309d1"
+        }
+      ],
+      "changed_scores": 668286,
+      "max_abs_change": 0.20556142926216125,
+      "mean_abs_change": 0.01719706319272518
+    }
+  }
+}
