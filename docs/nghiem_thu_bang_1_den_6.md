@@ -4306,3 +4306,24 @@ Với mỗi chỉ số lượt âm từ 0 đến 9, ghép điểm test của nă
 **Quyết định.** Với điểm, nhãn và 20 lượt âm đã lưu của mỗi fold, chấm chung năm fold vẫn không thể đạt F1 làm tròn của Bảng 4 ở cả hai phiên bản, kể cả khi được chọn lượt và ngưỡng riêng theo loại bằng nhãn test. Cận áp dụng cho F1 gộp theo số đếm, mỗi fold dùng một lượt âm chung cho các loại và mỗi lần chấm có trọng số bằng nhau. Kết luận về giao thức hoặc điểm mô hình gốc của tác giả vẫn để mở. Trạng thái tái hiện một phần được giữ nguyên.
 
 Chấm lại bằng `python -B paper_repro/check_table4_pooled_folds.py`. [Số liệu từng lượt, ID nguồn và chứng nhận cận](../paper_repro/evidence/table4-pooled-folds.json)
+
+## Bảng 4 · Mỗi bộ ba âm đóng góp một lần khi gộp năm fold
+
+Dùng lại mười checkpoint, điểm tích, ngưỡng validation và hai bộ âm đã kiểm ở mục trước. Cả 1.679 ID dương v2.0 và 11.748 ID dương v3.2 đều có đúng một dự đoán ngoài fold. Với một lượt âm TDRC có cùng chỉ số ở năm fold, chỉ có 336 ID âm phân biệt ở v2.0 và 2.350 ở v3.2. “Âm” ở đây là bộ ba chưa ghi nhận theo quy ước đánh giá.
+
+**Hai đối chứng.** Thứ nhất, với từng ID âm, chọn đều một trong các lần ID đó được chấm, dùng cả điểm lẫn quyết định theo ngưỡng của fold đã chọn. Chấm cùng tập đại diện hai lần, một lần cho mỗi ID trọng số bằng nhau và một lần chuẩn hóa tổng trọng số âm bằng số dương. AUC kỳ vọng lấy từ số lần từng dương thắng âm, hòa tính nửa điểm. F1 kỳ vọng lấy từ phân phối tổng số dương giả khi chọn đại diện độc lập theo ID. AUPR dùng trung bình 32 lần chọn đại diện cho mỗi lượt âm, rồi trung bình đều mười lượt.
+
+Thứ hai, giữ đúng số ID âm bằng số dương cả trong từng fold và sau gộp. Xoay chỉ số lượt âm theo fold để tận dụng mười danh sách đã có. Nếu ID đã dùng, lấy ID chưa dùng có cùng loại truy vấn từ một lượt khác của chính fold đó. Thứ tự ưu tiên fold xoay qua mười lượt. Lựa chọn chỉ dùng ID và loại. Đã kiểm mọi ID âm trong từng tập gộp là phân biệt, mọi vị trí thay thế giữ loại của lượt trước thay và mỗi điểm vẫn do mô hình của fold tương ứng chấm. Các lượt có thể dùng lại ID của nhau.
+
+| Bộ âm TDRC, trung bình 10 lượt | AUC v2.0 | AUPR v2.0 | F1 v2.0 | AUC v3.2 | AUPR v3.2 | F1 v3.2 |
+|---|---:|---:|---:|---:|---:|---:|
+| Gộp dự đoán gốc, dương/âm 1:1 theo lượt chấm | 0,92747 | 0,92231 | 0,85729 | 0,88973 | 0,88711 | 0,81377 |
+| Mỗi ID một lần, khoảng 5 dương trên 1 âm | 0,92746 | 0,98189 | 0,93034 | 0,88973 | 0,97269 | 0,89021 |
+| Cùng đại diện, chuẩn hóa trọng số về 1:1 | 0,92746 | 0,92230 | 0,85729 | 0,88973 | 0,88714 | 0,81378 |
+| ID âm phân biệt, 1:1 theo số ID thực | 0,92747 | 0,92227 | 0,85717 | 0,88971 | 0,88703 | 0,81375 |
+
+Trên cùng các đại diện TDRC, AUC giữ nguyên khi chỉ thay tổng trọng số âm. Với 83,3% mẫu là dương, quy tắc gọi tất cả là dương đạt F1 0,90904 ở v2.0 và 0,90908 ở v3.2. Riêng F1 v2.0 0,93034 gần mức 0,9278 công bố, trong khi đối chứng 1:1 theo ID thực chỉ đạt 0,85717. Trên R4, các ID âm vốn ít lặp hơn. Chuyển sang 1:1 theo ID thực cho F1 v2.0 là 0,85537 và v3.2 là 0,81346, so với 0,85537 và 0,81347 khi gộp gốc. Sai số chuẩn Monte Carlo lớn nhất của AUPR trung bình trong hai phép chọn đại diện là 0,000305, có điều kiện trên các danh sách âm và mô hình đã lưu.
+
+**Quyết định.** Trong hai bộ âm và mười lượt đã kiểm, việc dùng lại ID âm giữa các fold có ảnh hưởng nhỏ đến ba chỉ số khi duy trì đánh giá 1:1. Phần tăng F1 lớn xuất hiện khi chỉ khử trùng phía âm, làm tỷ lệ dương tăng từ 50% lên khoảng 83,3%. Đây là một cách tạo ra số gần ô F1 bằng thay đổi thành phần tập chấm. Hiện chưa có dấu vết cho thấy tác giả dùng cách đó. Giữ kết luận tái hiện một phần và khép phép kiểm này.
+
+Chạy `python -B paper_repro/check_table4_unique_negatives.py` để chấm lại. [Kết quả từng lượt, tỷ lệ lớp và số ID thay](../paper_repro/evidence/table4-unique-negatives.json)
