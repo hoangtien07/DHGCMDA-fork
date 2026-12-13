@@ -10,7 +10,7 @@ from research_score import HERE, binary, digest, mean, read_json, write_json
 from summarize_v32_native_triplet import POOLS, rank_metrics
 
 
-def load_fold(version, i, include_heads=False, include_type_ranks=False):
+def load_fold(version, i, include_heads=False, include_type_ranks=False, include_channels=False):
     if version == "v20":
         data, _, fold, source = v20.inputs(i)
         labels = data["Y"].astype(bool)
@@ -59,6 +59,11 @@ def load_fold(version, i, include_heads=False, include_type_ranks=False):
                threshold=ref["validation"]["threshold"], source=meta["scores_sha256"], split=split_hash)
     if include_heads:
         row["heads"] = np.stack(components(pos), axis=-1)
+    if include_channels:
+        ordered = heads[:, np.r_[0, channels]]
+        row["channels"] = ordered[lookup[tuple(pos[:, :2].T)]]
+        for pool, neg in zip(POOLS, (native, fold["test_negs"]), strict=True):
+            draws[pool]["channels"] = ordered[lookup[neg[..., 0], neg[..., 1]]]
     if include_type_ranks:
         # Work in the dataset's type order, including v3.2's channel permutation.
         probs = heads[:, channels]

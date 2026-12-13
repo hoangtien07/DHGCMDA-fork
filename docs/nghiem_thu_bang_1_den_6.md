@@ -4664,3 +4664,22 @@ Mã Top-1 của bản phát hành lấy loại có xác suất cao nhất trên 
 **Kiểm số liệu.** Đã khớp hash điểm và fold, kiểm đủ ID dương ngoài fold và giữ mọi loại hòa ở biên k. Không có dương test nào hòa ở biên. Khi giữ đủ loại, khôi phục kết quả ngưỡng validation từng bộ âm và cận ngưỡng trên tích hai điểm ở cả 200 lượt. Nghiệm gán kênh riêng từng fold cũng khớp phép gán tối ưu trên ma trận số đếm; 32 ví dụ nhỏ kiểm riêng phép tối ưu ngưỡng khi một phần dương bị loại. Phép thử xác định giới hạn của việc chuyển quy tắc Top-1 sang CV bộ ba trên các checkpoint tái lập. Cách chấm Bảng 4 của tác giả vẫn chưa xác định.
 
 Lệnh chấm là `python -B paper_repro/check_table4_type_rank_gate.py`. [Số đếm và F1 từng lượt v2.0](../paper_repro/evidence/table4-v20/type-rank-gate.json) · [Số đếm và F1 từng lượt v3.2](../paper_repro/evidence/table4-v32/type-rank-gate.json)
+
+## Bảng 4 v2.0 · Kiểm cận Top-3 sau khi tính cả mẫu âm và đổi thứ tự kênh
+
+Phép đếm dương ở mục trước cho cận F1 0,92897 nếu chọn một ánh xạ tên loại vào kênh điểm dùng chung năm fold, giữ ba loại đầu, nhận đúng mọi dương qua bước lọc và không mắc FP. Số công bố là 0,9278. Để kiểm giả định về FP, giữ nguyên 1.679 bộ ba dương ngoài fold và đưa đủ mười lượt âm TDRC cùng mười lượt R4 mỗi fold trở lại phép chấm. Với mỗi ánh xạ trong 24 hoán vị, dùng cùng một kênh cho bước xét hạng và lấy điểm của loại đó. Bộ ba rớt Top-3 vẫn đóng góp FN nếu là dương. Đối chứng giữ đủ bốn loại bỏ điều kiện về hạng.
+
+| Điều kiện về loại | Quy tắc chấm sau bước xét hạng | Đúng tên kênh | Ánh xạ tốt nhất dùng chung năm fold | Chọn ánh xạ riêng từng fold |
+|---|---|---:|---:|---:|
+| Top-3 | Ngưỡng trên tích hai điểm | 0,70414 | 0,83139 | 0,83877 |
+| Top-3 | Quy tắc đơn điệu riêng từng loại | 0,73951 | **0,85625** | **0,86335** |
+| Giữ đủ bốn loại | Ngưỡng trên tích hai điểm | 0,87462 | 0,88647 | 0,88784 |
+| Giữ đủ bốn loại | Quy tắc đơn điệu riêng từng loại | 0,91782 | **0,92012** | **0,92286** |
+
+Bảng lấy trung bình đều F1 của năm fold, mỗi fold được chọn một lượt âm thuận lợi nhất trong 20 lượt. Mỗi lượt được biết nhãn test để chọn ngưỡng hoặc quy tắc kết hợp điểm tồn tại và xác suất của kênh đã gán. Khi buộc dùng đủ mười lượt, cận Top-3 với ánh xạ chung và quy tắc đơn điệu riêng từng loại là 0,84553 trên TDRC và 0,84212 trên R4. Ánh xạ chung đạt 0,85625 khi được chọn lượt cũng chính là ánh xạ đạt 0,92897 khi chỉ đếm dương.
+
+**Cộng số đếm trước.** Tối ưu trực tiếp F1 gộp trên năm fold với quy tắc đơn điệu riêng từng loại. Với Top-3, cận là 0,85653 khi giữ một ánh xạ chung và 0,86336 khi được chọn ánh xạ riêng từng fold. Nghiệm sau đạt 1.409 TP, 176 FP và 270 FN. Khi giữ đủ bốn loại, hai cận lần lượt là 0,92008 và 0,92276. Với đúng thứ tự kênh và đủ bốn loại, khôi phục đúng phân số 3.116/3.395 của đối chứng trước.
+
+**Kiểm và kết luận.** Tính các đỉnh ROC có thể đạt bằng quy tắc đơn điệu trong từng tổ hợp loại truy vấn và kênh dự đoán. Tối ưu F1 theo số đếm nguyên trên bốn loại, với cùng một lượt âm trong mỗi fold. Các cận của ánh xạ gốc khớp từng lượt với đối chứng đã lưu khi giữ đủ kênh. Vét cạn thêm 40 bộ điểm nhỏ cho bước lọc và 9 phép so khi gộp nhiều fold và đổi ánh xạ. Trên các checkpoint và lượt âm đã xét, đổi thứ tự kênh ở bước chấm không giải thích được F1 Bảng 4 đến bốn chữ số, kể cả khi bỏ điều kiện Top-3. Kết luận chỉ bao phủ cách chấm đơn điệu theo hai điểm sau khi gán kênh. Thí nghiệm không xác định thứ tự nhãn trong lần huấn luyện của tác giả.
+
+Lệnh chấm là `python -B paper_repro/check_v20_table4_channel_maps.py`. [Kết quả từng ánh xạ, lượt âm và nghiệm gộp](../paper_repro/evidence/table4-v20/permuted-top3-f1.json)
