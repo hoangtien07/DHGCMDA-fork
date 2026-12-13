@@ -5026,3 +5026,21 @@ Mỗi ô lấy trường hợp thuận lợi nhất cho riêng bảng đó trong
 **Thứ tự in.** Nếu coi thứ tự in là ràng buộc bổ sung, dù được loại tùy ý từng bộ ba, số dòng nhiều nhất có thể giữ đúng thứ tự đồng thời là 14/14 ở Bảng 5 và 14/15 ở Bảng 6 trên tensor chính. Hai snapshot lần lượt đạt tối đa 14/14 và 13/15 cho hai bảng. Đây là số dòng của một dãy con, tính riêng khỏi phép kiểm đủ thành viên ở trên. Bản xuất bản nói rõ cách chọn top 15 và không ghi điểm hay số hạng cho từng dòng, nên kết luận về lọc nguyên miRNA chỉ dựa trên thành viên.
 
 Chạy `python -B paper_repro/check_case_list_feasibility.py`. Tệp kết quả ghi riêng theo tensor, hoán vị và bảng các cặp dòng đảo thứ tự, dãy con đạt cận, số ứng viên bắt buộc và phép chọn một loại. [Mã kiểm tra](../paper_repro/check_case_list_feasibility.py) · [Kết quả đầy đủ](../paper_repro/evidence/case-list-feasibility.json)
+
+## Quy tắc lấy một loại và xuất top 15 trong mã lưu
+
+Ở commit phát hành `06f9ba3`, `Calculate_Metrics.py` dòng 334 lấy argmax của bốn kênh loại khi chấm cặp dương. Dòng 497 của `main_experiments_hetero1.py` cũng lấy argmax để thống kê loại dự đoán trên các cặp đã ghi nhận. Cây nguồn có CSV riêng cho ca bệnh. Trong các tệp Python và README của commit này chưa tìm thấy lệnh dùng CSV đó để xuất top 15 theo bệnh. Trong fork, `case_study.py` xuất hiện ở `1cf27bd`, chọn một loại bằng argmax cho từng miRNA rồi lấy 15 miRNA có điểm loại cực đại cao nhất. Ở `d9efee5`, `rerank_case_study.py` giữ nguyên quyết định loại và thêm ba cách xếp miRNA. Cả bốn cách xét đủ 495 miRNA của mỗi bệnh. Xóa toàn bộ tên và loại công bố khỏi đối số dùng để đối chiếu vẫn cho đúng cùng ID, thứ tự, điểm và loại dự đoán ở cả 24 danh sách. Kiểm tra này xác nhận đường thực thi của fork trên tensor đã lưu. [Mã đánh giá gốc](https://github.com/CDMBlab/DHGCMDA/blob/06f9ba3/Calculate_Metrics.py#L334) · [Mã xếp hạng của fork](../rerank_case_study.py)
+
+**Độ trùng với hai bảng.** Mỗi ô là số dòng đúng cả tên lẫn loại trong top 15, ghi theo thứ tự Bảng 5 / Bảng 6. Cột cuối ghi khoảng đạt được nếu chọn tùy ý giữa các miRNA bằng điểm ở ranh giới trên chính tensor float32 đã lưu. Ba quy tắc còn lại đều có đúng 14 điểm cao hơn và một điểm ở ranh giới cho từng bệnh, nên tập 15 tên của chúng đã xác định.
+
+| Tensor | Điểm loại lớn nhất | Điểm tồn tại | Điểm lớn nhất sau softmax thêm lần nữa | Tổng bốn điểm loại, mọi cách xử lý hòa |
+|---|---:|---:|---:|---:|
+| Phase BC | 0 / 0 | 0 / 1 | 0 / 0 | 0 / 0–1 |
+| Plan C | 0 / 0 | 0 / 0 | 0 / 0 | 0–2 / 0 |
+| Tensor chính | 0 / 0 | 0 / 0 | 0 / 0 | 0–1 / 0 |
+
+Dòng trùng của cách xếp theo điểm tồn tại là *hsa-mir-429*, loại epigenetics, hạng 9 ở danh sách Phase BC cho ung thư biểu mô tế bào gan. Tại `fcf3dbd` chỉ Plan C và tensor chính có tệp JSON lưu cả bốn cách xếp. Trong 16 danh sách lưu, chạy lại khớp toàn bộ tên, điểm, thứ tự và loại ở cả 12 danh sách của ba quy tắc có ranh giới duy nhất.
+
+**Vì sao danh sách dùng tổng thay đổi.** Hai lượt đầu xuất loại qua softmax. Tensor chính xuất xác suất loại sau khi chia cho tổng bốn xác suất loại cộng một hằng số nhỏ. Trên sáu lát tensor theo bệnh, tổng lưu bằng float32 chỉ có 4–6 giá trị, nằm cách 1 dưới 0,0000003. Ở vị trí 15 có 26–71 miRNA bằng điểm. Với bốn danh sách dùng tổng đã lưu trong JSON, các lần chạy lại chỉ giữ chung lần lượt 2, 4, 7 và 8 tên trên 15, dù cả hai phiên bản đều xếp hợp lệ trên cùng điểm. Riêng Bảng 5 của tensor chính, JSON cũ trúng một tên kèm đúng loại, lượt chạy hiện tại trúng 0; cả hai nằm trong khoảng 0–1 do hòa. Vì vậy không thể dùng riêng lần trùng này làm bằng chứng rằng cộng xác suất khôi phục cách xếp công bố. Dữ liệu hiện có đủ để khép việc đổi qua lại bốn quy tắc này trên ba tensor của fork. Để phân biệt cách tác giả chọn ứng viên cần một nguồn điểm, danh sách ứng viên trước xếp hạng hoặc mã xuất bảng gắn với lượt công bố.
+
+Chạy `python -B paper_repro/check_case_fork_exports.py`. [Mã kiểm tra](../paper_repro/check_case_fork_exports.py) · [Kết quả từng tensor, bệnh và quy tắc](../paper_repro/evidence/case-fork-exports.json)
