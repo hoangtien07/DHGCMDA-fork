@@ -1,0 +1,1293 @@
+{
+  "fold": 4,
+  "epoch": 40,
+  "split_sha256": "a010add3372d751ecaf149626233a3b9da1f3198dd3115f17b2209703deebd3a",
+  "scores_sha256": "358bb2cd49cccb049465327542b8a492ccadd4eba3067a2ade28b4bdc52642f8",
+  "groups": [
+    "changed fit pair",
+    "other pair sharing an endpoint",
+    "neither endpoint"
+  ],
+  "pools": {
+    "native_draws": {
+      "changed_fit_pairs": 63,
+      "affected_mirnas": 50,
+      "affected_diseases": 38,
+      "old_cut": 0.059499338269233704,
+      "new_cut": 0.05921194702386856,
+      "mean": {
+        "auc_delta": 0.001423574355073697,
+        "old_f1": 0.8092496659531229,
+        "local_only_f1": 0.8092496659531229,
+        "new_f1_same_cut": 0.8032925242544119,
+        "new_f1_own_cut": 0.8042107863445708
+      },
+      "draws": [
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": 0.037037037037037035
+            },
+            {
+              "positives": 1459,
+              "negatives": 564,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 564,
+              "positive_call_flips": 44,
+              "negative_call_flips": 24,
+              "tp_delta": -18,
+              "fp_delta": -12,
+              "within_auc_delta": 0.0025313656006494298
+            },
+            {
+              "positives": 863,
+              "negatives": 1784,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1784,
+              "positive_call_flips": 58,
+              "negative_call_flips": 49,
+              "tp_delta": -26,
+              "fp_delta": -17,
+              "within_auc_delta": 0.0030352197205493403
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              2,
+              -246,
+              -196
+            ],
+            [
+              228,
+              4166,
+              -2244
+            ],
+            [
+              112,
+              9192,
+              9346
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0018449378656461152,
+            "old_f1": 0.8060722685482147,
+            "local_only_f1": 0.8060722685482147,
+            "new_f1_same_cut": 0.7997393570807994,
+            "new_f1_own_cut": 0.8008676789587853
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 570,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 570,
+              "positive_call_flips": 44,
+              "negative_call_flips": 35,
+              "tp_delta": -18,
+              "fp_delta": -23,
+              "within_auc_delta": 0.004557315152171037
+            },
+            {
+              "positives": 863,
+              "negatives": 1779,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1779,
+              "positive_call_flips": 58,
+              "negative_call_flips": 44,
+              "tp_delta": -26,
+              "fp_delta": -2,
+              "within_auc_delta": 0.0005145651240785865
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -228,
+              -174
+            ],
+            [
+              0,
+              7580,
+              -9354
+            ],
+            [
+              0,
+              12188,
+              1580
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0010504184547431123,
+            "old_f1": 0.8111015490533563,
+            "local_only_f1": 0.8111015490533563,
+            "new_f1_same_cut": 0.8041056999344836,
+            "new_f1_own_cut": 0.8052344601962923
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 541,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 541,
+              "positive_call_flips": 44,
+              "negative_call_flips": 24,
+              "tp_delta": -18,
+              "fp_delta": -10,
+              "within_auc_delta": 0.003923635437636748
+            },
+            {
+              "positives": 863,
+              "negatives": 1808,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1808,
+              "positive_call_flips": 58,
+              "negative_call_flips": 48,
+              "tp_delta": -26,
+              "fp_delta": -8,
+              "within_auc_delta": 0.0018246444282652612
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -186,
+              -212
+            ],
+            [
+              0,
+              6194,
+              -5522
+            ],
+            [
+              0,
+              7348,
+              5694
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0012066401089854454,
+            "old_f1": 0.8112760921024317,
+            "local_only_f1": 0.8112760921024317,
+            "new_f1_same_cut": 0.8030534351145038,
+            "new_f1_own_cut": 0.8038319181362944
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 562,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 562,
+              "positive_call_flips": 44,
+              "negative_call_flips": 19,
+              "tp_delta": -18,
+              "fp_delta": -15,
+              "within_auc_delta": 0.0036392107888452824
+            },
+            {
+              "positives": 863,
+              "negatives": 1787,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1787,
+              "positive_call_flips": 58,
+              "negative_call_flips": 41,
+              "tp_delta": -26,
+              "fp_delta": -15,
+              "within_auc_delta": 0.002463394374590272
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -208,
+              -180
+            ],
+            [
+              0,
+              5968,
+              -5530
+            ],
+            [
+              0,
+              7300,
+              7598
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0013545251088250554,
+            "old_f1": 0.8128503665373006,
+            "local_only_f1": 0.8128503665373006,
+            "new_f1_same_cut": 0.8067484662576687,
+            "new_f1_own_cut": 0.8075240594925635
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": -0.037037037037037035
+            },
+            {
+              "positives": 1459,
+              "negatives": 546,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 546,
+              "positive_call_flips": 44,
+              "negative_call_flips": 25,
+              "tp_delta": -18,
+              "fp_delta": -17,
+              "within_auc_delta": 0.0017323320955946041
+            },
+            {
+              "positives": 863,
+              "negatives": 1802,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1802,
+              "positive_call_flips": 58,
+              "negative_call_flips": 46,
+              "tp_delta": -26,
+              "fp_delta": -20,
+              "within_auc_delta": 0.0030248352866584444
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              -2,
+              -204,
+              -194
+            ],
+            [
+              6,
+              2760,
+              -5574
+            ],
+            [
+              -8,
+              8258,
+              9408
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0013093984360798804,
+            "old_f1": 0.8119750161533491,
+            "local_only_f1": 0.8119750161533491,
+            "new_f1_same_cut": 0.8071021481806225,
+            "new_f1_own_cut": 0.8080542788356314
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 2,
+              "positive_score_changes": 27,
+              "negative_score_changes": 2,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": -0.018518518518518517
+            },
+            {
+              "positives": 1459,
+              "negatives": 596,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 596,
+              "positive_call_flips": 44,
+              "negative_call_flips": 33,
+              "tp_delta": -18,
+              "fp_delta": -21,
+              "within_auc_delta": 0.004788606704049386
+            },
+            {
+              "positives": 863,
+              "negatives": 1751,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1751,
+              "positive_call_flips": 58,
+              "negative_call_flips": 39,
+              "tp_delta": -26,
+              "fp_delta": -19,
+              "within_auc_delta": 0.00180065951388149
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              -2,
+              -200,
+              -212
+            ],
+            [
+              2,
+              8328,
+              -7734
+            ],
+            [
+              -78,
+              9562,
+              5442
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0013690236382210958,
+            "old_f1": 0.8074534161490683,
+            "local_only_f1": 0.8074534161490683,
+            "new_f1_same_cut": 0.8030534351145038,
+            "new_f1_own_cut": 0.8034820457018499
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 570,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 570,
+              "positive_call_flips": 44,
+              "negative_call_flips": 30,
+              "tp_delta": -18,
+              "fp_delta": -16,
+              "within_auc_delta": 0.006454793598114546
+            },
+            {
+              "positives": 863,
+              "negatives": 1779,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1779,
+              "positive_call_flips": 58,
+              "negative_call_flips": 40,
+              "tp_delta": -26,
+              "fp_delta": -16,
+              "within_auc_delta": 0.0017960928223375978
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -144,
+              -216
+            ],
+            [
+              0,
+              10736,
+              -4158
+            ],
+            [
+              0,
+              11876,
+              5515
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0021393486281944566,
+            "old_f1": 0.8026399829678518,
+            "local_only_f1": 0.8026399829678518,
+            "new_f1_same_cut": 0.7967972300367886,
+            "new_f1_own_cut": 0.7979252215258267
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 560,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 560,
+              "positive_call_flips": 44,
+              "negative_call_flips": 37,
+              "tp_delta": -18,
+              "fp_delta": -21,
+              "within_auc_delta": 0.005152746499559385
+            },
+            {
+              "positives": 863,
+              "negatives": 1789,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1789,
+              "positive_call_flips": 58,
+              "negative_call_flips": 45,
+              "tp_delta": -26,
+              "fp_delta": -15,
+              "within_auc_delta": -3.983400554567082e-05
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -182,
+              -258
+            ],
+            [
+              0,
+              8420,
+              -11016
+            ],
+            [
+              0,
+              11104,
+              -123
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0007199426003221211,
+            "old_f1": 0.8083190394511149,
+            "local_only_f1": 0.8083190394511149,
+            "new_f1_same_cut": 0.8032286212914486,
+            "new_f1_own_cut": 0.8041820954040514
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": -0.07407407407407407
+            },
+            {
+              "positives": 1459,
+              "negatives": 551,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 551,
+              "positive_call_flips": 44,
+              "negative_call_flips": 31,
+              "tp_delta": -18,
+              "fp_delta": -19,
+              "within_auc_delta": 0.00485627104560342
+            },
+            {
+              "positives": 863,
+              "negatives": 1797,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1797,
+              "positive_call_flips": 58,
+              "negative_call_flips": 54,
+              "tp_delta": -26,
+              "fp_delta": 0,
+              "within_auc_delta": -0.00034433596357002886
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              -4,
+              -178,
+              -226
+            ],
+            [
+              -190,
+              7808,
+              -7848
+            ],
+            [
+              -154,
+              8916,
+              -1068
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0006393851463653727,
+            "old_f1": 0.8109270810927081,
+            "local_only_f1": 0.8109270810927081,
+            "new_f1_same_cut": 0.8028783253379852,
+            "new_f1_own_cut": 0.8034820457018499
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 586,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 586,
+              "positive_call_flips": 44,
+              "negative_call_flips": 33,
+              "tp_delta": -18,
+              "fp_delta": -23,
+              "within_auc_delta": 0.005158051589872909
+            },
+            {
+              "positives": 863,
+              "negatives": 1763,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1763,
+              "positive_call_flips": 58,
+              "negative_call_flips": 55,
+              "tp_delta": -26,
+              "fp_delta": -21,
+              "within_auc_delta": 0.0027913812243299074
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -192,
+              -164
+            ],
+            [
+              0,
+              8820,
+              532
+            ],
+            [
+              0,
+              11226,
+              8494
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0026021235633543146,
+            "old_f1": 0.8098818474758325,
+            "local_only_f1": 0.8098818474758325,
+            "new_f1_same_cut": 0.8062185241953143,
+            "new_f1_own_cut": 0.8075240594925635
+          }
+        }
+      ],
+      "old_auc": 0.8864084714182334,
+      "new_auc": 0.8878320457733071,
+      "old_aupr": 0.8864156685510347,
+      "new_aupr": 0.8878725553146418
+    },
+    "r4_draws": {
+      "changed_fit_pairs": 63,
+      "affected_mirnas": 50,
+      "affected_diseases": 38,
+      "old_cut": 0.059499338269233704,
+      "new_cut": 0.05921194702386856,
+      "mean": {
+        "auc_delta": 0.0011159608691940865,
+        "old_f1": 0.8096630561079063,
+        "local_only_f1": 0.8096630561079063,
+        "new_f1_same_cut": 0.803376003654761,
+        "new_f1_own_cut": 0.8042246763836618
+      },
+      "draws": [
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": 0.1111111111111111
+            },
+            {
+              "positives": 1459,
+              "negatives": 534,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 534,
+              "positive_call_flips": 44,
+              "negative_call_flips": 27,
+              "tp_delta": -18,
+              "fp_delta": -17,
+              "within_auc_delta": 0.00807335587198661
+            },
+            {
+              "positives": 863,
+              "negatives": 1814,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1814,
+              "positive_call_flips": 58,
+              "negative_call_flips": 43,
+              "tp_delta": -26,
+              "fp_delta": -9,
+              "within_auc_delta": 0.0013446337932981663
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              6,
+              -190,
+              -218
+            ],
+            [
+              40,
+              12580,
+              -6170
+            ],
+            [
+              -4,
+              13548,
+              4210
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.00215683747927843,
+            "old_f1": 0.8084923868754021,
+            "local_only_f1": 0.8084923868754021,
+            "new_f1_same_cut": 0.8016546919224907,
+            "new_f1_own_cut": 0.8027832137421178
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 524,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 524,
+              "positive_call_flips": 44,
+              "negative_call_flips": 40,
+              "tp_delta": -18,
+              "fp_delta": -14,
+              "within_auc_delta": 0.0019463294424184713
+            },
+            {
+              "positives": 863,
+              "negatives": 1825,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1825,
+              "positive_call_flips": 58,
+              "negative_call_flips": 48,
+              "tp_delta": -26,
+              "fp_delta": -10,
+              "within_auc_delta": 0.0022298766647089636
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -218,
+              -182
+            ],
+            [
+              0,
+              2976,
+              -5384
+            ],
+            [
+              0,
+              7366,
+              7024
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0010495122966558599,
+            "old_f1": 0.8184976118106817,
+            "local_only_f1": 0.8184976118106817,
+            "new_f1_same_cut": 0.8113706478624945,
+            "new_f1_own_cut": 0.8123212321232123
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": 0.0
+            },
+            {
+              "positives": 1459,
+              "negatives": 560,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 560,
+              "positive_call_flips": 44,
+              "negative_call_flips": 23,
+              "tp_delta": -18,
+              "fp_delta": -15,
+              "within_auc_delta": 0.00020194849701361012
+            },
+            {
+              "positives": 863,
+              "negatives": 1788,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1788,
+              "positive_call_flips": 58,
+              "negative_call_flips": 56,
+              "tp_delta": -26,
+              "fp_delta": -30,
+              "within_auc_delta": 0.0019992949002102336
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -236,
+              -192
+            ],
+            [
+              92,
+              330,
+              -5334
+            ],
+            [
+              56,
+              5754,
+              6170
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0006016889699356682,
+            "old_f1": 0.807799442896936,
+            "local_only_f1": 0.807799442896936,
+            "new_f1_same_cut": 0.8042813455657493,
+            "new_f1_own_cut": 0.8052344601962923
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 523,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 523,
+              "positive_call_flips": 44,
+              "negative_call_flips": 23,
+              "tp_delta": -18,
+              "fp_delta": -17,
+              "within_auc_delta": 0.0024021796536824905
+            },
+            {
+              "positives": 863,
+              "negatives": 1826,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1826,
+              "positive_call_flips": 58,
+              "negative_call_flips": 65,
+              "tp_delta": -26,
+              "fp_delta": -19,
+              "within_auc_delta": 0.001802215709990494
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -204,
+              -222
+            ],
+            [
+              0,
+              3666,
+              -6794
+            ],
+            [
+              0,
+              7892,
+              5680
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0009077891718095669,
+            "old_f1": 0.8146067415730337,
+            "local_only_f1": 0.8146067415730337,
+            "new_f1_same_cut": 0.8095866314863677,
+            "new_f1_own_cut": 0.810359964881475
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 583,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 583,
+              "positive_call_flips": 44,
+              "negative_call_flips": 25,
+              "tp_delta": -18,
+              "fp_delta": -5,
+              "within_auc_delta": 0.003616283621973743
+            },
+            {
+              "positives": 863,
+              "negatives": 1766,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1766,
+              "positive_call_flips": 58,
+              "negative_call_flips": 50,
+              "tp_delta": -26,
+              "fp_delta": -16,
+              "within_auc_delta": 0.002171833355423481
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -236,
+              -212
+            ],
+            [
+              0,
+              6152,
+              -6948
+            ],
+            [
+              0,
+              6558,
+              6620
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0010814090613271482,
+            "old_f1": 0.804867634500427,
+            "local_only_f1": 0.804867634500427,
+            "new_f1_same_cut": 0.7971422385797792,
+            "new_f1_own_cut": 0.7979252215258267
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 569,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 569,
+              "positive_call_flips": 44,
+              "negative_call_flips": 27,
+              "tp_delta": -18,
+              "fp_delta": -15,
+              "within_auc_delta": 0.003969061795702332
+            },
+            {
+              "positives": 863,
+              "negatives": 1780,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1780,
+              "positive_call_flips": 58,
+              "negative_call_flips": 61,
+              "tp_delta": -26,
+              "fp_delta": -13,
+              "within_auc_delta": 0.0012655096540679885
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -200,
+              -246
+            ],
+            [
+              0,
+              6590,
+              -10980
+            ],
+            [
+              0,
+              7840,
+              3888
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0006245241537344315,
+            "old_f1": 0.8033240997229917,
+            "local_only_f1": 0.8033240997229917,
+            "new_f1_same_cut": 0.7967972300367886,
+            "new_f1_own_cut": 0.7975804709440484
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 554,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 554,
+              "positive_call_flips": 44,
+              "negative_call_flips": 26,
+              "tp_delta": -18,
+              "fp_delta": -20,
+              "within_auc_delta": 0.005141744382557659
+            },
+            {
+              "positives": 863,
+              "negatives": 1795,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1795,
+              "positive_call_flips": 58,
+              "negative_call_flips": 58,
+              "tp_delta": -26,
+              "fp_delta": -8,
+              "within_auc_delta": 0.0003950719295584167
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -200,
+              -236
+            ],
+            [
+              0,
+              8312,
+              -10185
+            ],
+            [
+              0,
+              13544,
+              1224
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.001128982360907905,
+            "old_f1": 0.8111015490533563,
+            "local_only_f1": 0.8111015490533563,
+            "new_f1_same_cut": 0.8046328671328671,
+            "new_f1_own_cut": 0.8054101221640488
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 0,
+              "positive_score_changes": 27,
+              "negative_score_changes": 0,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": null
+            },
+            {
+              "positives": 1459,
+              "negatives": 574,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 574,
+              "positive_call_flips": 44,
+              "negative_call_flips": 38,
+              "tp_delta": -18,
+              "fp_delta": -26,
+              "within_auc_delta": 0.006221148082429615
+            },
+            {
+              "positives": 863,
+              "negatives": 1775,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1775,
+              "positive_call_flips": 58,
+              "negative_call_flips": 38,
+              "tp_delta": -26,
+              "fp_delta": -2,
+              "within_auc_delta": 0.0006129943041796549
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              0,
+              -196,
+              -228
+            ],
+            [
+              0,
+              10420,
+              -9058
+            ],
+            [
+              0,
+              12164,
+              1878
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0013574248147042636,
+            "old_f1": 0.807799442896936,
+            "local_only_f1": 0.807799442896936,
+            "new_f1_same_cut": 0.8013057671381937,
+            "new_f1_own_cut": 0.8015631784628745
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": -0.1111111111111111
+            },
+            {
+              "positives": 1459,
+              "negatives": 561,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 561,
+              "positive_call_flips": 44,
+              "negative_call_flips": 25,
+              "tp_delta": -18,
+              "fp_delta": -17,
+              "within_auc_delta": 0.006173495630416164
+            },
+            {
+              "positives": 863,
+              "negatives": 1787,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1787,
+              "positive_call_flips": 58,
+              "negative_call_flips": 38,
+              "tp_delta": -26,
+              "fp_delta": -22,
+              "within_auc_delta": 0.00090326621842702
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              -6,
+              -200,
+              -190
+            ],
+            [
+              -68,
+              10106,
+              -8010
+            ],
+            [
+              -44,
+              10700,
+              2786
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0013659427007244372,
+            "old_f1": 0.8065896448438169,
+            "local_only_f1": 0.8065896448438169,
+            "new_f1_same_cut": 0.8020039207144413,
+            "new_f1_own_cut": 0.803307223672759
+          }
+        },
+        {
+          "groups": [
+            {
+              "positives": 27,
+              "negatives": 1,
+              "positive_score_changes": 27,
+              "negative_score_changes": 1,
+              "positive_call_flips": 0,
+              "negative_call_flips": 0,
+              "tp_delta": 0,
+              "fp_delta": 0,
+              "within_auc_delta": -0.037037037037037035
+            },
+            {
+              "positives": 1459,
+              "negatives": 552,
+              "positive_score_changes": 1459,
+              "negative_score_changes": 552,
+              "positive_call_flips": 44,
+              "negative_call_flips": 26,
+              "tp_delta": -18,
+              "fp_delta": -12,
+              "within_auc_delta": 0.004926940231049657
+            },
+            {
+              "positives": 863,
+              "negatives": 1796,
+              "positive_score_changes": 863,
+              "negative_score_changes": 1796,
+              "positive_call_flips": 58,
+              "negative_call_flips": 44,
+              "tp_delta": -26,
+              "fp_delta": -4,
+              "within_auc_delta": 0.00059679421503173
+            }
+          ],
+          "twice_rank_win_delta": [
+            [
+              -2,
+              -150,
+              -188
+            ],
+            [
+              -48,
+              7936,
+              -8056
+            ],
+            [
+              -48,
+              8478,
+              1850
+            ]
+          ],
+          "rank_denominator": 11035602,
+          "metrics": {
+            "auc_delta": 0.0008854976828631551,
+            "old_f1": 0.8135520069054812,
+            "local_only_f1": 0.8135520069054812,
+            "new_f1_same_cut": 0.804984696108439,
+            "new_f1_own_cut": 0.8057616761239633
+          }
+        }
+      ],
+      "old_auc": 0.8874080090963773,
+      "new_auc": 0.8885239699655715,
+      "old_aupr": 0.888661748401328,
+      "new_aupr": 0.8895810315948784
+    }
+  }
+}

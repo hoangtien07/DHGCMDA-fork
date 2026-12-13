@@ -4751,3 +4751,22 @@ Lệnh chấm là `python -B paper_repro/check_v32_split_label_order.py`. [Hash 
 **Quyết định.** Đổi thứ tự nhãn khi huấn luyện thực sự thay đổi phân loại ngoài các cặp bị tác động trực tiếp, kể cả trên cặp không chung cả hai đầu mút. Vì vậy cận sửa cục bộ ở mục trước chỉ dùng cho phép sửa đầu ra trên mô hình cố định. Ở fold đã chạy của nhánh chính, thứ tự CSV cho AUC, AUPR và F1 ở ngưỡng validation riêng đều thấp hơn nhẹ trên cả hai bộ âm. Giữ thứ tự có bằng chứng từ bản ghi HMDD làm mốc. Mười lượt âm cùng dùng một mô hình và tập dương, nên chưa thể kết luận về trung bình năm fold hoặc xác định thứ tự của tác giả từ các chênh lệch này.
 
 Chạy `python -B paper_repro/check_v32_split42_order_refit.py --train` để huấn luyện và chấm, bỏ `--train` để chấm từ kho điểm. Nhánh đối chứng dùng `python -B paper_repro/check_v32_triplet_outer_refit.py --fold 0 --control`. Phép so R4 dùng `python -B paper_repro/check_v32_order_nonlocal.py`. Ba biến luồng OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, OMP_NUM_THREADS bằng 1. [Đối chứng seed 42 theo lượt và nhóm cặp](../paper_repro/evidence/table4-v32/split42-local-csv-refit-effects.json) · [Điểm sáu kênh](../paper_repro/evidence/table4-v32/split42-local-csv-refit-fold0.npz) · [So sánh từ các lượt R4](../paper_repro/evidence/table4-v32/order-nonlocal-r4-fold0.json)
+
+## Bảng 4 v3.2 · Đổi ưu tiên nhãn lúc huấn luyện trên đủ năm fold
+
+Giữ kết quả fold 0, huấn luyện thêm fold 1–4 với thứ tự trong `triplets.csv` của fork. Lượt HMDD và CSV trong cùng fold dùng chung bộ ba fit, mẫu âm huấn luyện, bốn ma trận tương đồng, số đếm dùng để tính trọng số loss và seed khởi tạo. Dùng các epoch 40/40/30/30/40 mà nhánh HMDD đã chọn bằng validation. Số cặp fit đổi nhãn là 60/63/56/63/63. Đã khớp từng ID và thứ tự hàng với kho điểm gốc, xác nhận tất cả 11.748 bộ ba dương xuất hiện đúng một lần ngoài fold. Bảng lấy trung bình mười lượt âm rồi trung bình đều năm fold.
+
+| Bộ âm | Thứ tự nhãn | AUC | AUPR | F1 theo ngưỡng validation riêng | F1 theo ngưỡng HMDD cố định | F1 tối đa nếu dùng nhãn test chọn ngưỡng từng lượt |
+|---|---|---:|---:|---:|---:|---:|
+| TDRC | Bản ghi HMDD | 0,89042 | 0,88777 | 0,81378 | 0,81378 | 0,81721 |
+| TDRC | CSV của fork | 0,89134 | 0,88848 | 0,81346 | 0,81429 | 0,81848 |
+| R4 | Bản ghi HMDD | 0,89059 | 0,88885 | 0,81346 | 0,81346 | 0,81671 |
+| R4 | CSV của fork | 0,89147 | 0,88943 | 0,81299 | 0,81388 | 0,81806 |
+
+**Độ nhất quán giữa các fold.** Trên cả hai bộ âm, AUC và AUPR tăng ở fold 1–4 và giảm ở fold 0. F1 theo ngưỡng validation riêng tăng ở fold 2 và 3, giảm ở fold 0, 1 và 4. Trên TDRC, hiệu F1 từng fold của CSV trừ HMDD lần lượt là −0,00095 / −0,00417 / +0,00498 / +0,00358 / −0,00504. Dùng cùng ngưỡng HMDD cho cả hai nhánh thì F1 trung bình TDRC tăng 0,00052. Chọn ngưỡng validation riêng thì F1 trung bình giảm 0,00032. Cột cuối dùng nhãn test để chẩn đoán ảnh hưởng của ngưỡng cho đúng điểm tích đã lưu.
+
+**Vị trí thay đổi quyết định.** Với cùng ngưỡng HMDD trong từng fold, 341 trong 11.748 bộ ba dương đổi quyết định sau khi huấn luyện lại. Có 1/124 bộ ba đổi quyết định ở chính cặp đã đổi nhãn, 140/7.403 ở cặp khác có chung đầu mút, và 200/4.221 ở cặp không chung miRNA lẫn bệnh với cặp đổi nhãn trong fold. Số TP ròng tăng tương ứng 1, 8 và 32. Phép đếm đã đối chiếu giữa hai bộ âm vì cả hai dùng chung các bộ ba dương.
+
+**Kết luận.** Trên phân hoạch 42, thứ tự CSV làm AUC tăng khoảng 0,0009 và F1 theo ngưỡng validation riêng giảm dưới 0,0005 ở cả hai bộ âm. Ngay cả khi chọn ngưỡng bằng nhãn test cho từng lượt, F1 của nhánh CSV còn cách 0,8674 công bố ít nhất 0,04892 khi lấy trung bình đủ mười lượt của mỗi bộ âm. Giữ thứ tự từ hồ sơ HMDD làm cấu hình chính, lưu CSV như đối chứng độ nhạy. Hai nhánh chỉ dùng một phân hoạch và cùng các epoch của nhánh HMDD. Kết quả chưa xác định tác giả đã sử dụng thứ tự nào hoặc kết quả sẽ ra sao nếu chọn lại epoch cho CSV.
+
+Từ môi trường dự án, chạy `python -B paper_repro/check_v32_split42_order_refit.py --fold N --train` cho fold cần dựng. Lệnh `python -B paper_repro/check_v32_split42_order_refit.py --summarize` chấm đủ năm fold từ kho điểm. [Kết quả từng fold, trung bình và số quyết định đổi theo nhóm](../paper_repro/evidence/table4-v32/split42-local-csv-refit-cv.json)
