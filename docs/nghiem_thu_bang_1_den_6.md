@@ -4585,3 +4585,20 @@ Các cột đều cho phép chọn ngưỡng hoặc quy tắc riêng mỗi lư�
 **Quyết định.** Với các đầu ra và cách lấy trung bình nêu trên, chỉ thay quy tắc kết hợp đơn điệu hai đầu không thể đạt F1 Bảng 4 đến bốn chữ số. Dù cho quy tắc riêng từng loại và chọn lượt thuận lợi nhất, cận còn cách đích v2.0 **0,00998** và v3.2 **0,02017**. Điều này thu hẹp nhóm cách chấm còn khả dĩ. Nó chưa xác định đường chấm của tác giả, và cận có thể thay đổi nếu thay checkpoint, tập test, cách gộp F1 hoặc đưa thêm đầu vào cho scorer.
 
 Chạy `python -B paper_repro/check_table4_monotone_heads.py`. Hai tệp kết quả lưu cận theo phân số cho từng lượt và khớp SHA-256 sau khi chạy lại. [Cận từng lượt v2.0](../paper_repro/evidence/table4-v20/monotone-head-f1.json) · [Cận từng lượt v3.2](../paper_repro/evidence/table4-v32/monotone-head-f1.json)
+
+## Bảng 4 · Cận F1 khi cộng số đếm của năm fold trước khi chấm
+
+Giữ nguyên hai đầu dự đoán, ID test và 20 lượt âm TDRC/R4 trong mỗi fold. Cho mỗi fold chọn một lượt âm và một quy tắc kết hợp đơn điệu bằng nhãn test. Trong phương án linh hoạt nhất, mỗi loại có quy tắc riêng nhưng các loại trong một fold phải dùng chung lượt âm. Lần này tối đa hóa trực tiếp F1 bằng hai lần tổng TP chia cho tổng của 2TP, FP và FN trên cả năm fold. Các quyết định trong một fold có thể phụ thuộc vào mục tiêu F1 gộp.
+
+| Dữ liệu | Họ quy tắc trong mỗi fold | Cận khi lấy trung bình F1 từng fold | Cận khi cộng số đếm trước | TP / FP / FN đạt cận gộp | F1 công bố |
+|---|---|---:|---:|---:|---:|
+| v2.0 | Chung cho các loại | 0,88877 | 0,88863 | 1.512 / 212 / 167 | 0,9278 |
+| v2.0 | Riêng từng loại | 0,91782 | 0,91782 | 1.558 / 158 / 121 | 0,9278 |
+| v3.2 | Chung cho các loại | 0,83982 | 0,83984 | 10.178 / 2.312 / 1.570 | 0,8674 |
+| v3.2 | Riêng từng loại | 0,84723 | 0,84721 | 10.194 / 2.123 / 1.554 | 0,8674 |
+
+Đã khớp các ID dương ngoài fold với toàn bộ 1.679 và 11.748 bộ ba tương ứng. Với mỗi tỷ số F1 ứng viên, tối ưu số lỗi có trọng số trên từng lượt rồi chọn phương án tốt nhất trong mỗi fold. Ở nghiệm cuối, quy hoạch động độc lập xác nhận giá trị mục tiêu ở từng lượt và truy được số đếm của một nghiệm đạt cận. Số đếm cộng lại cho đúng các phân số 3.116/3.395 ở v2.0 và 20.388/24.065 ở v3.2 với quy tắc riêng từng loại. Đã kiểm cả biên dưới để làm tròn đến số công bố và so với duyệt vét cạn trên 12 bài toán nhỏ có điểm hòa.
+
+**Quyết định.** Khép hai cách gộp F1 theo fold đã xét trong họ quy tắc đơn điệu trên hai đầu ra. Việc cộng số đếm trước vẫn để lại khoảng cách tối thiểu 0,00998 và 0,02019 so với F1 Bảng 4. Đây là cận trên khi biết nhãn test và tự chọn lượt âm trong kho. Giao thức của tác giả trên các checkpoint và mẫu thực tế của lần công bố vẫn chưa xác định.
+
+Lệnh chấm là `python -B paper_repro/check_table4_pooled_monotone.py`. [Số đếm và lượt âm từng fold v2.0](../paper_repro/evidence/table4-v20/pooled-monotone-head-f1.json) · [Số đếm và lượt âm từng fold v3.2](../paper_repro/evidence/table4-v32/pooled-monotone-head-f1.json)

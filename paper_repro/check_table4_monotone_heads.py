@@ -63,9 +63,8 @@ def ceiling(heads, truth, strata):
     return ratio
 
 
-def verify_ratio(heads, truth, strata, ratio):
+def best_weighted_sum(heads, truth, strata, positive_weight, negative_cost):
     # Independent dynamic program. As x increases, the called prefix of descending y can only grow.
-    num, den = ratio.numerator, ratio.denominator
     best = 0
     for k in np.unique(strata):
         data, y = heads[strata == k], truth[strata == k]
@@ -73,7 +72,7 @@ def verify_ratio(heads, truth, strata, ratio):
         sorted_x = data[order, 0]
         ends = np.r_[np.flatnonzero(np.diff(sorted_x)) + 1, len(data)]
         levels, column = np.unique(-data[order, 1], return_inverse=True)
-        weight = np.where(y[order], 2 * den - num, -num)
+        weight = np.where(y[order], positive_weight, -negative_cost)
         dp = np.zeros(1 + len(levels), dtype=np.int64)
         start = 0
         for end in ends:
@@ -82,7 +81,12 @@ def verify_ratio(heads, truth, strata, ratio):
                 dp[column[i] + 1:] += weight[i]
             start = end
         best += int(dp.max())
-    assert best == num * int(truth.sum())
+    return best
+
+
+def verify_ratio(heads, truth, strata, ratio):
+    num, den = ratio.numerator, ratio.denominator
+    assert best_weighted_sum(heads, truth, strata, 2 * den - num, num) == num * int(truth.sum())
 
 
 def check_small():
