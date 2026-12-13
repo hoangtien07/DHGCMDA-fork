@@ -4816,3 +4816,39 @@ Trở lại đúng các checkpoint, mẫu dương và bộ âm của phép kiể
 Ở v3.2, dùng năm checkpoint được chọn bằng AUPR validation sau khi huấn luyện với thứ tự nhãn CSV trên phân hoạch 42. Trên đủ 11.748 bộ ba dương ngoài fold, từng lượt được phép dùng nhãn test để chọn vùng dự đoán dương tốt nhất riêng từng loại, miễn vùng đó đơn điệu theo cả hai điểm. Cận trên F1 trung bình là **0,841144 trên TDRC** và **0,841035 trên R4**. Nếu lấy lượt thuận lợi nhất trong cả 20 lượt của từng fold, cận tăng lên **0,847390**, còn cách F1 công bố 0,8674 một khoảng 0,020010. Con số tương ứng trên checkpoint huấn luyện theo thứ tự HMDD là 0,84723. Hai cách chọn nhãn và epoch đã thử đều để lại khoảng cách F1 trong cùng họ quy tắc và trên cùng các lượt âm.
 
 Đã kiểm hash điểm và phân hoạch từng fold, đối chiếu F1 tối đa của điểm tích với kết quả trước và kiểm độc lập cận riêng từng loại bằng quy hoạch động cho đủ 100 lượt. Lệnh chạy là `python -B paper_repro/check_v32_csv_monotone_f1.py`. [Cận F1 từng lượt trên checkpoint CSV](../paper_repro/evidence/table4-v32/split42-local-csv-selected-monotone-f1.json)
+
+## Bảng 4 · Mỗi âm có thể được tạo bằng cách thay một thành phần của một bộ ba dương?
+
+Trang 14 của bản xuất bản mô tả rút ngẫu nhiên các bộ ba chưa ghi nhận, với số âm bằng số dương trong fold. Để phân biệt rút từ toàn tensor với cách tạo một âm cho từng dương, xét ba phép thay thế miRNA, bệnh hoặc loại liên kết. Mỗi phép giữ hai thành phần kia. Ứng viên âm là ô chưa ghi nhận trên tensor của đúng phiên bản HMDD. Trong một lượt, các ID âm phải khác nhau. Giữ điểm tích hai đầu dự đoán và ngưỡng validation của checkpoint đã khóa. Năm fold phủ đủ 1.679 bộ ba dương v2.0 và 11.748 bộ ba dương v3.2. [Bản xuất bản, trang 14](../paper_repro/evidence/public-artifacts/PMC13169815.1.pdf#page=14)
+
+**Có thể nhận ra cách lấy âm từ ID.** Với mỗi lượt đã lưu, nối một dương với tất cả âm khác đúng một thành phần. Tìm ghép cặp tối đa, cho phép mỗi dương tự chọn thành phần thay. Một phủ đỉnh có cùng kích thước với ghép cặp xác nhận số dương còn thiếu là nhỏ nhất. Bảng dưới cho khoảng số dương thiếu đối tác trên 50 lượt của từng bộ âm.
+
+| HMDD | Dương mỗi fold | TDRC | R4 |
+|---|---:|---:|---:|
+| v2.0 | 335–336 | 258–286 | 258–288 |
+| v3.2 | 2.349–2.350 | 1.030–1.107 | 1.030–1.129 |
+
+Như vậy không lượt nào trong 200 lượt đã lưu có thể được sinh hoàn toàn bằng ghép một âm với từng dương theo cách trên. Khi tự dựng lượt mới chỉ thay loại liên kết, v2.0 thiếu 0, 0, 2, 4, 2 âm theo thứ tự fold 0–4; v3.2 thiếu lần lượt 71, 61, 74, 57, 63. Các số này dùng toàn bộ ứng viên hợp lệ trước khi xem điểm.
+
+**Nếu thực sự lấy âm bằng cách thay miRNA hoặc bệnh.** Cả hai cách đều đủ ứng viên trên mọi fold. Trong từng nhóm có cùng hai thành phần giữ lại, rút đều không hoàn lại số bộ ba âm bằng số dương trong nhóm. Chấm chung toàn fold, lấy kỳ vọng AUC từ số cặp thắng và hòa, và kỳ vọng F1 từ phân phối số dương giả khi cộng các nhóm. Kiểm công thức bằng vét cạn trên ví dụ có đồng điểm, rồi đối chiếu cách rút toàn tensor với kết quả đã lưu trên đủ mười fold.
+
+| Nguồn âm | AUC v2.0 | F1 v2.0 | AUC v3.2 | F1 v3.2 |
+|---|---:|---:|---:|---:|
+| Rút đều từ toàn tensor chưa ghi nhận | 0,92438 | 0,85589 | 0,89125 | 0,81415 |
+| Thay miRNA, giữ bệnh và loại | 0,70762 | 0,70619 | 0,63336 | 0,66569 |
+| Thay bệnh, giữ miRNA và loại | 0,85236 | 0,76745 | 0,79544 | 0,73569 |
+
+Cả hai cách ghép đều làm giảm điểm kỳ vọng trên cả hai phiên bản. Đây là kỳ vọng theo quy tắc lấy mẫu đã định. Riêng kết luận về 200 lượt lưu dựa trên ID và đúng cho từng lượt. Danh sách âm của lần công bố vẫn chưa xác định. Lệnh chạy là `python -B paper_repro/check_table4_single_coordinate_negatives.py`. [Bằng chứng v2.0](../paper_repro/evidence/table4-v20/single-coordinate-negatives.json) · [Bằng chứng v3.2](../paper_repro/evidence/table4-v32/single-coordinate-negatives.json)
+
+### Thành phần loại của dương test có làm đổi số trung bình năm fold?
+
+Số dương của từng loại giữa fold nhiều nhất và ít nhất chênh 9–23 bộ ba ở v2.0 và 15–66 ở v3.2. Vì vậy các fold đã lưu không thỏa quy tắc chia từng loại đều tới sai số một bộ ba. Để đo ảnh hưởng riêng của tỷ lệ loại tại lúc chấm, cho dương mỗi loại trong từng fold trọng số để thu lại đúng tỷ lệ loại của toàn bộ dương HMDD tương ứng. Giữ tổng trọng số dương mỗi fold bằng số dương gốc, giữ nguyên mọi âm, checkpoint và ngưỡng validation. Kiểm cách tính trọng số đơn vị với bộ chấm gốc trên từng lượt.
+
+| HMDD | Bộ âm | F1 gốc | F1 sau chuẩn hóa tỷ lệ loại |
+|---|---|---:|---:|
+| v2.0 | TDRC | 0,857644 | 0,857067 |
+| v2.0 | R4 | 0,855705 | 0,855128 |
+| v3.2 | TDRC | 0,813775 | 0,813796 |
+| v3.2 | R4 | 0,813463 | 0,813483 |
+
+Trị tuyệt đối của thay đổi AUC, AUPR và F1 đều dưới 0,0006. Điều này thu hẹp vai trò của việc trộn tỷ lệ loại khi **chấm** các checkpoint hiện có. Phép tính giữ nguyên nhãn fit và điểm của từng ID nên không đo tác động khi chia lại fold rồi huấn luyện từ đầu. Lệnh chạy là `python -B paper_repro/check_table4_positive_fold_mix.py`. [Số đếm và ba chỉ số v2.0](../paper_repro/evidence/table4-v20/positive-fold-type-mix.json) · [Số đếm và ba chỉ số v3.2](../paper_repro/evidence/table4-v32/positive-fold-type-mix.json)

@@ -1,0 +1,733 @@
+{
+  "positives": 1679,
+  "summary": {
+    "uniform": {
+      "expected_auc": 0.9243763482032483,
+      "expected_f1": 0.8558871678199627
+    },
+    "replace_miRNA": {
+      "expected_auc": 0.7076242980450742,
+      "expected_f1": 0.7061878316015757,
+      "deficits_per_fold": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimum_replacements_in_any_draw": {
+        "TDRC": 300,
+        "R4": 297
+      }
+    },
+    "replace_disease": {
+      "expected_auc": 0.8523567404001785,
+      "expected_f1": 0.7674484335848033,
+      "deficits_per_fold": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimum_replacements_in_any_draw": {
+        "TDRC": 287,
+        "R4": 282
+      }
+    },
+    "replace_type": {
+      "deficits_per_fold": [
+        0,
+        0,
+        2,
+        4,
+        2
+      ],
+      "minimum_replacements_in_any_draw": {
+        "TDRC": 335,
+        "R4": 332
+      }
+    },
+    "mixed_unmatched_range": {
+      "TDRC": [
+        258,
+        286
+      ],
+      "R4": [
+        258,
+        288
+      ]
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "positives": 336,
+      "threshold": 0.048591021448373795,
+      "tensor_sha256": "58855f6bb261e99b956e975e47670ba04954889f44e22937254309ffc2cfe66e",
+      "split_sha256": "9ecd426191f7c2f01d6b25cb53165a1f33c1356ddcfc61e31a44be7af6a89bee",
+      "uniform": {
+        "expected_auc": 0.9276852061541555,
+        "expected_f1": 0.8649401687803682
+      },
+      "variants": {
+        "replace_miRNA": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              307,
+              309,
+              305,
+              305,
+              306,
+              308,
+              310,
+              306,
+              305,
+              304
+            ],
+            "R4": [
+              299,
+              298,
+              300,
+              306,
+              304,
+              311,
+              300,
+              301,
+              299,
+              313
+            ]
+          },
+          "expected_auc": 0.7154353137305988,
+          "expected_f1": 0.7170415954749305
+        },
+        "replace_disease": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              295,
+              296,
+              295,
+              291,
+              304,
+              297,
+              301,
+              304,
+              296,
+              290
+            ],
+            "R4": [
+              300,
+              292,
+              288,
+              288,
+              298,
+              296,
+              304,
+              302,
+              300,
+              291
+            ]
+          },
+          "expected_auc": 0.862735774967515,
+          "expected_f1": 0.7963029193682256
+        },
+        "replace_type": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              336,
+              336,
+              336,
+              336,
+              335,
+              335,
+              336,
+              336,
+              335,
+              335
+            ],
+            "R4": [
+              335,
+              335,
+              335,
+              336,
+              336,
+              335,
+              334,
+              336,
+              335,
+              336
+            ]
+          },
+          "expected_auc": 0.47199782690854103,
+          "expected_f1": 0.6421300507013128
+        }
+      },
+      "mixed_unmatched": {
+        "TDRC": [
+          268,
+          273,
+          266,
+          265,
+          278,
+          277,
+          278,
+          277,
+          271,
+          263
+        ],
+        "R4": [
+          270,
+          260,
+          259,
+          261,
+          270,
+          275,
+          269,
+          271,
+          266,
+          275
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "positives": 336,
+      "threshold": 0.040991928428411484,
+      "tensor_sha256": "b1f5c6dae6614c99fed9e170af0cf40662e94f5630d5211f7cb93a72f2eabaf9",
+      "split_sha256": "9d27b8134b4703b940329489746729ca6db6429cb690f0b8b2c0a262de16c2d3",
+      "uniform": {
+        "expected_auc": 0.9313146700878377,
+        "expected_f1": 0.8773820219687996
+      },
+      "variants": {
+        "replace_miRNA": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              304,
+              306,
+              302,
+              307,
+              302,
+              304,
+              306,
+              303,
+              305,
+              310
+            ],
+            "R4": [
+              302,
+              309,
+              303,
+              299,
+              306,
+              305,
+              309,
+              307,
+              305,
+              302
+            ]
+          },
+          "expected_auc": 0.7286905477768297,
+          "expected_f1": 0.7140446667358276
+        },
+        "replace_disease": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              305,
+              297,
+              300,
+              301,
+              305,
+              300,
+              300,
+              318,
+              297,
+              297
+            ],
+            "R4": [
+              303,
+              292,
+              297,
+              292,
+              285,
+              285,
+              282,
+              311,
+              296,
+              290
+            ]
+          },
+          "expected_auc": 0.8710318032018234,
+          "expected_f1": 0.8131851859810053
+        },
+        "replace_type": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              336,
+              336,
+              336,
+              336,
+              335,
+              336,
+              336,
+              335,
+              336,
+              336
+            ],
+            "R4": [
+              336,
+              336,
+              335,
+              336,
+              336,
+              336,
+              334,
+              334,
+              336,
+              334
+            ]
+          },
+          "expected_auc": 0.45837614559712764,
+          "expected_f1": 0.6480856694605108
+        }
+      },
+      "mixed_unmatched": {
+        "TDRC": [
+          275,
+          272,
+          272,
+          277,
+          278,
+          271,
+          275,
+          286,
+          275,
+          276
+        ],
+        "R4": [
+          275,
+          268,
+          269,
+          263,
+          264,
+          261,
+          258,
+          283,
+          268,
+          261
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "positives": 336,
+      "threshold": 0.04502180963754654,
+      "tensor_sha256": "2166cdbd689a6293c825f906c571a498b0723c0e48c786e6f64826dee0ed32e6",
+      "split_sha256": "d853dfe734a598e0085c66edaea373c6fbba46e533f37049dd092091c902117b",
+      "uniform": {
+        "expected_auc": 0.918662929256676,
+        "expected_f1": 0.8422126469293592
+      },
+      "variants": {
+        "replace_miRNA": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              310,
+              308,
+              301,
+              309,
+              307,
+              309,
+              310,
+              305,
+              307,
+              307
+            ],
+            "R4": [
+              303,
+              309,
+              302,
+              305,
+              309,
+              305,
+              309,
+              310,
+              310,
+              309
+            ]
+          },
+          "expected_auc": 0.6747927019282304,
+          "expected_f1": 0.6918894534223818
+        },
+        "replace_disease": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              303,
+              303,
+              296,
+              300,
+              302,
+              300,
+              303,
+              289,
+              287,
+              294
+            ],
+            "R4": [
+              291,
+              307,
+              292,
+              288,
+              294,
+              296,
+              299,
+              287,
+              301,
+              298
+            ]
+          },
+          "expected_auc": 0.8501788174108191,
+          "expected_f1": 0.7403645791329778
+        },
+        "replace_type": {
+          "deficit": 2,
+          "short_groups": 2,
+          "archived_min_replacements": {
+            "TDRC": [
+              336,
+              335,
+              336,
+              336,
+              336,
+              335,
+              335,
+              336,
+              335,
+              335
+            ],
+            "R4": [
+              336,
+              335,
+              336,
+              336,
+              336,
+              336,
+              336,
+              335,
+              336,
+              336
+            ]
+          }
+        }
+      },
+      "mixed_unmatched": {
+        "TDRC": [
+          281,
+          276,
+          268,
+          279,
+          275,
+          275,
+          283,
+          263,
+          264,
+          268
+        ],
+        "R4": [
+          262,
+          282,
+          263,
+          263,
+          270,
+          271,
+          277,
+          264,
+          276,
+          277
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "positives": 336,
+      "threshold": 0.035019706934690475,
+      "tensor_sha256": "e82ceaad1174e59cf38282192d1d7d7e20f8212d9db1d214bf2740e08c8d0300",
+      "split_sha256": "5a440b300ae79f69bd445721c779b0eccfb22ddee38d3b8ab5da11a69c3d981d",
+      "uniform": {
+        "expected_auc": 0.9071813808737775,
+        "expected_f1": 0.8333871843853868
+      },
+      "variants": {
+        "replace_miRNA": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              311,
+              306,
+              303,
+              310,
+              309,
+              306,
+              309,
+              304,
+              300,
+              305
+            ],
+            "R4": [
+              301,
+              299,
+              304,
+              313,
+              304,
+              302,
+              312,
+              306,
+              297,
+              310
+            ]
+          },
+          "expected_auc": 0.6907508266538102,
+          "expected_f1": 0.7217169411473915
+        },
+        "replace_disease": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              303,
+              303,
+              309,
+              299,
+              294,
+              301,
+              306,
+              303,
+              290,
+              300
+            ],
+            "R4": [
+              295,
+              304,
+              293,
+              297,
+              282,
+              298,
+              289,
+              303,
+              300,
+              299
+            ]
+          },
+          "expected_auc": 0.7950091736441812,
+          "expected_f1": 0.6882906380959943
+        },
+        "replace_type": {
+          "deficit": 4,
+          "short_groups": 3,
+          "archived_min_replacements": {
+            "TDRC": [
+              336,
+              336,
+              335,
+              336,
+              336,
+              335,
+              335,
+              336,
+              336,
+              336
+            ],
+            "R4": [
+              335,
+              336,
+              336,
+              335,
+              334,
+              336,
+              335,
+              335,
+              335,
+              335
+            ]
+          }
+        }
+      },
+      "mixed_unmatched": {
+        "TDRC": [
+          281,
+          277,
+          277,
+          275,
+          270,
+          274,
+          280,
+          276,
+          261,
+          275
+        ],
+        "R4": [
+          265,
+          273,
+          267,
+          278,
+          259,
+          267,
+          266,
+          281,
+          266,
+          277
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "positives": 335,
+      "threshold": 0.038072362542152405,
+      "tensor_sha256": "bc232ef05354517f4a3bf8d79baf432233234d5ddcede1d1bbb931bb00f275f6",
+      "split_sha256": "2a3e343b9265f51e911c7ada5e06b4f27010cbdf99c5bd5f4ff4b700cd8855bc",
+      "uniform": {
+        "expected_auc": 0.9370375546437947,
+        "expected_f1": 0.8615138170358987
+      },
+      "variants": {
+        "replace_miRNA": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              304,
+              310,
+              308,
+              310,
+              303,
+              305,
+              308,
+              308,
+              304,
+              303
+            ],
+            "R4": [
+              307,
+              301,
+              313,
+              308,
+              306,
+              298,
+              318,
+              302,
+              308,
+              310
+            ]
+          },
+          "expected_auc": 0.728452100135902,
+          "expected_f1": 0.6862465012273479
+        },
+        "replace_disease": {
+          "deficit": 0,
+          "short_groups": 0,
+          "archived_min_replacements": {
+            "TDRC": [
+              302,
+              301,
+              294,
+              303,
+              302,
+              295,
+              296,
+              306,
+              290,
+              287
+            ],
+            "R4": [
+              304,
+              295,
+              304,
+              298,
+              300,
+              296,
+              299,
+              307,
+              308,
+              295
+            ]
+          },
+          "expected_auc": 0.8828281327765535,
+          "expected_f1": 0.7990988453458139
+        },
+        "replace_type": {
+          "deficit": 2,
+          "short_groups": 2,
+          "archived_min_replacements": {
+            "TDRC": [
+              335,
+              335,
+              335,
+              335,
+              335,
+              335,
+              335,
+              335,
+              335,
+              335
+            ],
+            "R4": [
+              334,
+              335,
+              334,
+              334,
+              335,
+              332,
+              334,
+              335,
+              335,
+              335
+            ]
+          }
+        }
+      },
+      "mixed_unmatched": {
+        "TDRC": [
+          272,
+          280,
+          271,
+          280,
+          274,
+          268,
+          270,
+          282,
+          263,
+          258
+        ],
+        "R4": [
+          278,
+          267,
+          288,
+          273,
+          272,
+          266,
+          282,
+          277,
+          286,
+          273
+        ]
+      }
+    }
+  ]
+}
